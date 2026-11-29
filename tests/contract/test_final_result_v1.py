@@ -153,3 +153,25 @@ def test_related_clause_ids_and_citation_clause_are_optional_and_checked():
     payload["risks"][0]["related_clause_ids"] = ["clause_2"]
     assert _errors(payload)
     assert "clause" not in FIXTURE["citations"][0]
+
+
+def test_needs_review_optional_field_enforces_insufficient_evidence_contract():
+    payload = copy.deepcopy(FIXTURE)
+    risk = payload["risks"][0]
+    risk.update(
+        needs_review=True,
+        evidence_status="INSUFFICIENT_EVIDENCE",
+        severity=None,
+        citation_ids=[],
+    )
+    assert _errors(payload) == []
+
+    # needs_review=False is disallowed (schema requires const: true when present).
+    bad_false = copy.deepcopy(payload)
+    bad_false["risks"][0]["needs_review"] = False
+    assert _errors(bad_false)
+
+    # needs_review=True cannot be combined with SUPPORTED evidence.
+    bad_supported = copy.deepcopy(FIXTURE)
+    bad_supported["risks"][0]["needs_review"] = True
+    assert _errors(bad_supported)

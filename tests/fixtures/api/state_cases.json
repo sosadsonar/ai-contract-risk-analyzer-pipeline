@@ -1,0 +1,86 @@
+{
+  "schema_version": "api_state_cases_v1",
+  "source": "TDD_AI_Labor_Contract_Risk_Analyzer_v0.3.md §19.3-19.4",
+  "cases": [
+    {
+      "id": "pre_admission_role_required",
+      "starting_state": null,
+      "operation": "POST /api/v1/sessions (missing role)",
+      "expected_http": 400,
+      "expected_code": "ROLE_REQUIRED",
+      "expected_state": null
+    },
+    {
+      "id": "pre_admission_rate_limited",
+      "starting_state": null,
+      "operation": "POST /api/v1/sessions (over IP rate limit)",
+      "expected_http": 429,
+      "expected_code": "RATE_LIMITED",
+      "expected_state": null
+    },
+    {
+      "id": "pre_admission_quota_exceeded",
+      "starting_state": null,
+      "operation": "POST /api/v1/sessions (remaining calls < reserve)",
+      "expected_http": 429,
+      "expected_code": "QUOTA_EXCEEDED",
+      "expected_state": null
+    },
+    {
+      "id": "pre_admission_system_busy",
+      "starting_state": "VALIDATING",
+      "operation": "POST /api/v1/sessions (concurrent active lease)",
+      "expected_http": 409,
+      "expected_code": "SYSTEM_BUSY",
+      "expected_state": null
+    },
+    {
+      "id": "rejected_retry_invalid_state",
+      "starting_state": "REJECTED",
+      "operation": "POST /api/v1/sessions/{id}/retry",
+      "expected_http": 409,
+      "expected_code": "INVALID_SESSION_STATE",
+      "expected_state": "REJECTED"
+    },
+    {
+      "id": "failed_local_retry_validating",
+      "starting_state": "FAILED(local)",
+      "operation": "POST /api/v1/sessions/{id}/retry (#1)",
+      "expected_http": 200,
+      "expected_code": null,
+      "expected_state": "VALIDATING"
+    },
+    {
+      "id": "failed_processing_retry_processing",
+      "starting_state": "FAILED(processing)",
+      "operation": "POST /api/v1/sessions/{id}/retry (#1)",
+      "expected_http": 200,
+      "expected_code": null,
+      "expected_state": "PROCESSING"
+    },
+    {
+      "id": "failed_retry_limit_exceeded",
+      "starting_state": "FAILED(retry_count=2)",
+      "operation": "POST /api/v1/sessions/{id}/retry (#3)",
+      "expected_http": 409,
+      "expected_code": "RETRY_LIMIT_EXCEEDED",
+      "expected_state": "FAILED"
+    },
+    {
+      "id": "end_session_idempotent",
+      "starting_state": "COMPLETED",
+      "operation": "DELETE /api/v1/sessions/{id} (repeated)",
+      "expected_http": 200,
+      "expected_code": null,
+      "expected_state": "EXPIRED"
+    },
+    {
+      "id": "expired_tombstone_result_gone",
+      "starting_state": "EXPIRED(tombstone<24h)",
+      "operation": "GET /api/v1/sessions/{id}/result",
+      "expected_http": 410,
+      "expected_code": "SESSION_EXPIRED",
+      "expected_state": "EXPIRED"
+    }
+  ]
+}
