@@ -3,8 +3,8 @@
 # 4 job (+ llm-live thủ công):
 #   test  — pytest trên Python 3.10 (cận dưới pyproject) và 3.12 (bản chạy thật, AI_CONTEXT §8) +
 #           smoke script không cần API key. KHÔNG kéo submodule, KHÔNG cần secret, KHÔNG gọi LLM.
-#   data  — kéo submodule `ai_pipeline/data` rồi chạy test cần dữ liệu thật (tests/test_data_lead_review.py,
-#           tests/integration). Không kéo được submodule ⇒ ĐỎ trên push/PR cùng repo (chỉ PR từ fork được bỏ qua);
+#   data  — chỉ dựng fixture D1 từ Data gitlink để chạy tests/test_data_lead_review.py và tests/integration.
+#           Không lấy được Data ⇒ ĐỎ trên push/PR cùng repo (chỉ PR từ fork được bỏ qua);
 #           đặt secret SUBMODULE_TOKEN (PAT chỉ đọc repo data) để chạy.
 #   lint  — ruff toàn repo, chặn cứng.
 #   frontend — vitest + vite build (N5).
@@ -80,32 +80,53 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout (cố kéo submodule)
-        id: checkout
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Đọc Data gitlink
+        id: data-pin
+        run: |
+          pin="$(git rev-parse HEAD:ai_pipeline/data)"
+          if [ "$pin" != "d9b393efa7b51eef55326bf808cea352891348c5" ]; then
+            echo "::error title=Thiếu profile D1::Data pin này chưa có profile D1 đã kiểm chứng."
+            exit 1
+          fi
+          echo "sha=$pin" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout các tệp D1 tại Data pin
+        id: checkout-data
         continue-on-error: true
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          repository: 24021368-DucAnh/ai-contract-risk-analyzer
+          ref: ${{ steps.data-pin.outputs.sha }}
           token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
-
-      - name: Checkout không submodule (dự phòng)
-        if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v4
+          path: .ci-d1-source
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/processed/raw_text/HDLD001.txt
+            /data/processed/raw_text/HDLD002.txt
+            /data/processed/raw_text/HDLD003.txt
+            /data/processed/raw_text/HDLD004.txt
+            /data/raw/contracts/HDLD004.docx
+            /data/releases/v06-rc1/manifest.json
+            /docs/clause_taxonomy_v03.md
+            /scripts/build_context_offsets.py
 
       - name: Kiểm tra dữ liệu
         id: data
         run: |
-          if [ -f ai_pipeline/data/data/processed/clauses_v06.csv ]; then
+          if [ "${{ steps.checkout-data.outcome }}" = "success" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            # Push/PR cùng repo CÓ quyền secret: thiếu dữ liệu là lỗi thật (nếu không, test dữ liệu thật không
-            # bao giờ chạy mà CI vẫn xanh). Chỉ PR từ fork (không có secret) mới được bỏ qua kèm cảnh báo.
-            if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
-              echo "::error title=Thiếu dữ liệu::Không kéo được submodule ai_pipeline/data hoặc commit ghim chưa được push lên repo data. Đặt secret SUBMODULE_TOKEN (PAT chỉ đọc) và push commit ghim."
+            # Push, chạy tay và PR cùng repo phải có fixture. PR từ fork mới được bỏ qua kèm cảnh báo.
+            if [ "${{ github.event_name }}" != "pull_request" ] || [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
+              echo "::error title=Thiếu dữ liệu::Không lấy được Data pin. Kiểm tra SUBMODULE_TOKEN (PAT chỉ đọc) và commit đã ghim."
               exit 1
             fi
-            echo "::warning title=Bỏ qua test dữ liệu (PR từ fork)::Không kéo được submodule ai_pipeline/data."
+            echo "::warning title=Bỏ qua test dữ liệu (PR từ fork)::Không lấy được fixture D1."
           fi
 
       - uses: actions/setup-python@v5
@@ -115,11 +136,19 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
+      - name: Dựng fixture D1
+        if: steps.data.outputs.available == 'true'
+        run: |
+          python scripts/stage_d1_ci_data.py .ci-d1-source ai_pipeline/data
+          if git -C .ci-d1-source config --local --get-all http.https://github.com/.extraheader >/dev/null; then
+            git -C .ci-d1-source config --local --unset-all http.https://github.com/.extraheader
+          fi
+
       - name: Cài đặt
         if: steps.data.outputs.available == 'true'
         run: pip install -e '.[dev]'
 
-      - name: pytest (test review dữ liệu + segmenter trên hợp đồng thật)
+      - name: pytest (review dữ liệu và segmenter trên D1)
         if: steps.data.outputs.available == 'true'
         run: pytest tests/test_data_lead_review.py tests/integration
 
