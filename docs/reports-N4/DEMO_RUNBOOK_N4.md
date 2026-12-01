@@ -28,14 +28,21 @@ LEGAL_CORPUS_DIR=data/legal_corpus
 - Pipeline chạy thật từ Extraction → Scope → PII Mask → Segmentation → Clause Graph → Provider giả → Retrieval → Risk → Citation → Assembly.
 - **Không dùng chế độ `fake` để đánh giá chất lượng AI hoặc báo cáo KPI.**
 
-### 2.2 Chế độ `demo` (buổi chấm MS-3 — bắt buộc fail-closed)
+### 2.2 Chế độ `demo` (buổi chấm MS-3 — bắt buộc fail-closed, chốt đề xuất cho localhost theo X-05 / X-06)
 ```env
 APP_ENV=demo
 DEV_LLM_PROVIDER=gemini
 GEMINI_API_KEY=<key_paid_tier>
-GEMINI_MODEL_ID=<explicit_gemini_model_id>
+GEMINI_MODEL_ID=gemini-3.5-flash-lite
 DAILY_LLM_CALL_QUOTA=300
 SESSION_CALL_RESERVE=40
+LLM_PRICE_INPUT_USD_PER_MTOK=0.30
+LLM_PRICE_OUTPUT_USD_PER_MTOK=2.50
+LLM_PRICE_SOURCE=https://ai.google.dev/gemini-api/docs/pricing (verified 2026-12-01, Paid Tier Standard)
+CLAUSE_BATCH_SIZE=20
+RISK_BATCH_SIZE=6
+LLM_PARALLELISM=2
+LLM_TIMEOUT_SECONDS=30
 RATE_LIMIT_HMAC_SALT=<random_32_hex_secret>
 RATE_LIMIT_UPLOADS=5
 RATE_LIMIT_WINDOW_SECONDS=600
@@ -45,7 +52,7 @@ DATA_GRAPH_ENABLED=true
 LEGAL_CORPUS_DIR=data/legal_corpus
 OPS_DB_PATH=./runtime/ops_metadata.sqlite3
 ```
-*(Ghi chú: `DAILY_LLM_CALL_QUOTA=300` và `SESSION_CALL_RESERVE=40` là giá trị tạm theo SRS OI-05; cập nhật sau khi chạy X-05 với Gemini paid thật trên D1 và điền bảng giá chính thức vào `LLM_PRICE_*`.)*
+*(Ghi chú: Đề xuất `DAILY_LLM_CALL_QUOTA=300`, `SESSION_CALL_RESERVE=40` và giữ nguyên cấu hình TDD `20/6/2/30` dựa trên kết quả benchmark D1 ngày 01/12/2026 với `gemini-3.5-flash-lite` gói Free tại `docs/reports-N4/X05_D1_GEMINI_BENCHMARK_2026-12-01.md`: chi phí quy đổi Paid Tier ~`$0.0218/phiên`, `p90=13.83s`. Chờ N3 + nhóm ký chốt OI-05 và xác nhận lại 1 lượt với Paid key trước buổi demo MS-3.)*
 
 ---
 
