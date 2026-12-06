@@ -1,0 +1,11 @@
+# Đầu vào nhóm cần bổ sung cho phần Data
+
+| Người phụ trách | Việc cần chốt | Đầu ra cần bàn giao |
+| --- | --- | --- |
+| Minh | Hoàn tất đầu vào C5 từ benchmark D1 | Cho biết log 8 phiên còn hay thiếu. Nếu còn, gửi bảng batch và ID Clause đủ điều kiện được gửi, ID có OTHER đi cùng nhãn khác trước validator, tách lần đầu/retry. Ghi run ID, phiên bản prompt/validator và hash đầu vào. [Yêu cầu đã đăng ở #43](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/pull/43#issuecomment-7454593499) |
+| Tú | Rà WP2 và xác nhận chuẩn chấm Risk/citation khi trình corpus 68 mục | Trả quyết định/lý do theo từng cặp nhãn–citation ở WP2. Nếu một ca Risk cần đổi đáp án, ghi rõ mã ca, vai trò, dữ kiện và citation trực tiếp. Checkbox #3 đã có phiếu, chỉ rà lại ca có bằng chứng mới. [Bảng WP2](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/blob/n2/wp2-review/docs/wp2/MAPPING_REVIEW.csv) · [Trao đổi Data #28](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/issues/28) |
+| Nhật, Đức Anh và Tú | Hoàn tất ghi nhận freeze Clause C6 | Khi có biên nhận C5, ghi xác nhận cùng một revision guideline và bảng §4 của freeze. Nhật rà phần Clause, prompt, validator và eligibility. Đức Anh chốt biên nhận C5 và guideline. Tú ghi nhận phần Clause áp dụng chung với Risk. [Guideline Data #33](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/pull/33) |
+| Sang | Xác định tập tham chiếu dò trùng X‑10 | Gửi candidate_links.csv của đợt rà 18 nguồn. Nếu đã có tập tham chiếu được phép, ghi nơi truy cập nội bộ, mã mẫu, SHA-256 và phạm vi sử dụng. Kiểm độc lập che SRC‑002 đã xong. [Biên nhận Sang trên #44](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/pull/44#issuecomment-7455394486) |
+| Sang và Tú | Xác nhận đúng đầu vào D1/D2 nếu cần chạy model trên văn bản canonical | Sang chuyển hồ sơ quyền theo đúng tám hash và môi trường chạy. Tú hoặc người được phân công xác minh độc lập ẩn danh cho đúng tệp. Dùng kênh nội bộ cho hồ sơ và văn bản nguồn. [Danh sách và phạm vi yêu cầu ở #31](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/issues/31#issuecomment-7302513839) |
+
+N2 tiếp tục tự xử lý lỗi retrieval và Risk Dev, giữ corpus DRAFT cho đến khi có biên nhận và quyết định tích hợp. C5 chưa đo.
