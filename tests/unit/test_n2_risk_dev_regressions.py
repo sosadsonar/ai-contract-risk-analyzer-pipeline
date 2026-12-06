@@ -1,7 +1,14 @@
+from datetime import date
+from hashlib import sha256
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from app.ai.risk_adapter import RiskItemOut
+from app.core.config import Settings
+from app.core.enums import Stage
+from app.domain.errors import ValidationReject
+from app.pipeline import PipelineDeps, analyze
 from app.privacy.masker import mask
 from app.risk.citation_validator import validate_citations
 
@@ -9,7 +16,8 @@ from app.risk.citation_validator import validate_citations
 @pytest.mark.parametrize("period", ["03 ngày làm việc", "30 ngày", "5 tháng"])
 def test_notice_duration_survives_org_detection(period):
     text = f"Người lao động phải báo trước cho công ty {period}."
-    assert mask(text).masked_text == text
+    assert mask(text, preserve_notice_duration=True).masked_text == text
+    assert mask(text).masked_text != text
 
 
 @pytest.mark.parametrize(("text", "name"), [
@@ -17,10 +25,38 @@ def test_notice_duration_survives_org_detection(period):
     ("Phải báo trước cho Công ty TNHH 3 Ngày.", "3 Ngày"),
 ])
 def test_organization_with_numeric_name_prefix_still_masked(text, name):
-    result = mask(text)
+    result = mask(text, preserve_notice_duration=True)
     assert "<ORG>" in result.masked_text
     assert name not in result.masked_text
     assert len(result.masked_text) == len(text)
+
+
+async def test_notice_preservation_requires_a_matching_demo_fixture():
+    fixture = Path(__file__).resolve().parents[2] / "scripts/n2_risk_dev/fixtures/TERM-02_input.docx"
+    raw = fixture.read_bytes()
+    cfg = Settings(_env_file=None, APP_ENV="dev")
+    kwargs = dict(session_id="n2-offline-fixture", analysis_date=date(2026, 12, 6), stop_after=Stage.PII_MASKING)
+
+    regular = PipelineDeps(cfg, None, None)
+    normal = await analyze(raw, fixture.name, "EMPLOYEE", deps=regular, **kwargs)
+    assert "báo trước cho công ty 30 ngày" not in normal.masking.masked_text
+
+    demo = PipelineDeps(cfg, None, None, synthetic_fixture_hashes=frozenset({sha256(raw).hexdigest()}))
+    verified = await analyze(raw, fixture.name, "EMPLOYEE", deps=demo, **kwargs)
+    assert "báo trước cho công ty 30 ngày" in verified.masking.masked_text
+
+    with pytest.raises(ValidationReject, match="N2_DEMO_FIXTURE_REQUIRED"):
+        await analyze(raw + b"unlisted", fixture.name, "EMPLOYEE", deps=demo, **kwargs)
+
+
+@pytest.mark.parametrize("originals", [[], ["đoạn mục tiêu", "đoạn mục tiêu lặp lại"]])
+def test_demo_marks_missing_or_ambiguous_target_as_hold(monkeypatch, originals):
+    runner = Path(__file__).resolve().parents[2] / "scripts/n2_risk_dev"
+    monkeypatch.syspath_prepend(str(runner))
+    from demo import check_result
+
+    result = {"clauses": [{"original_text": text} for text in originals]}
+    assert check_result(result, "đoạn mục tiêu", {"expected": "CONTROL"}) is False
 
 
 @pytest.mark.parametrize(("label", "clause", "wrong", "right"), [
