@@ -1,0 +1,63 @@
+{
+  "scope": "SYNTHETIC_SRC001_DEV_ONLY",
+  "source_pdf_sha256": "10934618cae2e2d59a1a7d6cbad246152aaa6e064cda75b9498acbff50a148c6",
+  "four_pdf_sha256": {
+    "SRC001_DIEN_GIA_CHU.pdf": "272cd6c7fb83d9997cdd2f827de848f52c84f4f998da228c73bdd82bf512fdd3",
+    "SRC001_DA_CHE_CHU.pdf": "046139fbb3b36a2745807ab8e58a34a389d74dc46ea8eccfc65bae9f91a8fb1f",
+    "SRC001_DIEN_GIA_SCAN.pdf": "93cf7bac0a75703f14bd342b6577a092a1b58194324bbd2a4d47909ac7225676",
+    "SRC001_DA_CHE_SCAN.pdf": "97d1ac73a739d28e5c4d6c42d26f8936de46304d51ea768c4181603312880a95"
+  },
+  "results": {
+    "text": {
+      "redacted_correct": 12,
+      "missed": 0,
+      "false_redactions": 0,
+      "retained": 9
+    },
+    "scan": {
+      "redacted_correct": 12,
+      "missed": 0,
+      "false_redactions": 0,
+      "retained": 9
+    }
+  },
+  "pages": [
+    {
+      "page": 1,
+      "scan_outside_mask_rgb_diff_bytes": 0,
+      "text_outside_redactions_rgb_diff_bytes": 0,
+      "original_scan_embedded_in_changed_page": false,
+      "hybrid_images_equal_blank_source": true
+    },
+    {
+      "page": 2,
+      "scan_outside_mask_rgb_diff_bytes": 0,
+      "text_outside_redactions_rgb_diff_bytes": 0,
+      "original_scan_embedded_in_changed_page": false,
+      "hybrid_images_equal_blank_source": true
+    },
+    {
+      "page": 3,
+      "scan_outside_mask_rgb_diff_bytes": 0,
+      "text_outside_redactions_rgb_diff_bytes": 0,
+      "original_scan_embedded_in_changed_page": false,
+      "hybrid_images_equal_blank_source": true
+    },
+    {
+      "page": 4,
+      "scan_outside_mask_rgb_diff_bytes": 0,
+      "text_outside_redactions_rgb_diff_bytes": 0,
+      "original_scan_embedded_in_changed_page": false,
+      "hybrid_images_equal_blank_source": true
+    }
+  ],
+  "visual_crops_reviewed": true,
+  "crop_ocr_12_pass": true,
+  "x10_text_verify": "PASS_WITH_IMAGE_WARNING",
+  "x10_scan_builtin_redact_hits": 0,
+  "x10_scan_strict_verify": "FAIL_NO_TEXT_LAYER_AND_IMAGES",
+  "custom_raster_crop_check": "PASS",
+  "second_reviewer": "PENDING",
+  "intake": "NOT_READY",
+  "C5": "NOT_MEASURED"
+}

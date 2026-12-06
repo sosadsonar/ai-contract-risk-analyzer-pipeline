@@ -1,0 +1,22 @@
+﻿field_id,field,page,category,text_result,scan_result,method
+A_NAME,Họ tên Bên A,1,PERSON_NAME,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+A_ADDRESS,Địa chỉ Bên A,1,ADDRESS,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+A_PHONE,Điện thoại Bên A,1,PHONE,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+A_ID,Giấy tờ Bên A,1,ID_NUMBER,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+B_NAME,Họ tên Bên B,1,PERSON_NAME,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+B_ADDRESS,Địa chỉ Bên B,1,ADDRESS,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+B_PHONE,Điện thoại Bên B,1,PHONE,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+B_ID,Giấy tờ Bên B,1,ID_NUMBER,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+EMERGENCY_NAME,Họ tên người liên hệ khẩn cấp,1,PERSON_NAME,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+EMERGENCY_ADDRESS,Địa chỉ người liên hệ khẩn cấp,1,ADDRESS,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+TERM,Thời hạn,1,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison
+START,Ngày bắt đầu,1,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison
+WORK_ADDRESS,Địa chỉ cụ thể nơi làm việc,2,ADDRESS,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+JOB,Công việc,2,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison
+SALARY,Mức lương,2,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison
+ALLOWANCE,Phụ cấp,2,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison
+HOURS,Giờ làm việc,2,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison
+REST,Ngày nghỉ hằng tuần,2,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison
+PPE,Trang bị bảo hộ,2,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison
+WITNESS_NAME,Họ tên người làm chứng,4,PERSON_NAME,REDACTED_CORRECT,REDACTED_CORRECT,Verified value and token; inspected raster crop and checked original image absence
+EFFECTIVE,Ngày hiệu lực,4,KEEP,PRESERVED,PRESERVED,Exact text and exact pixel comparison

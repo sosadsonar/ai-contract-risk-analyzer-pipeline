@@ -1,0 +1,133 @@
+{
+  "source_basis": "Official blank published forms; public statutory texts for local Dev comparison",
+  "copyright_basis_url": "https://congbao.chinhphu.vn/tai-ve-van-ban-so-155-vbhn-vpqh-46214-58977?format=pdf#page=12",
+  "x10_tool_git_blob": "fc1fdfc0aca7b4a10ff5fa012590e720db694690",
+  "threshold": 0.8,
+  "metric": "Jaccard 5-word shingles",
+  "reference_count": 2,
+  "held_out_data_opened": false,
+  "real_intake": false,
+  "published": false,
+  "reference_rows": [
+    {
+      "id": "REF01",
+      "label": "Mẫu 1 HĐLĐ kèm Thông tư 21/2003/TT-BLĐTBXH",
+      "url": "https://congbao.hochiminhcity.gov.vn/DKC.MFiles.CB/Gazette/DownLoadFileResult/32425#page=96",
+      "pdf_pages": "96–97",
+      "format_note": "Lớp chữ, sửa đ/Đ bị mã hóa sai và bỏ đầu trang; mẫu lịch sử.",
+      "source_file": "REF01_TT21_CONGBAO_TPHCM.pdf",
+      "source_sha256": "5f02698be1ae27557f6922b7d9177790e95213b7423cdb261954d01f781291c7",
+      "extract_file": "REF01_MAU_1_TRANG_96_97.pdf",
+      "extract_sha256": "bfed81dc706c2523348ece4fb2025c334deaeb5c1e2179345bb320f0fa63f516",
+      "x10_input_file": "REF01_TT21_MAU1.txt",
+      "x10_input_sha256": "8ef96f2850656db258ab4bb7df54486c81337a0e91b677e97f7d53497b7bffdf",
+      "scope": "DEV_PUBLIC_REFERENCE"
+    },
+    {
+      "id": "REF02",
+      "label": "Mẫu 02 Hợp đồng làm việc xác định thời hạn kèm NĐ 115/2020/NĐ-CP",
+      "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/09/115.signed.pdf#page=62",
+      "pdf_pages": "62–65",
+      "format_note": "OCR tiếng Việt; bỏ ghi chú điền mẫu ở cuối. Đối chứng viên chức khác loại hợp đồng.",
+      "source_file": "REF02_ND115_2020_SIGNED.pdf",
+      "source_sha256": "f343757f41b6a10367c7da30e79b751d533876a46c5a83c72a50af0d5964d4b7",
+      "extract_file": "REF02_MAU_02_TRANG_62_65.pdf",
+      "extract_sha256": "18541f4815d6cd186a3acd19de77898e2c5a1cc8e5ee698586542cb6320361b5",
+      "x10_input_file": "REF02_ND115_MAU02.txt",
+      "x10_input_sha256": "ab240744eb2f5de4dce5393a1bd5ca9a77ff0879567adb1f509c13c7f1b7f0ae",
+      "scope": "DEV_PUBLIC_REFERENCE"
+    },
+    {
+      "id": "SRC-001",
+      "label": "Mẫu 01/PLV giúp việc gia đình",
+      "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/12/145.signed.pdf#page=115",
+      "pdf_pages": "115–118",
+      "format_note": "Bản OCR đã hiệu đính, bỏ nhãn trang.",
+      "source_file": "SRC001_ND145_NGUON.pdf",
+      "source_sha256": "a72a1ff295cc06fbddd335d57257688f5118826968cd8b62d58f50fc1554b230",
+      "extract_file": "SRC001_MAU_01_PLV_TRANG_115_118.pdf",
+      "extract_sha256": "10934618cae2e2d59a1a7d6cbad246152aaa6e064cda75b9498acbff50a148c6",
+      "x10_input_file": "SRC001_01PLV.txt",
+      "x10_input_sha256": "81ed7f8f2b6d3240b956fd501517a3d5490797dc9a69cde99a0952a619dac9c9",
+      "scope": "DEV_TARGET"
+    },
+    {
+      "id": "SRC-002",
+      "label": "Phụ lục II TT 05/2023/TT-BNV, chuyên môn nghiệp vụ",
+      "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2023/5/5-bnv.signed.pdf#page=6",
+      "pdf_pages": "6–10",
+      "format_note": "Bản mẫu trống đủ 5 trang, OCR tiếng Việt.",
+      "source_file": "SRC002_NGUON.pdf",
+      "source_sha256": "0b4822eb34cafe3a5b8e5e418d0bdb13d9161238855291d0ae4fee10635de0bb",
+      "extract_file": "SRC002_PLII_CHUYEN_MON_TRANG_06_10.pdf",
+      "extract_sha256": "e0167e8ff09dbf8f57e7408e0d129b973bbd399943eb60a38b2ed4af0bbf35ca",
+      "x10_input_file": "SRC002_PLII_CHUYEN_MON.txt",
+      "x10_input_sha256": "604d67239cf3084e53afe4c04364741e65600675b16fa7b48b8b9c54053d9868",
+      "scope": "DEV_TARGET"
+    },
+    {
+      "id": "SRC-002-SYN-01",
+      "label": "Phiếu tổng hợp đã che của SRC-002 (so riêng)",
+      "url": "https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/pull/44#issuecomment-7455394486",
+      "pdf_pages": "1",
+      "format_note": "Phiếu dựng để thử che, tài liệu một trang.",
+      "source_file": "SRC002_DA_CHE.pdf",
+      "source_sha256": "93fd4b14e0e5e1c5234f3bee69314d951f68f84a3e4350b957a6f8a648bbc7c6",
+      "extract_file": "SRC002_DA_CHE.pdf",
+      "extract_sha256": "93fd4b14e0e5e1c5234f3bee69314d951f68f84a3e4350b957a6f8a648bbc7c6",
+      "x10_input_file": "SRC002_SYN01_DA_CHE.pdf",
+      "x10_input_sha256": "93fd4b14e0e5e1c5234f3bee69314d951f68f84a3e4350b957a6f8a648bbc7c6",
+      "scope": "DEV_TARGET"
+    }
+  ],
+  "scores": [
+    {
+      "target": "SRC-001",
+      "reference": "REF01",
+      "jaccard_5gram": 0.0346,
+      "exact": "false",
+      "decision_dev": "BELOW_THRESHOLD",
+      "threshold": 0.8
+    },
+    {
+      "target": "SRC-001",
+      "reference": "REF02",
+      "jaccard_5gram": 0.01,
+      "exact": "false",
+      "decision_dev": "BELOW_THRESHOLD",
+      "threshold": 0.8
+    },
+    {
+      "target": "SRC-002",
+      "reference": "REF01",
+      "jaccard_5gram": 0.0138,
+      "exact": "false",
+      "decision_dev": "BELOW_THRESHOLD",
+      "threshold": 0.8
+    },
+    {
+      "target": "SRC-002",
+      "reference": "REF02",
+      "jaccard_5gram": 0.0091,
+      "exact": "false",
+      "decision_dev": "BELOW_THRESHOLD",
+      "threshold": 0.8
+    },
+    {
+      "target": "SRC-002-SYN-01",
+      "reference": "REF01",
+      "jaccard_5gram": 0.0013,
+      "exact": "false",
+      "decision_dev": "BELOW_THRESHOLD",
+      "threshold": 0.8
+    },
+    {
+      "target": "SRC-002-SYN-01",
+      "reference": "REF02",
+      "jaccard_5gram": 0.0,
+      "exact": "false",
+      "decision_dev": "BELOW_THRESHOLD",
+      "threshold": 0.8
+    }
+  ]
+}
