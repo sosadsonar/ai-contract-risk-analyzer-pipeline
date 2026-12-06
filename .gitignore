@@ -24,3 +24,6 @@ data/raw/
 build/
 dist/
 **/ops_metadata.sqlite3
+
+# X-10 local candidate links (không commit)
+scripts/x10/_local/
