@@ -14,10 +14,10 @@ python scripts/n2_risk_dev/demo.py --mode verify
 ```
 
 - `demo` kiểm ca giữ bằng ở hai vai trò và xuất hai DOCX vào thư mục `runtime/n2-*`.
-- `verify` chạy sáu ca trên cả hai vai trò. Thêm `--case TERM-02` để kiểm riêng ca đối chứng báo trước. `VERIFICATION.json` ghi hai trạng thái. `target` chấm điều khoản mục tiêu; `status` còn tính cảnh báo dư ở những đoạn khác của tài liệu.
-- `serve` mở API Dev tại `http://127.0.0.1:8000/docs`. Có thể tải các DOCX trong `scripts/n2_risk_dev/fixtures/` bằng endpoint tạo phiên. Dùng cổng khác với `--port`.
+- `verify` chạy sáu ca trên cả hai vai trò. Thêm `--case TERM-02` để kiểm riêng ca đối chứng báo trước. `VERIFICATION.json` ghi hai trạng thái. `target` chấm điều khoản mục tiêu và ghi `HOLD` nếu không tìm được đúng một đoạn khớp. `status` còn tính cảnh báo dư ở những đoạn khác của tài liệu.
+- `serve` mở API Dev tại `http://127.0.0.1:8000/docs`. Tải các DOCX đã ghim trong `scripts/n2_risk_dev/fixtures/` bằng endpoint tạo phiên. Phiên dùng tệp ngoài danh sách SHA-256 bị từ chối với mã `N2_DEMO_FIXTURE_REQUIRED`. Có thể đổi cổng bằng `--port`.
 
-Runner lấy kho mặc định đang có trong repo, thêm năm đoạn căn cứ diễn giải Dev vào bản sao trong RAM và áp bộ lọc theo chủ đề. Hai Graph tắt. Ca mơ hồ hoặc trộn chủ đề giữ cách retrieval thông thường. Bản repo dùng corpus nền 16 mục; ZIP ngày 06/12 của nhóm dùng RC02 30 mục làm nền. Giữ kết quả của hai cấu hình tách biệt khi báo cáo.
+Runner lấy kho mặc định đang có trong repo, thêm năm đoạn căn cứ diễn giải Dev vào bản sao trong RAM và áp bộ lọc theo chủ đề. Hai Graph tắt. Ca mơ hồ hoặc trộn chủ đề giữ cách retrieval thông thường. Quy tắc giữ số ngày báo trước và lọc cảnh báo theo mẫu chỉ chạy với các DOCX đã ghim trong demo. Bản repo dùng corpus nền 16 mục; ZIP ngày 06/12 của nhóm dùng RC02 30 mục làm nền. Giữ kết quả của hai cấu hình tách biệt khi báo cáo.
 
 ## Ca và trạng thái Data
 
