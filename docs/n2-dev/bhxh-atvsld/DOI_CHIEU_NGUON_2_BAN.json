@@ -1,0 +1,42 @@
+{
+  "BHXH2024:art2:cl1:pta": {
+    "file": "BHXH_VBHN58_DOI_CHIEU.pdf",
+    "sha256": "9501ccc3fe1135fff86e1a0b98a39fb1662acbbd830785a5d3394909cd08fb48",
+    "pages_1based": [
+      3
+    ],
+    "match_after_nfc_whitespace": true
+  },
+  "BHXH2024:art13:cl1": {
+    "file": "BHXH_VBHN58_DOI_CHIEU.pdf",
+    "sha256": "9501ccc3fe1135fff86e1a0b98a39fb1662acbbd830785a5d3394909cd08fb48",
+    "pages_1based": [
+      13
+    ],
+    "match_after_nfc_whitespace": true
+  },
+  "BHXH2024:art13:cl4": {
+    "file": "BHXH_VBHN58_DOI_CHIEU.pdf",
+    "sha256": "9501ccc3fe1135fff86e1a0b98a39fb1662acbbd830785a5d3394909cd08fb48",
+    "pages_1based": [
+      13
+    ],
+    "match_after_nfc_whitespace": true
+  },
+  "ATVSLD2015:art23:cl1": {
+    "file": "ATVSLD_84_BAN_GOC_DOI_CHIEU.pdf",
+    "sha256": "866cb5dd3089665c6c261996de1c5d6bf09d35d0aa1079dcb9ad36b7c61b5e66",
+    "pages_1based": [
+      16
+    ],
+    "match_after_nfc_whitespace": true
+  },
+  "ATVSLD2015:art23:cl3:ptb": {
+    "file": "ATVSLD_84_BAN_GOC_DOI_CHIEU.pdf",
+    "sha256": "866cb5dd3089665c6c261996de1c5d6bf09d35d0aa1079dcb9ad36b7c61b5e66",
+    "pages_1based": [
+      16
+    ],
+    "match_after_nfc_whitespace": true
+  }
+}

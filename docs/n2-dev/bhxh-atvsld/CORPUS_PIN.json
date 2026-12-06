@@ -1,0 +1,67 @@
+{
+  "manifest": {
+    "corpus_version": "legal_corpus_2026-12-06_bo3_bhxh_atvsld_dev_v01",
+    "graph_version": "data_graph_2026-11-13_v02",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "release_status": "DRAFT",
+    "checksums": {
+      "provisions.jsonl": "5e343505281aca0949f02fd9197a61ca80a3c37965fe89cfea9c92b4bcac8f68",
+      "edges.jsonl": "bce0f9dcf457f130493816ff3e3281268abaf2c1b760696cb49452fe91f9e098",
+      "label_map.yaml": "74b982956df2487b32cf3319f103f3a0d653b7826ac5b8aa379b194b3b3a3950"
+    }
+  },
+  "manifest_sha256": "4ab295aa9dc07119617d9f7e2ebdfc8560be82522c42ae60fcae77f4cac6142e",
+  "previous_dev_manifest_sha256": "be324c5225e2aa20b8a5adf946d8cfd1236ac917707c7be11fa6d53efed4348c",
+  "provision_count": 26,
+  "new_provisions": {
+    "BHXH2024:art2:cl1:pta": {
+      "file": "LUAT_BHXH_41_2024.pdf",
+      "source_sha256": "d46db2fcf0a62e8d788f99612071c881bbba0e00ec1992691f615fd1832ce8e8",
+      "pages_1based": [
+        1
+      ],
+      "content_sha256": "98f988a6dbc8dc17a8deaae6e6dcb82db7460ab834d7de940ce1adf74fc55ddc"
+    },
+    "BHXH2024:art13:cl1": {
+      "file": "LUAT_BHXH_41_2024.pdf",
+      "source_sha256": "d46db2fcf0a62e8d788f99612071c881bbba0e00ec1992691f615fd1832ce8e8",
+      "pages_1based": [
+        11
+      ],
+      "content_sha256": "f8f8b7da912299159ed56349da35ddb4b354f1084f1131b4d3bc0432d523c8ba"
+    },
+    "BHXH2024:art13:cl4": {
+      "file": "LUAT_BHXH_41_2024.pdf",
+      "source_sha256": "d46db2fcf0a62e8d788f99612071c881bbba0e00ec1992691f615fd1832ce8e8",
+      "pages_1based": [
+        12
+      ],
+      "content_sha256": "69b07d5178351b7bcbc91974e94bb307c607c7af1b23a9017e0d47390c8e4cee"
+    },
+    "ATVSLD2015:art23:cl1": {
+      "file": "LUAT_ATVSLD_84_2015.pdf",
+      "source_sha256": "a61baee8aa59ece65b68e3525b56bc4ba8098b55e84345441f2beea2b6cadfed",
+      "pages_1based": [
+        8
+      ],
+      "content_sha256": "7ab803502bf71b724ae829429accc143baa9837c1196ff619712d702491c62ed"
+    },
+    "ATVSLD2015:art23:cl3:ptb": {
+      "file": "LUAT_ATVSLD_84_2015.pdf",
+      "source_sha256": "a61baee8aa59ece65b68e3525b56bc4ba8098b55e84345441f2beea2b6cadfed",
+      "pages_1based": [
+        8
+      ],
+      "content_sha256": "41885de7b84cd8ec958dc69f5dcab83a066519e912524ea2f45b5325ae38b05d"
+    }
+  },
+  "C5": "NOT_MEASURED",
+  "official_law_pages": {
+    "BHXH": "https://congbao.chinhphu.vn/van-ban/luat-so-41-2024-qh15-42576.htm",
+    "ATVSLD": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-14-vbhn-vpqh-42949.htm"
+  },
+  "scope": "DRAFT_DEV_ONLY",
+  "app_commit": "6b907173bb32a82f443c37745d3c6278b67c8d04",
+  "base_commit": "61ea97a255ac813604013985cf1631fc2b3e8e86",
+  "patch_sha256": "e53b9bab81fe2f3754ead9bdc5b496da73e8007dd673fa41d4205848fc2200ca"
+}

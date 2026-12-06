@@ -1,0 +1,33 @@
+{
+  "app_commit": "ac9ab1a3fdec93617f430b56fab98d1eb8444e40",
+  "base_dev_commit": "6b907173bb32a82f443c37745d3c6278b67c8d04",
+  "patch_sha256": "bc0e4177dd3634aa26d360417bed43063735e091c52d2eda91ee7fb88993a777",
+  "corpus_version": "legal_corpus_2026-12-06_bo3_bhxh_atvsld_dev_v01",
+  "corpus_manifest_sha256": "4ab295aa9dc07119617d9f7e2ebdfc8560be82522c42ae60fcae77f4cac6142e",
+  "fixture_pins": {
+    "synthetic_only": true,
+    "date": "2026-12-06",
+    "model": "qwen3.5:4b",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "fixtures": {
+      "BHXH-POS": {
+        "sha256": "be90cb79e6c4dd4165821921fa43e09b01fc3dbde590e1bb8f9671b71390ad9e",
+        "text": "Người lao động là công dân Việt Nam, làm việc toàn thời gian theo hợp đồng lao động 12 tháng tại Việt Nam và thuộc diện tham gia bảo hiểm xã hội bắt buộc. Công ty không đăng ký và không đóng bảo hiểm xã hội bắt buộc cho người lao động."
+      },
+      "BHXH-NEG": {
+        "sha256": "c2262585c11efd7cf5f03ff6522580b9690954792ae4dfedc2bc2ca1bc6417c0",
+        "text": "Người lao động là công dân Việt Nam, làm việc toàn thời gian theo hợp đồng lao động 12 tháng tại Việt Nam và thuộc diện tham gia bảo hiểm xã hội bắt buộc. Công ty đăng ký, đóng đúng phần bảo hiểm xã hội bắt buộc của người sử dụng lao động và trích đúng phần của người lao động theo luật."
+      },
+      "OSH-NEG": {
+        "sha256": "3f4a3d5365a5bb42ffcebde9664c193c225918b5294de34cd9c90d855edded86",
+        "text": "Người lao động làm việc trong khu vực có bụi độc hại, cần sử dụng phương tiện bảo vệ cá nhân. Công ty trang cấp đầy đủ phương tiện bảo vệ cá nhân phù hợp và không thu tiền người lao động."
+      },
+      "OSH-POS": {
+        "sha256": "586298fa130647afca434786bf23477c337d527b9697c084bea218e2f1734c45",
+        "text": "Người lao động làm việc trong khu vực có bụi độc hại, cần sử dụng phương tiện bảo vệ cá nhân. Công ty buộc người lao động tự mua phương tiện bảo vệ cá nhân bằng tiền của mình."
+      }
+    }
+  },
+  "main": "1494b8267f6658895ddc3cdfbd8d4348f7af1612",
+  "C5": "NOT_MEASURED"
+}

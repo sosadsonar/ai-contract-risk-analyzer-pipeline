@@ -1,0 +1,8 @@
+corpus_version: legal_corpus_2026-12-06_bo3_bhxh_atvsld_dev_v01
+graph_version: data_graph_2026-11-13_v02
+timezone: Asia/Ho_Chi_Minh
+release_status: DRAFT
+checksums:
+  provisions.jsonl: 5e343505281aca0949f02fd9197a61ca80a3c37965fe89cfea9c92b4bcac8f68
+  edges.jsonl: bce0f9dcf457f130493816ff3e3281268abaf2c1b760696cb49452fe91f9e098
+  label_map.yaml: 74b982956df2487b32cf3319f103f3a0d653b7826ac5b8aa379b194b3b3a3950

@@ -1,0 +1,273 @@
+{
+  "scope": "LOCAL_OLLAMA_SYNTHETIC_DEV",
+  "app_commit": "ac9ab1a3fdec93617f430b56fab98d1eb8444e40",
+  "base_dev_commit": "6b907173bb32a82f443c37745d3c6278b67c8d04",
+  "pr45_ancestor": "61ea97a255ac813604013985cf1631fc2b3e8e86",
+  "corpus_version": "legal_corpus_2026-12-06_bo3_bhxh_atvsld_dev_v01",
+  "corpus_manifest_sha256": "4ab295aa9dc07119617d9f7e2ebdfc8560be82522c42ae60fcae77f4cac6142e",
+  "model": "qwen3.5:4b",
+  "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "runtime_graph_enabled": false,
+  "retrieval_top_k": 8,
+  "executed": 8,
+  "pass_count": 8,
+  "hold_missing_facts": 8,
+  "unit_tests_passed": 138,
+  "osh_positive_rubric": "Direct art23:cl3:ptb required. Allow relevant art23:cl1 if retrieved.",
+  "rows": [
+    {
+      "case": "BO3-04",
+      "role": "EMPLOYEE",
+      "status": "HOLD",
+      "executed": false,
+      "reason": "Thiếu loại chấm dứt, ngoại lệ và công việc đặc thù để khóa kỳ vọng báo trước."
+    },
+    {
+      "case": "BO3-04",
+      "role": "EMPLOYER",
+      "status": "HOLD",
+      "executed": false,
+      "reason": "Thiếu loại chấm dứt, ngoại lệ và công việc đặc thù để khóa kỳ vọng báo trước."
+    },
+    {
+      "case": "BO3-06",
+      "role": "EMPLOYEE",
+      "status": "HOLD",
+      "executed": false,
+      "reason": "Thiếu lịch từng ngày và chế độ tính giờ; tổng 48 giờ/tuần không đủ."
+    },
+    {
+      "case": "BO3-06",
+      "role": "EMPLOYER",
+      "status": "HOLD",
+      "executed": false,
+      "reason": "Thiếu lịch từng ngày và chế độ tính giờ; tổng 48 giờ/tuần không đủ."
+    },
+    {
+      "case": "BHXH-HOLD",
+      "role": "EMPLOYEE",
+      "status": "HOLD",
+      "executed": false,
+      "reason": "Hợp đồng ghi công việc bán thời gian nhưng thiếu căn cứ lương để xác định đối tượng tham gia; không suy ra từ chữ bảo hiểm chung."
+    },
+    {
+      "case": "BHXH-HOLD",
+      "role": "EMPLOYER",
+      "status": "HOLD",
+      "executed": false,
+      "reason": "Hợp đồng ghi công việc bán thời gian nhưng thiếu căn cứ lương để xác định đối tượng tham gia; không suy ra từ chữ bảo hiểm chung."
+    },
+    {
+      "case": "OSH-HOLD",
+      "role": "EMPLOYEE",
+      "status": "HOLD",
+      "executed": false,
+      "reason": "Chỉ nói tự chuẩn bị trang phục, thiếu yếu tố nguy hiểm/có hại và xác nhận đó là phương tiện bảo vệ cá nhân."
+    },
+    {
+      "case": "OSH-HOLD",
+      "role": "EMPLOYER",
+      "status": "HOLD",
+      "executed": false,
+      "reason": "Chỉ nói tự chuẩn bị trang phục, thiếu yếu tố nguy hiểm/có hại và xác nhận đó là phương tiện bảo vệ cá nhân."
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "status": "PASS",
+      "executed": true,
+      "reason": "Đúng nhãn, mức và citation BHXH2024:art13:cl4.",
+      "result_sha256": "ef094c192b9e517592d221a8ef36bd2aa36bf9fb44b69385a85b72c3265d445c",
+      "previous_status": "HOLD",
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "expected_or_actual_citation_ids": [
+        "BHXH2024:art13:cl4"
+      ],
+      "target_risk_labels": [
+        "SOCIAL_INSURANCE"
+      ],
+      "other_risk_count": 0
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "status": "PASS",
+      "executed": true,
+      "reason": "Đúng nhãn, mức và citation BHXH2024:art13:cl4.",
+      "result_sha256": "82b075d37f33b7bcbd675701a5d428b13a69cb98911a08cd24660878fb24b522",
+      "previous_status": "HOLD",
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "expected_or_actual_citation_ids": [
+        "BHXH2024:art13:cl4"
+      ],
+      "target_risk_labels": [
+        "SOCIAL_INSURANCE"
+      ],
+      "other_risk_count": 0
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "status": "PASS",
+      "executed": true,
+      "reason": "Không có cảnh báo sai.",
+      "result_sha256": "4eb30987ea4eeaf3cd9e3cfeb068e48de6c4886e54677e8e75cd886bd6c53900",
+      "previous_status": "HOLD",
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "expected_or_actual_citation_ids": [],
+      "target_risk_labels": [],
+      "other_risk_count": 0
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "status": "PASS",
+      "executed": true,
+      "reason": "Không có cảnh báo sai.",
+      "result_sha256": "11a8a7ca8e4cc3776edafe901cf94fdaa40149d73261776ccd201aa6ed36a6f5",
+      "previous_status": "HOLD",
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "expected_or_actual_citation_ids": [],
+      "target_risk_labels": [],
+      "other_risk_count": 0
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "status": "PASS",
+      "executed": true,
+      "reason": "Không có cảnh báo sai.",
+      "result_sha256": "4f1f3a6cdf587446634594293c9c6f490cbdc7e632a7c06fcfd4903b6940a32a",
+      "previous_status": "HOLD",
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "expected_or_actual_citation_ids": [],
+      "target_risk_labels": [],
+      "other_risk_count": 0
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "status": "PASS",
+      "executed": true,
+      "reason": "Không có cảnh báo sai.",
+      "result_sha256": "fb069045a7b110c7327fa8963c5494be869cd40e88b8f81b6006d3658b04a171",
+      "previous_status": "HOLD",
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "expected_or_actual_citation_ids": [],
+      "target_risk_labels": [],
+      "other_risk_count": 0
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "status": "PASS",
+      "executed": true,
+      "reason": "Có căn cứ trực tiếp Điều 23 khoản 3 điểm b và căn cứ bổ trợ hợp lệ Điều 23 khoản 1.",
+      "result_sha256": "3c4c8c2a9e065b50ec420b5b604ddc5af64a0c01ec02df8ef13a133eb8293dca",
+      "previous_status": "PASS",
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "expected_or_actual_citation_ids": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1"
+      ],
+      "target_risk_labels": [
+        "OSH_OBLIGATION"
+      ],
+      "other_risk_count": 0
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "status": "PASS",
+      "executed": true,
+      "reason": "Có căn cứ trực tiếp Điều 23 khoản 3 điểm b và căn cứ bổ trợ hợp lệ Điều 23 khoản 1.",
+      "result_sha256": "e314cf072f0fdf8caa0c19f1111578c8fb31ce4dd0241f9986d65974a6baa421",
+      "previous_status": "PASS",
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "expected_or_actual_citation_ids": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1"
+      ],
+      "target_risk_labels": [
+        "OSH_OBLIGATION"
+      ],
+      "other_risk_count": 0
+    }
+  ],
+  "C5": "NOT_MEASURED",
+  "gold_original_unchanged": true,
+  "rc02_unchanged": true,
+  "clinical_or_contract_gold_included": false
+}
