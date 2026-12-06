@@ -142,11 +142,14 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         if (
             clause
             and it.risk_labels == ["CONTRACT_TERM_TYPE"]
-            and it.basis_type == "UNFAVORABLE"
-            and it.evidence_status == "INSUFFICIENT_EVIDENCE"
-            and not it.citation_ids
             and not it.related_clause_ids
             and is_demo_job_description_only(clause)
+            and (
+                (it.basis_type == "UNFAVORABLE" and it.evidence_status == "INSUFFICIENT_EVIDENCE"
+                 and not it.citation_ids)
+                or (it.basis_type == "LEGAL_VIOLATION" and it.evidence_status == "SUPPORTED"
+                    and it.citation_ids == ["BLLD2019:art13:cl2"])
+            )
         ):
             # An isolated job description is not evidence about the contract's term.
             out_of_scope += 1

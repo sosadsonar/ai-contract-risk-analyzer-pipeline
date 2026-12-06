@@ -15,6 +15,7 @@ _PROBATION = re.compile(
     r"hai bên thỏa thuận thử việc một lần trong (?P<days>\d{1,3}) ngày\. "
     r"lương thử việc bằng (?P<percent>\d{1,3})\s*% mức lương của (?:chính )?công việc này\."
 )
+_PROBATION_PAY_ONLY = re.compile(r"lương thử việc bằng (?P<percent>\d{1,3})\s*% mức lương chính thức\.")
 _REMINDER_ONLY = re.compile(
     r"khi người lao động (?:đi muộn|đến muộn), công ty nhắc nhở người lao động "
     r"tuân thủ giờ làm việc\. công ty không phạt tiền, không cắt lương\."
@@ -45,7 +46,11 @@ def is_demo_diploma_retention_only(clause: str) -> bool:
 
 def isolated_probation_pay(clause: str) -> int | None:
     """Read the pay ratio when the complete clause only describes this probation."""
-    probation = _PROBATION.fullmatch(_clause_body(clause))
+    body = _clause_body(clause)
+    pay_only = _PROBATION_PAY_ONLY.fullmatch(body)
+    if pay_only is not None:
+        return int(pay_only["percent"])
+    probation = _PROBATION.fullmatch(body)
     if probation is not None and 1 <= int(probation["days"]) <= 60:
         return int(probation["percent"])
     return None
