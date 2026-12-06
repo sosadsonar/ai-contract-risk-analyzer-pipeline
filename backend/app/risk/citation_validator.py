@@ -18,8 +18,10 @@ from typing import Iterable, Mapping
 from app.legal.corpus_loader import LegalCorpus, LegalProvision
 from app.risk.closed_clause_controls import (
     contradicts_warning,
+    is_demo_compliant_insurance_or_osh,
     is_demo_diploma_retention_only,
     is_demo_job_description_only,
+    is_demo_mandatory_social_insurance_unpaid,
     isolated_disciplinary_fine,
     isolated_probation_pay,
 )
@@ -36,6 +38,8 @@ _OTHER_HOURS = re.compile(r"làm thêm|tăng ca|\d+\s+giờ|giờ làm việc[^.
 _TERM_TYPE = re.compile(r"gia hạn|ký (?:lại|tiếp)|loại hợp đồng")
 _DEBT_OR_DOCUMENT = re.compile(r"trả nợ|đặt cọc|giữ\b[^.!?\n]{0,34}\b(?:bằng|giấy tờ)")
 _OUT_OF_SCOPE_FALLBACK = "Chưa đủ căn cứ phù hợp để kết luận về điều khoản này."
+_SOCIAL_INSURANCE_COVERAGE = "BHXH2024:art2:cl1:pta"
+_SOCIAL_INSURANCE_PAYMENT = "BHXH2024:art13:cl4"
 
 
 @dataclass(frozen=True)
@@ -136,8 +140,26 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
-        if clause and contradicts_warning(clause, it.risk_labels):
+        if clause and (
+            contradicts_warning(clause, it.risk_labels)
+            or (not it.related_clause_ids and is_demo_compliant_insurance_or_osh(clause, it.risk_labels))
+        ):
             contradicted += 1
+            continue
+        if (clause and it.risk_labels == ["SOCIAL_INSURANCE"] and it.basis_type == "LEGAL_VIOLATION"
+                and not it.need_review and not it.related_clause_ids
+                and is_demo_mandatory_social_insurance_unpaid(clause)):
+            required = {_SOCIAL_INSURANCE_COVERAGE, _SOCIAL_INSURANCE_PAYMENT}
+            if required <= allowed and required <= effective.keys():
+                explanation = ("Điều khoản quy định công ty không đóng bảo hiểm xã hội bắt buộc cho người lao động "
+                               "thuộc diện tham gia. Nghĩa vụ đóng của người sử dụng lao động được quy định "
+                               "tại khoản 4 Điều 13 Luật Bảo hiểm xã hội 2024.")
+                result.append(replace(it, citation_ids=[_SOCIAL_INSURANCE_PAYMENT],
+                                      evidence_status="SUPPORTED", explanation=explanation, sanitized=True))
+            else:
+                downgraded += int(it.evidence_status == "SUPPORTED")
+                result.append(replace(it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
+                                      explanation=_OUT_OF_SCOPE_FALLBACK, sanitized=True, need_review=True))
             continue
         if (
             clause

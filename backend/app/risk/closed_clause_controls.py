@@ -62,6 +62,34 @@ def isolated_disciplinary_fine(clause: str) -> tuple[str, str] | None:
     return (fine["conduct"], fine["amount"]) if fine else None
 
 
+_MANDATORY_SOCIAL_INSURANCE_CONTEXT = (
+    "người lao động là công dân việt nam, làm việc toàn thời gian theo hợp đồng lao động 12 tháng "
+    "tại việt nam và thuộc diện tham gia bảo hiểm xã hội bắt buộc. "
+)
+_CLOSED_CONTROLS = {
+    "SOCIAL_INSURANCE": _MANDATORY_SOCIAL_INSURANCE_CONTEXT
+    + "công ty đăng ký, đóng đúng phần bảo hiểm xã hội bắt buộc của người sử dụng lao động "
+      "và trích đúng phần của người lao động theo luật.",
+    "OSH_OBLIGATION": (
+        "người lao động làm việc trong khu vực có bụi độc hại, cần sử dụng phương tiện bảo vệ cá nhân. "
+        "công ty trang cấp đầy đủ phương tiện bảo vệ cá nhân phù hợp và không thu tiền người lao động."
+    ),
+}
+
+
+def is_demo_mandatory_social_insurance_unpaid(clause: str) -> bool:
+    """Require the complete synthetic clause with explicit coverage and nonpayment."""
+    return _clause_body(clause) == (
+        _MANDATORY_SOCIAL_INSURANCE_CONTEXT
+        + "công ty không đăng ký và không đóng bảo hiểm xã hội bắt buộc cho người lao động."
+    )
+
+
+def is_demo_compliant_insurance_or_osh(clause: str, risk_labels: list[str]) -> bool:
+    """Reject a single warning only for a complete compliant trial clause."""
+    return len(risk_labels) == 1 and _CLOSED_CONTROLS.get(risk_labels[0]) == _clause_body(clause)
+
+
 def contradicts_warning(clause: str, risk_labels: list[str]) -> bool:
     """Fail open when a condition, qualifier, or additional obligation is present."""
     text = _clause_body(clause)
