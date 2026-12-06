@@ -27,6 +27,6 @@ Runner lấy kho mặc định đang có trong repo, thêm năm đoạn căn c�
 | Thử việc | PROB-01, Điều 26 | PROB-02, 45 ngày và 100% lương | PROB-03, thiếu lương của chính công việc |
 | Phạt tiền | PEN-01, khoản 2 Điều 127 | PEN-02, chỉ nhắc nhở | PEN-03, thiếu mục đích và căn cứ khấu trừ |
 
-N2 đã chốt [hai quy tắc annotation Clause](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/blob/main/docs/annotation_guideline_oi10_draft.md). [Bảng tra checkbox #3](https://github.com/sosadsonar/ai-contract-risk-analyzer/tree/40e59ffc8a5267e0448a978e519c0f19bfe915ed/docs/checkbox-3) để Tú đối chiếu từng ca; [bảng WP2](https://github.com/sosadsonar/ai-contract-risk-analyzer/blob/1eefecb60f0da2c3447846f67ad13490fe38ea35/docs/wp2/MAPPING_REVIEW.csv) đang chờ review theo từng cặp nhãn–citation.
+N2 đã chốt [hai quy tắc annotation Clause](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/blob/main/docs/annotation_guideline_oi10_draft.md). [Bảng tra checkbox #3](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/tree/40e59ffc8a5267e0448a978e519c0f19bfe915ed/docs/checkbox-3) để Tú đối chiếu từng ca; [bảng WP2](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/blob/1eefecb60f0da2c3447846f67ad13490fe38ea35/docs/wp2/MAPPING_REVIEW.csv) đang chờ review theo từng cặp nhãn–citation.
 
 Gold, RC02 và mapping phát hành giữ nguyên. C5 chưa đo, còn thiếu số clause được kiểm và bị từ chối trước validator, theo lần đầu/retry và đúng hash bản văn. Freeze OI-10 còn mở. D3, T1/T2 nằm ngoài luồng demo.
