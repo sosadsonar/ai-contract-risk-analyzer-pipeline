@@ -227,7 +227,9 @@ async def analyze(
 
     enter(Stage.CITATION_VALIDATION)
     effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
-    validated, art.citation_stats = validate_citations(art.risk_output.items, art.candidates, effective)
+    validated, art.citation_stats = validate_citations(
+        art.risk_output.items, art.candidates, effective, clause_texts=masked_by_id,
+    )
     cleaned = []
     for it in validated:
         if not it.need_review and lint_explanation(it.explanation, it.citation_ids):

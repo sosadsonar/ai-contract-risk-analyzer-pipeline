@@ -2,19 +2,34 @@
 
 Với mỗi rủi ro: giữ citation thuộc candidate_ids của CHÍNH clause đó VÀ có hiệu lực tại ngày phân tích
 trong corpus đóng; citation ngoài candidate chỉ được đếm (log số lượng, không text) rồi lọc. Hết citation
-hợp lệ ⇒ evidence_status = INSUFFICIENT_EVIDENCE (severity null do assembler tra). Runtime không chấm
-relevance (M3b là thuộc tính đánh giá).
+hợp lệ ⇒ evidence_status = INSUFFICIENT_EVIDENCE (severity null do assembler tra).
+Chặn dẫn chiếu ngoài phạm vi cho các mẫu báo trước, thử việc và phạt/khấu trừ
+đã xác định. Phạm vi này không thay thế đánh giá relevance M3b.
 """
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass, replace
 from datetime import date
 from typing import Iterable, Mapping
 
 from app.legal.corpus_loader import LegalCorpus, LegalProvision
+from app.risk.closed_clause_controls import contradicts_warning, isolated_disciplinary_fine, isolated_probation_pay
 
-CITATION_VALIDATOR_VERSION = "citation_validator_v1"
+CITATION_VALIDATOR_VERSION = "citation_validator_v4"
+
+_NOTICE = re.compile(r"báo trước|thời hạn báo trước")
+_PROBATION = re.compile(r"thử việc")
+_PROBATION_PAY = re.compile(r"lương (?:trong thời gian thử việc|thử việc)|mức lương|85\s*%")
+_PROBATION_DURATION = re.compile(r"thời (?:gian|hạn) thử việc|\d+\s+ngày")
+_DISCIPLINARY_PAY = re.compile(r"phạt tiền|phạt\b[^.!?\n]{0,34}\bđồng|cắt lương|kỷ luật")
+_DEDUCTION = re.compile(r"khấu trừ")
+_OTHER_HOURS = re.compile(r"làm thêm|tăng ca|\d+\s+giờ|giờ làm việc[^.!?\n]{0,20}\d")
+_TERM_TYPE = re.compile(r"gia hạn|ký (?:lại|tiếp)|loại hợp đồng")
+_DEBT_OR_DOCUMENT = re.compile(r"trả nợ|đặt cọc|giữ\b[^.!?\n]{0,34}\b(?:bằng|giấy tờ)")
+_OUT_OF_SCOPE_FALLBACK = "Chưa đủ căn cứ phù hợp để kết luận về điều khoản này."
 
 
 @dataclass(frozen=True)
@@ -22,6 +37,39 @@ class CitationStats:
     outside_candidate: int = 0
     not_effective: int = 0
     downgraded_to_insufficient: int = 0
+    out_of_scope: int = 0
+    contradicted_by_clause: int = 0
+
+
+def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
+    """Return the BLLD provision scopes applicable to the recognized claim."""
+    text = unicodedata.normalize("NFC", clause).casefold()
+    labels = set(item.risk_labels)
+    explanation = unicodedata.normalize("NFC", item.explanation).casefold()
+    if _NOTICE.search(text):
+        if "TERMINATION_GROUNDS_NOTICE" in labels:
+            return ("art35", "art36", "art37", "art38", "art39", "art40", "art41")
+        if labels == {"CONTRACT_TERM_TYPE"} and not _TERM_TYPE.search(text):
+            return ()
+    if _PROBATION.search(text) and "PROBATION" in labels:
+        if _PROBATION_PAY.search(explanation) or (
+            _PROBATION_PAY.search(text) and not _PROBATION_DURATION.search(explanation)
+        ):
+            return ("art26",)
+        return ("art24", "art25", "art27")
+    disciplinary, deduction = _DISCIPLINARY_PAY.search(text), _DEDUCTION.search(text)
+    if disciplinary or deduction:
+        if "PENALTY_DEDUCTION_DAMAGES" in labels:
+            if disciplinary and not deduction:
+                return ("art127:cl2",)
+            if deduction and not disciplinary:
+                return ("art102", "art129")
+            return ("art127:cl2", "art102", "art129")
+        if labels == {"DEPOSIT_DOCUMENT_HELD"} and not _DEBT_OR_DOCUMENT.search(text):
+            return ()
+        if labels == {"WORKING_HOURS_OVERTIME"} and not _OTHER_HOURS.search(text):
+            return ()
+    return None
 
 
 def effective_provisions(corpus: LegalCorpus, as_of: date) -> dict[str, LegalProvision]:
@@ -33,16 +81,52 @@ def effective_provisions(corpus: LegalCorpus, as_of: date) -> dict[str, LegalPro
     return out
 
 
+def _normalize_single_supported_issue(item, clause: str):
+    """Keep the specific label and state only facts present in a closed clause."""
+    if item.evidence_status != "SUPPORTED" or item.basis_type != "LEGAL_VIOLATION" or item.need_review or item.related_clause_ids:
+        return item
+    labels = set(item.risk_labels)
+    if (item.citation_ids == ["BLLD2019:art26"] and "PROBATION" in labels
+            and labels <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"}):
+        ratio = isolated_probation_pay(clause)
+        if ratio is not None and ratio < 85:
+            primary = "PROBATION"
+            text = (f"Lương thử việc bằng {ratio}% mức lương của chính công việc, thấp hơn mức tối thiểu "
+                    "85% theo Điều 26 Bộ luật Lao động 2019.")
+        else:
+            return item
+    elif (item.citation_ids == ["BLLD2019:art127:cl2"] and "PENALTY_DEDUCTION_DAMAGES" in labels
+          and labels <= {"PENALTY_DEDUCTION_DAMAGES", "DISCIPLINE_OBLIGATION"}):
+        fine = isolated_disciplinary_fine(clause)
+        if fine is None:
+            return item
+        conduct, amount = fine
+        primary = "PENALTY_DEDUCTION_DAMAGES"
+        text = (f"Điều khoản quy định phạt {amount} đồng mỗi lần người lao động {conduct} để xử lý kỷ luật. "
+                "Phạt tiền thay cho xử lý kỷ luật bị cấm theo khoản 2 Điều 127 Bộ luật Lao động 2019.")
+    else:
+        return item
+    dropped = list(dict.fromkeys([*item.labels_dropped, *(label for label in item.risk_labels if label != primary)]))
+    return replace(item, risk_labels=[primary], explanation=text, labels_dropped=dropped, sanitized=True)
+
+
 def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str]],
-                       effective: Mapping[str, LegalProvision]):
+                       effective: Mapping[str, LegalProvision], *,
+                       clause_texts: Mapping[str, str] | None = None):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
     """
-    outside = not_eff = downgraded = 0
+    outside = not_eff = downgraded = out_of_scope = contradicted = 0
     result = []
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
+        clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
+        if clause and contradicts_warning(clause, it.risk_labels):
+            contradicted += 1
+            continue
+        scope = _citation_scope(it, clause) if clause else None
+        relevant_rejected = False
         valid: list[str] = []
         for cid in it.citation_ids:
             if cid not in allowed:
@@ -51,11 +135,20 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             if cid not in effective:
                 not_eff += 1
                 continue
+            if scope is not None and not any(
+                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in scope
+            ):
+                out_of_scope += 1
+                relevant_rejected = True
+                continue
             if cid not in valid:
                 valid.append(cid)
         status = it.evidence_status
         if not valid and status == "SUPPORTED":
             status = "INSUFFICIENT_EVIDENCE"
             downgraded += 1
-        result.append(replace(it, citation_ids=valid, evidence_status=status))
-    return result, CitationStats(outside, not_eff, downgraded)
+        if relevant_rejected and not valid:
+            it = replace(it, explanation=_OUT_OF_SCOPE_FALLBACK, sanitized=True, need_review=True)
+        it = replace(it, citation_ids=valid, evidence_status=status)
+        result.append(_normalize_single_supported_issue(it, clause) if clause else it)
+    return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted)

@@ -57,6 +57,12 @@ _ORG_FORM = (
     r"trách[ \t]+nhiệm[ \t]+hữu[ \t]+hạn(?:[ \t]+một[ \t]+thành[ \t]+viên)?|mtv|hợp[ \t]+danh|"
     r"tư[ \t]+nhân|liên[ \t]+doanh))*"
 )
+_NOTICE_RECIPIENT = re.compile(r"báo[ \t]+trước[ \t]+cho[ \t]*$", re.IGNORECASE)
+_ORG_DURATION = re.compile(
+    r"\d{1,3}[ \t]+(?:ngày(?:[ \t]+làm[ \t]+việc)?|tuần|tháng|năm)"
+    r"(?=$|[ \t]+(?:kể[ \t]+từ|trước[ \t]+khi|sau[ \t]+khi)\b)",
+    re.IGNORECASE,
+)
 
 # Phần "high precision" quét trước. is_high_precision=True khi resolve overlap.
 _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
@@ -409,6 +415,13 @@ def detect(canonical_text: str) -> list[PiiSpan]:
                     value = _trim_name(value, canonical_text[end : end + 40])
                 value = value.rstrip()  # địa chỉ cuối dòng có thể còn khoảng trắng
                 if not value or _is_preserved(value):
+                    continue
+                if (
+                    pii_type is PiiType.LEGAL_ENTITY
+                    and " ".join(canonical_text[m.start():start].casefold().split()) == "công ty"
+                    and _NOTICE_RECIPIENT.search(canonical_text[max(0, m.start() - 50):m.start()])
+                    and _ORG_DURATION.match(value)
+                ):
                     continue
                 if pii_type is PiiType.PERSON_NAME and _is_job_title(value, canonical_text[end : end + 40]):
                     continue

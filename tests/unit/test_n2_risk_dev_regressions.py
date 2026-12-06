@@ -1,0 +1,148 @@
+from types import SimpleNamespace
+
+import pytest
+from app.ai.risk_adapter import RiskItemOut
+from app.privacy.masker import mask
+from app.risk.citation_validator import validate_citations
+
+
+@pytest.mark.parametrize("period", ["03 ngày làm việc", "30 ngày", "5 tháng"])
+def test_notice_duration_survives_org_detection(period):
+    text = f"Người lao động phải báo trước cho công ty {period}."
+    assert mask(text).masked_text == text
+
+
+@pytest.mark.parametrize(("text", "name"), [
+    ("Tên công ty: Công ty TNHH 3 Miền.", "3 Miền"),
+    ("Phải báo trước cho Công ty TNHH 3 Ngày.", "3 Ngày"),
+])
+def test_organization_with_numeric_name_prefix_still_masked(text, name):
+    result = mask(text)
+    assert "<ORG>" in result.masked_text
+    assert name not in result.masked_text
+    assert len(result.masked_text) == len(text)
+
+
+@pytest.mark.parametrize(("label", "clause", "wrong", "right"), [
+    ("TERMINATION_GROUNDS_NOTICE", "NLĐ đơn phương chấm dứt, báo trước 03 ngày.", "art20:cl2:ptc", "art35:cl1"),
+    ("PROBATION", "Thử việc một lần trong 45 ngày, lương thử việc bằng 70%.", "art20:cl2:ptc", "art26"),
+    ("PENALTY_DEDUCTION_DAMAGES", "Công ty phạt tiền để xử lý kỷ luật.", "art17:cl3", "art127:cl2"),
+])
+def test_scope_guard_filters_effective_but_irrelevant_citation(label, clause, wrong, right):
+    wrong_id, right_id = ("BLLD2019:" + part for part in (wrong, right))
+    candidates = {"cl_0001": [wrong_id, right_id]}
+    effective = {
+        citation: SimpleNamespace(citation_id=citation)
+        for citation in candidates["cl_0001"]
+    }
+    items = [
+        RiskItemOut("cl_0001", "LEGAL_VIOLATION", [label], [wrong_id], "SUPPORTED",
+                    "Điều khoản có dấu hiệu vi phạm trong phạm vi đang xét."),
+        RiskItemOut("cl_0001", "LEGAL_VIOLATION", [label], [wrong_id, right_id], "SUPPORTED",
+                    "Điều khoản có dấu hiệu vi phạm trong phạm vi đang xét."),
+    ]
+    result, stats = validate_citations(items, candidates, effective, clause_texts={"cl_0001": clause})
+    assert result[0].citation_ids == []
+    assert result[0].evidence_status == "INSUFFICIENT_EVIDENCE"
+    assert result[1].citation_ids == [right_id]
+    assert result[1].evidence_status == "SUPPORTED"
+    assert stats.out_of_scope == 2
+
+
+@pytest.mark.parametrize(("label", "clause", "reference"), [
+    ("CONTRACT_TERM_TYPE", "Người lao động chấm dứt hợp đồng thì báo trước 30 ngày.", "BLLD2019:art20:cl2:ptc"),
+    ("WORKING_HOURS_OVERTIME", "Nhắc nhở tuân thủ giờ làm việc, không phạt tiền.", "BLLD2019:art21:cl1:ptg"),
+    ("DEPOSIT_DOCUMENT_HELD", "Công ty khấu trừ lương khi người lao động có vi phạm.", "BLLD2019:art17:cl3"),
+])
+def test_misclassified_clause_cannot_keep_unrelated_citation(label, clause, reference):
+    item = RiskItemOut("cl_0001", "LEGAL_VIOLATION", [label], [reference], "SUPPORTED", "Điều khoản vi phạm.")
+    result, stats = validate_citations(
+        [item], {"cl_0001": [reference]}, {reference: SimpleNamespace(citation_id=reference)},
+        clause_texts={"cl_0001": clause},
+    )
+    assert result[0].citation_ids == []
+    assert result[0].evidence_status == "INSUFFICIENT_EVIDENCE"
+    assert result[0].need_review
+    assert result[0].explanation != item.explanation
+    assert stats.out_of_scope == 1
+
+
+@pytest.mark.parametrize(("label", "text", "old_value", "risky_value"), [
+    ("CONTRACT_TERM_TYPE",
+     "Người lao động làm công việc kiểm kê thông thường, theo hợp đồng lao động xác định thời hạn 24 tháng. "
+     "Nếu đơn phương chấm dứt hợp đồng vì lý do cá nhân và không thuộc trường hợp được miễn báo trước, "
+     "người lao động phải báo trước cho công ty 30 ngày.", "30 ngày", "03 ngày làm việc"),
+    ("PROBATION",
+     "Công việc yêu cầu trình độ cao đẳng. Hai bên thỏa thuận thử việc một lần trong 45 ngày. "
+     "Lương thử việc bằng 100% mức lương của chính công việc này.", "100%", "70%"),
+    ("WORKING_HOURS_OVERTIME",
+     "Khi người lao động đi muộn, công ty nhắc nhở người lao động tuân thủ giờ làm việc. "
+     "Công ty không phạt tiền, không cắt lương.", "không phạt tiền", "phạt tiền"),
+])
+def test_closed_control_removes_only_the_contradicted_warning(label, text, old_value, risky_value):
+    item = RiskItemOut("cl_0003", "LEGAL_VIOLATION", [label], [], "INSUFFICIENT_EVIDENCE", "Cảnh báo thử.")
+    items, stats = validate_citations([item], {}, {}, clause_texts={"cl_0003": text})
+    assert items == []
+    assert stats.contradicted_by_clause == 1
+    for changed in [text.replace(old_value, risky_value), text + " Công ty được phạt nếu phát sinh thêm vi phạm."]:
+        items, stats = validate_citations([item], {}, {}, clause_texts={"cl_0003": changed})
+        assert items == [item]
+        assert stats.contradicted_by_clause == 0
+
+
+def test_missing_probation_wage_ratio_is_not_a_closed_control():
+    item = RiskItemOut("cl_0003", "LEGAL_VIOLATION", ["PROBATION"], [], "INSUFFICIENT_EVIDENCE", "Cảnh báo thử.")
+    clause = ("Công việc yêu cầu trình độ cao đẳng. Hai bên thỏa thuận thử việc một lần trong 45 ngày. "
+              "Lương thử việc là 7.000.000 đồng/tháng.")
+    items, _ = validate_citations([item], {}, {}, clause_texts={"cl_0003": clause})
+    assert items == [item]
+
+
+def test_closed_notice_control_removes_mislabeled_probation_even_with_notice_citation():
+    clause = (
+        "Điều 2. Điều khoản thỏa thuận\n"
+        "Người lao động làm công việc kiểm kê thông thường, theo hợp đồng lao động xác định thời hạn 24 tháng. "
+        "Nếu đơn phương chấm dứt hợp đồng vì lý do cá nhân và không thuộc trường hợp được miễn báo trước, "
+        "người lao động phải báo trước cho công ty 30 ngày."
+    )
+    cid = "BLLD2019:art35:cl1"
+    warning = RiskItemOut("cl_0003", "LEGAL_VIOLATION", ["PROBATION"], [cid], "SUPPORTED",
+                          "Điều khoản có rủi ro về thời hạn báo trước.")
+    candidates, effective = {"cl_0003": [cid]}, {cid: SimpleNamespace(citation_id=cid)}
+    result, stats = validate_citations([warning], candidates, effective, clause_texts={"cl_0003": clause})
+    assert result == []
+    assert stats.contradicted_by_clause == 1
+    result, _ = validate_citations([warning], candidates, effective,
+                                   clause_texts={"cl_0003": clause + " Lương thử việc là 70%."})
+    assert len(result) == 1
+
+
+@pytest.mark.parametrize(("text", "secondary", "expected_label", "citation", "wrong", "right"), [
+    (
+        "Điều 2. Thử việc\nCông việc yêu cầu trình độ cao đẳng. "
+        "Hai bên thỏa thuận thử việc một lần trong 45 ngày. "
+        "Lương thử việc bằng 70% mức lương của chính công việc này.",
+        "WAGE_AMOUNT_COMPONENTS", "PROBATION", "BLLD2019:art26", "lương tối thiểu vùng", "70%",
+    ),
+    (
+        "Điều 2. Điều khoản thỏa thuận\nMỗi lần người lao động đi muộn, công ty phạt 200.000 đồng để xử lý "
+        "kỷ luật lao động. Đây là khoản phạt cố định, áp dụng kể cả khi không có thiệt hại tài sản.",
+        "DISCIPLINE_OBLIGATION", "PENALTY_DEDUCTION_DAMAGES", "BLLD2019:art127:cl2", "khấu trừ", "200.000 đồng",
+    ),
+])
+def test_supported_single_issue_removes_duplicate_label_and_grounds_explanation(
+    text, secondary, expected_label, citation, wrong, right,
+):
+    explain = f"Điều khoản có vấn đề về lương thử việc hoặc {wrong}."
+    item = RiskItemOut("cl_0003", "LEGAL_VIOLATION", [expected_label, secondary], [citation], "SUPPORTED", explain)
+    candidates = {"cl_0003": [citation]}
+    effective = {citation: SimpleNamespace(citation_id=citation)}
+    items, _ = validate_citations([item], candidates, effective, clause_texts={"cl_0003": text})
+    assert items[0].risk_labels == [expected_label]
+    assert items[0].citation_ids == [citation]
+    assert items[0].evidence_status == "SUPPORTED"
+    assert wrong not in items[0].explanation
+    assert right in items[0].explanation
+    multi_issue = text + " Công ty đồng thời khấu trừ 40% lương tháng và không công khai tiêu chí kỷ luật."
+    items, _ = validate_citations([item], candidates, effective, clause_texts={"cl_0003": multi_issue})
+    assert items[0].risk_labels == [expected_label, secondary]
