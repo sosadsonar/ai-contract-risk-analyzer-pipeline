@@ -1,0 +1,25 @@
+{
+  "status": "READY_FOR_OWNER_REVIEW",
+  "review_branch": "n2/checkbox3-review",
+  "parent_commit": "64600ae16e0cc4a768c877cb90c782ca77fa7744",
+  "target_directory": "docs/checkbox-3/gold-risk-v01-supplement",
+  "runtime_main_snapshot": "1494b8267f6658895ddc3cdfbd8d4348f7af1612",
+  "taxonomy": "risk_taxonomy_v01",
+  "severity_rubric": "severity_v01",
+  "counts": {
+    "rows": 14,
+    "risk": 8,
+    "negative": 6,
+    "excluded_dev_only": 4,
+    "excluded_preexisting_hold": 4
+  },
+  "canonical_gold_manifest_sha256": "a68f481a25bfa7bdc1cb6f3b9ee5b3c228d7da8745abba903bb8e0f59a7a4388",
+  "citation_scoring_enabled": false,
+  "C5": "NOT_MEASURED",
+  "checksums": {
+    "CITATION_PIN.json": "c240d6c660092a071b0c8bc912e1bf8555e2d45e6b78d8329bf7ab0c48a93bca",
+    "GOLD_RISK_V01_SUPPLEMENT_14.jsonl": "3e0b7632ec6ea077339f98f21a4429101090302ebe788253ef2db095dc70acfd",
+    "NHAN_CU_MOI_14_LUOT.csv": "cc48594200279cc885dac7f9e9b1281916b985a9ca5889c92bc76bcd7e319109",
+    "README.md": "f07233783f13074f21fadd0af46d031ee6f2bf85b0c596b8caead9212a041be0"
+  }
+}
