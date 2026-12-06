@@ -136,7 +136,8 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
   - [x] C-01 (a) (25/10): `backend/app/clause/segmenter.py` `segment()` v1 (`rules_v1.1`) — partition không chồng lấn, fallback paragraph (<40 ký tự gộp neighbor), clause >4000 ký tự giữ + warning, `TOO_MANY_CLAUSES` (>150), tự kiểm INV-02/03 trước khi trả; test `tests/unit/test_{structure_parser,segmenter}.py` + `tests/integration/test_segmenter_real_contracts.py` (6 hợp đồng thật). `classify()` (C-01 b) còn ở T3–T4; `clause_extraction_service.py` vẫn là cầu nối legacy
   - [x] **Freeze** clause taxonomy + chính sách đa nhãn (OI-10) — **xong một phần, chờ N2/N3**: phần **kỹ thuật đã khóa** (`docs/CLAUSE_TAXONOMY_FREEZE.md` §1 + `tests/unit/test_clause_taxonomy_freeze.py`, fingerprint). Phần **chính sách** (đa nhãn §2; bảo mật/không cạnh tranh, giải quyết tranh chấp, bồi thường NLĐ §3) là **[Đề xuất N1] — chờ N2/N3 sign-off** (§4 của file đó); chưa xác nhận nên **chưa đổi** `LABEL_DEFINITIONS`
 - **N2**
-  - [ ] **Freeze** annotation guideline; **chốt danh mục tầng 1** (MS-1) (trễ: chốt cùng đợt X-25; guideline gồm định nghĩa UF/AM theo vai trò, BRD 3.2)
+  - [x] **Guideline annotation OI-10 của N2** — Hai quy tắc đã chốt, phương pháp và eligibility đã lên Data qua [#33](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/pull/33).
+  - [ ] **C5, C6 và danh mục kho luật tầng 1** — C5 chưa đo, thiếu log trước validator của 8 phiên D1, tách lần đầu/retry ở [#43](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/pull/43#issuecomment-7454593499). C6 còn ghi nhận chung N1/N2/N3 trên đúng revision. Danh mục WP2 còn cần chốt phạm vi phát hành.
   - [x] X-03: nhập provisions tầng 1 đợt 1 + `label_map` v0 — N2 02/11: corpus DRAFT có 16 provision candidate, 16 citation ID duy nhất và 5 label mappings; mọi dòng vẫn chờ đối chiếu chữ/hiệu lực pháp lý, xem `data/legal_corpus/README.md` và review queue ở repo dữ liệu. Đây là hoàn tất nhập batch nháp, không phải duyệt corpus.
   - [x] X-10 kickoff: bắt đầu tìm/triage nguồn T1 và lập quy trình intake + de-identify — N2 02/11: manifest repo dữ liệu có 22 ứng viên; đã có hướng dẫn cổng quyền sử dụng/ẩn danh và hàng chờ xin quyền; test intake gate 9/9 pass. **Chỉ hoàn thành mốc khởi động**: 0/22 ứng viên đủ điều kiện T1, yêu cầu liên hệ chưa gửi, chưa có quyền dùng hay bản dẫn xuất ẩn danh được nghiệm thu; mục tiêu X-10 ≥10 hợp đồng T1 vẫn mở.
 - **N3**
@@ -190,7 +191,11 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
   - [x] C-13 (a): Data Graph cấu trúc (PARENT_OF tự sinh) + REFERS_TO/GUIDES verified đợt 1 — N2 02/11: `DataGraph` in-memory + PARENT_OF tự sinh; thêm cạnh thật `BLLD2019:art14:cl1` → `BLLD2019:art14:cl2` (`REFERS_TO`) sau khi đối chiếu trực quan trang 7 PDF chính thức 18/VBHN-VPQH (SHA-256 ghi trong `data/legal_corpus/README.md`); unit tests corpus/graph 50 pass. **Chỉ đóng batch kỹ thuật đầu tiên**: cạnh và corpus vẫn DRAFT/chờ reviewer pháp lý độc lập; chưa xác nhận hiệu lực hiện tại hoặc đủ điều kiện cite/đánh giá hợp đồng.
     - [x] N2 28/10: `DataGraph` in-memory + PARENT_OF từ `parent_path`, MANUAL edge index, duyệt hai chiều có lọc ngày hiệu lực; fixture và unit test. Tại checkpoint này chưa có cạnh thật; được bổ sung và source-check ở ghi chú N2 02/11 phía trên.
   - [x] X-24: Kho luật tầng 1 bản đầu theo đơn vị Khoản và Gold nhãn Clause D1 — **03/12**: kiểm checksum và nạp RC02 `legal_corpus_2026-11-24_v2_wp1_rc02` (`APPROVED`, 30 nút provision) tại Pipeline `e7b55d7`. Cả 183 nhãn Clause D1 qua validator v05 và khớp ID với Gold phân đoạn. WP2 tiếp tục review riêng.
-  - [ ] X-25: xác minh pháp lý (ca 4, ca 6 BRD 3.3; Điều 25; vùng IV; hiệu lực nghị định); bàn giao intake X-10 cho N5 (22 ứng viên, 0 xin quyền xong)
+  - [x] **X-25: đối chiếu nguồn và ca Dev của N2** — Hoàn tất hồ sơ nguồn, Điều 25, cùng quyết định theo phạm vi Dev của ca BRD 4 và 6. Ca 4 giữ HOLD vì căn cứ và dữ kiện ngoại lệ chưa đủ. Ca 6 có kịch bản Dev có điều kiện, BO-3 còn mở.
+  - [ ] **WP2: rà mapping và phạm vi phát hành** — N2 đã đối chiếu 4 hồ sơ nguồn, 118 provision và 100 cặp. Có 79 đủ căn cứ nội bộ, 3 có điều kiện, 18 HOLD. Tú chưa ghi quyết định vào 100 cặp trên [phiếu WP2](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/blob/n2/wp2-review/docs/wp2/MAPPING_REVIEW.csv).
+  - [x] **X-10: bàn giao công cụ và ca thử SRC-002** — [Pipeline #44](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/pull/44) có bản vá CSV theo cặp `candidate_id + unit_id`; 17 test X-10 và Ruff đạt. [Hồ sơ SRC-002](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/tree/3b0b50ae10c02fb2159980bd3d334dbdf4217085/docs/x10/evidence/src-002): dữ liệu giả, che đúng 11/11, giữ nguyên 7/7, verify đạt. Hoàn tất mốc bàn giao kỹ thuật.
+  - [x] **X-10: xác nhận độc lập ca synthetic SRC-002** — Sang kiểm đúng hai SHA, 11/11 trường che đúng, 7/7 trường phải giữ còn nguyên và đã ghi verifier trong [phiếu](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/blob/032d015573e64daf3c54fd20d45d025e9b91ee97/docs/x10/evidence/src-002/PHIEU_X10.csv).
+  - [ ] **X-10: dò trùng và nhận mẫu thật** — SRC-002 giữ NOT_READY vì dedup còn NOT_CHECKED. Cần thư mục tham chiếu được phép và manifest có ID/SHA/phạm vi. Intake mẫu thật cần thêm hồ sơ quyền, nguồn, bản ẩn danh và kết quả theo từng mẫu.
 - **N3**
   - [x] **Báo cáo số đo PII đầu tiên** (01/11): `docs/PII_MEASUREMENT_2026-11-01.md`, sinh bởi `ai_pipeline/eval/eval_pii.py`. D1 là biểu mẫu trống nên chỉ đo được trên fixture tổng hợp; OI-12 **chưa chốt**, chờ gold privacy D1 (N2) hoặc hợp đồng thật
   - [x] Thiết kế prompt `risk_v1` + khung `risk_adapter` với provider mock (01/11): `ai/prompts/risk_v1.py`, `ai/risk_adapter.py`; test `test_risk_prompt`, `test_risk_adapter`, `contract/test_risk_adapter_output`
@@ -220,9 +225,12 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
   - [ ] Tuning classification trên D1/D2 (version config)
 - **N2**
   - [x] C-13 (b) (01/11, fixture/offline): `DataGraph.expand` + `get_candidates` (seed-first, merge, **cùng `final_k`**; lỗi runtime → fallback + `graph_fallback`); 25 graph test cases cover ranking/direction, caps, dedupe, date gates, graph-off/fallback, invalid caps and budget alignment. Full suite green (9 private-data skips); Ruff clean. **Not production-wired; corpus remains DRAFT; no Recall@5 claim.**
-  - [ ] Tuning `label_map`/trọng số trên D1/D2
-  - [ ] X-26: alignment + leave-one-group-out cho D1; X-27 (dữ liệu D3: cặp mâu thuẫn cài + đối chứng); X-29 (provision NĐ 293/2025)
-  - [ ] X-04: D2 lỗi chèn (dev, tách quy định khỏi T2); gold seg T1 cho hợp đồng đã thu
+  - [ ] **Tuning mapping và trọng số D1/D2** — Kế thừa kết quả M8 trên RC02. Chưa đổi cấu hình phát hành; cần quyết định WP2 và dự đoán/biên nhận đúng cấu hình chung để đối chiếu Graph Off/On.
+  - [x] **X-26: alignment và LOGO D1 Dev** — Đã có biên nhận ghim cho ba nhóm. Đóng mốc Dev; bổ sung nghiệm thu bản chạy chung ở mục dry-run.
+  - [x] **X-27: chuẩn bị dữ liệu D3 Dev và lưu kết quả đối chứng** — [Gói D3 Dev](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/issues/32) có 20 tài liệu tổng hợp, các cạnh đã cấp và hai vai trò. Với Graph bật và bước so cặp, mỗi vai trò phát hiện 10/10, báo nhầm 0/10. Bỏ bước so cặp thì phát hiện 0/10. Kế thừa biên nhận này, không chạy lại D3.
+  - [ ] **X-29: provision NĐ 293/2025** — Giữ ngoài runtime theo quyết định hiện hành. Mọi thay đổi phạm vi cần xác nhận riêng và đủ căn cứ theo ca áp dụng.
+  - [x] **X-04: dữ liệu D2 Dev và kiểm tương thích** — 4 bản dẫn xuất Dev, 30 lỗi chèn, 250 dòng Gold Clause qua loader. [Data #25](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/pull/25) còn draft; 26 test converter/hàng chờ đã đạt. Phần này dùng biên nhận Dev.
+  - [ ] **X-04: Gold phân đoạn T1** — T1 giữ đóng. Cần xác nhận quyền, mẫu ẩn danh và review ranh giới theo quy trình khi được phép mở đánh giá.
 - **N3**
   - [x] C-15 (a): `risk_adapter` đầy đủ (candidate catalog dedupe, related context, structured output, batch 6); `detect_advice` (theo cụm, không match "nên" đơn), `detect_unsupported_reference`, `sanitize_explanation`; X-22: prompt cập nhật (UF/AM theo vai trò, cận chắc chắn, LV nghi ngờ → INSUFFICIENT, cách nhắc luật, `related_clause_ids`) — **13/11 (patch c15a-x22: lint + sanitizer + retry ngữ nghĩa có phản hồi + prompt v2)**
   - [x] `citation_validator` (INV-06); `risk_assembler` (dựng `risk_basis`, tra severity) (INV-07); hạ `evidence_status` về INSUFFICIENT khi hết citation hợp lệ; kiểm (nhãn, loại căn cứ, vai trò), retry một lần, rồi bản ghi "cần xem xét" — **13/11 (patch c15a-x22: validator + hạ INSUFFICIENT + bản ghi needs_review)**
@@ -245,7 +253,7 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
 - **N2**
   - [x] `runner.py` + `load_dataset`; `metrics/citation_validity.py` (M3a), `quote_span.py` (M4), `injected_recall.py` (M5), `retrieval.py` (M8 on/off, predicted labels primary) — N2 02/11: offline/fixture scope complete; 32 focused tests pass. No claim that C-18 as a whole is complete: production adapter, M1/M2/M6/M7, approved gold and D1/T2 runs remain open.
     - [x] N2 01/11: strict JSON dataset loader (duplicate-key/path-escape checks); pure M3a/M4/M5 metrics; paired M8 metric + callback runner dùng cùng masked text/predicted labels/date/final_k cho graph off/on. Fixture/offline only; no approved corpus/gold or D1/T2 evaluation.
-  - [ ] X-04: bắt đầu **T2** — chèn lỗi (mục tiêu ≥30, mỗi role ≥10; lỗi lương tối thiểu dùng mức dưới vùng IV), 2 người xác minh mỗi lỗi
+  - [ ] **X-04: bắt đầu T2** — T2 giữ đóng. Khi được phép mở, kiểm mục tiêu ≥30 lỗi chèn, mỗi vai trò ≥10, quy tắc lương tối thiểu và hai người xác minh mỗi lỗi.
 - **N3**
   - [ ] Chạy M5/M8 trên D2 (dev) để tune lint + prompt (version prompt)
   - [x] `metrics/risk_classification.py` (M2); X-08 khung judge (M6); X-28 (M2b, M9) — **13/11 (patch m2-x28 + x08-m6 (khung, chưa có dữ liệu chấm))**
@@ -266,8 +274,10 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
   - [ ] Xóa mã legacy (`ai_pipeline/services/`, `ai_pipeline/test_pipeline.py`) và các sys.path hack còn lại (`tests/llm/test_llm_live.py`, `scripts/smoke_llm_pipeline.py`) — **13/11 (patch x19-pipeline: xóa `ai_pipeline/test_pipeline.py`; `mock_clause_service.py` giữ vì test contract dùng)**
   - [ ] Bug bash segmentation/classification trên D1/D2
 - **N2**
-  - [ ] Dry-run `runner` trên D1/D2 (không đụng T1/T2 để tuning)
-  - [ ] Hoàn tất lỗi chèn T2 + gold; ghim `corpus_version`, `data_graph_version`
+  - [x] **Chốt Gold Risk v01 bổ sung theo checkbox #3** — [Gói Gold 14 lượt](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/tree/5d4c4e4159d6ae23167293b63136d5d256a2625f/docs/checkbox-3/gold-risk-v01-supplement) gồm 8 Risk và 6 âm, citation đối chiếu offline. Bốn lượt HOLD và bốn mẫu dùng Dev từ vòng phân xử nằm ngoài gói. Giữ Gold gốc.
+  - [x] **Kiểm API demo Risk Dev** — Biên nhận 14/14 lượt synthetic bằng Ollama trên [#45](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/pull/45), head 61ea97a; [CI](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/actions/runs/47628488560) đạt. PR đang mở.
+  - [ ] **Nghiệm thu dry-run D1/D2 trên cấu hình chung** — Đã có kết quả offline và dữ liệu Dev. Cần xác nhận đúng bản canonical và dữ liệu phép dùng nếu chạy lượt mới, hoặc đủ dự đoán và biên nhận theo vai trò trên cấu hình chung để N2 chấm.
+  - [ ] **Hoàn tất lỗi chèn và Gold T2, ghim corpus/Graph** — T2 giữ đóng. Ghi `corpus_version` và `data_graph_version` trong biên nhận nghiệm thu khi được phép.
 - **N3**
   - [ ] X-08: hiệu chuẩn judge (M6 ≥80% & κ≥0.6) trên mẫu 40; BL-1 (nếu chưa cắt)
   - [ ] Ghim `risk_prompt_version`, `severity_rubric_version`
