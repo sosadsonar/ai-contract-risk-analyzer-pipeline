@@ -37,7 +37,7 @@ python -m pytest scripts/x10/tests -q
 5. **`verify`** thư mục `redacted\` (**người thứ hai thực hiện**, khác người che; đồng thời mở kiểm tra bằng mắt nếu có ảnh nhúng hoặc PDF quét).
 6. **`dedup`** thư mục `redacted\` (và so với tập hiện có bằng `--against` nếu cần) để gán `dup_group`.
 7. **`register`** từng tệp vào CSV manifest (chỉ ghi SHA-256 và siêu dữ liệu, không ghi nội dung hợp đồng).
-8. **`check`** CSV manifest để bảo đảm đủ cột, đúng enum, có đủ hash bản đã che và người che khác người kiểm.
+8. **`check`** CSV bàn giao để xác nhận link nguồn, SHA-256 cả hai bản, kết quả dò trùng và người kiểm độc lập.
 9. **Bàn giao** tệp CSV manifest đã qua `check` (cùng bản đã che theo kênh lưu trữ an toàn của nhóm) cho **N2**.
 
 ---
@@ -108,30 +108,35 @@ So sánh tập mới với một thư mục tham chiếu khác (ví dụ tập �
 python scripts/x10/x10.py dedup D:\x10_local\redacted --against D:\x10_local\existing_redacted
 ```
 
-### 3.5. `register` — Tính SHA-256 và ghi/cập nhật dòng manifest CSV
+### 3.5. `register` — Tính SHA-256 và ghi/cập nhật CSV bàn giao
+
+Dùng CSV riêng ngoài repo cho công cụ, ví dụ `x10_receipt.csv`. N2 đối chiếu với `docs/x10/manifest.csv` qua `candidate_id`. Đối chiếu `sha256_original` với `sha256` ở hàng nguồn khi bản dùng để che là bản gốc của nguồn. Với từng đơn vị đã tách, đối chiếu mã `unit_id` và `candidate_id` trong `contract_unit_review_queue.csv` và dùng hash bản đã che để ghi `derivative_sha256` sau khi kiểm. Mỗi cặp bản gốc và bản đã che chiếm một dòng. Dùng cùng `--unit-id` ở cả hai bước cho phiếu cấp đơn vị. Phiếu cũ cấp nguồn được đọc với `unit_id` trống. Tách phiếu hoặc đối chiếu và chuyển dòng cấp nguồn sang đúng đơn vị trước khi ghi các dòng cấp đơn vị của cùng nguồn.
+
 Bước 1 — Người che (`reporter`) đăng ký sau khi che xong:
 
 ```powershell
-python scripts/x10/x10.py register D:\x10_local\manifest.csv D:\x10_local\raw\src001.docx --candidate-id SRC-001 --redacted D:\x10_local\redacted\src001.docx --url "https://example.org/mau" --doc-type "mẫu công khai" --rights-status PUBLIC_NO_LICENSE --rights-evidence "Công khai không ghi hạn chế" --contains-pii yes --deid-status REDACTED_BY_EDITOR --reporter "Sang"
+python scripts/x10/x10.py register D:\x10_local\x10_receipt.csv D:\x10_local\raw\src001.docx --candidate-id SRC-001 --unit-id UNIT-001 --redacted D:\x10_local\redacted\src001.docx --url "https://example.org/mau" --doc-type "mẫu công khai" --rights-status PUBLIC_NO_LICENSE --rights-evidence "Công khai không ghi hạn chế" --contains-pii yes --deid-status REDACTED_BY_EDITOR --reporter "Sang"
 ```
 
 Bước 2 — Người thứ hai (`verifier`, **khác người che**) cập nhật sau khi `verify` đạt `PASS`:
 
 ```powershell
-python scripts/x10/x10.py register D:\x10_local\manifest.csv D:\x10_local\raw\src001.docx --candidate-id SRC-001 --redacted D:\x10_local\redacted\src001.docx --deid-status VERIFIED_BY_SECOND_REVIEWER --verifier "Minh" --dup-group ""
+python scripts/x10/x10.py register D:\x10_local\x10_receipt.csv D:\x10_local\raw\src001.docx --candidate-id SRC-001 --unit-id UNIT-001 --redacted D:\x10_local\redacted\src001.docx --deid-status VERIFIED_BY_SECOND_REVIEWER --verifier "Minh" --dedup-status CLEAR
 ```
 
 ### 3.6. `check` — Kiểm tra hợp lệ manifest trước khi bàn giao N2
+Chỉ ghi `CLEAR` sau khi kiểm kết quả dò trùng cục bộ và để trống `dup_group`. Nguồn trùng hoặc chưa kiểm giữ `DUPLICATE` hoặc `NOT_CHECKED`. Khi hash một bản thay đổi, công cụ xóa trạng thái kiểm của bản cũ trước khi ghi nhận kết quả mới.
+
 Kiểm tra đủ cột, enum hợp lệ (`rights_status`, `deid_status`), định dạng SHA-256, quy tắc người che khác người kiểm (`reporter != verifier`) và phân loại trạng thái `READY` / `NOT_READY` / `ERROR`:
 
 ```powershell
-python scripts/x10/x10.py check D:\x10_local\manifest.csv
+python scripts/x10/x10.py check D:\x10_local\x10_receipt.csv
 ```
 
-Để mã thoát khác `0` nếu còn bất kỳ dòng nào chưa `READY`:
+Với `GRANTED_WRITTEN` hoặc `PUBLISHED_FOR_REUSE`, điền `rights_evidence` để người duyệt tra hồ sơ quyền. Khi bàn giao, dùng lệnh sau để yêu cầu ít nhất một dòng dữ liệu và tất cả các dòng đều `READY`:
 
 ```powershell
-python scripts/x10/x10.py check D:\x10_local\manifest.csv --require-all-ready
+python scripts/x10/x10.py check D:\x10_local\x10_receipt.csv --require-all-ready
 ```
 
 ---

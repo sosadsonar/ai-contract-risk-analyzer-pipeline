@@ -44,10 +44,11 @@ from pii_patterns import (  # noqa: E402
 
 SUPPORTED_EXTS: frozenset[str] = frozenset({".txt", ".docx", ".pdf"})
 
-# Configurable default columns for register/check when docs/x10/ has no CSV template.
+# Dedicated receipt format. Join to intake by candidate_id and unit_id.
 # Includes `verifier` next to `reporter` to enforce separation of duties in `check`.
 DEFAULT_MANIFEST_COLUMNS: list[str] = [
     "candidate_id",
+    "unit_id",
     "url",
     "doc_type",
     "rights_status",
@@ -57,6 +58,7 @@ DEFAULT_MANIFEST_COLUMNS: list[str] = [
     "sha256_original",
     "sha256_redacted",
     "dup_group",
+    "dedup_status",
     "reporter",
     "verifier",
     "date",
@@ -91,6 +93,8 @@ READY_RIGHTS_STATUS: frozenset[str] = frozenset(
     }
 )
 
+DEDUP_STATUSES = ("NOT_CHECKED", "CLEAR", "DUPLICATE")
+
 ALLOWED_DEID_STATUS: frozenset[str] = frozenset(
     {
         "NONE",
@@ -100,6 +104,7 @@ ALLOWED_DEID_STATUS: frozenset[str] = frozenset(
 )
 
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_SOURCE_URL_RE = re.compile(r"https?://[^/\s?#]+(?:[/?#][^\s]*)?", re.IGNORECASE)
 
 # PDF metadata keys that may leak identifying creator/author info (exclude `format`/`encryption`)
 _PDF_SENSITIVE_META_KEYS: tuple[str, ...] = (
@@ -1115,27 +1120,14 @@ def cmd_dedup(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 
 
-def _detect_manifest_columns() -> list[str]:
-    """Read ONLY the header row of a template CSV in docs/x10/ if present;
-    otherwise return DEFAULT_MANIFEST_COLUMNS.
-    """
-    repo_root = _THIS_DIR.parent.parent
-    docs_x10 = repo_root / "docs" / "x10"
-    if docs_x10.is_dir():
-        csv_files = sorted(docs_x10.glob("*.csv"))
-        if csv_files:
-            with csv_files[0].open("r", encoding="utf-8-sig", newline="") as f:
-                header = next(csv.reader(f), None)
-                if header:
-                    cleaned = [col.strip() for col in header if col.strip()]
-                    if cleaned:
-                        return cleaned
-    return list(DEFAULT_MANIFEST_COLUMNS)
-
-
 def cmd_register(args: argparse.Namespace) -> int:
     csv_path = Path(args.csv)
     orig_path = Path(args.file)
+    candidate_id = args.candidate_id.strip()
+    unit_id = (args.unit_id or "").strip()
+    if not candidate_id:
+        print("ERROR: candidate ID must not be blank", file=sys.stderr)
+        return 1
     if not orig_path.is_file():
         print("ERROR: original file not found", file=sys.stderr)
         return 1
@@ -1153,20 +1145,30 @@ def cmd_register(args: argparse.Namespace) -> int:
     if csv_path.is_file():
         with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f)
-            fieldnames = list(reader.fieldnames or _detect_manifest_columns())
+            fieldnames = list(reader.fieldnames or DEFAULT_MANIFEST_COLUMNS)
+            if not set(REQUIRED_CHECK_COLUMNS).issubset(fieldnames):
+                print("ERROR: expected a dedicated X-10 receipt CSV", file=sys.stderr)
+                return 1
             for col in DEFAULT_MANIFEST_COLUMNS:
                 if col not in fieldnames:
                     fieldnames.append(col)
             for row in reader:
                 rows.append({col: (row.get(col) or "") for col in fieldnames})
     else:
-        fieldnames = _detect_manifest_columns()
-        for col in ("reporter", "verifier"):
-            if col not in fieldnames:
-                fieldnames.append(col)
+        fieldnames = list(DEFAULT_MANIFEST_COLUMNS)
+
+    source_rows = [row for row in rows if row["candidate_id"].strip() == candidate_id]
+    if any(bool(row["unit_id"].strip()) != bool(unit_id) for row in source_rows):
+        print("ERROR: source-level and unit-level receipts must not be mixed", file=sys.stderr)
+        return 1
+    matching_rows = [row for row in source_rows if row["unit_id"].strip() == unit_id]
+    if len(matching_rows) > 1:
+        print("ERROR: repeated receipt key", file=sys.stderr)
+        return 1
 
     updates: dict[str, str] = {
-        "candidate_id": args.candidate_id.strip(),
+        "candidate_id": candidate_id,
+        "unit_id": unit_id,
         "sha256_original": sha_orig,
     }
     if sha_redacted:
@@ -1180,6 +1182,7 @@ def cmd_register(args: argparse.Namespace) -> int:
         "contains_pii": args.contains_pii,
         "deid_status": args.deid_status,
         "dup_group": args.dup_group,
+        "dedup_status": args.dedup_status,
         "reporter": args.reporter,
         "verifier": args.verifier,
         "date": args.date,
@@ -1189,8 +1192,12 @@ def cmd_register(args: argparse.Namespace) -> int:
         if val is not None:
             updates[col] = val
 
-    existing = next((r for r in rows if r.get("candidate_id") == updates["candidate_id"]), None)
+    existing = matching_rows[0] if matching_rows else None
     if existing is not None:
+        original_changed = existing["sha256_original"] != sha_orig
+        redacted_changed = bool(sha_redacted and existing["sha256_redacted"] != sha_redacted)
+        if original_changed or redacted_changed:
+            existing.update(sha256_redacted="", deid_status="NONE", verifier="", dedup_status="NOT_CHECKED", dup_group="")
         for k, v in updates.items():
             if k in fieldnames:
                 existing[k] = v
@@ -1213,8 +1220,9 @@ def cmd_register(args: argparse.Namespace) -> int:
         writer.writerows(rows)
 
     red_short = sha_redacted[:8] if sha_redacted else "none"
+    unit_label = f" unit_id={unit_id}" if unit_id else ""
     print(
-        f"Registered ({action}) candidate_id={updates['candidate_id']} "
+        f"Registered ({action}) candidate_id={candidate_id}{unit_label} "
         f"orig={sha_orig[:8]} redacted={red_short}"
     )
     return 0
@@ -1240,11 +1248,19 @@ def check_manifest_csv(csv_path: Path) -> tuple[list[str], list[CheckRowResult]]
         if missing_cols:
             return ([f"Missing required column(s): {', '.join(missing_cols)}"], [])
 
-        row_results: list[CheckRowResult] = []
-        seen_ids: set[str] = set()
+        rows = list(reader)
+        scopes: dict[str, set[bool]] = defaultdict(set)
+        for row in rows:
+            candidate_id = (row.get("candidate_id") or "").strip()
+            unit_id = (row.get("unit_id") or "").strip()
+            scopes[candidate_id].add(bool(unit_id))
 
-        for idx, row in enumerate(reader, start=2):
+        row_results: list[CheckRowResult] = []
+        seen_keys: set[tuple[str, str]] = set()
+        for idx, row in enumerate(rows, start=2):
             cid = (row.get("candidate_id") or "").strip()
+            unit_id = (row.get("unit_id") or "").strip()
+            label = f"{cid}/{unit_id}" if cid and unit_id else cid or f"row:{idx}"
             rights = (row.get("rights_status") or "").strip()
             deid = (row.get("deid_status") or "").strip()
             sha_orig = (row.get("sha256_original") or "").strip().lower()
@@ -1257,23 +1273,42 @@ def check_manifest_csv(csv_path: Path) -> tuple[list[str], list[CheckRowResult]]
 
             if not cid:
                 errors.append("missing_candidate_id")
-            elif cid in seen_ids:
-                errors.append("duplicate_candidate_id")
-            else:
-                seen_ids.add(cid)
+            elif (cid, unit_id) in seen_keys:
+                errors.append("duplicate_receipt_key" if unit_id else "duplicate_candidate_id")
+            seen_keys.add((cid, unit_id))
+            if cid and len(scopes[cid]) > 1:
+                errors.append("ambiguous_unit_scope")
 
             if rights not in ALLOWED_RIGHTS_STATUS:
                 errors.append(f"invalid_rights_status:{rights or 'EMPTY'}")
             elif rights not in READY_RIGHTS_STATUS:
                 not_ready_reasons.append(f"rights_status={rights}")
+            elif rights in {"GRANTED_WRITTEN", "PUBLISHED_FOR_REUSE"} and not (row.get("rights_evidence") or "").strip():
+                not_ready_reasons.append("missing_rights_evidence")
 
             if deid not in ALLOWED_DEID_STATUS:
                 errors.append(f"invalid_deid_status:{deid or 'EMPTY'}")
             elif deid != "VERIFIED_BY_SECOND_REVIEWER":
                 not_ready_reasons.append(f"deid_status={deid}")
 
-            if sha_orig and not _SHA256_HEX_RE.match(sha_orig):
+            source_url = (row.get("url") or "").strip()
+            if not source_url:
+                not_ready_reasons.append("missing_source_url")
+            elif not _SOURCE_URL_RE.fullmatch(source_url):
+                not_ready_reasons.append("invalid_source_url")
+
+            if not sha_orig:
+                not_ready_reasons.append("missing_sha256_original")
+            elif not _SHA256_HEX_RE.fullmatch(sha_orig):
                 errors.append("invalid_sha256_original")
+
+            dedup_status = (row.get("dedup_status") or "").strip() or "NOT_CHECKED"
+            if dedup_status not in DEDUP_STATUSES:
+                errors.append("invalid_dedup_status")
+            elif dedup_status != "CLEAR":
+                not_ready_reasons.append(f"dedup_status={dedup_status}")
+            elif (row.get("dup_group") or "").strip():
+                errors.append("clear_with_dup_group")
 
             if sha_red:
                 if not _SHA256_HEX_RE.match(sha_red):
@@ -1291,11 +1326,11 @@ def check_manifest_csv(csv_path: Path) -> tuple[list[str], list[CheckRowResult]]
                     errors.append("missing_verifier")
 
             if errors:
-                row_results.append(CheckRowResult(idx, cid or f"row:{idx}", "ERROR", errors))
+                row_results.append(CheckRowResult(idx, label, "ERROR", errors))
             elif not_ready_reasons:
-                row_results.append(CheckRowResult(idx, cid, "NOT_READY", not_ready_reasons))
+                row_results.append(CheckRowResult(idx, label, "NOT_READY", not_ready_reasons))
             else:
-                row_results.append(CheckRowResult(idx, cid, "READY", []))
+                row_results.append(CheckRowResult(idx, label, "READY", []))
 
     return ([], row_results)
 
@@ -1305,6 +1340,10 @@ def cmd_check(args: argparse.Namespace) -> int:
     if header_errors:
         for err in header_errors:
             print(f"ERROR: {err}")
+        return 1
+
+    if args.require_all_ready and not row_results:
+        print("ERROR: no receipt rows to hand off", file=sys.stderr)
         return 1
 
     ready_n = 0
@@ -1399,6 +1438,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_reg.add_argument("csv", help="Manifest CSV path.")
     p_reg.add_argument("file", help="Original contract file path (for SHA-256 only).")
     p_reg.add_argument("--candidate-id", required=True, help="Candidate ID (e.g. SRC-001).")
+    p_reg.add_argument("--unit-id", help="Unit ID from the review queue for a unit-level receipt.")
     p_reg.add_argument("--redacted", default=None, help="Redacted contract file path (for SHA-256 only).")
     p_reg.add_argument("--url", default=None, help="Source URL.")
     p_reg.add_argument("--doc-type", default=None, help="Document type.")
@@ -1407,6 +1447,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_reg.add_argument("--contains-pii", default=None, help="Whether original contained PII (yes/no).")
     p_reg.add_argument("--deid-status", default=None, help="De-identification status enum.")
     p_reg.add_argument("--dup-group", default=None, help="Duplicate group ID (e.g. DUP-001).")
+    p_reg.add_argument("--dedup-status", choices=DEDUP_STATUSES, help="Confirmed local dedup result.")
     p_reg.add_argument("--reporter", default=None, help="Person who redacted/submitted.")
     p_reg.add_argument("--verifier", default=None, help="Second reviewer who verified.")
     p_reg.add_argument("--date", default=None, help="Date YYYY-MM-DD (default: today).")

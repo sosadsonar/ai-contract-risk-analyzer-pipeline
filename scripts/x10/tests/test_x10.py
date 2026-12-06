@@ -671,6 +671,18 @@ def test_register_and_check_valid_and_error_cases(tmp_path: Path, capsys) -> Non
     assert rc1 == 0
     capsys.readouterr()
 
+    # Legacy receipts have no unit_id column. They still check and can be updated.
+    with manifest.open(encoding="utf-8", newline="") as handle:
+        legacy_row = next(csv.DictReader(handle))
+    legacy_row.pop("unit_id")
+    with manifest.open("w", encoding="utf-8", newline="") as handle:
+        legacy_writer = csv.DictWriter(handle, fieldnames=list(legacy_row))
+        legacy_writer.writeheader()
+        legacy_writer.writerow(legacy_row)
+    errors, results = x10.check_manifest_csv(manifest)
+    assert not errors
+    assert results[0].status == "NOT_READY"
+
     # Upsert with redacted hash & second reviewer (verifier != reporter)
     rc2 = x10.main(
         [
@@ -685,6 +697,8 @@ def test_register_and_check_valid_and_error_cases(tmp_path: Path, capsys) -> Non
             "VERIFIED_BY_SECOND_REVIEWER",
             "--verifier",
             "Minh",
+            "--dedup-status",
+            "CLEAR",
         ]
     )
     assert rc2 == 0
@@ -755,6 +769,144 @@ def test_register_and_check_valid_and_error_cases(tmp_path: Path, capsys) -> Non
     assert "SRC-SAME-PERSON ERROR" in bad_out
     assert "reporter_equals_verifier" in bad_out
     assert "SRC-NOT-READY NOT_READY" in bad_out
+
+
+def test_register_creates_tool_receipt_when_project_csv_tables_exist(tmp_path: Path, monkeypatch) -> None:
+    scripts = tmp_path / "scripts/x10"
+    docs = tmp_path / "docs/x10"
+    docs.mkdir(parents=True)
+    (docs / "contract_unit_review_queue.csv").write_text("unit_id,candidate_id,decision\n", encoding="utf-8")
+    monkeypatch.setattr(x10, "_THIS_DIR", scripts)
+    original = tmp_path / "synthetic.txt"
+    original.write_text("synthetic contract", encoding="utf-8")
+    receipt = tmp_path / "receipt.csv"
+
+    assert x10.main(["register", str(receipt), str(original), "--candidate-id", "SRC-SYNTHETIC"]) == 0
+    with receipt.open(encoding="utf-8", newline="") as handle:
+        assert csv.DictReader(handle).fieldnames == x10.DEFAULT_MANIFEST_COLUMNS
+    queue = docs / "contract_unit_review_queue.csv"
+    command = ["register", str(queue), str(original), "--candidate-id", "SRC-SYNTHETIC"]
+    assert x10.main(command) == 1
+    assert queue.read_text(encoding="utf-8") == "unit_id,candidate_id,decision\n"
+
+
+def test_check_requires_source_hash_and_dedup_evidence(tmp_path: Path) -> None:
+    receipt = tmp_path / "receipt.csv"
+    columns = x10.DEFAULT_MANIFEST_COLUMNS
+    row = {
+        "candidate_id": "SRC-SYNTHETIC", "rights_status": "PUBLIC_NO_LICENSE",
+        "deid_status": "VERIFIED_BY_SECOND_REVIEWER", "sha256_redacted": "a" * 64,
+        "reporter": "N5", "verifier": "N2",
+    }
+
+    def result_for(updates):
+        with receipt.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=columns)
+            writer.writeheader()
+            writer.writerow({**row, **updates})
+        errors, results = x10.check_manifest_csv(receipt)
+        assert not errors
+        return results[0]
+
+    result = result_for({})
+    assert result.status == "NOT_READY"
+    assert set(result.reasons) >= {"missing_source_url", "missing_sha256_original", "dedup_status=NOT_CHECKED"}
+    complete = {"url": "https://example.invalid/src", "sha256_original": "b" * 64, "dedup_status": "CLEAR"}
+    assert result_for(complete).status == "READY"
+    assert result_for({**complete, "url": "missing link"}).status == "NOT_READY"
+    assert result_for({**complete, "dedup_status": "DUPLICATE", "dup_group": "DUP-001"}).status == "NOT_READY"
+
+    for rights in ("GRANTED_WRITTEN", "PUBLISHED_FOR_REUSE"):
+        missing_evidence = result_for({**complete, "rights_status": rights, "rights_evidence": " "})
+        assert missing_evidence.status == "NOT_READY"
+        assert "missing_rights_evidence" in missing_evidence.reasons
+        assert result_for({**complete, "rights_status": rights, "rights_evidence": "source record"}).status == "READY"
+
+    contradictory_dedup = result_for({**complete, "dup_group": "DUP-001"})
+    assert contradictory_dedup.status == "ERROR"
+    assert "clear_with_dup_group" in contradictory_dedup.reasons
+
+
+def test_check_requires_at_least_one_row_for_handoff(tmp_path: Path, capsys) -> None:
+    receipt = tmp_path / "empty.csv"
+    receipt.write_text(",".join(x10.DEFAULT_MANIFEST_COLUMNS) + "\n", encoding="utf-8")
+
+    assert x10.main(["check", str(receipt)]) == 0
+    assert x10.main(["check", str(receipt), "--require-all-ready"]) == 1
+    assert "no receipt rows" in capsys.readouterr().err.lower()
+
+
+
+def test_register_invalidates_review_when_original_hash_changes(tmp_path: Path) -> None:
+    receipt = tmp_path / "receipt.csv"
+    original = tmp_path / "original.txt"
+    redacted = tmp_path / "redacted.txt"
+    original.write_text("first synthetic draft", encoding="utf-8")
+    redacted.write_text("first synthetic draft, redacted", encoding="utf-8")
+    command = ["register", str(receipt), str(original), "--candidate-id", "SRC-SYNTHETIC"]
+    assert x10.main([
+        *command, "--redacted", str(redacted), "--url", "https://example.invalid/src",
+        "--rights-status", "PUBLIC_NO_LICENSE", "--deid-status", "VERIFIED_BY_SECOND_REVIEWER",
+        "--dedup-status", "CLEAR", "--reporter", "N5", "--verifier", "N2",
+    ]) == 0
+
+    original.write_text("second synthetic draft", encoding="utf-8")
+    assert x10.main(command) == 0
+    with receipt.open(encoding="utf-8", newline="") as handle:
+        row = next(csv.DictReader(handle))
+    assert row["sha256_original"] == x10.sha256_file(original)
+    assert not row["sha256_redacted"]
+    assert not row["verifier"]
+    assert row["dedup_status"] == "NOT_CHECKED"
+    _, results = x10.check_manifest_csv(receipt)
+    assert results[0].status == "NOT_READY"
+
+
+def test_register_keeps_multiple_units_of_one_source_separate(tmp_path: Path) -> None:
+    receipt = tmp_path / "units.csv"
+    for unit in ("UNIT-A", "UNIT-B"):
+        raw = tmp_path / f"{unit}.txt"
+        raw.write_text(f"synthetic {unit}", encoding="utf-8")
+        assert x10.main([
+            "register", str(receipt), str(raw), "--candidate-id", "SRC-001", "--unit-id", unit,
+            "--url", "https://example.invalid/source", "--rights-status", "PUBLIC_NO_LICENSE",
+            "--deid-status", "NONE",
+        ]) == 0
+    ignored = tmp_path / "ignored.txt"
+    ignored.write_text("synthetic source-level change", encoding="utf-8")
+    before_conflict = receipt.read_bytes()
+    assert x10.main(["register", str(receipt), str(ignored), "--candidate-id", "SRC-001"]) == 1
+    assert receipt.read_bytes() == before_conflict
+
+    first = tmp_path / "UNIT-A.txt"
+    first.write_text("updated synthetic unit A", encoding="utf-8")
+    assert x10.main([
+        "register", str(receipt), str(first), "--candidate-id", "SRC-001", "--unit-id", "UNIT-A",
+    ]) == 0
+    with receipt.open(encoding="utf-8", newline="") as handle:
+        data = list(csv.DictReader(handle))
+    assert [x["unit_id"] for x in data] == ["UNIT-A", "UNIT-B"]
+    assert data[0]["sha256_original"] == x10.sha256_file(first)
+    assert data[1]["sha256_original"] == x10.sha256_file(tmp_path / "UNIT-B.txt")
+    headers, results = x10.check_manifest_csv(receipt)
+    assert not headers
+    assert [r.status for r in results] == ["NOT_READY", "NOT_READY"]
+    assert {r.candidate_id for r in results} == {"SRC-001/UNIT-A", "SRC-001/UNIT-B"}
+
+
+def test_check_flags_ambiguous_or_repeated_unit_keys(tmp_path: Path) -> None:
+    receipt = tmp_path / "bad-units.csv"
+    fields = list(dict.fromkeys([*x10.DEFAULT_MANIFEST_COLUMNS, "unit_id"]))
+    with receipt.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        row = {"candidate_id": "SRC-001", "unit_id": "UNIT-A", "rights_status": "UNKNOWN", "deid_status": "NONE"}
+        writer.writerows([row, row, {**row, "unit_id": ""}])
+    headers, results = x10.check_manifest_csv(receipt)
+    assert not headers
+    assert all(r.status == "ERROR" for r in results)
+    assert "duplicate_receipt_key" in results[1].reasons
+    assert "ambiguous_unit_scope" in results[2].reasons
 
 
 def test_check_missing_columns_fails(tmp_path: Path, capsys) -> None:
