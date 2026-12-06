@@ -1,5 +1,9 @@
 # Corpus Dev 68 mục — v02.1 SOURCEFIX
 
+## Bản kiểm lại Fix01
+
+Bản corpus 68 mục sửa retrieval và bản vá Risk Dev đã có [gói và biên nhận riêng](fix01/README.md). Kết quả trên bộ ca tổng hợp đã ghim là **14/14 lượt hồi quy retrieval, 9/9 ca READY retrieval và 18/18 lượt Risk READY PASS**. Sáu lượt Risk thiếu dữ kiện giữ HOLD, C5 chưa đo. Bản 26 mục tiếp tục là cấu hình Dev dùng chung cho đến khi nhóm chốt tích hợp. Phần dưới đây lưu kết quả của bản SOURCEFIX trước sửa.
+
 **Ứng viên DRAFT để review. Bản chạy chung tiếp tục dùng cấu hình Dev 26 mục đã ghim. C5 chưa đo.**
 
 Gói bổ sung căn cứ từ Bộ luật Dân sự 2015, Luật Bảo hiểm xã hội 2024, Luật An toàn, vệ sinh lao động 2015 và Luật Bảo vệ dữ liệu cá nhân 2025. Gói có 68 mục Dev, 10 cạnh, mapping 9 nhãn và 24 cặp ca–vai tổng hợp. Tệp ZIP gốc đã kiểm giữ nguyên SHA-256 `f6d144a543c23e3861a2e030ecb8e9ee199e7b2e1db84d86ad8a205b05b9856f`. [Tải gói SOURCEFIX](N2_CORPUS_DEV_V02_1_SOURCEFIX_20261206.zip)

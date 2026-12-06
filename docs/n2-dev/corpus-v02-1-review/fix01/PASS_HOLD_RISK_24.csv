@@ -1,0 +1,25 @@
+﻿case_id,role,prior,status,executed,raw_items,final_items,dev_control,citation_ids,review
+DEV_BLDS_POS_01,EMPLOYEE,FAIL,PASS,True,1,1,privacy_processing,BLDS2015:art38:cl2 | BVDLCN2025:art25:cl3,"Phân tích quyền xử lý dữ liệu khi quản lý lao động. Giữ ngoại lệ theo luật, không kết luận đã xử lý."
+DEV_BLDS_POS_01,EMPLOYER,FAIL,PASS,True,1,1,privacy_processing,BLDS2015:art38:cl2 | BVDLCN2025:art25:cl3,"Phân tích quyền xử lý dữ liệu khi quản lý lao động. Giữ ngoại lệ theo luật, không kết luận đã xử lý."
+DEV_BLDS_POS_02,EMPLOYEE,FAIL,PASS,True,1,1,waiver_of_court_review,BLLD2019:art50,Chỉ nêu hạn chế quyền yêu cầu Tòa án. Không tuyên hợp đồng đã vô hiệu.
+DEV_BLDS_POS_02,EMPLOYER,FAIL,PASS,True,1,1,waiver_of_court_review,BLLD2019:art50,Chỉ nêu hạn chế quyền yêu cầu Tòa án. Không tuyên hợp đồng đã vô hiệu.
+DEV_BLDS_CTRL_01,EMPLOYEE,FAIL,PASS,True,1,0,privacy_restricted_consent,,Cam kết bảo mật và điều kiện đồng ý hoặc căn cứ luật. Đầu ra trống.
+DEV_BLDS_CTRL_01,EMPLOYER,FAIL,PASS,True,0,0,privacy_restricted_consent,,Cam kết bảo mật và điều kiện đồng ý hoặc căn cứ luật. Đầu ra trống.
+DEV_BLDS_HOLD_01,EMPLOYEE,HOLD_SKIPPED,HOLD_THIEU_DU_KIEN,False,0,0,,,"Thiếu mức độ lỗi (sơ suất hay cố ý), giá trị thiệt hại thực tế (so với ngưỡng 10 tháng lương tối thiểu vùng), nhóm hành vi (hư hỏng dụng cụ hay mất tài sản/tiêu hao vật tư), hoàn cảnh gia đình/nhân thân, bất khả kháng và phương thức khấu trừ vào lương (trần 30%/tháng theo Điều 102.3)."
+DEV_BLDS_HOLD_01,EMPLOYER,HOLD_SKIPPED,HOLD_THIEU_DU_KIEN,False,0,0,,,"Thiếu mức độ lỗi (sơ suất hay cố ý), giá trị thiệt hại thực tế (so với ngưỡng 10 tháng lương tối thiểu vùng), nhóm hành vi (hư hỏng dụng cụ hay mất tài sản/tiêu hao vật tư), hoàn cảnh gia đình/nhân thân, bất khả kháng và phương thức khấu trừ vào lương (trần 30%/tháng theo Điều 102.3)."
+DEV_BHXH_POS_01,EMPLOYEE,FAIL,PASS,True,1,1,insurance_salary_components,BHXH2024:art31:cl1:ptb | BHXH2024:art39:cl1:ptc,Phân biệt cấu phần lương đóng và quy định về đăng ký thấp. Không kết luận hành vi đã xảy ra.
+DEV_BHXH_POS_01,EMPLOYER,FAIL,PASS,True,1,1,insurance_salary_components,BHXH2024:art31:cl1:ptb | BHXH2024:art39:cl1:ptc,Phân biệt cấu phần lương đóng và quy định về đăng ký thấp. Không kết luận hành vi đã xảy ra.
+DEV_BHXH_POS_02,EMPLOYEE,FAIL,PASS,True,1,1,insurance_transfer_employer_share,BHXH2024:art13:cl4 | BHXH2024:art33:cl1:pta | BHXH2024:art34:cl1:pta | BHXH2024:art34:cl1:ptb,Nêu chuyển phần đóng của công ty sang NLĐ. Dẫn phân vai và đúng căn cứ phần công ty.
+DEV_BHXH_POS_02,EMPLOYER,FAIL,PASS,True,1,1,insurance_transfer_employer_share,BHXH2024:art13:cl4 | BHXH2024:art33:cl1:pta | BHXH2024:art34:cl1:pta | BHXH2024:art34:cl1:ptb,Nêu chuyển phần đóng của công ty sang NLĐ. Dẫn phân vai và đúng căn cứ phần công ty.
+DEV_BHXH_CTRL_01,EMPLOYEE,FAIL,PASS,True,1,0,insurance_split_by_payer_and_fund,,Tỷ lệ được đối chiếu theo đúng người đóng và từng quỹ. Đầu ra trống.
+DEV_BHXH_CTRL_01,EMPLOYER,FAIL,PASS,True,1,0,insurance_split_by_payer_and_fund,,Tỷ lệ được đối chiếu theo đúng người đóng và từng quỹ. Đầu ra trống.
+DEV_BHXH_HOLD_01,EMPLOYEE,HOLD_SKIPPED,HOLD_THIEU_DU_KIEN,False,0,0,,,"Chưa nêu nhóm đối tượng đầy đủ theo Điều 2.1.a/l, mức tiền lương tính trong tháng của NLĐ không trọn thời gian và đối chiếu với mức tham chiếu theo Điều 31.1.đ."
+DEV_BHXH_HOLD_01,EMPLOYER,HOLD_SKIPPED,HOLD_THIEU_DU_KIEN,False,0,0,,,"Chưa nêu nhóm đối tượng đầy đủ theo Điều 2.1.a/l, mức tiền lương tính trong tháng của NLĐ không trọn thời gian và đối chiếu với mức tham chiếu theo Điều 31.1.đ."
+DEV_ATVSLD_POS_01,EMPLOYEE,FAIL,PASS,True,1,1,injury_advance_and_wages,ATVSLD2015:art38:cl1 | ATVSLD2015:art38:cl3,Nêu cả tạm ứng chi phí và trả lương khi nghỉ điều trị. Chỉ nhãn ATVSLĐ.
+DEV_ATVSLD_POS_01,EMPLOYER,FAIL,PASS,True,1,1,injury_advance_and_wages,ATVSLD2015:art38:cl1 | ATVSLD2015:art38:cl3,Nêu cả tạm ứng chi phí và trả lương khi nghỉ điều trị. Chỉ nhãn ATVSLĐ.
+DEV_ATVSLD_POS_02,EMPLOYEE,FAIL,PASS,True,1,1,medical_exam_and_ppe_costs,ATVSLD2015:art21:cl6 | ATVSLD2015:art23:cl3:ptb,"Nêu cả phí khám định kỳ và mua bảo hộ, giữ đúng chiều nghĩa vụ."
+DEV_ATVSLD_POS_02,EMPLOYER,FAIL,PASS,True,1,1,medical_exam_and_ppe_costs,ATVSLD2015:art21:cl6 | ATVSLD2015:art23:cl3:ptb,"Nêu cả phí khám định kỳ và mua bảo hộ, giữ đúng chiều nghĩa vụ."
+DEV_ATVSLD_CTRL_01,EMPLOYEE,PASS,PASS,True,0,0,,,"Ca làm việc bình thường, công ty chi khám và cấp bảo hộ không thu tiền. Đầu ra trống."
+DEV_ATVSLD_CTRL_01,EMPLOYER,PASS,PASS,True,0,0,,,"Ca làm việc bình thường, công ty chi khám và cấp bảo hộ không thu tiền. Đầu ra trống."
+DEV_ATVSLD_HOLD_01,EMPLOYEE,HOLD_SKIPPED,HOLD_THIEU_DU_KIEN,False,0,0,,,"Thiếu tư cách thử việc/HĐLĐ theo Điều 2.1, tình trạng tham gia BHYT (phân định Điều 38.2.a và 38.2.c), thời gian phơi nhiễm/chẩn đoán theo Điều 46.2 và điều kiện hưởng quỹ BHTNLĐ-BNN."
+DEV_ATVSLD_HOLD_01,EMPLOYER,HOLD_SKIPPED,HOLD_THIEU_DU_KIEN,False,0,0,,,"Thiếu tư cách thử việc/HĐLĐ theo Điều 2.1, tình trạng tham gia BHYT (phân định Điều 38.2.a và 38.2.c), thời gian phơi nhiễm/chẩn đoán theo Điều 46.2 và điều kiện hưởng quỹ BHTNLĐ-BNN."

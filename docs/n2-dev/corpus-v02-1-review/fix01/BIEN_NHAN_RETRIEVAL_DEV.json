@@ -1,0 +1,188 @@
+{
+  "scope": "OFFLINE_RETRIEVAL_DEV_ONLY",
+  "app_commit": "56f7adcec3566b8678f05c61c9419235f5bc14a4",
+  "source_zip_sha256": "f6d144a543c23e3861a2e030ecb8e9ee199e7b2e1db84d86ad8a205b05b9856f",
+  "corpus_version": "legal_corpus_2026-12-06_blds_bhxh_atvsld_dev_v02_1_bhxh_retrieval_fix01",
+  "C5": "NOT_MEASURED",
+  "model_calls": 0,
+  "main_verified": "1494b8267f6658895ddc3cdfbd8d4348f7af1612",
+  "gold_original_files_verified": 7,
+  "baseline_26_preserved": true,
+  "changes": [
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "BHXH2024:art13:cl4",
+      "before": null,
+      "after": 0.9
+    },
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "BHXH2024:art2:cl1:pta",
+      "before": null,
+      "after": 0.85
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art39:cl1:ptc",
+      "before": 0.89,
+      "after": 0.93
+    }
+  ],
+  "edge_review": [
+    {
+      "from_citation_id": "BLLD2019:art17:cl1",
+      "to_citation_id": "BLLD2019:art17:cl2",
+      "edge_type": "REFERS_TO",
+      "origin": "MANUAL",
+      "status": "HOLD_NOT_RESTORED",
+      "reason": "Hai khoản quy định hai hành vi khác nhau. Khoản 1 không dẫn khoản 2, nên chưa có căn cứ khôi phục REFERS_TO."
+    },
+    {
+      "from_citation_id": "BLLD2019:art17:cl3",
+      "to_citation_id": "BLLD2019:art21:cl1:ptc",
+      "edge_type": "GUIDES",
+      "origin": "MANUAL",
+      "status": "HOLD_NOT_RESTORED",
+      "reason": "Cấm buộc làm hợp đồng để trả nợ và mục ghi công việc, địa điểm. Chưa có căn cứ dùng điểm c để hướng dẫn khoản 3."
+    },
+    {
+      "from_citation_id": "BLLD2019:art21:cl1:ptg",
+      "to_citation_id": "BLLD2019:art17:cl2",
+      "edge_type": "GUIDES",
+      "origin": "MANUAL",
+      "status": "HOLD_NOT_RESTORED",
+      "reason": "Mục thời giờ làm việc, nghỉ ngơi chưa có quan hệ hướng dẫn quy định về biện pháp bảo đảm bằng tiền hoặc tài sản."
+    },
+    {
+      "from_citation_id": "BLLD2019:art21:cl1:ptđ",
+      "to_citation_id": "BLLD2019:art17:cl2",
+      "edge_type": "GUIDES",
+      "origin": "MANUAL",
+      "status": "HOLD_NOT_RESTORED",
+      "reason": "Mục tiền lương và phụ cấp chưa có quan hệ hướng dẫn quy định về biện pháp bảo đảm. Cần căn cứ riêng nếu đề xuất nối cạnh."
+    }
+  ],
+  "fixture_preexisting_hold": [
+    "DEV_ATVSLD_HOLD_01",
+    "DEV_BHXH_HOLD_01",
+    "DEV_BLDS_HOLD_01"
+  ],
+  "fixture_sha256": "ec3c42ea70a4b82abe9f75544c7c4e0d382f2a70150adcd874bc2d1846836610",
+  "manifest_sha256": "e3a4ec494c2c1f09f6bbee830dcc9e03b756e341afcf4d64aeed9f0406e17656",
+  "summaries": [
+    {
+      "config": "FIXED_68",
+      "graph": "OFF",
+      "seed": 3,
+      "suite": "NEW_READY_9",
+      "count": 9,
+      "pass_count": 9,
+      "hold_count": 0,
+      "required_hits": 34,
+      "required_total": 34
+    },
+    {
+      "config": "FIXED_68",
+      "graph": "OFF",
+      "seed": 3,
+      "suite": "OLD_14",
+      "count": 14,
+      "pass_count": 14,
+      "hold_count": 0,
+      "required_hits": 22,
+      "required_total": 22
+    },
+    {
+      "config": "FIXED_68",
+      "graph": "OFF",
+      "seed": 5,
+      "suite": "OLD_14",
+      "count": 14,
+      "pass_count": 14,
+      "hold_count": 0,
+      "required_hits": 22,
+      "required_total": 22
+    },
+    {
+      "config": "FIXED_68",
+      "graph": "ON",
+      "seed": 3,
+      "suite": "NEW_READY_9",
+      "count": 9,
+      "pass_count": 9,
+      "hold_count": 0,
+      "required_hits": 34,
+      "required_total": 34
+    },
+    {
+      "config": "FIXED_68",
+      "graph": "ON",
+      "seed": 3,
+      "suite": "OLD_14",
+      "count": 14,
+      "pass_count": 14,
+      "hold_count": 0,
+      "required_hits": 22,
+      "required_total": 22
+    },
+    {
+      "config": "FIXED_68",
+      "graph": "ON",
+      "seed": 5,
+      "suite": "OLD_14",
+      "count": 14,
+      "pass_count": 14,
+      "hold_count": 0,
+      "required_hits": 22,
+      "required_total": 22
+    },
+    {
+      "config": "SOURCE_68",
+      "graph": "OFF",
+      "seed": 3,
+      "suite": "NEW_READY_9",
+      "count": 9,
+      "pass_count": 8,
+      "hold_count": 1,
+      "required_hits": 33,
+      "required_total": 34
+    },
+    {
+      "config": "SOURCE_68",
+      "graph": "OFF",
+      "seed": 3,
+      "suite": "OLD_14",
+      "count": 14,
+      "pass_count": 10,
+      "hold_count": 4,
+      "required_hits": 16,
+      "required_total": 22
+    },
+    {
+      "config": "SOURCE_68",
+      "graph": "ON",
+      "seed": 3,
+      "suite": "NEW_READY_9",
+      "count": 9,
+      "pass_count": 9,
+      "hold_count": 0,
+      "required_hits": 34,
+      "required_total": 34
+    },
+    {
+      "config": "SOURCE_68",
+      "graph": "ON",
+      "seed": 3,
+      "suite": "OLD_14",
+      "count": 14,
+      "pass_count": 10,
+      "hold_count": 4,
+      "required_hits": 16,
+      "required_total": 22
+    }
+  ],
+  "checks": {
+    "bhxh_ctrl_01_art39_ptc_absent_both_graph_modes": true,
+    "graph_fallbacks": 0
+  }
+}

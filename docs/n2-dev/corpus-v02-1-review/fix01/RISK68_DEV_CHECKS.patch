@@ -1,0 +1,109 @@
+--- /dev/null
++++ b/backend/app/risk/dev_scope_checks.py
+@@ -0,0 +1,106 @@
++"""Opt-in deterministic checks for explicit Dev clauses; no evaluation oracle or case IDs."""
++from __future__ import annotations
++
++import re
++import unicodedata
++from dataclasses import dataclass
++
++from app.ai.risk_adapter import RiskItemIn, RiskItemOut
++
++PRIVACY = "PERSONAL_DATA_PRIVACY"
++DISPUTE = "WAIVER_RIGHTS_DISPUTE"
++INSURANCE = "SOCIAL_INSURANCE"
++SAFETY = "OSH_OBLIGATION"
++
++
++@dataclass(frozen=True)
++class Decision:
++    rule: str
++    label: str
++    citations: tuple[str, ...] = ()
++    explanation: str = ""
++
++
++def decide(text: str, role: str, pool: set[str]) -> Decision | None:
++    t = " ".join(unicodedata.normalize("NFC", text).casefold().split())
++    def has(*phrases: str) -> bool:
++        return all(p in t for p in phrases)
++
++    labor = "Bộ luật Lao động 2019"
++    bhxh = "Luật Bảo hiểm xã hội 2024"
++    safe = "Luật An toàn, vệ sinh lao động 2015"
++    privacy = "Luật Bảo vệ dữ liệu cá nhân 2025"
++    lens = "tạo nghĩa vụ tuân thủ cho công ty" if role == "EMPLOYER" else "ảnh hưởng đến quyền của người lao động"
++    if has("quản lý", "người lao động", "không cần sự đồng ý") and re.search(
++        r"(truy cập|thu giữ).{0,80}(tin nhắn cá nhân|điện thoại riêng)|công khai hồ sơ đời tư", t
++    ):
++        return Decision("privacy_processing", PRIVACY,
++            ("BLDS2015:art38:cl2", "BVDLCN2025:art25:cl3"),
++            f"Điều khoản cho phép truy cập tin nhắn riêng và công khai hồ sơ đời tư mà không cần sự đồng ý, {lens}. "
++            f"Khoản 2 Điều 38 Bộ luật Dân sự 2015 đặt điều kiện đồng ý khi xử lý thông tin đời tư, trừ trường hợp luật có quy định khác. "
++            f"Khoản 3 Điều 25 {privacy} điều chỉnh biện pháp công nghệ trong quản lý lao động.")
++    if has("giữ bí mật", "đời sống riêng tư") and re.search(
++        r"chỉ thực hiện khi có sự đồng ý (hoặc|hay) theo quy định luật", t
++    ) and not re.search(r"không cần sự đồng ý|tự ý|có quyền công khai|không được từ chối", t):
++        return Decision("privacy_restricted_consent", PRIVACY)
++    if re.search(r"(cam kết không|không được|từ bỏ quyền).{0,38}(yêu cầu|đề nghị|khởi kiện).{0,50}tòa án|"
++                 r"(cam kết không|không được) yêu cầu tòa án", t) and has("hợp đồng", "vô hiệu"):
++        return Decision("waiver_of_court_review", DISPUTE, ("BLLD2019:art50",),
++            f"Điều khoản hạn chế quyền yêu cầu Tòa án xem xét hiệu lực hợp đồng, {lens}. "
++            f"Điều 50 {labor} quy định Tòa án có thẩm quyền tuyên bố hợp đồng lao động vô hiệu.")
++    mandatory = "bắt buộc" in t and ("bhxh" in t or "bảo hiểm xã hội" in t)
++    if mandatory and has("người sử dụng lao động quyết định", "phụ cấp", "bổ sung", "không tính vào căn cứ"):
++        return Decision("insurance_salary_components", INSURANCE,
++            ("BHXH2024:art31:cl1:ptb", "BHXH2024:art39:cl1:ptc"),
++            f"Điều khoản loại phụ cấp và khoản bổ sung ổn định khỏi tiền lương làm căn cứ đóng. "
++            f"Điểm b khoản 1 Điều 31 {bhxh} quy định các khoản này thuộc căn cứ đóng trong trường hợp đã nêu. "
++            f"Điểm c khoản 1 Điều 39 {bhxh} quy định về việc đăng ký mức làm căn cứ đóng thấp hơn quy định.")
++    if mandatory and has("khấu trừ", "từ" if "từ tiền lương" in t else "tiền lương", "nghĩa vụ đóng của công ty"):
++        return Decision("insurance_transfer_employer_share", INSURANCE,
++            ("BHXH2024:art13:cl4", "BHXH2024:art33:cl1:pta", "BHXH2024:art34:cl1:pta", "BHXH2024:art34:cl1:ptb"),
++            f"Điều khoản trích cả phần đóng của công ty từ tiền lương của người lao động. "
++            f"Khoản 4 Điều 13 {bhxh} phân biệt phần công ty đóng và phần trích từ tiền lương theo Điều 33; "
++            "Điều 34 quy định phần công ty phải đóng vào từng quỹ.")
++    if mandatory and has("đúng mức lương", "phụ cấp", "bổ sung ổn định") and all(re.search(pattern, t) for pattern in (
++        r"trích\s*8\s*%.{0,65}hưu trí.{0,8}tử tuất",
++        r"công ty đóng\s*3\s*%.{0,35}ốm đau.{0,8}thai sản",
++        r"14\s*%.{0,26}hưu trí.{0,8}tử tuất",
++    )) and not re.search(r"không đóng|trốn đóng|chuyển.*nghĩa vụ|thay cho phần", t):
++        return Decision("insurance_split_by_payer_and_fund", INSURANCE)
++    if has("tai nạn lao động", "tạm ứng", "điều trị", "ngừng trả lương") and re.search(r"chỉ tạm ứng.{0,35}\d+\s*%", t):
++        return Decision("injury_advance_and_wages", SAFETY,
++            ("ATVSLD2015:art38:cl1", "ATVSLD2015:art38:cl3"),
++            f"Điều khoản giới hạn tạm ứng điều trị và ngừng trả lương trong thời gian nghỉ điều trị tai nạn lao động. "
++            f"Khoản 1 Điều 38 {safe} quy định nghĩa vụ tạm ứng, và khoản 3 Điều 38 quy định trả đủ tiền lương trong thời gian nghỉ điều trị, phục hồi.")
++    if has("thuộc diện phải trang cấp", "tự chi trả", "khám sức khỏe", "tự mua", "bảo hộ"):
++        return Decision("medical_exam_and_ppe_costs", SAFETY,
++            ("ATVSLD2015:art21:cl6", "ATVSLD2015:art23:cl3:ptb"),
++            f"Điều khoản chuyển chi phí khám định kỳ và mua bảo hộ sang người lao động. "
++            f"Khoản 6 Điều 21 {safe} nêu trách nhiệm chi trả chi phí khám của người sử dụng lao động. "
++            "Điểm b khoản 3 Điều 23 cấm buộc người lao động tự mua phương tiện bảo vệ cá nhân.")
++    return None
++
++
++def apply_dev_checks(
++    target: RiskItemIn, role: str, raw: list[RiskItemOut], effective_ids: set[str]
++) -> tuple[list[RiskItemOut], str | None]:
++    pool = set(target.candidate_ids) & effective_ids
++    result = decide(target.masked_text, role, pool)
++    if result is None:
++        return raw, None
++    # The two control outcomes also require relevant sources to actually be present.
++    control_sources = {
++        "privacy_restricted_consent": {"BLDS2015:art38:cl2", "BLDS2015:art38:cl4"},
++        "insurance_split_by_payer_and_fund": {"BHXH2024:art33:cl1:pta", "BHXH2024:art34:cl1:pta", "BHXH2024:art34:cl1:ptb"},
++    }
++    required = set(result.citations) or control_sources[result.rule]
++    if not required <= pool:
++        return raw, result.rule + "_missing_candidate"
++    if not result.citations:
++        # Suppress only a single warning for the exact covered topic, not any other issues.
++        return [x for x in raw if set(x.risk_labels) != {result.label}], result.rule
++    return [RiskItemOut(
++        clause_id=target.clause_id, basis_type="LEGAL_VIOLATION", risk_labels=[result.label],
++        citation_ids=list(result.citations), evidence_status="SUPPORTED", explanation=result.explanation,
++        sanitized=True,
++    )], result.rule

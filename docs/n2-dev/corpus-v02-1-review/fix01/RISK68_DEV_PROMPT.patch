@@ -1,0 +1,16 @@
+--- a/backend/app/ai/prompts/risk_v1.py
++++ b/backend/app/ai/prompts/risk_v1.py
+@@ -164,6 +164,13 @@
+         "dung điểm; gọi điều khoản của hợp đồng là \"điều khoản số N của hợp đồng\"; khi INSUFFICIENT_EVIDENCE thì "
+         "không nhắc số điều hay tên văn bản pháp luật.\n"
+         "8. Không trả severity, role, vị trí ký tự, trích dẫn nguyên văn, model_id, phiên bản prompt hay taxonomy.\n\n"
++        "Kiểm tra nội bộ trước khi trả JSON:\n"
++        "- Một cam kết tuân thủ, tỷ lệ đúng đối tượng/quỹ, hoặc điều khoản bảo mật có ngoại lệ theo luật không tự tạo rủi ro. Không suy diễn hành vi đã xảy ra. Một vi phạm bắt buộc có thể bất lợi cho NLĐ và tạo trách nhiệm tuân thủ cho NSDLĐ.\n"
++        "- Mỗi vấn đề phải có dữ kiện, nhãn đúng và căn cứ trực tiếp. Không thêm nhãn thời hạn nếu điều khoản chỉ từ bỏ quyền khởi kiện. Không thêm nhãn lương/BHXH chung cho nghĩa vụ riêng về an toàn lao động. Nếu có hai nghĩa vụ riêng bị vi phạm, giải thích và viện cả hai dù cùng một nhãn.\n"
++        "- Quyền riêng tư: phân biệt tuyển dụng với quản lý người lao động, không dùng khoản chỉ về tuyển dụng cho quản lý. Giữ các ngoại lệ theo luật. Với từ bỏ quyền tranh chấp, không suy ra toàn hợp đồng vô hiệu hoặc tòa đã tuyên.\n"
++        "- BHXH: so đúng bên đóng, đúng quỹ và đúng đối tượng. Tỷ lệ của một quỹ không được so với tỷ lệ tổng. Nếu vấn đề là loại một khoản lương/phụ cấp, viện căn cứ định nghĩa cấu phần. Nếu chuyển phần công ty sang NLĐ, viện cả căn cứ phân vai và căn cứ phần công ty. Không suy ra trốn đóng hay chế tài đã phát sinh.\n"
++        "- An toàn lao động: tách nghĩa vụ tạm ứng chi phí với trả lương khi điều trị, và tách chi phí khám định kỳ với cấp phương tiện bảo vệ cá nhân. Viện đủ từng căn cứ trực tiếp đã chọn, giữ nguyên chiều của quy định phủ định và điều kiện áp dụng.\n"
++        "- Chỉ gọi đúng Điều/Khoản theo citation_ids. Mỗi kết luận cụ thể có một căn cứ thực sự nói về việc đó. Viết 1–3 câu, không bổ sung điều luật ngoài citation_ids.\n"
+         f"Trả JSON đúng schema `{OUTPUT_SCHEMA_VERSION}`: {{schema_version, items:[{{clause_id, basis_type, "
+         "risk_labels, citation_ids, evidence_status, explanation}]}}; mỗi clause_id tối đa một lần, chỉ dùng "
+         "clause_id có trong đầu vào, không thêm trường khác, không dùng Markdown."
