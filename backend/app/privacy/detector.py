@@ -395,7 +395,7 @@ def _signature_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
-def detect(canonical_text: str) -> list[PiiSpan]:
+def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> list[PiiSpan]:
     """Phát hiện PII trên canonical_text (đã NFC): high-precision, heuristic, rồi resolve."""
     _require_nfc(canonical_text)
     found: list[tuple[PiiSpan, bool]] = []
@@ -417,7 +417,8 @@ def detect(canonical_text: str) -> list[PiiSpan]:
                 if not value or _is_preserved(value):
                     continue
                 if (
-                    pii_type is PiiType.LEGAL_ENTITY
+                    preserve_notice_duration
+                    and pii_type is PiiType.LEGAL_ENTITY
                     and " ".join(canonical_text[m.start():start].casefold().split()) == "công ty"
                     and _NOTICE_RECIPIENT.search(canonical_text[max(0, m.start() - 50):m.start()])
                     and _ORG_DURATION.match(value)
