@@ -50,7 +50,7 @@ Khóa bằng `tests/unit/test_clause_taxonomy_freeze.py` (cùng kiểu với `te
 - Chỉ dùng Gold span hợp lệ để chấm; CONTEXT không dùng như exact. Khi span khác nhau, ghép greedy one-to-one IoU ≥0,5: IoU giảm dần, gold_start tăng dần, predicted_start tăng dần, cuối cùng original indices. Mỗi span ghép tối đa một lần, theo OPEN_ISSUES_HANDLE_v4 §3.1 và implementation hiện hành.
 - Nhãn thừa = FP, nhãn thiếu = FN; M7 Macro-F1 theo ngưỡng support cấu hình (mặc định ≥5). Báo nhãn dưới ngưỡng; nhãn chính đúng và số nhãn trung bình là chẩn đoán.
 - Không lấy hợp nhãn mọi span giao nhau hoặc containment để thay M7 chính thức. Không tính lại báo cáo lịch sử trong lượt tài liệu này.
-- Gold, split và quy trình held-out giữ nguyên; không mở T1/T2. N2 đã đồng bộ bản nháp `annotation_guideline_oi10_draft.md` cục bộ; chưa thay guideline lịch sử hoặc phát hành lên repo.
+- Gold, split và quy trình held-out giữ nguyên; không mở T1/T2. Bản nháp hướng dẫn OI-10 đã đồng bộ trên `main` của repo Data qua [PR #33](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/pull/33). Guideline lịch sử vẫn giữ nguyên.
 
 ## 3. Ba topic — trạng thái xác nhận theo bằng chứng
 
