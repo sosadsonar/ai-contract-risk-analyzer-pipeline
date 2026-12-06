@@ -1,0 +1,1850 @@
+{
+  "baseline26/3/on": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art21:cl1:ptc",
+        "BLLD2019:art127",
+        "BLLD2019:art14:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art21:cl1:ptc",
+        "BLLD2019:art127",
+        "BLLD2019:art14:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art17:cl2",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art17:cl2",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art17:cl2",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art17:cl2",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    }
+  ],
+  "baseline26/3/off": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art26",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art16:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art26",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art16:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    }
+  ],
+  "baseline26/5/on": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art21:cl1:ptc",
+        "BLLD2019:art127",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art21:cl1:ptc",
+        "BLLD2019:art127",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl2",
+        "BLLD2019:art14:cl1",
+        "BLLD2019:art17:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl2",
+        "BLLD2019:art14:cl1",
+        "BLLD2019:art17:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl2",
+        "BLLD2019:art14:cl1",
+        "BLLD2019:art17:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl2",
+        "BLLD2019:art14:cl1",
+        "BLLD2019:art17:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    }
+  ],
+  "baseline26/5/off": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art26",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art16:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art26",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art16:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "fallback": false
+    }
+  ],
+  "candidate68/3/on": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art127",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art127",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BHXH2024:art39:cl1:ptc",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BHXH2024:art39:cl1:ptc",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BHXH2024:art39:cl1:ptc",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BHXH2024:art39:cl1:ptc",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art43:cl1",
+        "BHXH2024:art2:cl1:ptl",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art43:cl1",
+        "BHXH2024:art2:cl1:ptl",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art43:cl1",
+        "BHXH2024:art2:cl1:ptl",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art43:cl1",
+        "BHXH2024:art2:cl1:ptl",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    }
+  ],
+  "candidate68/3/off": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art31:cl1:ptb",
+        "ATVSLD2015:art44:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art31:cl1:ptb",
+        "ATVSLD2015:art44:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art129:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art129:cl1"
+      ],
+      "fallback": false
+    }
+  ],
+  "candidate68/5/on": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "BHXH2024:art39:cl1:ptc",
+        "BLLD2019:art129:cl1",
+        "ATVSLD2015:art38:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "BHXH2024:art39:cl1:ptc",
+        "BLLD2019:art129:cl1",
+        "ATVSLD2015:art38:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "BHXH2024:art39:cl1:ptc",
+        "BLLD2019:art129:cl1",
+        "ATVSLD2015:art38:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "BHXH2024:art39:cl1:ptc",
+        "BLLD2019:art129:cl1",
+        "ATVSLD2015:art38:cl3"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art33:cl1:pta",
+        "BHXH2024:art34:cl1",
+        "BHXH2024:art34:cl1:pta"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art33:cl1:pta",
+        "BHXH2024:art34:cl1",
+        "BHXH2024:art34:cl1:pta"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art33:cl1:pta",
+        "BHXH2024:art34:cl1",
+        "BHXH2024:art34:cl1:pta"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art33:cl1:pta",
+        "BHXH2024:art34:cl1",
+        "BHXH2024:art34:cl1:pta"
+      ],
+      "fallback": false
+    }
+  ],
+  "candidate68/5/off": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2",
+        "BLLD2019:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art31:cl1:ptb",
+        "ATVSLD2015:art44:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art31:cl1:ptb",
+        "ATVSLD2015:art44:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art129:cl1"
+      ],
+      "fallback": false
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "missing": [],
+      "top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art129:cl1"
+      ],
+      "fallback": false
+    }
+  ]
+}

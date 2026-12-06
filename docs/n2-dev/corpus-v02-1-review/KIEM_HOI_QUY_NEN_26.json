@@ -1,0 +1,1009 @@
+{
+  "scope": "TECHNICAL_DELTA_ONLY",
+  "status": "HOLD_REVIEW_DELTA",
+  "candidate_zip_sha256": "f6d144a543c23e3861a2e030ecb8e9ee199e7b2e1db84d86ad8a205b05b9856f",
+  "candidate_manifest_sha256": "22c64a54a2edc4c0197d1a0b9723e8b98fe65b2a83bf23582e1ae119b5461a2d",
+  "baseline_manifest_sha256": "4ab295aa9dc07119617d9f7e2ebdfc8560be82522c42ae60fcae77f4cac6142e",
+  "baseline_pipeline_commit": "ac9ab1a3fdec93617f430b56fab98d1eb8444e40",
+  "C5": "NOT_MEASURED",
+  "baseline_provision_count": 26,
+  "candidate_provision_count": 68,
+  "candidate_new_version_keys": [
+    [
+      "ATVSLD2015:art21:cl1",
+      "2016-07-01"
+    ],
+    [
+      "ATVSLD2015:art21:cl6",
+      "2016-07-01"
+    ],
+    [
+      "ATVSLD2015:art2:cl1",
+      "2016-07-01"
+    ],
+    [
+      "ATVSLD2015:art38:cl1",
+      "2016-07-01"
+    ],
+    [
+      "ATVSLD2015:art38:cl2:pta",
+      "2016-07-01"
+    ],
+    [
+      "ATVSLD2015:art38:cl2:ptc",
+      "2016-07-01"
+    ],
+    [
+      "ATVSLD2015:art38:cl3",
+      "2016-07-01"
+    ],
+    [
+      "ATVSLD2015:art43:cl1",
+      "2025-07-01"
+    ],
+    [
+      "ATVSLD2015:art44:cl1",
+      "2016-07-01"
+    ],
+    [
+      "ATVSLD2015:art46:cl2",
+      "2016-07-01"
+    ],
+    [
+      "BHXH2024:art13:cl8",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art2:cl1:ptl",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art31:cl1:ptb",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art31:cl1:ptđ",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art33:cl1:pta",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art34:cl1",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art34:cl1:pta",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art34:cl1:ptb",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art39:cl1:ptc",
+      "2025-07-01"
+    ],
+    [
+      "BHXH2024:art39:cl2",
+      "2025-07-01"
+    ],
+    [
+      "BLDS2015:art117:cl1:ptc",
+      "2017-01-01"
+    ],
+    [
+      "BLDS2015:art123",
+      "2017-01-01"
+    ],
+    [
+      "BLDS2015:art130",
+      "2017-01-01"
+    ],
+    [
+      "BLDS2015:art38:cl2",
+      "2017-01-01"
+    ],
+    [
+      "BLDS2015:art38:cl4",
+      "2017-01-01"
+    ],
+    [
+      "BLDS2015:art584:cl2",
+      "2017-01-01"
+    ],
+    [
+      "BLLD2019:art102:cl3",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art129:cl1",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art129:cl2",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art130:cl1",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art49:cl1",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art49:cl1:pta",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art49:cl2",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art50",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art51:cl1",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art51:cl1:pta",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art51:cl1:ptb",
+      "2021-01-01"
+    ],
+    [
+      "BLLD2019:art51:cl2",
+      "2021-01-01"
+    ],
+    [
+      "BVDLCN2025:art19:cl1",
+      "2026-01-01"
+    ],
+    [
+      "BVDLCN2025:art25:cl1",
+      "2026-01-01"
+    ],
+    [
+      "BVDLCN2025:art25:cl2",
+      "2026-01-01"
+    ],
+    [
+      "BVDLCN2025:art25:cl3",
+      "2026-01-01"
+    ]
+  ],
+  "baseline_nodes_changed": [],
+  "baseline_mappings_changed": [],
+  "baseline_edges_removed": [
+    [
+      "BLLD2019:art17:cl1",
+      "BLLD2019:art17:cl2",
+      "REFERS_TO",
+      "MANUAL"
+    ],
+    [
+      "BLLD2019:art17:cl3",
+      "BLLD2019:art21:cl1:ptc",
+      "GUIDES",
+      "MANUAL"
+    ],
+    [
+      "BLLD2019:art21:cl1:ptg",
+      "BLLD2019:art17:cl2",
+      "GUIDES",
+      "MANUAL"
+    ],
+    [
+      "BLLD2019:art21:cl1:ptđ",
+      "BLLD2019:art17:cl2",
+      "GUIDES",
+      "MANUAL"
+    ]
+  ],
+  "added_mappings": [
+    {
+      "label": "COMPENSATION_BENEFITS",
+      "citation_id": "ATVSLD2015:art38:cl3",
+      "weight": 0.78
+    },
+    {
+      "label": "COMPENSATION_BENEFITS",
+      "citation_id": "BHXH2024:art31:cl1:ptb",
+      "weight": 0.78
+    },
+    {
+      "label": "COMPENSATION_BENEFITS",
+      "citation_id": "BHXH2024:art31:cl1:ptđ",
+      "weight": 0.72
+    },
+    {
+      "label": "COMPENSATION_BENEFITS",
+      "citation_id": "BLLD2019:art102:cl3",
+      "weight": 0.85
+    },
+    {
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "citation_id": "BLDS2015:art584:cl2",
+      "weight": 0.65
+    },
+    {
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "citation_id": "BLLD2019:art102:cl3",
+      "weight": 0.9
+    },
+    {
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "citation_id": "BLLD2019:art129:cl1",
+      "weight": 0.96
+    },
+    {
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "citation_id": "BLLD2019:art129:cl2",
+      "weight": 0.95
+    },
+    {
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "citation_id": "BLLD2019:art130:cl1",
+      "weight": 0.92
+    },
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "ATVSLD2015:art38:cl1",
+      "weight": 0.85
+    },
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "ATVSLD2015:art38:cl2:pta",
+      "weight": 0.82
+    },
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "ATVSLD2015:art38:cl2:ptc",
+      "weight": 0.82
+    },
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "ATVSLD2015:art38:cl3",
+      "weight": 0.85
+    },
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "BHXH2024:art13:cl8",
+      "weight": 0.85
+    },
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "BVDLCN2025:art25:cl2",
+      "weight": 0.88
+    },
+    {
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "citation_id": "BVDLCN2025:art25:cl3",
+      "weight": 0.88
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art21:cl1",
+      "weight": 0.96
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art21:cl6",
+      "weight": 0.96
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art2:cl1",
+      "weight": 0.96
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art38:cl1",
+      "weight": 0.95
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art38:cl2:pta",
+      "weight": 0.92
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art38:cl2:ptc",
+      "weight": 0.93
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art38:cl3",
+      "weight": 0.95
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art43:cl1",
+      "weight": 0.85
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art44:cl1",
+      "weight": 0.97
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "ATVSLD2015:art46:cl2",
+      "weight": 0.91
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art13:cl8",
+      "weight": 0.82
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art2:cl1:ptl",
+      "weight": 0.98
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art31:cl1:ptb",
+      "weight": 0.95
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art31:cl1:ptđ",
+      "weight": 0.94
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art33:cl1:pta",
+      "weight": 0.93
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art34:cl1",
+      "weight": 0.88
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art34:cl1:pta",
+      "weight": 0.99
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art34:cl1:ptb",
+      "weight": 0.99
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art39:cl1:ptc",
+      "weight": 0.89
+    },
+    {
+      "label": "INSURANCE_SAFETY",
+      "citation_id": "BHXH2024:art39:cl2",
+      "weight": 0.9
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLDS2015:art117:cl1:ptc",
+      "weight": 0.78
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLDS2015:art123",
+      "weight": 0.78
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLDS2015:art130",
+      "weight": 0.68
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLDS2015:art38:cl2",
+      "weight": 0.94
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLDS2015:art38:cl4",
+      "weight": 0.94
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLLD2019:art49:cl1",
+      "weight": 0.72
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLLD2019:art49:cl1:pta",
+      "weight": 0.92
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLLD2019:art49:cl2",
+      "weight": 0.91
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLLD2019:art50",
+      "weight": 0.91
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLLD2019:art51:cl1",
+      "weight": 0.72
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLLD2019:art51:cl1:pta",
+      "weight": 0.96
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLLD2019:art51:cl1:ptb",
+      "weight": 0.91
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BLLD2019:art51:cl2",
+      "weight": 0.78
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BVDLCN2025:art19:cl1",
+      "weight": 0.94
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BVDLCN2025:art25:cl1",
+      "weight": 0.91
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BVDLCN2025:art25:cl2",
+      "weight": 0.94
+    },
+    {
+      "label": "OTHER",
+      "citation_id": "BVDLCN2025:art25:cl3",
+      "weight": 0.94
+    }
+  ],
+  "restricted_in_dev": [],
+  "retrieval": [
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYEE",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art26",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art16:cl1"
+      ],
+      "candidate_top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2",
+        "BLLD2019:art13:cl1"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "BLDS2015:art584:cl2",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art130:cl1"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "BO3-01",
+      "role": "EMPLOYER",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art14:cl2",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art26",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art16:cl1"
+      ],
+      "candidate_top8": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130:cl1",
+        "BLDS2015:art584:cl2",
+        "BLLD2019:art13:cl1"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "BLDS2015:art584:cl2",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art130:cl1"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYEE",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "candidate_top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art38:cl3",
+        "BHXH2024:art31:cl1:ptb",
+        "BHXH2024:art31:cl1:ptđ",
+        "BHXH2024:art39:cl2",
+        "BLLD2019:art102:cl3"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "BO3-02",
+      "role": "EMPLOYER",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "candidate_top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art38:cl3",
+        "BHXH2024:art31:cl1:ptb",
+        "BHXH2024:art31:cl1:ptđ",
+        "BHXH2024:art39:cl2",
+        "BLLD2019:art102:cl3"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYEE",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "candidate_top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art38:cl3",
+        "BHXH2024:art31:cl1:ptb",
+        "BHXH2024:art31:cl1:ptđ",
+        "BHXH2024:art39:cl2",
+        "BLLD2019:art102:cl3"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "BO3-05",
+      "role": "EMPLOYER",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art14:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art14:cl1"
+      ],
+      "candidate_top8": [
+        "BLLD2019:art26",
+        "BLLD2019:art21:cl1:ptđ",
+        "BHXH2024:art31:cl1:ptb",
+        "BLLD2019:art102:cl3",
+        "BHXH2024:art31:cl1:ptđ",
+        "ATVSLD2015:art38:cl3",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art39:cl2"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art38:cl3",
+        "BHXH2024:art31:cl1:ptb",
+        "BHXH2024:art31:cl1:ptđ",
+        "BHXH2024:art39:cl2",
+        "BLLD2019:art102:cl3"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYEE",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "candidate_top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "required_missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art38:cl1",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3"
+      ],
+      "status": "REGRESSION"
+    },
+    {
+      "case": "BHXH-POS",
+      "role": "EMPLOYER",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art13:cl4",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art15:cl2",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art23:cl3:ptb",
+        "BLLD2019:art13:cl1",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "candidate_top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl1"
+      ],
+      "required_missing": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art38:cl1",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3"
+      ],
+      "status": "REGRESSION"
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYEE",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "candidate_top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "required_missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art38:cl1",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3"
+      ],
+      "status": "REGRESSION"
+    },
+    {
+      "case": "BHXH-NEG",
+      "role": "EMPLOYER",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BLLD2019:art26",
+        "ATVSLD2015:art23:cl1",
+        "BLLD2019:art17:cl3"
+      ],
+      "candidate_top8": [
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "ATVSLD2015:art38:cl1",
+        "BHXH2024:art13:cl4"
+      ],
+      "required_missing": [
+        "BHXH2024:art2:cl1:pta"
+      ],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art38:cl1",
+        "ATVSLD2015:art38:cl2:pta",
+        "ATVSLD2015:art38:cl2:ptc",
+        "ATVSLD2015:art38:cl3",
+        "BHXH2024:art13:cl8",
+        "BVDLCN2025:art25:cl2",
+        "BVDLCN2025:art25:cl3"
+      ],
+      "status": "REGRESSION"
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYEE",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "candidate_top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art31:cl1:ptb",
+        "ATVSLD2015:art44:cl1"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art21:cl1",
+        "ATVSLD2015:art44:cl1",
+        "BHXH2024:art31:cl1:ptb"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "OSH-NEG",
+      "role": "EMPLOYER",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art21:cl1:pti",
+        "BLLD2019:art16:cl1",
+        "BLLD2019:art13:cl1"
+      ],
+      "candidate_top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BHXH2024:art31:cl1:ptb",
+        "ATVSLD2015:art44:cl1"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art21:cl1",
+        "ATVSLD2015:art44:cl1",
+        "BHXH2024:art31:cl1:ptb"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYEE",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "candidate_top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art129:cl1"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art21:cl1",
+        "BLLD2019:art129:cl1"
+      ],
+      "status": "PASS_RETRIEVAL"
+    },
+    {
+      "case": "OSH-POS",
+      "role": "EMPLOYER",
+      "analysis_date": "2026-12-06",
+      "baseline_top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art21:cl1:pti"
+      ],
+      "candidate_top8": [
+        "ATVSLD2015:art23:cl3:ptb",
+        "ATVSLD2015:art23:cl1",
+        "BHXH2024:art2:cl1:pta",
+        "BHXH2024:art13:cl4",
+        "ATVSLD2015:art21:cl1",
+        "BHXH2024:art13:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art129:cl1"
+      ],
+      "required_missing": [],
+      "new_citations_in_top8": [
+        "ATVSLD2015:art21:cl1",
+        "BLLD2019:art129:cl1"
+      ],
+      "status": "PASS_RETRIEVAL"
+    }
+  ],
+  "effectivity": [
+    {
+      "citation_id": "BHXH2024:art2:cl1:pta",
+      "date": "2025-06-30",
+      "expected_active": false,
+      "candidate_active": false,
+      "status": "PASS_EFFECTIVITY"
+    },
+    {
+      "citation_id": "BHXH2024:art2:cl1:pta",
+      "date": "2025-07-01",
+      "expected_active": true,
+      "candidate_active": true,
+      "status": "PASS_EFFECTIVITY"
+    },
+    {
+      "citation_id": "BHXH2024:art13:cl4",
+      "date": "2025-06-30",
+      "expected_active": false,
+      "candidate_active": false,
+      "status": "PASS_EFFECTIVITY"
+    },
+    {
+      "citation_id": "BHXH2024:art13:cl4",
+      "date": "2025-07-01",
+      "expected_active": true,
+      "candidate_active": true,
+      "status": "PASS_EFFECTIVITY"
+    },
+    {
+      "citation_id": "ATVSLD2015:art23:cl3:ptb",
+      "date": "2016-06-30",
+      "expected_active": false,
+      "candidate_active": false,
+      "status": "PASS_EFFECTIVITY"
+    },
+    {
+      "citation_id": "ATVSLD2015:art23:cl3:ptb",
+      "date": "2016-07-01",
+      "expected_active": true,
+      "candidate_active": true,
+      "status": "PASS_EFFECTIVITY"
+    }
+  ],
+  "risk_model_runs": 0,
+  "runtime_approval": false
+}

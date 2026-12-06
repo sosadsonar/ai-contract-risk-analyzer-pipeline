@@ -1,0 +1,28 @@
+{
+  "app_commit": "56f7adcec3566b8678f05c61c9419235f5bc14a4",
+  "model": "qwen3.5:4b",
+  "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "ollama": {
+    "version": "0.40.21"
+  },
+  "corpus_zip_sha256": "f6d144a543c23e3861a2e030ecb8e9ee199e7b2e1db84d86ad8a205b05b9856f",
+  "corpus_manifest_sha256": "22c64a54a2edc4c0197d1a0b9723e8b98fe65b2a83bf23582e1ae119b5461a2d",
+  "fixture_sha256": "ec3c42ea70a4b82abe9f75544c7c4e0d382f2a70150adcd874bc2d1846836610",
+  "oracle_sha256": "b4b3fed3bbc73ae234b683ba6a6af0e1126a6270259e53c9146c9e75356983c2",
+  "scope": "LOCAL_OLLAMA_SYNTHETIC_RISK_STAGE",
+  "analysis_date": "2026-12-06",
+  "graph": "ON",
+  "graph_neighbors": 4,
+  "graph_children": 2,
+  "seed_k": 3,
+  "top_k": 8,
+  "inference_seed": 42,
+  "temperature": 0,
+  "think": false,
+  "batch_size": 1,
+  "num_ctx": 8192,
+  "num_predict": 512,
+  "num_thread": 9,
+  "labels": "locked fixture Clause labels supplied; no classifier execution",
+  "runner_sha256": "5c6cd970aec0f9251f58c3190e2103f9a8829f49606322b5125447d179d4ff25"
+}

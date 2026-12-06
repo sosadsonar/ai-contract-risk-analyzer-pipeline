@@ -1,0 +1,434 @@
+{
+  "outer_sha256": "a04f03b258d2536b4b2deb595ae150813f35b727704e993e7fd6a2b3d1d046da",
+  "candidate_zip": "02_corpus/N2_CORPUS_DEV_V02_1_SOURCEFIX_20261206.zip",
+  "candidate_sha256": "f6d144a543c23e3861a2e030ecb8e9ee199e7b2e1db84d86ad8a205b05b9856f",
+  "checksum_lists_verified": [
+    81,
+    0,
+    0,
+    22
+  ],
+  "pdf_files_verified": 29,
+  "sourcefix_confirmed": true,
+  "reference_rows": 5244,
+  "loader": {
+    "draft": true,
+    "strict_rejected": true,
+    "provisions": 68,
+    "edges": 10,
+    "mapping_labels": 9,
+    "baseline_preserved": 26
+  },
+  "reuse_pin": {
+    "app_commit": "56f7adcec3566b8678f05c61c9419235f5bc14a4",
+    "model": "qwen3.5:4b",
+    "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "ollama": {
+      "version": "0.40.21"
+    },
+    "corpus_zip_sha256": "f6d144a543c23e3861a2e030ecb8e9ee199e7b2e1db84d86ad8a205b05b9856f",
+    "corpus_manifest_sha256": "22c64a54a2edc4c0197d1a0b9723e8b98fe65b2a83bf23582e1ae119b5461a2d",
+    "fixture_sha256": "ec3c42ea70a4b82abe9f75544c7c4e0d382f2a70150adcd874bc2d1846836610",
+    "oracle_sha256": "b4b3fed3bbc73ae234b683ba6a6af0e1126a6270259e53c9146c9e75356983c2",
+    "scope": "LOCAL_OLLAMA_SYNTHETIC_RISK_STAGE",
+    "analysis_date": "2026-12-06",
+    "graph": "ON",
+    "graph_neighbors": 4,
+    "graph_children": 2,
+    "seed_k": 3,
+    "top_k": 8,
+    "inference_seed": 42,
+    "temperature": 0,
+    "think": false,
+    "batch_size": 1,
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "num_thread": 9,
+    "labels": "locked fixture Clause labels supplied; no classifier execution",
+    "runner_sha256": "5c6cd970aec0f9251f58c3190e2103f9a8829f49606322b5125447d179d4ff25"
+  },
+  "retrieval_replay": {
+    "off": [
+      {
+        "case": "DEV_BLDS_POS_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BVDLCN2025:art25:cl2",
+          "BVDLCN2025:art25:cl3"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BLDS_POS_02",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BLLD2019:art49:cl1:pta",
+          "BLLD2019:art49:cl2",
+          "BLLD2019:art50",
+          "BLLD2019:art51:cl1:pta",
+          "BLLD2019:art51:cl1:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BLDS_CTRL_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BVDLCN2025:art25:cl2",
+          "BVDLCN2025:art19:cl1",
+          "BLDS2015:art38:cl2",
+          "BLDS2015:art38:cl4"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BLDS_HOLD_01",
+        "status": "HOLD",
+        "required": [
+          "BLLD2019:art129:cl1",
+          "BLLD2019:art129:cl2",
+          "BLLD2019:art130:cl1",
+          "BLLD2019:art102:cl3"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BHXH_POS_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BHXH2024:art31:cl1:ptb",
+          "BHXH2024:art13:cl4",
+          "BHXH2024:art39:cl1:ptc"
+        ],
+        "missing": [
+          "BHXH2024:art39:cl1:ptc"
+        ],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BHXH_POS_02",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BHXH2024:art13:cl4",
+          "BHXH2024:art33:cl1:pta",
+          "BHXH2024:art34:cl1:pta",
+          "BHXH2024:art34:cl1:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BHXH_CTRL_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BHXH2024:art13:cl4",
+          "BHXH2024:art31:cl1:ptb",
+          "BHXH2024:art33:cl1:pta",
+          "BHXH2024:art34:cl1:pta",
+          "BHXH2024:art34:cl1:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BHXH_HOLD_01",
+        "status": "HOLD",
+        "required": [
+          "BHXH2024:art2:cl1:pta",
+          "BHXH2024:art2:cl1:ptl",
+          "BHXH2024:art31:cl1:ptđ"
+        ],
+        "missing": [
+          "BHXH2024:art31:cl1:ptđ"
+        ],
+        "fallback": false
+      },
+      {
+        "case": "DEV_ATVSLD_POS_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "ATVSLD2015:art38:cl1",
+          "ATVSLD2015:art38:cl3"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_ATVSLD_POS_02",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "ATVSLD2015:art21:cl1",
+          "ATVSLD2015:art21:cl6",
+          "ATVSLD2015:art23:cl1",
+          "ATVSLD2015:art23:cl3:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_ATVSLD_CTRL_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "ATVSLD2015:art21:cl1",
+          "ATVSLD2015:art21:cl6",
+          "ATVSLD2015:art23:cl1",
+          "ATVSLD2015:art23:cl3:ptb",
+          "ATVSLD2015:art44:cl1"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_ATVSLD_HOLD_01",
+        "status": "HOLD",
+        "required": [
+          "ATVSLD2015:art2:cl1",
+          "ATVSLD2015:art21:cl6",
+          "ATVSLD2015:art38:cl2:ptc",
+          "ATVSLD2015:art46:cl2"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "BHXH-POS",
+        "status": "BASELINE",
+        "required": [
+          "BHXH2024:art13:cl4"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "BHXH-NEG",
+        "status": "BASELINE",
+        "required": [
+          "BHXH2024:art13:cl4"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "OSH-NEG",
+        "status": "BASELINE",
+        "required": [
+          "ATVSLD2015:art23:cl3:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "OSH-POS",
+        "status": "BASELINE",
+        "required": [
+          "ATVSLD2015:art23:cl3:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      }
+    ],
+    "on": [
+      {
+        "case": "DEV_BLDS_POS_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BVDLCN2025:art25:cl2",
+          "BVDLCN2025:art25:cl3"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BLDS_POS_02",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BLLD2019:art49:cl1:pta",
+          "BLLD2019:art49:cl2",
+          "BLLD2019:art50",
+          "BLLD2019:art51:cl1:pta",
+          "BLLD2019:art51:cl1:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BLDS_CTRL_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BVDLCN2025:art25:cl2",
+          "BVDLCN2025:art19:cl1",
+          "BLDS2015:art38:cl2",
+          "BLDS2015:art38:cl4"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BLDS_HOLD_01",
+        "status": "HOLD",
+        "required": [
+          "BLLD2019:art129:cl1",
+          "BLLD2019:art129:cl2",
+          "BLLD2019:art130:cl1",
+          "BLLD2019:art102:cl3"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BHXH_POS_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BHXH2024:art31:cl1:ptb",
+          "BHXH2024:art13:cl4",
+          "BHXH2024:art39:cl1:ptc"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BHXH_POS_02",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BHXH2024:art13:cl4",
+          "BHXH2024:art33:cl1:pta",
+          "BHXH2024:art34:cl1:pta",
+          "BHXH2024:art34:cl1:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BHXH_CTRL_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "BHXH2024:art13:cl4",
+          "BHXH2024:art31:cl1:ptb",
+          "BHXH2024:art33:cl1:pta",
+          "BHXH2024:art34:cl1:pta",
+          "BHXH2024:art34:cl1:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_BHXH_HOLD_01",
+        "status": "HOLD",
+        "required": [
+          "BHXH2024:art2:cl1:pta",
+          "BHXH2024:art2:cl1:ptl",
+          "BHXH2024:art31:cl1:ptđ"
+        ],
+        "missing": [
+          "BHXH2024:art31:cl1:ptđ"
+        ],
+        "fallback": false
+      },
+      {
+        "case": "DEV_ATVSLD_POS_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "ATVSLD2015:art38:cl1",
+          "ATVSLD2015:art38:cl3"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_ATVSLD_POS_02",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "ATVSLD2015:art21:cl1",
+          "ATVSLD2015:art21:cl6",
+          "ATVSLD2015:art23:cl1",
+          "ATVSLD2015:art23:cl3:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_ATVSLD_CTRL_01",
+        "status": "READY_DEV_TEST",
+        "required": [
+          "ATVSLD2015:art21:cl1",
+          "ATVSLD2015:art21:cl6",
+          "ATVSLD2015:art23:cl1",
+          "ATVSLD2015:art23:cl3:ptb",
+          "ATVSLD2015:art44:cl1"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "DEV_ATVSLD_HOLD_01",
+        "status": "HOLD",
+        "required": [
+          "ATVSLD2015:art2:cl1",
+          "ATVSLD2015:art21:cl6",
+          "ATVSLD2015:art38:cl2:ptc",
+          "ATVSLD2015:art46:cl2"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "BHXH-POS",
+        "status": "BASELINE",
+        "required": [
+          "BHXH2024:art13:cl4"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "BHXH-NEG",
+        "status": "BASELINE",
+        "required": [
+          "BHXH2024:art13:cl4"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "OSH-NEG",
+        "status": "BASELINE",
+        "required": [
+          "ATVSLD2015:art23:cl3:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      },
+      {
+        "case": "OSH-POS",
+        "status": "BASELINE",
+        "required": [
+          "ATVSLD2015:art23:cl3:ptb"
+        ],
+        "missing": [],
+        "fallback": false
+      }
+    ]
+  },
+  "risk_receipts": {
+    "counts": {
+      "FAIL": 16,
+      "HOLD_SKIPPED": 6,
+      "PASS": 2
+    },
+    "pass": [
+      [
+        "DEV_ATVSLD_CTRL_01",
+        "EMPLOYEE"
+      ],
+      [
+        "DEV_ATVSLD_CTRL_01",
+        "EMPLOYER"
+      ]
+    ],
+    "ran_model_in_audit": false
+  }
+}

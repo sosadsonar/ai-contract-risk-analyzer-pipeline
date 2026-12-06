@@ -1,0 +1,30 @@
+{
+  "original_zip_sha256": "54a5fa1f713a97e95491a3a47ebf111210e8a42f217898c0c7e821f613d3ce98",
+  "candidate_zip_sha256": "f6d144a543c23e3861a2e030ecb8e9ee199e7b2e1db84d86ad8a205b05b9856f",
+  "pdf_sha256": "90cf1e79ba6e778fd1bb7702662167372c7f646622edf83efd9851035af642b7",
+  "citation_id": "BHXH2024:art55:cl2",
+  "old_pdf_pages": [
+    36,
+    36
+  ],
+  "new_pdf_pages": [
+    36,
+    37
+  ],
+  "pdf_text_matches_new_pages": true,
+  "member_count": 21,
+  "members_changed": [
+    "PROVENANCE.jsonl"
+  ],
+  "members_added": [
+    "ADDENDUM_SOURCEFIX.md"
+  ],
+  "unchanged_input_sha256": {
+    "DEV_CASES.jsonl": "ec3c42ea70a4b82abe9f75544c7c4e0d382f2a70150adcd874bc2d1846836610",
+    "dev_corpus/edges.jsonl": "0bfb44d1334900695bc982fae3cada11964ed548b3f8cb1225b29d63e5c305b5",
+    "dev_corpus/label_map.yaml": "66c20dfaa042bae0700f4310b3b56fc119fd321f16eda29b4ed732f2d5602cdd",
+    "dev_corpus/manifest.yaml": "22c64a54a2edc4c0197d1a0b9723e8b98fe65b2a83bf23582e1ae119b5461a2d",
+    "dev_corpus/provisions.jsonl": "a2fa3d4521a36e190b125d7693e15e28ccc8197cb819dc6e0fe015abb680f10d",
+    "reference/provisions.jsonl": "8bf04b56b6147ecd6a1b59b3e3fd35608c3e00c0ba8438f00609c6bbab39bc3b"
+  }
+}
