@@ -1,0 +1,18 @@
+﻿from_citation_id,to_citation_id,edge_type,origin,disposition,notes
+BLLD2019:art24:cl2,BLLD2019:art21:cl1:ptc,REFERS_TO,MANUAL,CÓ ĐIỀU KIỆN,"Đích được gọi tên trong Điều 24 khoản 2. Graph mới nối c, đ, g. Cần làm rõ phần chưa có a, b, h trước khi dùng kiểm đủ nội dung hợp đồng thử việc."
+BLLD2019:art24:cl2,BLLD2019:art21:cl1:ptđ,REFERS_TO,MANUAL,CÓ ĐIỀU KIỆN,"Đích được gọi tên trong Điều 24 khoản 2. Graph mới nối c, đ, g. Cần làm rõ phần chưa có a, b, h trước khi dùng kiểm đủ nội dung hợp đồng thử việc."
+BLLD2019:art24:cl2,BLLD2019:art21:cl1:ptg,REFERS_TO,MANUAL,CÓ ĐIỀU KIỆN,"Đích được gọi tên trong Điều 24 khoản 2. Graph mới nối c, đ, g. Cần làm rõ phần chưa có a, b, h trước khi dùng kiểm đủ nội dung hợp đồng thử việc."
+BLLD2019:art35:cl2:ptb,BLLD2019:art97:cl4,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art35:cl2:ptg,BLLD2019:art16:cl1,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art36:cl1:ptg,BLLD2019:art16:cl2,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art36:cl2,BLLD2019:art36:cl1:pta,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art36:cl2,BLLD2019:art36:cl1:ptb,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art36:cl2,BLLD2019:art36:cl1:ptc,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art36:cl2,BLLD2019:art36:cl1:ptđ,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art36:cl2,BLLD2019:art36:cl1:ptg,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art36:cl3,BLLD2019:art36:cl1:ptd,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art36:cl3,BLLD2019:art36:cl1:pte,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art98:cl3,BLLD2019:art98:cl1,REFERS_TO,MANUAL,CÓ ĐIỀU KIỆN,Dẫn chiếu đúng khoản 1. Node đích chỉ là câu dẫn nên phải mở ra đúng điểm a/b/c theo ngày làm thêm khi tính tiền.
+BLLD2019:art98:cl3,BLLD2019:art98:cl2,REFERS_TO,MANUAL,GIỮ,Có dẫn chiếu rõ trong nguyên văn. Dùng làm liên kết lấy thêm ngữ cảnh và vẫn xét điều kiện của nút đích.
+BLLD2019:art102:cl1,BLLD2019:art129:cl1,REFERS_TO,MANUAL,HOLD,Khoản 1 Điều 102 dẫn Điều 129 ở cấp điều. Cạnh Graph gắn từng khoản và mặc định dùng như dẫn chiếu trực tiếp cần giới hạn theo loại thiệt hại và kiểm bộ Điều 129.
+BLLD2019:art102:cl1,BLLD2019:art129:cl2,REFERS_TO,MANUAL,HOLD,Khoản 1 Điều 102 dẫn Điều 129 ở cấp điều. Cạnh Graph gắn từng khoản và mặc định dùng như dẫn chiếu trực tiếp cần giới hạn theo loại thiệt hại và kiểm bộ Điều 129.

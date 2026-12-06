@@ -1,0 +1,137 @@
+{
+  "review_date": "2026-12-06",
+  "baseline_fix68_manifest_sha256": "e3a4ec494c2c1f09f6bbee830dcc9e03b756e341afcf4d64aeed9f0406e17656",
+  "candidate_manifest_sha256": "8b88841b353dd8c6334f58c9af467a057adaf115101eabdadc7b375259e19a55",
+  "antigravity_archive_sha256": "fc979b3999dea94584a7f110d7b6d1b189fc20190b6e542d6f7774095ccab527",
+  "codex_archive_sha256": "adfb32ab1aeac2ddd6fcfb3a0d7429da9fb779c4e4b3cb1a4130f74b8250ee4c",
+  "antigravity_integrity": {
+    "verified": 16,
+    "wrong": [],
+    "unlisted": []
+  },
+  "codex_integrity": {
+    "verified": 53,
+    "wrong": [],
+    "unlisted": []
+  },
+  "consolidated_pdf_sha256": "9f0ead44c45112ca46882b01036179c23772d1494f7af32024c07f2366a62d27",
+  "original_pdf_sha256": "3c865f3d92ba23604e316360b902297ddbc0d1c394d3c08a466029a9d43b5b6c",
+  "dual_pdf_match": 73,
+  "counts": {
+    "provisions": {
+      "GIỮ": 9,
+      "CÓ ĐIỀU KIỆN": 38,
+      "HOLD": 26
+    },
+    "mappings": {
+      "GIỮ": 9,
+      "CÓ ĐIỀU KIỆN": 47,
+      "HOLD": 31
+    },
+    "edges": {
+      "CÓ ĐIỀU KIỆN": 4,
+      "GIỮ": 11,
+      "HOLD": 2
+    },
+    "clusters": {
+      "Chấm dứt và trợ cấp": {
+        "HOLD": 15,
+        "CÓ ĐIỀU KIỆN": 27
+      },
+      "Thử việc": {
+        "GIỮ": 2,
+        "CÓ ĐIỀU KIỆN": 5,
+        "HOLD": 2
+      },
+      "Tiền lương": {
+        "GIỮ": 7,
+        "CÓ ĐIỀU KIỆN": 6,
+        "HOLD": 9
+      }
+    }
+  },
+  "manifest_file_checks": {
+    "candidate/provisions.jsonl": "EXACT",
+    "candidate/edges.jsonl": "EXACT",
+    "candidate/label_map.yaml": "EXACT",
+    "baseline/provisions.jsonl": "EXACT",
+    "baseline/edges.jsonl": "EXACT",
+    "baseline/label_map.yaml": "EXACT"
+  },
+  "baseline_prefix_match": "LF_NORMALIZED",
+  "deferred_outside_73": [
+    "BLLD2019:art35:cl1:ptd",
+    "BLLD2019:art36:cl2:ptd",
+    "BLLD2019:art46:cl4",
+    "BLLD2019:art47:cl4",
+    "BLLD2019:art96:cl3",
+    "BLLD2019:art98:cl4"
+  ],
+  "codex_ab": {
+    "per_arm": {
+      "A": {
+        "ERROR": 4,
+        "FAIL": 9,
+        "PASS": 1,
+        "HOLD": 10
+      },
+      "B": {
+        "FAIL": 14,
+        "HOLD": 10
+      },
+      "C": {
+        "FAIL": 13,
+        "PASS": 1,
+        "HOLD": 10
+      }
+    },
+    "matched": 10,
+    "matched_pass": {
+      "A": 1,
+      "B": 0
+    },
+    "all_hold": 10,
+    "controls_false_positive": {
+      "A": 3,
+      "B": 5,
+      "C": 4
+    },
+    "changes_B_to_C": [
+      [
+        "I02",
+        "EMPLOYEE",
+        "FAIL",
+        "PASS"
+      ],
+      [
+        "P03",
+        "EMPLOYEE",
+        "FAIL",
+        "FAIL"
+      ],
+      [
+        "I02",
+        "EMPLOYER",
+        "FAIL",
+        "FAIL"
+      ],
+      [
+        "P03",
+        "EMPLOYER",
+        "FAIL",
+        "FAIL"
+      ]
+    ],
+    "missing_groups": []
+  },
+  "codex_fixture_hashes": {
+    "CASES_NEW.jsonl": "b0e16c862e5d1c898c3e77b9876b51e188d329a400cc768e9362d0adada48efd",
+    "ORACLE_NEW.jsonl": "4a48cfc9b8bd70961854746f846cbdb53d4b3724b21e7ba3152db1ed3842dbf6"
+  },
+  "codex_api_scope": {
+    "scope": "STANDARD_API_DOCX_SMOKE_WITH_DETERMINISTIC_PROVIDER",
+    "upload_http": 201,
+    "final_http": 200,
+    "guard_calls": 0
+  }
+}
