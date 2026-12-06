@@ -21,6 +21,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field, replace
 from datetime import date
+from hashlib import sha256
 from typing import Any, Callable, Optional
 
 from app.ai.clause_adapter import ClauseOutput, classify_clauses, masked_items_from_segmentation
@@ -62,6 +63,7 @@ class PipelineDeps:
     retriever: Optional[BaselineRetriever] = None
     data_graph: Optional[DataGraph] = None
     app_commit: str = "unknown"
+    synthetic_fixture_hashes: frozenset[str] | None = None
 
 
 @dataclass
@@ -98,7 +100,8 @@ class ResumeState:
 def _resume_pins(deps: PipelineDeps) -> tuple:
     cfg = deps.cfg
     return (getattr(cfg, "GEMINI_MODEL_ID", None), getattr(cfg, "CLAUSE_GRAPH_ENABLED", True),
-            deps.corpus.corpus_version if deps.corpus else None, DATA_TAXONOMY_VERSION, RISK_TAXONOMY_VERSION)
+            deps.corpus.corpus_version if deps.corpus else None, DATA_TAXONOMY_VERSION, RISK_TAXONOMY_VERSION,
+            deps.synthetic_fixture_hashes is not None)
 
 
 def _cancel_point(check_cancel: Optional[Callable[[], bool]]) -> None:
@@ -123,6 +126,10 @@ async def analyze(
     """`into`: đối tượng artifact do caller giữ, để khi stage AI lỗi vẫn lấy được artifact cục bộ (resume)."""
     role = Role(role)
     cfg = deps.cfg
+    fixture_hashes = deps.synthetic_fixture_hashes
+    synthetic_demo = fixture_hashes is not None
+    if synthetic_demo and (getattr(cfg, "APP_ENV", None) != "dev" or sha256(data).hexdigest() not in fixture_hashes):
+        raise ValidationReject("N2_DEMO_FIXTURE_REQUIRED")
 
     def enter(stage: Stage) -> None:
         _cancel_point(check_cancel)
@@ -155,7 +162,7 @@ async def analyze(
             return art
 
         enter(Stage.PII_MASKING)
-        art.masking = await asyncio.to_thread(mask, canonical)
+        art.masking = await asyncio.to_thread(mask, canonical, preserve_notice_duration=synthetic_demo)
         if done(Stage.PII_MASKING, art):
             return art
 
@@ -228,7 +235,8 @@ async def analyze(
     enter(Stage.CITATION_VALIDATION)
     effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
     validated, art.citation_stats = validate_citations(
-        art.risk_output.items, art.candidates, effective, clause_texts=masked_by_id,
+        art.risk_output.items, art.candidates, effective,
+        clause_texts=masked_by_id if synthetic_demo else None,
     )
     cleaned = []
     for it in validated:
