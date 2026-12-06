@@ -3,8 +3,8 @@
 Với mỗi rủi ro: giữ citation thuộc candidate_ids của CHÍNH clause đó VÀ có hiệu lực tại ngày phân tích
 trong corpus đóng; citation ngoài candidate chỉ được đếm (log số lượng, không text) rồi lọc. Hết citation
 hợp lệ ⇒ evidence_status = INSUFFICIENT_EVIDENCE (severity null do assembler tra).
-Chặn dẫn chiếu ngoài phạm vi cho các mẫu báo trước, thử việc và phạt/khấu trừ
-đã xác định. Phạm vi này không thay thế đánh giá relevance M3b.
+Khi runner demo truyền clause_texts, kiểm thêm phạm vi dẫn chiếu cho một số mẫu tổng hợp.
+Phạm vi này không thay thế đánh giá relevance M3b.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from typing import Iterable, Mapping
 from app.legal.corpus_loader import LegalCorpus, LegalProvision
 from app.risk.closed_clause_controls import contradicts_warning, isolated_disciplinary_fine, isolated_probation_pay
 
-CITATION_VALIDATOR_VERSION = "citation_validator_v4"
+CITATION_VALIDATOR_VERSION = "citation_validator_v1"
 
 _NOTICE = re.compile(r"báo trước|thời hạn báo trước")
 _PROBATION = re.compile(r"thử việc")
