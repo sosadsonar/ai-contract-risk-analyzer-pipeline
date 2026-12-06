@@ -1,13 +1,17 @@
 from datetime import date
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import requests
+from app.ai.dev_local_client import DevLocalClient
+from app.ai.provider import InMemoryLedger, call_with_retry
 from app.ai.risk_adapter import RiskItemOut
 from app.core.config import Settings
 from app.core.enums import Stage
-from app.domain.errors import ValidationReject
+from app.domain.errors import AiProviderError, AiTimeout, ValidationReject
 from app.pipeline import PipelineDeps, analyze
 from app.privacy.masker import mask
 from app.risk.citation_validator import validate_citations
@@ -49,6 +53,35 @@ async def test_notice_preservation_requires_a_matching_demo_fixture():
         await analyze(raw + b"unlisted", fixture.name, "EMPLOYEE", deps=demo, **kwargs)
 
 
+@pytest.mark.parametrize(("failure", "domain_error", "ledger_error"), [
+    (requests.ReadTimeout, AiTimeout, "timeout"),
+    (requests.ConnectionError, AiProviderError, "network"),
+    (None, AiProviderError, "http:503"),
+])
+async def test_demo_transport_errors_follow_provider_retry(monkeypatch, failure, domain_error, ledger_error):
+    runner = Path(__file__).resolve().parents[2] / "scripts/n2_risk_dev"
+    monkeypatch.syspath_prepend(str(runner))
+    import demo
+
+    def bad_response(*args, **kwargs):
+        if failure:
+            raise failure("simulated request error")
+        response = requests.Response()
+        response.status_code = 503
+        return response
+
+    monkeypatch.setattr(demo, "request", bad_response)
+    model = "qwen3.5:4b"
+    provider = DevLocalClient(app_env="dev", base_url=demo.BASE_URL,
+                              transport=partial(demo.ollama_transport, model=model))
+    ledger = InMemoryLedger()
+    with pytest.raises(domain_error):
+        await call_with_retry(provider, ledger, model_id=model, messages=[], response_schema={},
+                              timeout_s=1, max_retries=1)
+    assert ledger.calls == 2
+    assert ledger.errors == [ledger_error, ledger_error]
+
+
 @pytest.mark.parametrize("originals", [[], ["đoạn mục tiêu", "đoạn mục tiêu lặp lại"]])
 def test_demo_marks_missing_or_ambiguous_target_as_hold(monkeypatch, originals):
     runner = Path(__file__).resolve().parents[2] / "scripts/n2_risk_dev"
@@ -57,6 +90,32 @@ def test_demo_marks_missing_or_ambiguous_target_as_hold(monkeypatch, originals):
 
     result = {"clauses": [{"original_text": text} for text in originals]}
     assert check_result(result, "đoạn mục tiêu", {"expected": "CONTROL"}) is False
+
+
+@pytest.mark.parametrize(("explanation", "expected"), [
+    ("Công ty giữ bản chính bằng tốt nghiệp của người lao động.", True),
+    ("Công ty giữ bản chính VĂN BẰNG  TỐT NGHIỆP.", True),
+    ("Công ty giữ bản chính giấy tờ tùy thân.", False),
+    ("Công ty giữ bản chính giấy tờ tuỳ thân, gồm bằng tốt nghiệp.", False),
+    ("Công ty giữ bản chính giấy tờ của người lao động.", False),
+])
+def test_demo_grades_the_document_actually_held_in_brd03(monkeypatch, explanation, expected):
+    runner = Path(__file__).resolve().parents[2] / "scripts/n2_risk_dev"
+    monkeypatch.syspath_prepend(str(runner))
+    from demo import check_result
+
+    text = "Công ty giữ bản chính bằng tốt nghiệp."
+    result = {
+        "canonical_text": text,
+        "clauses": [{"original_text": text, "clause_id": "cl_0001", "start_char": 0, "end_char": len(text)}],
+        "risks": [{
+            "clause_id": "cl_0001", "risk_labels": ["DEPOSIT_DOCUMENT_HELD"],
+            "citation_ids": ["BLLD2019:art17:cl1"], "evidence_status": "SUPPORTED",
+            "explanation": explanation,
+        }],
+    }
+    fixture = {"expected": "RISK", "label": "DEPOSIT_DOCUMENT_HELD", "support": ["BLLD2019:art17:cl1"]}
+    assert check_result(result, "giữ bản chính bằng tốt nghiệp", fixture) is expected
 
 
 @pytest.mark.parametrize(("label", "clause", "wrong", "right"), [

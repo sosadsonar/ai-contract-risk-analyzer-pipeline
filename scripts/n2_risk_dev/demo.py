@@ -10,11 +10,13 @@ from dataclasses import replace
 from datetime import date, datetime
 from functools import partial
 from pathlib import Path
+from unicodedata import normalize
 from zipfile import ZipFile
 
 import requests
 import uvicorn
 from app.ai.dev_local_client import DevLocalClient
+from app.ai.provider import ProviderFailure
 from app.core.config import Settings
 from app.legal.baseline_retriever import BaselineRetriever
 from app.legal.corpus_loader import LegalProvision, load_corpus
@@ -45,6 +47,22 @@ def request(method, path, **kwargs):
         return session.request(method, BASE_URL + path, allow_redirects=False, **kwargs)
 
 
+def ollama_transport(url, body, timeout, *, model):
+    if url != BASE_URL + "/api/chat" or body["model"] != model:
+        raise ValueError("Unexpected model or provider destination.")
+    payload = {**body, "think": False, "options": {**body["options"], "num_ctx": 8192}}
+    try:
+        response = request("POST", "/api/chat", json=payload, timeout=timeout)
+    except requests.Timeout:
+        raise ProviderFailure("timeout") from None
+    except requests.RequestException:
+        raise ProviderFailure("network") from None
+    try:
+        return response.status_code, response.json()
+    except ValueError:
+        return response.status_code, None
+
+
 def create_app(out, pin):
     os.environ["APP_ENV"] = "dev"
     from app import main as api
@@ -53,13 +71,6 @@ def create_app(out, pin):
     tags.raise_for_status()
     if [m["digest"] for m in tags.json()["models"] if m["name"] == pin["model"]] != [pin["model_digest"]]:
         raise ValueError(f"Expected local Ollama model {pin['model']} with digest {pin['model_digest']}.")
-
-    def transport(url, body, timeout):
-        if url != BASE_URL + "/api/chat" or body["model"] != pin["model"]:
-            raise ValueError("Unexpected model or provider destination.")
-        payload = {**body, "think": False, "options": {**body["options"], "num_ctx": 8192}}
-        response = request("POST", "/api/chat", json=payload, timeout=timeout)
-        return response.status_code, response.json()
 
     base = load_corpus(ROOT / "data/legal_corpus")
     overlay = read(HERE / "DEV_ONLY_PROVISIONS.json")
@@ -92,7 +103,10 @@ def create_app(out, pin):
     api.build_runner = partial(api.build_runner, synthetic_fixture_hashes=fixture_hashes)
     api.settings = cfg
     api.load_legal = lambda _: (corpus, retriever, None)
-    api.make_provider = lambda _: DevLocalClient(app_env="dev", base_url=BASE_URL, temperature=0, transport=transport)
+    api.make_provider = lambda _: DevLocalClient(
+        app_env="dev", base_url=BASE_URL, temperature=0,
+        transport=partial(ollama_transport, model=pin["model"]),
+    )
     return api.app
 
 
@@ -142,6 +156,13 @@ def check_result(result, phrase, fixture):
             or risk["citation_ids"] != fixture["support"] or risk["evidence_status"] != "SUPPORTED"
             or risk.get("needs_review")):
         return False
+    if fixture["label"] == "DEPOSIT_DOCUMENT_HELD":
+        # The pinned BRD03 case is about a diploma, even though this label covers other documents.
+        explanation = normalize("NFC", " ".join(risk["explanation"].casefold().split()))
+        if "bằng tốt nghiệp" not in explanation or any(
+            phrase in explanation for phrase in ("giấy tờ tùy thân", "giấy tờ tuỳ thân")
+        ):
+            return False
     if not all(fragment in risk["explanation"] for fragment in fixture.get("required_explanation", [])):
         return False
     return not any(fragment in risk["explanation"].casefold() for fragment in fixture.get("exclude_explanation", []))

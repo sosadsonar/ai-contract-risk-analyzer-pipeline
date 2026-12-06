@@ -1,6 +1,6 @@
 # Chạy và bàn giao Risk Dev của N2
 
-Ca demo dùng hợp đồng tổng hợp **công ty giữ bản chính bằng tốt nghiệp**. Chạy trên API cục bộ với Ollama, xem đoạn gốc, nhãn, căn cứ và xuất DOCX. Xem trực tiếp đoạn gốc khi trình bày vì lời giải thích của model từng gọi nhầm văn bằng thành giấy tờ tùy thân.
+Ca demo dùng hợp đồng tổng hợp **công ty giữ bản chính bằng tốt nghiệp**. Chạy trên API cục bộ với Ollama, xem đoạn gốc, nhãn, căn cứ và xuất DOCX. Bộ chấm BRD03 giữ HOLD nếu lời giải thích không nêu rõ bằng tốt nghiệp hoặc gọi nhầm thành giấy tờ tùy thân. Kiểm đoạn gốc trước khi trình bày.
 
 ## Chạy từ repo
 
