@@ -1,0 +1,996 @@
+[
+  {
+    "review_id": "BR-009",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-009",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-016",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-016",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-019",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-019",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-020",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-020",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-022",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-022",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-024",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-024",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-026",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-026",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-032",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-032",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-035",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-035",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-038",
+    "role": "EMPLOYEE",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-038",
+    "role": "EMPLOYER",
+    "table": "ORIGINAL_CASES",
+    "status": "HOLD_PENDING_LEGAL_AND_OWNER_FINAL_APPROVAL",
+    "prior_ai_review": null,
+    "proposed_delta": {
+      "risk_label": "FORCED_LABOR_DEBT_COERCION"
+    },
+    "historical_gold_overlap": [],
+    "required_gates": [
+      "LEGAL_SCOPE_AND_RUBRIC_APPROVED",
+      "TAXONOMY_V02_COMPATIBILITY_VERIFIED",
+      "SOURCE_SPAN_REVIEWED",
+      "OWNER_FINAL_MIGRATION_APPROVED"
+    ]
+  },
+  {
+    "review_id": "BR-001",
+    "role": "EMPLOYEE",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản nghĩa vụ tuân thủ kỷ luật lao động, ATVSLĐ, PCCC, nội quy và chính sách Công ty theo thông lệ tiêu chuẩn của HĐLĐ; không xung đột quy định cấm, không hạ mức sàn pháp luật và không gây bất lợi bất thường cho vai trò đang xét.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD002",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0048",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 4546,
+        "end_char": 4731
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-001",
+    "role": "EMPLOYER",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản nghĩa vụ tuân thủ kỷ luật lao động, ATVSLĐ, PCCC, nội quy và chính sách Công ty theo thông lệ tiêu chuẩn của HĐLĐ; không xung đột quy định cấm, không hạ mức sàn pháp luật và không gây bất lợi bất thường cho vai trò đang xét.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-002",
+    "role": "EMPLOYEE",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản tiêu chuẩn quy định NLĐ thực hiện công việc theo đúng chức danh chuyên môn dưới sự quản lý, điều hành của Ban Giám đốc (phù hợp Điều 13 khoản 1 BLLĐ 2019); không phát sinh rủi ro pháp lý hay bất lợi đáng kể cho hai bên.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD003",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0005",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 784,
+        "end_char": 945
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-002",
+    "role": "EMPLOYER",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản tiêu chuẩn quy định NLĐ thực hiện công việc theo đúng chức danh chuyên môn dưới sự quản lý, điều hành của Ban Giám đốc (phù hợp Điều 13 khoản 1 BLLĐ 2019); không phát sinh rủi ro pháp lý hay bất lợi đáng kể cho hai bên.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD003",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0005",
+        "risk_label": "UNILATERAL_CHANGE",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 784,
+        "end_char": 945
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-006",
+    "role": "EMPLOYEE",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản mẫu tiêu chuẩn của HĐLĐ giúp việc gia đình về tuân thủ hướng dẫn sử dụng trang thiết bị, PCCC và vệ sinh môi trường của hộ gia đình/khu dân cư; nội dung nghĩa vụ cốt lõi đã rõ ràng, không trái luật và không đẩy rủi ro bất thường sang bên nào.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD004",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0043",
+        "risk_label": "UNILATERAL_CHANGE",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 6857,
+        "end_char": 7087
+      },
+      {
+        "document_id": "HDLD004",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0043",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 6857,
+        "end_char": 7087
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-006",
+    "role": "EMPLOYER",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản mẫu tiêu chuẩn của HĐLĐ giúp việc gia đình về tuân thủ hướng dẫn sử dụng trang thiết bị, PCCC và vệ sinh môi trường của hộ gia đình/khu dân cư; nội dung nghĩa vụ cốt lõi đã rõ ràng, không trái luật và không đẩy rủi ro bất thường sang bên nào.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD004",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0043",
+        "risk_label": "UNILATERAL_CHANGE",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 6857,
+        "end_char": 7087
+      },
+      {
+        "document_id": "HDLD004",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0043",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 6857,
+        "end_char": 7087
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-013",
+    "role": "EMPLOYEE",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản nghĩa vụ tuân thủ kỷ luật lao động, ATVSLĐ, PCCC, nội quy và chính sách Công ty theo thông lệ tiêu chuẩn của HĐLĐ; không xung đột quy định cấm, không hạ mức sàn pháp luật và không gây bất lợi bất thường cho vai trò đang xét.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD001",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0044",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 4907,
+        "end_char": 5092
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-013",
+    "role": "EMPLOYER",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản nghĩa vụ tuân thủ kỷ luật lao động, ATVSLĐ, PCCC, nội quy và chính sách Công ty theo thông lệ tiêu chuẩn của HĐLĐ; không xung đột quy định cấm, không hạ mức sàn pháp luật và không gây bất lợi bất thường cho vai trò đang xét.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD001",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0044",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 4907,
+        "end_char": 5092
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-017",
+    "role": "EMPLOYER",
+    "table": "NEGATIVE_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "NO_RISK",
+      "risks": [],
+      "rationale": "Điều khoản trao quyền phân công, điều hành linh hoạt (văn bản hoặc miệng) cho Ban Giám đốc và người được ủy quyền, không gây bất lợi hay xung đột pháp luật đối với NSDLĐ.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD001",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0042",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 4564,
+        "end_char": 4818
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-008",
+    "role": "EMPLOYEE",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "PENALTY_DEDUCTION_DAMAGES",
+          "basis_type": "AMBIGUOUS",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Điều khoản bồi thường vi phạm vật chất dẫn chiếu chung chung sang 'quy định nội bộ của Công ty' và pháp luật hiện hành mà không nêu mức trần, căn cứ hay văn bản nội bộ đính kèm (coverage gap: RC02 chưa có Điều 129 BLLĐ 2019 về bồi thường thiệt hại). Với EMPLOYEE: mơ hồ về phạm vi và mức trần bồi thường, dễ dẫn đến áp dụng quy định nội bộ vượt quá giới hạn luật định.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD001",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0047",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 5606,
+        "end_char": 5706
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-008",
+    "role": "EMPLOYER",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "PENALTY_DEDUCTION_DAMAGES",
+          "basis_type": "AMBIGUOUS",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Điều khoản bồi thường vi phạm vật chất dẫn chiếu chung chung sang 'quy định nội bộ của Công ty' và pháp luật hiện hành mà không nêu mức trần, căn cứ hay văn bản nội bộ đính kèm (coverage gap: RC02 chưa có Điều 129 BLLĐ 2019 về bồi thường thiệt hại). Với EMPLOYER: quy định thiếu cụ thể khiến NSDLĐ khó thực thi và dễ gặp tranh chấp hoặc bị tuyên vô hiệu phần vượt trần luật định.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD001",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0047",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 5606,
+        "end_char": 5706
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-011",
+    "role": "EMPLOYEE",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "UNILATERAL_CHANGE",
+          "basis_type": "UNFAVORABLE",
+          "citation_ids": [
+            "BLLD2019:art21:cl1:ptc"
+          ]
+        }
+      ],
+      "rationale": "Cụm 'sẵn sàng chấp nhận mọi sự điều động khi có yêu cầu' trao quyền điều chuyển công việc/địa điểm rất rộng cho NSDLĐ mà không có điều kiện, giới hạn thời gian (60 ngày/năm), báo trước hay bảo đảm lương theo Điều 29 BLLĐ 2019 (coverage gap: RC02 chưa có Điều 29; trích BLLD2019:art21:cl1:ptc về thỏa thuận công việc và địa điểm làm việc). Đáp ứng đúng tiêu chí UNFAVORABLE (N2) với EMPLOYEE.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD002",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0047",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 4458,
+        "end_char": 4545
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-011",
+    "role": "EMPLOYER",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "UNILATERAL_CHANGE",
+          "basis_type": "AMBIGUOUS",
+          "citation_ids": [
+            "BLLD2019:art21:cl1:ptc"
+          ]
+        }
+      ],
+      "rationale": "Diễn đạt mở 'mọi sự điều động khi có yêu cầu' không quy định giới hạn và thủ tục điều chuyển theo Điều 29 BLLĐ 2019 (coverage gap: RC02 chưa có Điều 29; liên quan BLLD2019:art21:cl1:ptc), tạo rủi ro mơ hồ và dễ bị tranh chấp khi NSDLĐ thực hiện điều chuyển trên thực tế.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-015",
+    "role": "EMPLOYEE",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "TERMINATION_GROUNDS_NOTICE",
+          "basis_type": "LEGAL_VIOLATION",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Trong ngữ cảnh Điều 5 HDLD003 (liệt kê căn cứ NSDLĐ đơn phương chấm dứt HĐLĐ, thậm chí viện dẫn nhầm Điều 38 thay vì Điều 36 BLLĐ 2019), điểm k cho phép NSDLĐ đơn phương chấm dứt HĐLĐ chỉ vì 'Người lao động vi phạm Pháp luật Nhà nước' nói chung là mở rộng căn cứ đơn phương chấm dứt ngoài danh sách đóng của Điều 36 BLLĐ 2019 (coverage gap: RC02 chưa có Điều 36 và Điều 41 BLLĐ 2019). Với EMPLOYEE: có thể bị chấm dứt HĐLĐ trái luật vì bất kỳ vi phạm hành chính nào ngoài công việc.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD003",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0046",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 7633,
+        "end_char": 7678
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-015",
+    "role": "EMPLOYER",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "TERMINATION_GROUNDS_NOTICE",
+          "basis_type": "LEGAL_VIOLATION",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Trong ngữ cảnh Điều 5 HDLD003 (liệt kê căn cứ NSDLĐ đơn phương chấm dứt HĐLĐ, thậm chí viện dẫn nhầm Điều 38 thay vì Điều 36 BLLĐ 2019), điểm k cho phép NSDLĐ đơn phương chấm dứt HĐLĐ chỉ vì 'Người lao động vi phạm Pháp luật Nhà nước' nói chung là mở rộng căn cứ đơn phương chấm dứt ngoài danh sách đóng của Điều 36 BLLĐ 2019 (coverage gap: RC02 chưa có Điều 36 và Điều 41 BLLĐ 2019). Với EMPLOYER: nếu áp dụng điểm k để chấm dứt HĐLĐ sẽ bị coi là đơn phương chấm dứt trái pháp luật và phải bồi thường nặng theo Điều 41 BLLĐ 2019.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD003",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0046",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 7633,
+        "end_char": 7678
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-017",
+    "role": "EMPLOYEE",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "DISCIPLINE_OBLIGATION",
+          "basis_type": "AMBIGUOUS",
+          "citation_ids": [
+            "BLLD2019:art21:cl1:ptc"
+          ]
+        }
+      ],
+      "rationale": "Yêu cầu 'đảm bảo hoàn thành công việc với hiệu quả cao nhất' theo điều hành 'bằng văn bản hoặc bằng miệng' của Ban Giám đốc và các cá nhân ủy quyền sử dụng tiêu chí định tính mơ hồ, thiếu chuẩn đo lường khách quan và dễ gây tranh chấp khi đánh giá mức độ hoàn thành công việc (liên quan BLLD2019:art21:cl1:ptc).",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD001",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0042",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 4564,
+        "end_char": 4818
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-023",
+    "role": "EMPLOYEE",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "DISCIPLINE_OBLIGATION",
+          "basis_type": "AMBIGUOUS",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Phân tích như thể hợp đồng đã ký có hiệu lực: mục quy định 'Các trường hợp người sử dụng lao động được áp dụng hình thức khiển trách' bị bỏ trống hoàn toàn (chỉ có dấu chấm). Coverage gap: RC02 chưa có Điều 118, 124 và 127 BLLĐ 2019 về kỷ luật lao động. Với EMPLOYEE: thiếu căn cứ rõ ràng về hành vi bị khiển trách, dễ bị xử lý kỷ luật tùy tiện.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD004",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0058",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 9031,
+        "end_char": 9245
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-023",
+    "role": "EMPLOYER",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "DISCIPLINE_OBLIGATION",
+          "basis_type": "AMBIGUOUS",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Phân tích như thể hợp đồng đã ký có hiệu lực: mục quy định 'Các trường hợp người sử dụng lao động được áp dụng hình thức khiển trách' bị bỏ trống hoàn toàn (chỉ có dấu chấm). Coverage gap: RC02 chưa có Điều 118, 124 và 127 BLLĐ 2019 về kỷ luật lao động. Với EMPLOYER: không có căn cứ quy định cụ thể để áp dụng kỷ luật hợp lệ theo Điều 127 khoản 3 BLLĐ 2019.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-028",
+    "role": "EMPLOYEE",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "PENALTY_DEDUCTION_DAMAGES",
+          "basis_type": "AMBIGUOUS",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Điều khoản bồi thường vi phạm vật chất dẫn chiếu chung chung sang 'quy định nội bộ của Công ty' và pháp luật hiện hành mà không nêu mức trần, căn cứ hay văn bản nội bộ đính kèm (coverage gap: RC02 chưa có Điều 129 BLLĐ 2019 về bồi thường thiệt hại). Với EMPLOYEE: mơ hồ về phạm vi và mức trần bồi thường, dễ dẫn đến áp dụng quy định nội bộ vượt quá giới hạn luật định.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD002",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0051",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 5256,
+        "end_char": 5356
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-028",
+    "role": "EMPLOYER",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "PENALTY_DEDUCTION_DAMAGES",
+          "basis_type": "AMBIGUOUS",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Điều khoản bồi thường vi phạm vật chất dẫn chiếu chung chung sang 'quy định nội bộ của Công ty' và pháp luật hiện hành mà không nêu mức trần, căn cứ hay văn bản nội bộ đính kèm (coverage gap: RC02 chưa có Điều 129 BLLĐ 2019 về bồi thường thiệt hại). Với EMPLOYER: quy định thiếu cụ thể khiến NSDLĐ khó thực thi và dễ gặp tranh chấp hoặc bị tuyên vô hiệu phần vượt trần luật định.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD002",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0051",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "UNFAVORABLE",
+        "start_char": 5256,
+        "end_char": 5356
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-039",
+    "role": "EMPLOYEE",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "TERMINATION_GROUNDS_NOTICE",
+          "basis_type": "LEGAL_VIOLATION",
+          "citation_ids": []
+        },
+        {
+          "risk_label": "DISCIPLINE_OBLIGATION",
+          "basis_type": "LEGAL_VIOLATION",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Trong ngữ cảnh Điều 5 HDLD003 (căn cứ NSDLĐ đơn phương chấm dứt HĐLĐ), điểm h quy định 'Người lao động đang thi hành kỷ luật mức chuyển công tác mà tái phạm' vi phạm cả hai điểm của BLLĐ 2019: (1) Điều 124 BLLĐ 2019 không còn hình thức kỷ luật 'chuyển công tác'; (2) mở rộng căn cứ đơn phương chấm dứt HĐLĐ trái Điều 36 BLLĐ 2019 (coverage gap: RC02 chưa có Điều 36, 124, 125 BLLĐ 2019). Với EMPLOYEE: đối mặt nguy cơ bị kỷ luật bằng hình thức luật đã bãi bỏ và bị chấm dứt HĐLĐ trái luật.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD003",
+        "role": "EMPLOYEE",
+        "clause_id": "cl_0044",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 7496,
+        "end_char": 7568
+      }
+    ],
+    "required_gates": null
+  },
+  {
+    "review_id": "BR-039",
+    "role": "EMPLOYER",
+    "table": "RISK_CANDIDATES",
+    "status": "HOLD_PENDING_SOURCE_LEGAL_AND_OWNER_REVIEW",
+    "prior_ai_review": {
+      "decision": "RISK_PRESENT",
+      "risks": [
+        {
+          "risk_label": "TERMINATION_GROUNDS_NOTICE",
+          "basis_type": "LEGAL_VIOLATION",
+          "citation_ids": []
+        },
+        {
+          "risk_label": "DISCIPLINE_OBLIGATION",
+          "basis_type": "LEGAL_VIOLATION",
+          "citation_ids": []
+        }
+      ],
+      "rationale": "Trong ngữ cảnh Điều 5 HDLD003 (căn cứ NSDLĐ đơn phương chấm dứt HĐLĐ), điểm h quy định 'Người lao động đang thi hành kỷ luật mức chuyển công tác mà tái phạm' vi phạm cả hai điểm của BLLĐ 2019: (1) Điều 124 BLLĐ 2019 không còn hình thức kỷ luật 'chuyển công tác'; (2) mở rộng căn cứ đơn phương chấm dứt HĐLĐ trái Điều 36 BLLĐ 2019 (coverage gap: RC02 chưa có Điều 36, 124, 125 BLLĐ 2019). Với EMPLOYER: điều khoản trái luật hiện hành, áp dụng sẽ dẫn đến kỷ luật và chấm dứt HĐLĐ trái pháp luật.",
+      "reviewer_id": "ai_independent_blind_reviewer_gemini_v1",
+      "reviewed_at": "2026-11-25T11:55:00+07:00"
+    },
+    "proposed_delta": null,
+    "historical_gold_overlap": [
+      {
+        "document_id": "HDLD003",
+        "role": "EMPLOYER",
+        "clause_id": "cl_0044",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "start_char": 7496,
+        "end_char": 7568
+      }
+    ],
+    "required_gates": null
+  }
+]

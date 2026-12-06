@@ -1,0 +1,9 @@
+{
+  "canonical_gold_manifest_sha256": "a68f481a25bfa7bdc1cb6f3b9ee5b3c228d7da8745abba903bb8e0f59a7a4388",
+  "lookup_rows": 42,
+  "distinct_br_ids": 21,
+  "gold_links_by_role": 20,
+  "source_canonical_unchanged": true,
+  "held_out_opened": false,
+  "C5": "NOT_MEASURED"
+}

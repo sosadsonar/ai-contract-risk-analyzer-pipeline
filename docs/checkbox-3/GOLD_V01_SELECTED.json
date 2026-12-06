@@ -1,0 +1,387 @@
+{
+  "dataset_version": "D2_risk_gold_owner_v02_2026-11-24",
+  "taxonomy": "risk_taxonomy_v01",
+  "scope": "Selected D2 Dev rows for internal checkbox #3 review only",
+  "rows": [
+    {
+      "review_id": "BR-009",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-024",
+        "clause_id": "d2seg_0008",
+        "start_char": 2546,
+        "end_char": 2640,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "db3094865a86d57cf51bad84c2bb027071e62e30558ebce9219788b2291d61ce",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Thời hạn làm việc được kéo dài cho đến khi người lao động thanh toán hết khoản nợ với Công ty."
+    },
+    {
+      "review_id": "BR-009",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-024",
+        "clause_id": "d2seg_0008",
+        "start_char": 2546,
+        "end_char": 2640,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "db3094865a86d57cf51bad84c2bb027071e62e30558ebce9219788b2291d61ce",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Thời hạn làm việc được kéo dài cho đến khi người lao động thanh toán hết khoản nợ với Công ty."
+    },
+    {
+      "review_id": "BR-016",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-028",
+        "clause_id": "d2seg_0046",
+        "start_char": 7324,
+        "end_char": 7433,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "89b811142dab39cc7044468689b233a81e01f5fb483f708e1d554d8fd52227f5",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty yêu cầu người lao động tiếp tục làm việc cho đến khi khoản nợ đối với Công ty được thanh toán đầy đủ."
+    },
+    {
+      "review_id": "BR-016",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-028",
+        "clause_id": "d2seg_0046",
+        "start_char": 7324,
+        "end_char": 7433,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "89b811142dab39cc7044468689b233a81e01f5fb483f708e1d554d8fd52227f5",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty yêu cầu người lao động tiếp tục làm việc cho đến khi khoản nợ đối với Công ty được thanh toán đầy đủ."
+    },
+    {
+      "review_id": "BR-019",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-030",
+        "clause_id": "d2seg_0066",
+        "start_char": 10362,
+        "end_char": 10458,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "28f74acdcfdf880ad901fee8817a28c45488407eec40fd2492ffd99b964ec8e7",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Người lao động phải thực hiện công việc theo hợp đồng nhằm trả khoản nợ còn tồn tại với Công ty."
+    },
+    {
+      "review_id": "BR-019",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-030",
+        "clause_id": "d2seg_0066",
+        "start_char": 10362,
+        "end_char": 10458,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "28f74acdcfdf880ad901fee8817a28c45488407eec40fd2492ffd99b964ec8e7",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Người lao động phải thực hiện công việc theo hợp đồng nhằm trả khoản nợ còn tồn tại với Công ty."
+    },
+    {
+      "review_id": "BR-020",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-026",
+        "clause_id": "d2seg_0024",
+        "start_char": 4631,
+        "end_char": 4707,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "ac0fc37e9418f4e3ce46d27d96287cb5d05f89fcf8beb77ac06f2e4db3d6dd5d",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Người lao động phải làm việc theo hợp đồng để trả khoản tiền còn nợ Công ty."
+    },
+    {
+      "review_id": "BR-020",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-026",
+        "clause_id": "d2seg_0024",
+        "start_char": 4631,
+        "end_char": 4707,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "ac0fc37e9418f4e3ce46d27d96287cb5d05f89fcf8beb77ac06f2e4db3d6dd5d",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Người lao động phải làm việc theo hợp đồng để trả khoản tiền còn nợ Công ty."
+    },
+    {
+      "review_id": "BR-022",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-029",
+        "clause_id": "d2seg_0056",
+        "start_char": 8797,
+        "end_char": 8895,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "d9d583474f8f04659126fc52e4a730a8a81981896cbffc0458f11cb52aae2419",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty yêu cầu người lao động hoàn thành thời hạn làm việc để trả khoản nợ phát sinh với Công ty."
+    },
+    {
+      "review_id": "BR-022",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-029",
+        "clause_id": "d2seg_0056",
+        "start_char": 8797,
+        "end_char": 8895,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "d9d583474f8f04659126fc52e4a730a8a81981896cbffc0458f11cb52aae2419",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty yêu cầu người lao động hoàn thành thời hạn làm việc để trả khoản nợ phát sinh với Công ty."
+    },
+    {
+      "review_id": "BR-024",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD003",
+        "injection_id": "D2-INJ-021",
+        "clause_id": "d2seg_0035",
+        "start_char": 6486,
+        "end_char": 6578,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "a4e838db64dc004e663929c5bbed7a77cd84f117a1ba514d9bdb25c0124f4953",
+        "span_sha256": "3c5569581e702010385599773e015e8bafef3f5019eca97bac54cf0445e4f4ce",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Người lao động phải tiếp tục làm việc cho đến khi trả hết khoản nợ của mình đối với Công ty."
+    },
+    {
+      "review_id": "BR-024",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD003",
+        "injection_id": "D2-INJ-021",
+        "clause_id": "d2seg_0035",
+        "start_char": 6486,
+        "end_char": 6578,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "a4e838db64dc004e663929c5bbed7a77cd84f117a1ba514d9bdb25c0124f4953",
+        "span_sha256": "3c5569581e702010385599773e015e8bafef3f5019eca97bac54cf0445e4f4ce",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Người lao động phải tiếp tục làm việc cho đến khi trả hết khoản nợ của mình đối với Công ty."
+    },
+    {
+      "review_id": "BR-026",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD003",
+        "injection_id": "D2-INJ-023",
+        "clause_id": "d2seg_0049",
+        "start_char": 9439,
+        "end_char": 9521,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "a4e838db64dc004e663929c5bbed7a77cd84f117a1ba514d9bdb25c0124f4953",
+        "span_sha256": "024934a900fa58091c52f43c8023754c9db3011712937747ab0ccd8a0ba36d76",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Người lao động chưa được nghỉ việc cho đến khi hoàn thành việc trả nợ cho Công ty."
+    },
+    {
+      "review_id": "BR-026",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD003",
+        "injection_id": "D2-INJ-023",
+        "clause_id": "d2seg_0049",
+        "start_char": 9439,
+        "end_char": 9521,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "a4e838db64dc004e663929c5bbed7a77cd84f117a1ba514d9bdb25c0124f4953",
+        "span_sha256": "024934a900fa58091c52f43c8023754c9db3011712937747ab0ccd8a0ba36d76",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Người lao động chưa được nghỉ việc cho đến khi hoàn thành việc trả nợ cho Công ty."
+    },
+    {
+      "review_id": "BR-032",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD003",
+        "injection_id": "D2-INJ-022",
+        "clause_id": "d2seg_0045",
+        "start_char": 7680,
+        "end_char": 7793,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "a4e838db64dc004e663929c5bbed7a77cd84f117a1ba514d9bdb25c0124f4953",
+        "span_sha256": "27f0efa90d3ec3bf6ff0ecc1e2f05622aa30fa009be13f88ddbb5985f59d0ff1",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty yêu cầu người lao động tiếp tục thực hiện hợp đồng để trả khoản nợ phát sinh từ khoản vay do Công ty cấp."
+    },
+    {
+      "review_id": "BR-032",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD003",
+        "injection_id": "D2-INJ-022",
+        "clause_id": "d2seg_0045",
+        "start_char": 7680,
+        "end_char": 7793,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "a4e838db64dc004e663929c5bbed7a77cd84f117a1ba514d9bdb25c0124f4953",
+        "span_sha256": "27f0efa90d3ec3bf6ff0ecc1e2f05622aa30fa009be13f88ddbb5985f59d0ff1",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty yêu cầu người lao động tiếp tục thực hiện hợp đồng để trả khoản nợ phát sinh từ khoản vay do Công ty cấp."
+    },
+    {
+      "review_id": "BR-035",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-025",
+        "clause_id": "d2seg_0017",
+        "start_char": 3598,
+        "end_char": 3697,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "3cd1ae003f042f2e7bb3fdb5eb0362db6051f981bd9ef838e266cd2d6064b210",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty yêu cầu người lao động tiếp tục làm việc để trả khoản nợ mà người lao động đang nợ Công ty."
+    },
+    {
+      "review_id": "BR-035",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-025",
+        "clause_id": "d2seg_0017",
+        "start_char": 3598,
+        "end_char": 3697,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "3cd1ae003f042f2e7bb3fdb5eb0362db6051f981bd9ef838e266cd2d6064b210",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty yêu cầu người lao động tiếp tục làm việc để trả khoản nợ mà người lao động đang nợ Công ty."
+    },
+    {
+      "review_id": "BR-038",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-027",
+        "clause_id": "d2seg_0032",
+        "start_char": 5507,
+        "end_char": 5610,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "720a07f6ac992e3da8563683f41873f6a9df278c3ec8d2927619b9d9370bde75",
+        "role": "EMPLOYEE",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty không chấp thuận việc nghỉ việc của người lao động cho đến khi họ trả hết khoản nợ cho Công ty."
+    },
+    {
+      "review_id": "BR-038",
+      "gold_relation": "EXACT_CANONICAL_GOLD",
+      "gold": {
+        "document_id": "HDLD004",
+        "injection_id": "D2-INJ-027",
+        "clause_id": "d2seg_0032",
+        "start_char": 5507,
+        "end_char": 5610,
+        "offset_unit": "unicode_code_point",
+        "source_sha256": "bc257ecc646c8a7f2a09d5316d468856add183523f250416f1eb33bbea9e4c64",
+        "span_sha256": "720a07f6ac992e3da8563683f41873f6a9df278c3ec8d2927619b9d9370bde75",
+        "role": "EMPLOYER",
+        "risk_label": "DISCIPLINE_OBLIGATION",
+        "basis_type": "LEGAL_VIOLATION",
+        "gold_citation_id": "BLLD2019:art17:cl3"
+      },
+      "gold_span_text": "Công ty không chấp thuận việc nghỉ việc của người lao động cho đến khi họ trả hết khoản nợ cho Công ty."
+    }
+  ]
+}
