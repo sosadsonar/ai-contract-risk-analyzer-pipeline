@@ -8,6 +8,7 @@ import os
 import time
 from dataclasses import replace
 from datetime import date, datetime
+from functools import partial
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -87,6 +88,8 @@ def create_app(out, pin):
                    OPS_DB_PATH=str(out / "ops.sqlite3"), RATE_LIMIT_UPLOADS=30)
     full = BaselineRetriever(corpus, final_k=len(corpus.provisions), seed_k=cfg.RETRIEVAL_SEED_K, allow_draft=True)
     retriever = DevTopicRetriever(full, final_k=cfg.RETRIEVAL_FINAL_K, seed_k=cfg.RETRIEVAL_SEED_K, topic_index=index)
+    fixture_hashes = frozenset(fixture["sha256"] for fixture in pin["fixtures"].values())
+    api.build_runner = partial(api.build_runner, synthetic_fixture_hashes=fixture_hashes)
     api.settings = cfg
     api.load_legal = lambda _: (corpus, retriever, None)
     api.make_provider = lambda _: DevLocalClient(app_env="dev", base_url=BASE_URL, temperature=0, transport=transport)
@@ -123,7 +126,10 @@ def upload_and_read(client, case, role, raw, export):
 
 
 def check_result(result, phrase, fixture):
-    target, = [c for c in result["clauses"] if phrase in c["original_text"]]
+    targets = [clause for clause in result["clauses"] if phrase in clause["original_text"]]
+    if len(targets) != 1:
+        return False
+    target = targets[0]
     if result["canonical_text"][target["start_char"]:target["end_char"]] != target["original_text"]:
         return False
     target_risks = [r for r in result["risks"] if r["clause_id"] == target["clause_id"]]
