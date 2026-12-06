@@ -1,14 +1,14 @@
 review_id,role,n3_decision,n3_condition_or_reason
-BR-008,EMPLOYEE,,
-BR-008,EMPLOYER,,
-BR-011,EMPLOYEE,,
-BR-011,EMPLOYER,,
-BR-015,EMPLOYEE,,
-BR-015,EMPLOYER,,
-BR-017,EMPLOYEE,,
-BR-023,EMPLOYEE,,
-BR-023,EMPLOYER,,
-BR-028,EMPLOYEE,,
-BR-028,EMPLOYER,,
-BR-039,EMPLOYEE,,
-BR-039,EMPLOYER,,
+BR-008,EMPLOYEE,RISK-PENALTY_DEDUCTION_DAMAGES-AM,"cách viết 'theo nội bộ công ty' là quá chung chung, thiếu cụ thể"
+BR-008,EMPLOYER,NOT_RISK,không vi phạm pháp luật trực tiếp
+BR-011,EMPLOYEE,RISK-UNILATERAL_CHANGE-UF,sẽ bị buộc điều chuyển công tác hoặc làm những việc không có trong phạm vi mà nội dung hợp đồng lao động
+BR-011,EMPLOYER,RISK-UNILATERAL_CHANGE-UF,"(theo BLLD2019) không trực tiếp vi phạm PL nhưng điều này chắc chắn bị vô hiệu, theo art49:cl2. Vi phạm art21:cl1:ptc: 'mọi sự điều động' là quá chung chung không cụ thể; vi phạm art29:cl1 và art29:cl2: điều động Employee sang công việc khác với HDLD là do bất khả kháng và chỉ mang tính tạm thời chứ không 'bất cứ lúc nào'. Khi có tranh chấp, chắc chắn gặp bất lợi, theo bộ luật Dân sự 91/2015/QH13 art404:cl6"
+BR-015,EMPLOYEE,NOT_RISK,"một trong số các điều kiện để Employer đơn phương chấm dứt hợp đồng với Employee, đó là khi Employee 'vi phạm pháp luật Nhà nước'. Điều kiện này là hiển nhiên, common sense."
+BR-015,EMPLOYER,NOT_RISK,
+BR-017,EMPLOYEE,RISK-UNILATERAL_CHANGE-AM,"cách diễn đạt khá rộng; rủi ro nếu EMPLOYER sử dụng nó để giao việc không giới hạn, đánh giá hiệu quả thiếu tiêu chí hoặc xử lý kỷ luật tùy tiện"
+BR-023,EMPLOYEE,NOT_RISK,"chỉ là template không phải điều khoản gì (cả HDLD004 cũng vậy)"
+BR-023,EMPLOYER,NOT_RISK,"chỉ là template không phải điều khoản gì (cả HDLD004 cũng vậy)"
+BR-028,EMPLOYEE,RISK-PENALTY_DEDUCTION_DAMAGES-AM,"cách viết 'theo nội bộ công ty' là quá chung chung, thiếu cụ thể"
+BR-028,EMPLOYER,NOT_RISK,không vi phạm pháp luật trực tiếp
+BR-039,EMPLOYEE,NOT_RISK,"một trong số các điều kiện để Employer đơn phương chấm dứt hợp đồng với Employee, đó là khi Employee 'đang thi hành kỷ luật mức chuyển công tác mà tái phạm'. Điều kiện này hợp lý"
+BR-039,EMPLOYER,NOT_RISK,
