@@ -241,3 +241,51 @@ def test_supported_single_issue_removes_duplicate_label_and_grounds_explanation(
     multi_issue = text + " Công ty đồng thời khấu trừ 40% lương tháng và không công khai tiêu chí kỷ luật."
     items, _ = validate_citations([item], candidates, effective, clause_texts={"cl_0003": multi_issue})
     assert items[0].risk_labels == [expected_label, secondary]
+
+
+
+@pytest.mark.parametrize(("suffix", "expect_grounded"), [
+    ("", True),
+    (" Công ty còn yêu cầu giao bản chính căn cước.", False),
+])
+def test_demo_diploma_explanation_is_grounded_in_the_whole_clause(suffix, expect_grounded):
+    clause = ("Điều 2. Điều khoản thỏa thuận\n"
+              "Người lao động giao bản chính bằng tốt nghiệp để công ty giữ trong suốt thời gian làm việc.")
+    cid = "BLLD2019:art17:cl1"
+    warning = RiskItemOut("cl_0003", "LEGAL_VIOLATION", ["DEPOSIT_DOCUMENT_HELD"], [cid], "SUPPORTED",
+                          "Công ty yêu cầu giao bản chính giấy tờ tùy thân.")
+    candidates = {"cl_0003": [cid]}
+    effective = {cid: SimpleNamespace(citation_id=cid)}
+    risks, _ = validate_citations([warning], candidates, effective, clause_texts={"cl_0003": clause + suffix})
+    assert len(risks) == 1
+    assert risks[0].citation_ids == [cid]
+    assert ("bản chính bằng tốt nghiệp" in risks[0].explanation) is expect_grounded
+    assert ("giấy tờ tùy thân" in risks[0].explanation) is not expect_grounded
+
+    ungrounded, _ = validate_citations([warning], candidates, effective)
+    assert ungrounded == [warning]
+    unsupported, _ = validate_citations([warning], {}, effective, clause_texts={"cl_0003": clause})
+    assert unsupported[0].evidence_status == "INSUFFICIENT_EVIDENCE"
+    assert unsupported[0].explanation == warning.explanation
+
+
+@pytest.mark.parametrize(("additional_text", "expected_count"), [
+    ("", 0),
+    (" Công ty được tự đổi loại hợp đồng sau một tháng.", 1),
+])
+def test_demo_job_only_clause_does_not_support_a_term_warning(additional_text, expected_count):
+    clause = "Điều 1. Công việc\nNgười lao động làm công việc kiểm kê tại kho của công ty."
+    warning = RiskItemOut("cl_0002", "UNFAVORABLE", ["CONTRACT_TERM_TYPE"], [], "INSUFFICIENT_EVIDENCE",
+                          "Mô tả công việc không ghi rõ loại hợp đồng hay thời hạn.")
+    risks, stats = validate_citations([warning], {}, {}, clause_texts={"cl_0002": clause + additional_text})
+    assert len(risks) == expected_count
+    assert stats.out_of_scope == 1 - expected_count
+
+    ungrounded, _ = validate_citations([warning], {}, {})
+    assert ungrounded == [warning]
+    cid = "BLLD2019:art20:cl1"
+    supported = RiskItemOut("cl_0002", "LEGAL_VIOLATION", ["CONTRACT_TERM_TYPE"], [cid], "SUPPORTED",
+                            "Điều khoản có căn cứ độc lập cần rà.")
+    cited, _ = validate_citations([supported], {"cl_0002": [cid]}, {cid: SimpleNamespace(citation_id=cid)},
+                                 clause_texts={"cl_0002": clause})
+    assert cited == [supported]

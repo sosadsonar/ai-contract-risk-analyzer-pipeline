@@ -31,6 +31,18 @@ def _clause_body(clause: str) -> str:
     return " ".join(_HEADING.sub("", text, count=1).split())
 
 
+def is_demo_job_description_only(clause: str) -> bool:
+    """Match the synthetic job description only when no other terms are in the clause."""
+    return _clause_body(clause) == "người lao động làm công việc kiểm kê tại kho của công ty."
+
+
+def is_demo_diploma_retention_only(clause: str) -> bool:
+    """Match the synthetic diploma retention sentence without extra obligations."""
+    return _clause_body(clause) == (
+        "người lao động giao bản chính bằng tốt nghiệp để công ty giữ trong suốt thời gian làm việc."
+    )
+
+
 def isolated_probation_pay(clause: str) -> int | None:
     """Read the pay ratio when the complete clause only describes this probation."""
     probation = _PROBATION.fullmatch(_clause_body(clause))

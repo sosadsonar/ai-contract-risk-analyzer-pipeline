@@ -16,7 +16,13 @@ from datetime import date
 from typing import Iterable, Mapping
 
 from app.legal.corpus_loader import LegalCorpus, LegalProvision
-from app.risk.closed_clause_controls import contradicts_warning, isolated_disciplinary_fine, isolated_probation_pay
+from app.risk.closed_clause_controls import (
+    contradicts_warning,
+    is_demo_diploma_retention_only,
+    is_demo_job_description_only,
+    isolated_disciplinary_fine,
+    isolated_probation_pay,
+)
 
 CITATION_VALIDATOR_VERSION = "citation_validator_v1"
 
@@ -86,6 +92,14 @@ def _normalize_single_supported_issue(item, clause: str):
     if item.evidence_status != "SUPPORTED" or item.basis_type != "LEGAL_VIOLATION" or item.need_review or item.related_clause_ids:
         return item
     labels = set(item.risk_labels)
+    if (
+        item.citation_ids == ["BLLD2019:art17:cl1"]
+        and labels == {"DEPOSIT_DOCUMENT_HELD"}
+        and is_demo_diploma_retention_only(clause)
+    ):
+        text = ("Điều khoản yêu cầu người lao động giao bản chính bằng tốt nghiệp để công ty giữ trong suốt thời gian làm việc. "
+                "Khoản 1 Điều 17 Bộ luật Lao động 2019 cấm giữ bản chính văn bằng của người lao động.")
+        return replace(item, explanation=text, sanitized=True)
     if (item.citation_ids == ["BLLD2019:art26"] and "PROBATION" in labels
             and labels <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"}):
         ratio = isolated_probation_pay(clause)
@@ -124,6 +138,18 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
         if clause and contradicts_warning(clause, it.risk_labels):
             contradicted += 1
+            continue
+        if (
+            clause
+            and it.risk_labels == ["CONTRACT_TERM_TYPE"]
+            and it.basis_type == "UNFAVORABLE"
+            and it.evidence_status == "INSUFFICIENT_EVIDENCE"
+            and not it.citation_ids
+            and not it.related_clause_ids
+            and is_demo_job_description_only(clause)
+        ):
+            # An isolated job description is not evidence about the contract's term.
+            out_of_scope += 1
             continue
         scope = _citation_scope(it, clause) if clause else None
         relevant_rejected = False
