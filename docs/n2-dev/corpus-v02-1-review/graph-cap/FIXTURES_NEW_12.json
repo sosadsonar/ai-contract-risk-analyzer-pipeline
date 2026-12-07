@@ -1,0 +1,3266 @@
+{
+  "version": "V1_PINNED_BEFORE_PATCH",
+  "as_of": "2026-12-06",
+  "fixtures": [
+    {
+      "fixture_id": "FIX_01_STEM_OVER_CHILD_CAP",
+      "category": "stem nhiều con vượt cap",
+      "as_of": "2026-12-06",
+      "query_text": "Điều kiện áp dụng phụ cấp đặc thù theo khoản 1 Điều 2.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "get_candidates_legacy_cfg",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Phụ cấp đặc thù thực hiện theo quy định tại khoản 1 Điều 2 văn bản này.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Các mức phụ cấp đặc thù bao gồm:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Mức 10% áp dụng nhóm công việc văn phòng;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Mức 15% áp dụng nhóm vận hành máy;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Mức 20% áp dụng nhóm trực ca đêm;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptd",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "d",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptd"
+          ],
+          "content": "d) Mức 25% áp dụng nhóm khu vực độc hại;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pte",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "e",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pte"
+          ],
+          "content": "e) Mức 30% áp dụng nhóm công trường xa.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art96:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "96",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art96",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 96.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.95,
+          "SYN:art90:cl1": 0.6,
+          "SYN:art91:cl1": 0.59
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_neighbors_per_seed": 4,
+        "max_direct_children_per_seed": 2,
+        "max_stem_children_per_stem": 2,
+        "max_stem_children_per_query": 5,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "required_absent_prefixes": [],
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_02_MULTI_SEED_SAME_STEM",
+      "category": "nhiều seed cùng stem",
+      "as_of": "2026-12-06",
+      "query_text": "Tính thưởng định kỳ và phụ cấp độc hại theo quy định.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "get_candidates_legacy_cfg",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Khoản thưởng định kỳ áp dụng theo khoản 1 Điều 2.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art1:cl2",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "2",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl2"
+          ],
+          "content": "Khoản phụ cấp độc hại áp dụng theo khoản 1 Điều 2.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Các khoản chi trả gồm:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Chi trả bằng định kỳ hàng tháng;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Chi trả thưởng quý theo sản lượng;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Chi trả phụ cấp khu vực đặc biệt;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptd",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "d",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptd"
+          ],
+          "content": "d) Chi trả phụ cấp nặng nhọc;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pte",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "e",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pte"
+          ],
+          "content": "e) Chi trả khoản hỗ trợ đi lại.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        },
+        {
+          "from_citation_id": "SYN:art1:cl2",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.96,
+          "SYN:art1:cl2": 0.92,
+          "SYN:art90:cl1": 0.7
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_unique_stems_unfolded": 1,
+        "max_stem_children_per_stem": 2,
+        "max_stem_children_per_query": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_03_CYCLE_AND_SELF_REF",
+      "category": "cycle / self-reference",
+      "as_of": "2026-12-06",
+      "query_text": "Đối chiếu vòng lặp quy định tiền lương cơ bản.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "cycle_and_self_loop_check",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Tiền lương cơ bản dẫn chiếu sang khoản 1 Điều 2:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Định mức tiền lương dẫn chiếu lại hoặc liệt kê:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Áp dụng mức lương cơ bản theo bậc;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art3:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "3",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art3",
+            "cl1"
+          ],
+          "content": "1. Danh mục mở rộng bậc sâu hơn:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art3:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "3",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art3",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Điểm sâu tầng 3 không được phép mở.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        },
+        {
+          "from_citation_id": "SYN:art2:cl1",
+          "to_citation_id": "SYN:art1:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        },
+        {
+          "from_citation_id": "SYN:art2:cl1",
+          "to_citation_id": "SYN:art3:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.95,
+          "SYN:art90:cl1": 0.7,
+          "SYN:art91:cl1": 0.65
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "forbidden_ids": [
+          "SYN:art3:cl1:pta"
+        ],
+        "self_loop_load_raises": true,
+        "injected_self_loop_skipped": true,
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_04_REVERSE_EDGES",
+      "category": "cạnh reverse",
+      "as_of": "2026-12-06",
+      "query_text": "Tiền lương ca đêm áp dụng trực tiếp.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "get_candidates_legacy_cfg",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "1. Bao gồm các khoản mục:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art1:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Tiền lương ca đêm trả theo đơn giá;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art1:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Nội dung độc lập hoàn toàn.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Các tỷ lệ tham chiếu ngược gồm:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Tỷ lệ ca đêm ít nhất 30%;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Tỷ lệ ngày nghỉ 200%;",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Tỷ lệ lễ tết 300%.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art2:cl1",
+          "to_citation_id": "SYN:art1:cl1:pta",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1:pta": 0.96,
+          "SYN:art90:cl1": 0.65,
+          "SYN:art91:cl1": 0.6,
+          "SYN:art92:cl1": 0.48,
+          "SYN:art93:cl1": 0.47,
+          "SYN:art94:cl1": 0.46,
+          "SYN:art95:cl1": 0.45
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "forbidden_ids": [
+          "SYN:art1:cl1:ptb"
+        ],
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_05_EFFECTIVE_DATES",
+      "category": "điểm con hết hiệu lực/tương lai",
+      "as_of": "2026-12-06",
+      "query_text": "Mức thưởng lễ ngày văn hóa theo điểm hiệu lực.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "get_candidates_legacy_cfg",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Thưởng lễ dẫn chiếu khoản 1 Điều 2.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Các mức thưởng lễ gồm:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Quy định thưởng cũ đã hết hiệu lực.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": "2026-12-05"
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Quy định thưởng tương lai chưa có hiệu lực.",
+          "version": "v1",
+          "effective_from": "2026-12-07",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Mức thưởng đang có hiệu lực 1.",
+          "version": "v1",
+          "effective_from": "2021-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptd",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "d",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptd"
+          ],
+          "content": "d) Mức thưởng đúng mốc ngày 06/12/2026.",
+          "version": "v1",
+          "effective_from": "2026-12-06",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.95,
+          "SYN:art90:cl1": 0.7
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "forbidden_ids": [
+          "SYN:art2:cl1:pta",
+          "SYN:art2:cl1:ptb"
+        ],
+        "required_all_in_result": [
+          "SYN:art2:cl1:ptc",
+          "SYN:art2:cl1:ptd"
+        ],
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_06_DUPLICATE_IDS",
+      "category": "ID trùng",
+      "as_of": "2026-12-06",
+      "query_text": "Kiểm tra ID trùng lặp trong seed và pool đầu vào.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "dirty_duplicate_expand",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Điều khoản seed dẫn tới khoản 1 Điều 2.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art1:cl2",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "2",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl2"
+          ],
+          "content": "Điều khoản backup trùng ID trong pool.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Các mục con gồm:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Điểm con a.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Điểm con b.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.95,
+          "SYN:art1:cl2": 0.8
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_07_ALREADY_IN_SEED_OR_POOL",
+      "category": "ứng viên đã có trong seed/pool",
+      "as_of": "2026-12-06",
+      "query_text": "Quy định chi tiết gồm khoản thường, nghỉ tuần, lễ và ban đêm.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "get_candidates_legacy_cfg",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Seed 1 dẫn tới stem khoản 1 Điều 2.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art1:cl3",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "3",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl3"
+          ],
+          "content": "Seed 3 kéo sẵn điểm b vào Tầng 1.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Các mức gồm:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Điểm a đang đứng làm Seed 2.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Điểm b đã được Seed 3 mở ở Tầng 1.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Điểm c nằm sẵn trong pool backup.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptd",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "d",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptd"
+          ],
+          "content": "d) Điểm d ngoài pool chưa được mở.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        },
+        {
+          "from_citation_id": "SYN:art1:cl3",
+          "to_citation_id": "SYN:art2:cl1:ptb",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.96,
+          "SYN:art2:cl1:pta": 0.94,
+          "SYN:art1:cl3": 0.9,
+          "SYN:art2:cl1:ptc": 0.72,
+          "SYN:art90:cl1": 0.65
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "required_all_in_result": [
+          "SYN:art2:cl1:pta",
+          "SYN:art2:cl1:ptb",
+          "SYN:art2:cl1:ptc",
+          "SYN:art2:cl1:ptd"
+        ],
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_08_TITLE_STEM_VS_NORMATIVE_PARENT",
+      "category": "cha chỉ tiêu đề và cha có quy phạm",
+      "as_of": "2026-12-06",
+      "query_text": "Mức bồi thường bất khả kháng và các khoản khấu trừ.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "get_candidates_legacy_cfg",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Áp dụng khoản 1 Điều 2 và khoản 1 Điều 3.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Các khoản mục khấu trừ gồm:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Điểm con a của câu dẫn tiêu đề.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Điểm con b của câu dẫn tiêu đề.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Điểm con c vượt cap 2 của câu dẫn tiêu đề.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art3:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "3",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art3",
+            "cl1"
+          ],
+          "content": "1. Người lao động không phải bồi thường trong trường hợp bất khả kháng.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art3:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "3",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art3",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Nội dung phụ lục độc lập.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        },
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art3:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.96,
+          "SYN:art90:cl1": 0.65,
+          "SYN:art91:cl1": 0.64
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "forbidden_ids": [
+          "SYN:art3:cl1:pta"
+        ],
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_09_EMPTY_QUERY",
+      "category": "truy vấn rỗng",
+      "as_of": "2026-12-06",
+      "query_text": "",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "get_candidates_legacy_cfg",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Quy định gốc.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Danh sách con:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Mục a.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Mục b.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Mục c.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptd",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "d",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptd"
+          ],
+          "content": "d) Mục d.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.95,
+          "SYN:art90:cl1": 0.7
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_10_TIE_BREAK_DETERMINISM",
+      "category": "điểm đồng hạng",
+      "as_of": "2026-12-06",
+      "query_text": "Điều khoản đồng hạng.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "tie_break_order_invariance",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Dẫn tới điều khoản đồng hạng.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Các mục đồng hạng gồm:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Quy định chung.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Quy định chung.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Quy định chung.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptd",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "d",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptd"
+          ],
+          "content": "d) Quy định chung.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.95,
+          "SYN:art90:cl1": 0.6
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "order_invariant_under_shuffle": true,
+        "required_all_in_result": [
+          "SYN:art2:cl1:pta",
+          "SYN:art2:cl1:ptb"
+        ],
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_11_LEGACY_CALLER_NO_QUERY_TEXT",
+      "category": "caller không truyền query_text",
+      "as_of": "2026-12-06",
+      "query_text": "Truy vấn có nội dung nhưng caller gọi expand không truyền query_text.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "legacy_expand_without_query_text",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Seed gọi từ caller cũ.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Danh mục cũ:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Điểm a.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Điểm b.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Điểm c.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptd",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "d",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptd"
+          ],
+          "content": "d) Điểm d.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.95,
+          "SYN:art90:cl1": 0.65
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "fallback": false,
+        "must_succeed": true
+      }
+    },
+    {
+      "fixture_id": "FIX_12_FALLBACK_AND_MULTI_STEM_CAP",
+      "category": "fallback & ngân sách tổng nhiều stem",
+      "as_of": "2026-12-06",
+      "query_text": "Nhiều stem độc lập cùng mở và kiểm fallback khi lỗi cap hoặc tắt graph.",
+      "query_labels": [
+        "COMPENSATION_BENEFITS"
+      ],
+      "caller_mode": "fallback_and_multi_stem_matrix",
+      "cfg": {
+        "RETRIEVAL_FINAL_K": 8,
+        "GRAPH_MAX_NEIGHBORS_PER_SEED": 4,
+        "GRAPH_MAX_CHILDREN_PER_SEED": 2,
+        "DATA_GRAPH_ENABLED": true
+      },
+      "provisions": [
+        {
+          "citation_id": "SYN:art1:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl1"
+          ],
+          "content": "Seed 1 nối stem 2 và stem 3.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art1:cl2",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "1",
+          "clause": "2",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art1",
+            "cl2"
+          ],
+          "content": "Seed 2 nối stem 4.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1"
+          ],
+          "content": "1. Stem 2:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Stem 2 mục a.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Stem 2 mục b.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art2:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "2",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art2",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Stem 2 mục c.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art3:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "3",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art3",
+            "cl1"
+          ],
+          "content": "1. Stem 3:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art3:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "3",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art3",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Stem 3 mục a.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art3:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "3",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art3",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Stem 3 mục b.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art3:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "3",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art3",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Stem 3 mục c.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art4:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "4",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art4",
+            "cl1"
+          ],
+          "content": "1. Stem 4:",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art4:cl1:pta",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "4",
+          "clause": "1",
+          "point": "a",
+          "parent_path": [
+            "SYN",
+            "art4",
+            "cl1",
+            "pta"
+          ],
+          "content": "a) Stem 4 mục a.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art4:cl1:ptb",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "4",
+          "clause": "1",
+          "point": "b",
+          "parent_path": [
+            "SYN",
+            "art4",
+            "cl1",
+            "ptb"
+          ],
+          "content": "b) Stem 4 mục b.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art4:cl1:ptc",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "4",
+          "clause": "1",
+          "point": "c",
+          "parent_path": [
+            "SYN",
+            "art4",
+            "cl1",
+            "ptc"
+          ],
+          "content": "c) Stem 4 mục c.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art90:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "90",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art90",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 90.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art91:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "91",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art91",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 91.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art92:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "92",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art92",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 92.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art93:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "93",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art93",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 93.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art94:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "94",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art94",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 94.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        },
+        {
+          "citation_id": "SYN:art95:cl1",
+          "document_id": "SYN",
+          "document_name": "Văn bản giả lập SYN",
+          "article": "95",
+          "clause": "1",
+          "point": null,
+          "parent_path": [
+            "SYN",
+            "art95",
+            "cl1"
+          ],
+          "content": "Quy định trung tính dự phòng số 95.",
+          "version": "v1",
+          "effective_from": "2020-01-01",
+          "effective_to": null
+        }
+      ],
+      "edges": [
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art2:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        },
+        {
+          "from_citation_id": "SYN:art1:cl1",
+          "to_citation_id": "SYN:art3:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        },
+        {
+          "from_citation_id": "SYN:art1:cl2",
+          "to_citation_id": "SYN:art4:cl1",
+          "edge_type": "REFERS_TO",
+          "origin": "MANUAL"
+        }
+      ],
+      "label_map": {
+        "COMPENSATION_BENEFITS": {
+          "SYN:art1:cl1": 0.96,
+          "SYN:art1:cl2": 0.93,
+          "SYN:art90:cl1": 0.7
+        }
+      },
+      "expected_invariants": {
+        "max_depth": 2,
+        "max_stem_children_per_stem": 2,
+        "max_stem_children_per_query": 5,
+        "max_final_k": 8,
+        "unique_ids": true,
+        "disabled_returns_baseline_no_fallback": true,
+        "none_graph_returns_baseline_no_fallback": true,
+        "invalid_cap_triggers_fallback_true": true,
+        "must_succeed": true
+      }
+    }
+  ]
+}

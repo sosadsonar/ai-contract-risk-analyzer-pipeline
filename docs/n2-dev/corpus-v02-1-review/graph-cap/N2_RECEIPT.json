@@ -1,0 +1,15 @@
+{
+  "source_zip_sha256": "4f603cef4bcbacb418b80736fe06c8e4bef6953a80d76ec834958ed89ed67970",
+  "fixtures_pass": 12,
+  "regression_cases": 70,
+  "regression_counts": {
+    "RETRIEVAL_PASS": 34,
+    "RETRIEVAL_CONTROL_OBSERVED": 32,
+    "HOLD_MISSING_FACTS": 4
+  },
+  "HOLD_RUNTIME": 16,
+  "C5": "NOT_MEASURED",
+  "patch_apply_verified": true,
+  "publish_scope": "REVIEW_ARTIFACT_AND_PORTABLE_DEV_PACKAGE",
+  "base_review_commit": "201bc42f1954c5fb21bfe246380096a1f3535ea8"
+}
