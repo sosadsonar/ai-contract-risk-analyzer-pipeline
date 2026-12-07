@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-07",
+  "packages": [
+    {
+      "scope": "conditions-fix2",
+      "archive": "conditions-fix2/N2_RUNTIME_CONDITIONS_FIX2_RETURN.zip",
+      "sha256": "e4de33a7f21fde14db1d70d7263464c66e7b156e04addb5df3ea275db4529561",
+      "bytes": 935076,
+      "decision": "N2_ACCEPTED_OFFLINE_SUPPORTED_SCOPE",
+      "runtime_status": "HOLD_RUNTIME_16",
+      "C5": "NOT_MEASURED"
+    },
+    {
+      "scope": "bridge-fix3",
+      "archive": "bridge-fix3/N2_TEXT_FACT_BRIDGE_FIX3_RETURN.zip",
+      "sha256": "5b39230d20547ec657b17b35c269556c837fff9c70a8ce16d22b1237f331a66d",
+      "bytes": 5812028,
+      "decision": "N2_ACCEPTED_OFFLINE_SUPPORTED_SCOPE",
+      "runtime_status": "HOLD_RUNTIME_16",
+      "C5": "NOT_MEASURED"
+    },
+    {
+      "scope": "risk-wiring-offline",
+      "archive": "risk-wiring-offline/N2_BRIDGE_RISK_DEV_RETURN.zip",
+      "sha256": "6ea2bb8d93be09c297f2a463104339caa0ad46af896ecac9a866919d5d0e2491",
+      "bytes": 12024943,
+      "decision": "N2_ACCEPTED_OFFLINE_SUPPORTED_SCOPE",
+      "runtime_status": "HOLD_RUNTIME_16",
+      "C5": "NOT_MEASURED"
+    }
+  ],
+  "model_calls": 0,
+  "release_status": "PENDING"
+}

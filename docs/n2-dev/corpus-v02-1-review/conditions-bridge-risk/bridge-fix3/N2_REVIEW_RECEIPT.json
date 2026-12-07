@@ -1,0 +1,46 @@
+{
+  "decision": "DUYET_BRIDGE_FIX3_OFFLINE_SCOPE",
+  "manifest_counts": {
+    "package": 726,
+    "original_bridge": 346,
+    "fix2": 317
+  },
+  "patch_check": {
+    "adapter.py": {
+      "text_equal": true,
+      "byte_equal": true
+    },
+    "extractor.py": {
+      "text_equal": true,
+      "byte_equal": false
+    },
+    "runner.py": {
+      "text_equal": true,
+      "byte_equal": false
+    },
+    "types.py": {
+      "text_equal": true,
+      "byte_equal": false
+    },
+    "validator.py": {
+      "text_equal": true,
+      "byte_equal": false
+    },
+    "__init__.py": {
+      "text_equal": true,
+      "byte_equal": true
+    }
+  },
+  "new_fact_span_tests": "30/30 PASS",
+  "raw_locked_oracle_verdicts": "28/30 PASS; 2 DIFF preserved",
+  "n2_adjudicated_verdicts": "30/30 consistent after 2 separate N2 corrections; not an unchanged-oracle score",
+  "unit_tests": "10/10 PASS",
+  "independent_branch_checks": [
+    "TRUE OR CONFLICT -> TRUE",
+    "FALSE OR CONFLICT -> CONFLICT"
+  ],
+  "runtime_status": "HOLD_RUNTIME_16",
+  "model_calls": 0,
+  "C5": "NOT_MEASURED",
+  "release_status": "PENDING"
+}

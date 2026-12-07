@@ -1,0 +1,22 @@
+{
+  "decision": "ACCEPT_OFFLINE_WIRING_WITH_LIMITS",
+  "package_manifest": 873,
+  "originals": {
+    "risk_dev142": 109,
+    "bridge_fix3": 726
+  },
+  "integration_tests": "30/30 PASS",
+  "unit_tests": "3/3 PASS",
+  "input_oracle_integrity": "21/21 PASS",
+  "trace_rows": 166,
+  "preservation_rows": 30,
+  "hold_rows": 28,
+  "model_calls": 0,
+  "runtime_status": "HOLD_RUNTIME_16",
+  "C5": "NOT_MEASURED",
+  "limits": [
+    "Bridge facts and unresolved instances live in Dev envelope, not consumed by current Risk schema/provider request.",
+    "Stub response is fixture-pinned; model analysis and live retrieval not evaluated.",
+    "N2 must correct MISSING_INPUTS ownership; legal source review is not an outstanding teammate signoff."
+  ]
+}

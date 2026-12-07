@@ -1,0 +1,44 @@
+{
+  "decision": "DUYET_PHAM_VI_OFFLINE_FIX2",
+  "package_sha256": "e4de33a7f21fde14db1d70d7263464c66e7b156e04addb5df3ea275db4529561",
+  "manifest_files": 317,
+  "original_v2_manifest_files": 148,
+  "original_v2_matches_previous_intake": true,
+  "changed_files": [
+    "harness/evaluator.py",
+    "proposal/CHANGELOG.csv",
+    "proposal/PREDICATES_V2.json"
+  ],
+  "generated_output_files_changed": [
+    "out/COVERAGE.csv",
+    "out/RESULTS.json",
+    "out/RUN.log"
+  ],
+  "patch_applies_and_matches_candidate_text": true,
+  "patch_comparison": {
+    "harness/evaluator.py": {
+      "byte_identical": false,
+      "text_equal_after_LF_CRLF_normalization": true
+    },
+    "proposal/CHANGELOG.csv": {
+      "byte_identical": false,
+      "text_equal_after_LF_CRLF_normalization": true
+    },
+    "proposal/PREDICATES_V2.json": {
+      "byte_identical": false,
+      "text_equal_after_LF_CRLF_normalization": true
+    }
+  },
+  "new_turns_passed": 38,
+  "probes_fixed": 2,
+  "fix2_unit_tests": "3/3 PASS",
+  "old_unit_tests": "7/7 PASS",
+  "regression_assertions": 162,
+  "matrix_cells": 96,
+  "mutations_caught": 3,
+  "runtime_status": "HOLD_RUNTIME_16",
+  "C5": "NOT_MEASURED",
+  "model_calls": 0,
+  "release_status": "PENDING",
+  "scope": "Technical offline review only; structured synthetic facts, not runtime or legal acceptance."
+}

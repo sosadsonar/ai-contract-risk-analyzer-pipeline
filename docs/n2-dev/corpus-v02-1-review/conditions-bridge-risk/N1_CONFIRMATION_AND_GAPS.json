@@ -1,0 +1,27 @@
+{
+  "source": "User supplied Zalo statement from N1 Nhật, 07/12/2026",
+  "revision": "61ea97a255ac813604013985cf1631fc2b3e8e86",
+  "confirmed": [
+    "Clause v05",
+    "OTHER exclusive",
+    "M7 span alignment and FP/FN consistent with current code"
+  ],
+  "not_confirmed": [
+    "OI-10 CLOSED",
+    "All current documentation and code synchronized",
+    "C5 measured"
+  ],
+  "six_findings": [
+    "Heading policy vs eligibility",
+    "One-line article body wrongly excluded",
+    "Missing diagnostic scorer",
+    "Multilabel Gold + span alignment not unified",
+    "Topic policy not fully in prompt/context",
+    "TFIDF OTHER mixed on main; fix in PR41"
+  ],
+  "next": "Read exact revision and existing patches; reproduce before changes. No repeat N1 policy request.",
+  "C6": "OPEN_TECHNICAL_DOCUMENTATION_ALIGNMENT; record N1 confirmation scoped to61ea97a, not unrestricted approval of later revisions",
+  "C5": "NOT_MEASURED",
+  "OI10": "OPEN",
+  "push": false
+}
