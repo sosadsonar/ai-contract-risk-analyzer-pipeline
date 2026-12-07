@@ -5,7 +5,7 @@ Nguồn: `PROGRESS.md` tuần 2, SRS DEC-10 / OI-10, BRD §8.2 quy tắc 5–6. 
 
 > **Đối chiếu N2 ngày 07/12/2026.** C1–C4b đã có trong Pipeline v05. N2 đã công bố guideline §14 trên Data tại commit 1084c4d. N3 đã xác nhận nội dung bảo mật/không cạnh tranh tại quyết định OI-10 §3.2.
 >
-> **Trạng thái:** §1 tiếp tục là phiên bản kỹ thuật đã khóa. C5 chưa đo. C6 và OI-10 còn mở, chờ biên nhận C5 và ghi nhận cùng revision ở §4.
+> **Trạng thái:** §1 tiếp tục là phiên bản kỹ thuật đã khóa. C5 chưa đo. N1 đã xác nhận trên 61ea97a và nêu sáu gap ở §6. C6 còn mở do cần đồng bộ/kiểm các chỗ lệch; C5 là mốc đo riêng, không phải điều kiện tiên quyết nội tại của C6. OI-10 chỉ CLOSED khi đủ C1–C6.
 
 ## 1. Phần đã đóng băng
 
@@ -95,12 +95,27 @@ Guideline cũ từng yêu cầu phối hợp N3 cho bồi thường. OPEN_ISSUES
 
 | Người | Nội dung có căn cứ | Ghi nhận cùng revision |
 |---|---|---|
-| N1 | §1 đã khóa kỹ thuật. Đã review policy tương thích tại Data #25. | Chờ xác nhận revision chung. |
-| N2 | §2 M7 và §3 hai topic đã chốt trong guideline Data §14. | Chờ biên nhận C5 và revision chung. |
+| N1 Nhật | Đã review policy tại Data #25; xác nhận trên revision 61ea97a: v05, OTHER đứng riêng, alignment và FP/FN M7 khớp code. | Đã nhận phản hồi N1; còn sáu gap kỹ thuật/docs ở §6. Không coi là phê duyệt mọi revision sau hoặc đóng OI-10. |
+| N2 | §2 M7 và §3 hai topic đã chốt trong guideline Data §14. | N2 đã đối chiếu guideline; còn xử lý các gap code/docs. C5 được theo dõi riêng. |
 | N3 Tú | Đã xác nhận policy §3.1 và topic bảo mật §3.2 trong OPEN_ISSUES_HANDLE_v4. Tú nhắc lại qua Zalo ngày 07/12/2026 rằng N2 cập nhật docs theo quyết định này. | N2 ghi nhận đối chiếu nội dung theo phản hồi Tú; không chờ Tú quyết định lại topic hay làm lại WP2/Risk. Không suy thành phê duyệt mọi thay đổi kỹ thuật sau này. |
 
 ## 5. Điều kiện ghi nhận C6
 
 Guideline ghim Data commit 1084c4df6cbe2bf397993060d5e04ab7cac397c6, blob 6fb42ddaacc5bbd7845cfd269cc32ae09ffedf79. Bản freeze được dựng từ Pipeline main 1494b8267f6658895ddc3cdfbd8d4348f7af1612, blob 75f55a83cd79d00dc72e98d38f903627d583e785.
 
-C5 chưa đo. Ghi riêng số Clause đã kiểm và số có OTHER đi kèm nhãn khác trước validator ở lần đầu và retry. Ghim phiên, SHA canonical, batch/Clause ID và phiên bản chạy. Nếu đủ bằng chứng và tỷ lệ lần đầu vượt 2%, ghi quyết định riêng về xử lý adapter. N3 đã có căn cứ xác nhận policy như §4; N2 cập nhật hồ sơ này để ghi nhận, không yêu cầu N3 chốt lại nội dung đã quyết định. C6 vẫn còn mở: C5 chưa đo và ghi nhận revision chung của các phần còn thiếu chưa hoàn tất. Phản hồi N3 không phải phê duyệt kỹ thuật cho các bản Dev khác.
+C5 chưa đo. Ghi riêng số Clause đã kiểm và số có OTHER đi kèm nhãn khác trước validator ở lần đầu và retry. Ghim phiên, SHA canonical, batch/Clause ID và phiên bản chạy. Nếu đủ bằng chứng và tỷ lệ lần đầu vượt 2%, ghi quyết định riêng về xử lý adapter. N3 đã có căn cứ xác nhận policy như §4; N2 cập nhật hồ sơ này để ghi nhận, không yêu cầu N3 chốt lại nội dung đã quyết định. Theo OPEN_ISSUES_HANDLE_v4 §3.4, C6 gồm guideline và ghi nhận freeze, tách với phép đo C5. Đã nhận phản hồi N1 trên 61ea97a và ghi nhận N3 như §4; C6 chưa được đóng vì các gap kỹ thuật/docs ở §6 cần xử lý. C5 vẫn là NOT_MEASURED; OI-10 chưa CLOSED. Phản hồi N3 không phải phê duyệt kỹ thuật cho các bản Dev khác.
+
+## 6. Phản hồi N1 trên 61ea97a và các gap còn mở — 07/12/2026
+
+Nguồn: phản hồi Nhật qua Zalo do N2 tiếp nhận. Xác nhận có phạm vi trên revision `61ea97a255ac813604013985cf1631fc2b3e8e86`, không phải phê duyệt code/guideline của mọi bản Dev sau này. N2 đã đối chiếu sáu điểm với đúng code revision đó.
+
+| Gap | Trạng thái / xử lý |
+|---|---|
+| §2 quy tắc 4 và prompt nói phân loại heading; eligibility loại heading thuần | OPEN: cần đồng bộ docs/prompt với eligibility, không coi fallback OTHER là model prediction |
+| Điều N có nội dung quy phạm cùng dòng bị loại theo prefix | OPEN: tái hiện câu Điều 9 về bồi thường đào tạo; sửa riêng, kiểm Clause/Risk bằng stub, không thay offset/Gold |
+| Chẩn đoán nhãn chính đúng/số nhãn trung bình chưa có scorer | OPEN: định nghĩa mẫu số và bổ sung scorer offline riêng; không thay M7 lịch sử |
+| Gold đa nhãn và ghép span chưa trong cùng scorer | OPEN: có hai thành phần riêng nhưng chưa kết hợp; cần fixture TP/FP/FN/tie-break riêng |
+| Topic §3 chưa đầy đủ trong prompt; model chưa nhận ngữ cảnh Điều/Mục | OPEN: cần context đã mask và policy đồng bộ, không gửi canonical/raw hợp đồng |
+| TF-IDF có thể tạo OTHER + WORKING_CONDITIONS | OPEN trên 61ea97a/main; PR #41 có guard, cần đối chiếu/reuse thay vì viết lại hoặc tự merge |
+
+Chưa chạy model hoặc tính lại D1/D2. Xác nhận N1 đã được ghi nhận, không yêu cầu Nhật quyết định lại policy. Việc khép các gap vẫn cần bằng chứng code/docs/test tương ứng.

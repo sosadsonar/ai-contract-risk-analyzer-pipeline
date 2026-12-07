@@ -383,3 +383,9 @@ See `reports/evaluation/t1_t2_equivalent_gate_eval_2026-11-06/acceptance_readout
 ### N2 · đối chiếu cục bộ ngày 07/12/2026
 
 Checklist giữ 24/33 mốc hoàn tất. Review WP2 của Tú hoàn tất 100/100 cặp, còn quyết định phát hành và các HOLD. Freeze/guideline có bản đồng bộ để duyệt, C5 chưa đo và C6 còn mở. Bốn lượt Risk mới trên Dev 142 vẫn HOLD. Các chỉnh sửa này đang cục bộ.
+
+### N2 · ghi nhận N1 và gói Dev đã kiểm — 07/12/2026
+
+Nhật/N1 đã xác nhận Clause v05, OTHER đứng riêng và M7 alignment/FP/FN trên61ea97a, đồng thời nêu sáu gap ở CLAUSE_TAXONOMY_FREEZE §6. Không tiếp tục ghi thiếu lời xác nhận policy N1; chưa đóng C6/OI-10. C5 vẫn NOT_MEASURED và là mốc riêng, không phải prerequisite nội tại C6. Giữ nguyên số checklist lịch sử, chưa tính lại phần trăm.
+
+Conditions Fix2, Bridge Fix3 và Risk wiring offline cùng biên nhận N2 được đưa vào nhánh n2/corpus-v02-1-review tại docs/n2-dev/corpus-v02-1-review/conditions-bridge-risk. Giữ16HOLD_RUNTIME, modelNOT_RUN, releasePENDING. Đây là gói review, không thay runtime/main/Gold/RC02. Sáu gap N1 và request-fact Dev đang xử lý riêng, không coi là đã sửa bởi upload này.
