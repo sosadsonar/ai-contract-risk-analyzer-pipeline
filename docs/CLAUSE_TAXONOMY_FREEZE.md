@@ -97,10 +97,10 @@ Guideline cũ từng yêu cầu phối hợp N3 cho bồi thường. OPEN_ISSUES
 |---|---|---|
 | N1 | §1 đã khóa kỹ thuật. Đã review policy tương thích tại Data #25. | Chờ xác nhận revision chung. |
 | N2 | §2 M7 và §3 hai topic đã chốt trong guideline Data §14. | Chờ biên nhận C5 và revision chung. |
-| N3 | Đã xác nhận nội dung bảo mật/không cạnh tranh theo quyết định OI-10 §3.2. | Chờ xác nhận revision chung. |
+| N3 Tú | Đã xác nhận policy §3.1 và topic bảo mật §3.2 trong OPEN_ISSUES_HANDLE_v4. Tú nhắc lại qua Zalo ngày 07/12/2026 rằng N2 cập nhật docs theo quyết định này. | N2 ghi nhận đối chiếu nội dung theo phản hồi Tú; không chờ Tú quyết định lại topic hay làm lại WP2/Risk. Không suy thành phê duyệt mọi thay đổi kỹ thuật sau này. |
 
 ## 5. Điều kiện ghi nhận C6
 
 Guideline ghim Data commit 1084c4df6cbe2bf397993060d5e04ab7cac397c6, blob 6fb42ddaacc5bbd7845cfd269cc32ae09ffedf79. Bản freeze được dựng từ Pipeline main 1494b8267f6658895ddc3cdfbd8d4348f7af1612, blob 75f55a83cd79d00dc72e98d38f903627d583e785.
 
-C5 chưa đo. Ghi riêng số Clause đã kiểm và số có OTHER đi kèm nhãn khác trước validator ở lần đầu và retry. Ghim phiên, SHA canonical, batch/Clause ID và phiên bản chạy. Nếu đủ bằng chứng và tỷ lệ lần đầu vượt 2%, ghi quyết định riêng về xử lý adapter. C6 còn mở đến khi đủ biên nhận C5 và ghi nhận của N1/N2/N3 trên cùng revision.
+C5 chưa đo. Ghi riêng số Clause đã kiểm và số có OTHER đi kèm nhãn khác trước validator ở lần đầu và retry. Ghim phiên, SHA canonical, batch/Clause ID và phiên bản chạy. Nếu đủ bằng chứng và tỷ lệ lần đầu vượt 2%, ghi quyết định riêng về xử lý adapter. N3 đã có căn cứ xác nhận policy như §4; N2 cập nhật hồ sơ này để ghi nhận, không yêu cầu N3 chốt lại nội dung đã quyết định. C6 vẫn còn mở: C5 chưa đo và ghi nhận revision chung của các phần còn thiếu chưa hoàn tất. Phản hồi N3 không phải phê duyệt kỹ thuật cho các bản Dev khác.
