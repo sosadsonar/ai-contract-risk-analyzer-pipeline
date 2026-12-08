@@ -3,9 +3,9 @@
   "graph_version": "data_graph_2026-12-08_n2_v2_rc1",
   "release_status": "DRAFT",
   "scope": "DRAFT_DEV_ONLY_PENDING_X25_INDEPENDENT_REVIEW",
-  "corpus_nodes": 191,
+  "corpus_nodes": 192,
   "corpus_edges": 71,
-  "manifest_sha256": "ad89e1c2563900f52502f0abeb58334ed8b0ec7567d5f45a54c71d92156dc22b",
+  "manifest_sha256": "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4",
   "x24_changes": [
     "BLLD2019:art130 reduced to heading-only and removed from label_map.yaml (clauses kept at art130:cl1, art130:cl2)",
     "BLLD2019:art124 reduced to heading-only and split into art124:cl1..cl4 (weight 0.98 under EMPLOYEE_OBLIGATIONS_DISCIPLINE)",
@@ -178,6 +178,23 @@
       "graph_fallback": false
     },
     {
+      "case": "MIN_WAGE_REGION_IV",
+      "query": "Mức lương cơ bản tháng theo hợp đồng là 3.400.000 đồng/tháng tại địa bàn vùng IV.",
+      "label": "COMPENSATION_BENEFITS",
+      "top8": [
+        "ND293_2025:art3:cl1",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art26",
+        "BLLD2019:art24:cl2",
+        "BLLD2019:art94:cl1",
+        "TT10_2020:art3:cl5",
+        "BLLD2019:art102:cl3",
+        "ND145_2020:art55:cl1"
+      ],
+      "missing": [],
+      "graph_fallback": false
+    },
+    {
       "case": "TRIAL_CONTROL",
       "query": "Hai bên thống nhất thử việc đúng một lần cho cùng công việc yêu cầu trình độ đại học trong 30 ngày.",
       "label": "CONTRACT_TERM",
@@ -196,5 +213,27 @@
     }
   ],
   "C5": "NOT_MEASURABLE",
-  "C6": "OPEN"
+  "C6": "OPEN",
+  "x29_addition": {
+    "citation_id": "ND293_2025:art3:cl1",
+    "source_url": "https://phapluat.gov.vn/legal-documents/183939?tabName=noidung",
+    "source_html_sha256": "5243e0e27881686bdc478a8af6182e11c41a94ec9d1f9a0da4405a497fff2016",
+    "effective_from": "2026-01-01",
+    "region_iv_monthly_vnd": 3700000,
+    "region_iv_hourly_vnd": 17800,
+    "label": "COMPENSATION_BENEFITS",
+    "weight": 0.85
+  },
+  "official_sources_verified_2026_12_08": {
+    "BLLD2019": {
+      "url": "https://phapluat.gov.vn/legal-documents/139264?tabName=noidung",
+      "html_sha256": "efa68ae8c16997748c2dc4d4178e1be02e357faa7c8f525c8564548e7f0a2dd0",
+      "amendment_check": "71/2025/QH15 (art154 cl8a), 113/2025/QH15 (art139 cl1), 124/2025/QH15 (art59 cl2 pta, art61 cl3); art29/36/124/125/126/130 unamended"
+    },
+    "ND293_2025": {
+      "url": "https://phapluat.gov.vn/legal-documents/183939?tabName=noidung",
+      "html_sha256": "5243e0e27881686bdc478a8af6182e11c41a94ec9d1f9a0da4405a497fff2016",
+      "effective_from": "2026-01-01"
+    }
+  }
 }
