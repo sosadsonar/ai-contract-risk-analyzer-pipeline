@@ -46,3 +46,7 @@ Thay đổi chỉ ở nhánh review riêng. Prompt được trả về đúng b�
 Guard chỉ hạ đúng một cáo buộc đã ghi trên nguồn PPE miễn phí không có dữ kiện PPE/chi phí khác; không xóa cảnh báo phí thay thế hay cáo buộc độc lập. Allowlist là danh sách đường dẫn review cụ thể, không tự hút JSON/CSV mới. Source/config ghim theo LF; biên nhận review giữ byte gốc bằng `-text`. Bản giải nén kiểm cả SHA256SUMS và tệp thừa trước khi chạy test. Guideline cùng pin có revision/hash nguồn Data rõ ràng, không kèm trích đoạn D1 và không ký thay người.
 
 Kết quả xét từng patch ở `review/n2_20261208/PATCH_REVIEW.json`. Review độc lập là review kỹ thuật bằng AI; sau một lượt sửa, 9 regression mới đã RED→GREEN và tổng 201 kiểm liên quan PASS. Không có phê duyệt con người hay nghiệm thu model được tạo ra.
+
+## Sửa CI PR50 ngày09/12
+
+Receipt kiểm trước ở58d767a là lịch sử. CI sau khi đăng PR phát hiện lỗi câu dẫn nút cha nhiều dòng bị nhận BM25. Đã khôi phục gate theo cấu trúc có node con, giữ nguyên yêu cầu test và bổ sung ca LF/CRLF/dòng gộp. Bộ kiểm liên quan66 ca và3 truy xuất Dev191 đã qua; CI trên head sửa mới được theo dõi riêng. Xem `review/n2_20261208/CI_RETRIEVER_FIX_20261209.json`.
