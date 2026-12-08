@@ -10,7 +10,7 @@ Bản riêng để review kỹ thuật, dựa trên PR47 `0ac4652`; đã nhận 
 | Corpus chạy kiểm | Dev191, 71 cạnh, DRAFT; loại NĐ293; snapshot192 tham chiếu còn nguyên nghĩa | Default approved16 không thay; chưa ký X25 |
 | Validator | Nguồn đã che đi qua luồng thường; guard PPE hạ cảnh báo mâu thuẫn về cần rà; giữ cảnh báo độc lập | Provider giả; chưa nghiệm thu model thật |
 | Patch Dev đã có | Giữ Graph opt-in/backup/GUIDES gate, sửa OTHER của Dev TF-IDF và prompt f1446409 | Không gán điểm cũ cho eligibility/pipeline mới |
-| Kiểm cục bộ | 192 ca hồi quy liên quan; 17 ca kiểm hẹp cuối; 3 truy xuất Dev191 | Không CI trên commit mới; không gọi model/scorer/D3 |
+| Kiểm cục bộ | 201 ca hồi quy liên quan sau sửa review; 26 ca kiểm hẹp; 3 truy xuất Dev191 | Không CI trên commit mới; không gọi model/scorer/D3 |
 | BR-011/015 | Có sidecar offset đúng hash và delta citation riêng | Giữ HOLD, Gold/oracle không đổi |
 
 `INTEGRATION_PIN.json` ghim nội dung code, corpus, prompt, scorer, guideline và biên nhận. Revision Git cuối của gói được ghi trong biên nhận ZIP bên ngoài để tránh hash tự tham chiếu.
@@ -21,7 +21,7 @@ Dùng môi trường Python Pipeline có sẵn, không cần tải model:
 
 ```powershell
 python scripts/verify_n2_review.py
-python -m pytest -o addopts='' -q tests/integration/test_n2_masked_source.py tests/unit/test_n2_retained_patches.py tests/unit/test_n2_review_corpus.py tests/unit/test_clause_taxonomy_freeze.py
+python -m pytest -o addopts='' -q tests/integration/test_n2_masked_source.py tests/unit/test_n2_retained_patches.py tests/unit/test_n2_review_corpus.py tests/unit/test_clause_taxonomy_freeze.py tests/unit/test_n2_review_findings.py
 ```
 
 Các test DOCX tạo nội dung tổng hợp trong RAM và dùng provider giả. `source_masked_only` được kiểm ngay tại đầu vào validator; không đưa canonical text vào guard. Gói portable chỉ gồm source, luật công khai, ID/nhãn/offset/hash và fixture phần mềm tổng hợp, không có PDF/DOCX hợp đồng gốc, raw HTTP hợp đồng, SQLite hay secret.
@@ -40,3 +40,9 @@ C6 có thể được chốt riêng khi guideline và N1/N2/N3 xác nhận cùng
 ## Tác động và quay lại
 
 Thay đổi chỉ ở nhánh review riêng. Prompt được trả về đúng bản f1446409 trong hồ sơ N2; eligibility/parser mới thay đổi tập đầu vào nên cần phép đo mới được cho phép trước khi tuyên bố cải thiện chất lượng. Corpus/Graph giữ DRAFT opt-in, không đổi cấu hình mặc định. Baseline `0ac4652` và main `bd8e293` còn nguyên; có thể bỏ các commit cục bộ hoặc chọn từng patch sau review. Gold gốc, RC02, T1/T2 và bằng chứng cũ được giữ. Chưa push, merge, đăng hay gửi ai.
+
+## Sửa sau review độc lập
+
+Guard chỉ hạ đúng một cáo buộc đã ghi trên nguồn PPE miễn phí không có dữ kiện PPE/chi phí khác; không xóa cảnh báo phí thay thế hay cáo buộc độc lập. Allowlist là danh sách đường dẫn review cụ thể, không tự hút JSON/CSV mới. Source/config ghim theo LF; biên nhận review giữ byte gốc bằng `-text`. Bản giải nén kiểm cả SHA256SUMS và tệp thừa trước khi chạy test. Guideline cùng pin có revision/hash nguồn Data rõ ràng, không kèm trích đoạn D1 và không ký thay người.
+
+Kết quả xét từng patch ở `review/n2_20261208/PATCH_REVIEW.json`. Review độc lập là review kỹ thuật bằng AI; sau một lượt sửa, 9 regression mới đã RED→GREEN và tổng 201 kiểm liên quan PASS. Không có phê duyệt con người hay nghiệm thu model được tạo ra.

@@ -8,5 +8,10 @@
   "upstream_N1_acting_as_N2": "Historical upstream statement retained in Git provenance, not treated as Duc Anh signoff",
   "C5_is_prerequisite_for_separate_C6": false,
   "OI10_closure_requires": "C1-C6 all satisfied; separate C6 closure is not full OI10 closure",
-  "human_signatures_created": false
+  "human_signatures_created": false,
+  "guideline_files": [
+    "docs/CLAUSE_TAXONOMY_FREEZE.md",
+    "review/n2_20261208/guideline/annotation_guideline_n2_review_20261208.md"
+  ],
+  "guideline_provenance": "review/n2_20261208/guideline/PROVENANCE.json"
 }

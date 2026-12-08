@@ -1,0 +1,13 @@
+{
+  "source_repository": "24021368-DucAnh/ai-contract-risk-analyzer",
+  "source_revision": "99f7e29141294ae3391754aa122518dfec81e0b9",
+  "source_path": "docs/annotation_guideline_oi10_draft.md",
+  "source_exact_sha256": "6531a23eaabe42a858a09883cc32362c7afed95efdd0591cca8126bd454236fa",
+  "review_guideline": "review/n2_20261208/guideline/annotation_guideline_n2_review_20261208.md",
+  "transformations": [
+    "remove D1 excerpt; keep ID/label/context metadata",
+    "candidate confirmations explicitly pending"
+  ],
+  "source_original_modified": false,
+  "human_approval_created": false
+}
