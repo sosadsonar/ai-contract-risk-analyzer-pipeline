@@ -1,0 +1,239 @@
+{
+  "corpus_version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
+  "graph_version": "data_graph_2026-12-08_n2_v2_rc1",
+  "release_status": "DRAFT",
+  "scope": "DRAFT_DEV_ONLY_PENDING_X25_INDEPENDENT_REVIEW",
+  "corpus_nodes": 192,
+  "corpus_edges": 71,
+  "manifest_sha256": "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4",
+  "x24_changes": [
+    "BLLD2019:art130 reduced to heading-only and removed from label_map.yaml (clauses kept at art130:cl1, art130:cl2)",
+    "BLLD2019:art124 reduced to heading-only and split into art124:cl1..cl4 (weight 0.98 under EMPLOYEE_OBLIGATIONS_DISCIPLINE)",
+    "Added verbatim BLLD2019:art126 and MANUAL REFERS_TO edge BLLD2019:art125:cl3 -> BLLD2019:art126",
+    "Standardized document_name and version uniformly per document_id across all 191 provisions"
+  ],
+  "hold_preserved": {
+    "BR-011": {
+      "citations": [
+        "BLLD2019:art29:cl1",
+        "BLLD2019:art29:cl2"
+      ],
+      "status": "HOLD",
+      "reason": "MISSING_CONDITIONAL_WP2_MAPPING"
+    },
+    "BR-015": {
+      "citations": [
+        "BLLD2019:art36:cl1"
+      ],
+      "status": "HOLD",
+      "reason": "LEAD_IN_ONLY"
+    }
+  },
+  "gold_text_gate": [
+    {
+      "review_id": "BR-001",
+      "role": "EMPLOYEE",
+      "hold": {},
+      "citation_text_gate": "NOT_APPLICABLE"
+    },
+    {
+      "review_id": "BR-001",
+      "role": "EMPLOYER",
+      "hold": {},
+      "citation_text_gate": "NOT_APPLICABLE"
+    },
+    {
+      "review_id": "BR-002",
+      "role": "EMPLOYEE",
+      "hold": {},
+      "citation_text_gate": "NOT_APPLICABLE"
+    },
+    {
+      "review_id": "BR-002",
+      "role": "EMPLOYER",
+      "hold": {},
+      "citation_text_gate": "NOT_APPLICABLE"
+    },
+    {
+      "review_id": "BR-008",
+      "role": "EMPLOYEE",
+      "hold": {},
+      "citation_text_gate": "READY"
+    },
+    {
+      "review_id": "BR-011",
+      "role": "EMPLOYEE",
+      "hold": {
+        "BLLD2019:art29:cl1": "MISSING_CONDITIONAL_WP2_MAPPING",
+        "BLLD2019:art29:cl2": "MISSING_CONDITIONAL_WP2_MAPPING"
+      },
+      "citation_text_gate": "HOLD"
+    },
+    {
+      "review_id": "BR-011",
+      "role": "EMPLOYER",
+      "hold": {
+        "BLLD2019:art29:cl1": "MISSING_CONDITIONAL_WP2_MAPPING",
+        "BLLD2019:art29:cl2": "MISSING_CONDITIONAL_WP2_MAPPING"
+      },
+      "citation_text_gate": "HOLD"
+    },
+    {
+      "review_id": "BR-013",
+      "role": "EMPLOYEE",
+      "hold": {},
+      "citation_text_gate": "NOT_APPLICABLE"
+    },
+    {
+      "review_id": "BR-013",
+      "role": "EMPLOYER",
+      "hold": {},
+      "citation_text_gate": "NOT_APPLICABLE"
+    },
+    {
+      "review_id": "BR-015",
+      "role": "EMPLOYEE",
+      "hold": {
+        "BLLD2019:art36:cl1": "LEAD_IN_ONLY"
+      },
+      "citation_text_gate": "HOLD"
+    },
+    {
+      "review_id": "BR-015",
+      "role": "EMPLOYER",
+      "hold": {
+        "BLLD2019:art36:cl1": "LEAD_IN_ONLY"
+      },
+      "citation_text_gate": "HOLD"
+    },
+    {
+      "review_id": "BR-028",
+      "role": "EMPLOYEE",
+      "hold": {},
+      "citation_text_gate": "READY"
+    },
+    {
+      "review_id": "BR-039",
+      "role": "EMPLOYEE",
+      "hold": {},
+      "citation_text_gate": "READY"
+    },
+    {
+      "review_id": "BR-039",
+      "role": "EMPLOYER",
+      "hold": {},
+      "citation_text_gate": "READY"
+    }
+  ],
+  "retrieval_checks": [
+    {
+      "case": "DISCIPLINE",
+      "query": "Công ty kỷ luật bằng hình thức chuyển công tác. Người lao động tái phạm trong thời gian chưa xóa kỷ luật sẽ bị sa thải.",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "top8": [
+        "BLLD2019:art125:cl3",
+        "BLLD2019:art124:cl4",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art126",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art124:cl2"
+      ],
+      "missing": [],
+      "graph_fallback": false
+    },
+    {
+      "case": "DAMAGE",
+      "query": "Khi gây thiệt hại tài sản, khoản bồi thường căn cứ vào lỗi, mức độ thiệt hại thực tế và hoàn cảnh của người lao động.",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "top8": [
+        "BLLD2019:art130:cl1",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art102:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art130",
+        "BLLD2019:art127:cl2"
+      ],
+      "missing": [],
+      "graph_fallback": false
+    },
+    {
+      "case": "WAGE_CONTROL",
+      "query": "Công ty phải trả lương đầy đủ đúng hạn vào ngày 05.",
+      "label": "COMPENSATION_BENEFITS",
+      "top8": [
+        "BLLD2019:art94:cl1",
+        "BLLD2019:art97:cl4",
+        "BLLD2019:art21:cl1:ptđ",
+        "ND145_2020:art57:cl1",
+        "BLLD2019:art35:cl2:ptb",
+        "ND145_2020:art56:cl1",
+        "BLLD2019:art24:cl2",
+        "ND145_2020:art55:cl3"
+      ],
+      "missing": [],
+      "graph_fallback": false
+    },
+    {
+      "case": "MIN_WAGE_REGION_IV",
+      "query": "Mức lương cơ bản tháng theo hợp đồng là 3.400.000 đồng/tháng tại địa bàn vùng IV.",
+      "label": "COMPENSATION_BENEFITS",
+      "top8": [
+        "ND293_2025:art3:cl1",
+        "BLLD2019:art21:cl1:ptđ",
+        "BLLD2019:art26",
+        "BLLD2019:art24:cl2",
+        "BLLD2019:art94:cl1",
+        "TT10_2020:art3:cl5",
+        "BLLD2019:art102:cl3",
+        "ND145_2020:art55:cl1"
+      ],
+      "missing": [],
+      "graph_fallback": false
+    },
+    {
+      "case": "TRIAL_CONTROL",
+      "query": "Hai bên thống nhất thử việc đúng một lần cho cùng công việc yêu cầu trình độ đại học trong 30 ngày.",
+      "label": "CONTRACT_TERM",
+      "top8": [
+        "BLLD2019:art27:cl1",
+        "BLLD2019:art25:cl3",
+        "BLLD2019:art25:cl2",
+        "BLLD2019:art27:cl2",
+        "BLLD2019:art24:cl1",
+        "BLLD2019:art24:cl3",
+        "BLLD2019:art25:cl1",
+        "BLLD2019:art25:cl4"
+      ],
+      "missing": [],
+      "graph_fallback": false
+    }
+  ],
+  "C5": "NOT_MEASURABLE",
+  "C6": "OPEN",
+  "x29_addition": {
+    "citation_id": "ND293_2025:art3:cl1",
+    "source_url": "https://phapluat.gov.vn/legal-documents/183939?tabName=noidung",
+    "source_html_sha256": "5243e0e27881686bdc478a8af6182e11c41a94ec9d1f9a0da4405a497fff2016",
+    "effective_from": "2026-01-01",
+    "region_iv_monthly_vnd": 3700000,
+    "region_iv_hourly_vnd": 17800,
+    "label": "COMPENSATION_BENEFITS",
+    "weight": 0.85
+  },
+  "official_sources_verified_2026_12_08": {
+    "BLLD2019": {
+      "url": "https://phapluat.gov.vn/legal-documents/139264?tabName=noidung",
+      "html_sha256": "efa68ae8c16997748c2dc4d4178e1be02e357faa7c8f525c8564548e7f0a2dd0",
+      "amendment_check": "71/2025/QH15 (art154 cl8a), 113/2025/QH15 (art139 cl1), 124/2025/QH15 (art59 cl2 pta, art61 cl3); art29/36/124/125/126/130 unamended"
+    },
+    "ND293_2025": {
+      "url": "https://phapluat.gov.vn/legal-documents/183939?tabName=noidung",
+      "html_sha256": "5243e0e27881686bdc478a8af6182e11c41a94ec9d1f9a0da4405a497fff2016",
+      "effective_from": "2026-01-01"
+    }
+  }
+}
