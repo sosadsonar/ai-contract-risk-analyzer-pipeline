@@ -1,0 +1,14 @@
+{
+  "source_manifest_sha256_lf": "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4",
+  "excluded_ids": [
+    "ND293_2025:art3:cl1"
+  ],
+  "nodes": 191,
+  "edges": 71,
+  "release_status": "DRAFT",
+  "runtime_default_changed": false,
+  "model_calls": 0,
+  "C5": "INCOMPLETE",
+  "C6": "OPEN",
+  "HOLD_RUNTIME": 16
+}
