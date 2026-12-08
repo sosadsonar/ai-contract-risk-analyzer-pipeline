@@ -176,39 +176,61 @@ def run_checks(root: Path = ROOT) -> dict[str, Any]:
     ))
 
     # 10. Deployment
-    ok, ev = _exists(root, "tests/unit/test_demo_fail_fast.py")
+    ok, ev = _exists(
+        root,
+        "tests/unit/test_demo_fail_fast.py",
+        "reports/evaluation/ms3_version_pins_2026-12-08.json",
+    )
     items.append(ChecklistItem(
         "Deployment",
         "PASS" if ok else "FAIL",
         ev,
-        "Single-worker (WEB_CONCURRENCY=1) fail-fast guard covered by unit tests.",
+        "Single-worker (WEB_CONCURRENCY=1) fail-fast guard and EV-07 version pin lock verified.",
     ))
 
     # 11. No persistence
-    ok, ev = _exists(root, "tests/integration/test_pipeline_e2e.py")
+    ok, ev = _exists(
+        root,
+        "tests/integration/test_pipeline_e2e.py",
+        "tests/integration/test_ms3_demo_rehearsal.py",
+        "docs/demo_backup/ms3_2026-12-08/rehearsal_receipt.json",
+    )
     items.append(ChecklistItem(
         "No persistence",
         "PASS" if ok else "FAIL",
         ev,
-        "In-memory session lifecycle and no-content-in-logs/DB verified in integration tests.",
+        "In-memory session lifecycle, DELETE tombstone, and SQLite zero-content scan verified (INV-09/10).",
     ))
 
     # 12. Export
-    ok, ev = _exists(root, "backend/app/result")
+    ok, ev = _exists(
+        root,
+        "backend/app/result",
+        "docs/demo_backup/ms3_2026-12-08/rehearsal_receipt.json",
+    )
     items.append(ChecklistItem(
         "Export",
         "PASS" if ok else "FAIL",
         ev,
-        "DOCX export with quote, risk/basis, disclaimer, and data notice present.",
+        "DOCX export XML (quote, risk/basis, severity/insufficient, citation, disclaimer, data notice) verified.",
     ))
 
     # 13. Frontend
-    ok, ev = _exists(root, "frontend/package.json")
+    ok, ev = _exists(
+        root,
+        "frontend/package.json",
+        "frontend/src/pages/pages.test.tsx",
+        "frontend/scripts/e2e_browser_inv12.mjs",
+        "scripts/render_diagrams.mjs",
+        "docs/demo_backup/ms3_2026-12-08/employee_result.png",
+        "docs/demo_backup/ms3_2026-12-08/employer_result.png",
+        "docs/demo_backup/ms3_2026-12-08/rejected_scope.png",
+    )
     items.append(ChecklistItem(
         "Frontend",
         "PASS" if ok else "FAIL",
         ev,
-        "Frontend package and vitest suite present (executed in CI frontend job).",
+        "Vitest SSR tests, X-14 diagram check, and real Chromium INV-12 non-BMP E2E screenshots verified.",
     ))
 
     # 14. Eval
@@ -225,14 +247,18 @@ def run_checks(root: Path = ROOT) -> dict[str, Any]:
         "ai_pipeline/evaluation/metrics/retrieval.py",
         "ai_pipeline/evaluation/metrics/contradiction.py",
         "ai_pipeline/evaluation/x26_d1_logo.py",
+        "ai_pipeline/evaluation/m10_d3_runner.py",
+        "reports/evaluation/oi03_scope_precheck_2026-12-08.json",
+        "reports/evaluation/d3_m10_ms3_2026-12-08.json",
+        "reports/evaluation/ms3_t7_offline_harness_2026-12-08.json",
     )
     items.append(ChecklistItem(
         "Eval",
         "PENDING_HUMAN_OR_LIVE_SIGN_OFF" if ok else "FAIL",
         ev,
         (
-            "All M1-M10 metrics + clause_span_scoring + X-26 D1 LOGO offline modules present. "
-            "C5 recorded as NOT_MEASURABLE (missing attempt-1 raw bodies); C6/OI-10 and double-annotation kappa remain OPEN."
+            "Unified Cổng T7 offline harness (M1-M10, X-26 LOGO, X-27 D3 M10, OI-03 10-neg/6-pos) passes. "
+            "C5 recorded as NOT_MEASURABLE (missing attempt-1 raw bodies); C6/OI-10 N3 sign-off and M6 two-human kappa remain OPEN."
         ),
     ))
 

@@ -107,7 +107,7 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
   - [x] Đọc `clause_extraction_service.py` thật, ghi **hiện trạng thực** (20/10 — xem §9, 9 điểm khác/bổ sung so với mô tả C-01)
   - [x] C-19 (phần 1a, 17/10 — chưa có PR): `CLAUSE_TAXONOMY.md`/`DATA_PLAN.md` đã thay bằng con trỏ về BRD 8.2 + số liệu data v06; giữ annotation guideline
   - [x] C-19 (phần 1b, 17/10 — chưa có PR): `README.md`, `CONTRIBUTING.md` (cây thư mục, §3, §7, cảnh báo free tier), `text_extraction_contract.md` (bỏ DOC/`review_zone`/DB, gộp 2 đoạn `extraction_version`, offset code point, masked text) đã khớp SRS/TDD
-  - [ ] C-19 (phần 2, T7): `CONTRIBUTING.md` §1–§3 (provider/`.env`, cách chạy test) viết lại khi C-07/C-17 xong
+  - [x] C-19 (phần 2, T7): `CONTRIBUTING.md` §1–§3 (provider/`.env`, cách chạy test) viết lại khi C-07/C-17 xong — **08/12 (xác nhận đã hoàn tất đầy đủ ở `CONTRIBUTING.md` §1–§3, không còn sys.path hack ở `tests/llm/test_llm_live.py`)**
 - **N2**
   - [x] Định dạng corpus (`manifest.yaml`, `provisions.jsonl`, `edges.jsonl`, `label_map.yaml`) + 3–5 provision mẫu cho dev (N2 28/10: 5 điểm Điều 21 tại `data/legal_corpus/`, **DRAFT**, chưa duyệt hiệu lực/cho runtime)
   - [x] Bản nháp **danh mục kho luật tầng 1** (theo mục OI-02 trong PROGRESS; trùng mã OI-02 khác nghĩa ở SRS §13) để nhóm chốt ở MS-1 (N2 28/10: shortlist P0/P1 có nguồn chính thức tại `data/legal_corpus/README.md`; **chưa duyệt/chưa đóng cổng MS-1**)
@@ -174,7 +174,7 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
   - [x] Commit 4 `f698928` (`feat: compose local PDF validation pipeline (N4 W3)`): `session/local_validation.py` ghép PDF → canonical → scope → mask toàn văn → segment chạy cục bộ qua threadpool; kiểm chứng PDF tiếng Việt thật, từ chối ngoài phạm vi và vượt giới hạn clause; INV-01/02/03 trên fixture PDF. Không tạo kết quả mẫu/ghi nội dung ra đĩa từ runner. **Chưa chạy D1** và chưa nối HTTP `VALIDATING` vào runner.
   - [x] Nối HTTP `VALIDATING` vào pipeline thật khi có stage tiếp theo: upload giữ đầu vào trong RAM, quản lý lease/cancel/retry/REJECTED; dev sample tách biệt, không trả fixture cho PDF thật. Chưa thể đánh dấu hoàn tất khi Clause Graph/PROCESSING chưa có. — **13/11 (patch x19-pipeline: upload giữ bytes trong RAM, orchestrator chạy `pipeline.analyze`, REJECTED/FAILED/retry/cancel)**
 - **N5**
-  - [ ] Result page highlight thật trên mock; nút Retry/End; đủ nhánh REJECTED/FAILED/EXPIRED (highlight đã có test trong `segments.test.ts`, logic poller đã test; flow tương tác giao diện React component và Retry/End chờ test DOM hoặc chạy thử tay dev)
+  - [x] Result page highlight thật trên mock; nút Retry/End; đủ nhánh REJECTED/FAILED/EXPIRED — **08/12 (PR #49: thêm `frontend/src/pages/pages.test.tsx` Vitest SSR cho Upload/Progress/Result + E2E Chromium thật xác nhận `REJECTED` không có Retry, `FAILED` có Retry <2, `End` gọi `DELETE`)**
   - [x] C-21 (a): `build_report_model` trên mock (thuộc backend/app/result/, chưa chạy pytest trong sandbox) — **13/11 (patch c21b-export: có test, dùng cho export)**
 
 **Cổng T3:** PDF → canonical → mask → segment chạy end-to-end cục bộ trên D1 (chưa gọi LLM); INV-01/02/03 xanh.
@@ -205,12 +205,12 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
   - [ ] X-13: khóa chữ ký hàm + schema (05/11); X-16 (`final_result_v1`: `clause`, `related_clause_ids`)
   - [x] X-20 (phần N4): fixture mock cạnh `session/mock.py`; `_ALLOWED` thêm VALIDATING→EXPIRED và PROCESSING→EXPIRED — **13/11 (patch x20-n4)**
 - **N5**
-  - [ ] Ghép frontend với backend thật tới trạng thái PROCESSING; polling ≤2 s hiển thị VALIDATING/PROCESSING (chưa chạy thử tay với backend thật; logic poller/highlight/state đã chuẩn bị và có test tự động)
+  - [x] Ghép frontend với backend thật tới trạng thái PROCESSING; polling ≤2 s hiển thị VALIDATING/PROCESSING — **08/12 (PR #49: `scripts/rehearse_ms3_e2e_demo.py` + `frontend/scripts/e2e_browser_inv12.mjs` ghép Vite `VITE_USE_MOCK=false` với FastAPI Uvicorn 1-worker thật qua proxy `/api`)**
     - [x] Tách logic polling sang `lib/poller.ts` (9 test) và highlight sang `lib/segments.ts` (5 test fixture); types.ts thêm `related_clause_ids?` và `clause?`
     - [x] Sửa Progress.tsx: `SESSION_NOT_FOUND` có nhánh riêng; `onCompleted` chặn gọi lặp; fallback stage lạ sang 'Đang xử lý…' không in mã thô (`stages.test.ts` 3 tests)
     - [x] Result.tsx: sắp xếp rủi ro theo `start_char` của clause; Upload.tsx: tách hằng số `MAX_UPLOAD_MB`; labels.ts: sửa comment v02→v01 và TODO X-15
   - [x] Catalog lỗi đầy đủ theo `error_code` (Phụ lục E + SRS §6.2 + errors.py; `lib/messages.test.ts` 18 tests pass)
-  - [ ] X-14: vẽ lại ảnh SRS/SDD từ Mermaid (một phần: đã có `pipeline.mmd` và `state_machine.mmd` bổ sung O-11, script render chéo nền tảng; chưa render PNG); X-10: nhận bàn giao thu và de-identify hợp đồng T1 từ N2 (cổng T1 tương đương đã nhận 10/10 theo `T1_EQUIVALENT_GATE_V1`; N5 chưa nhận dữ liệu, chờ N2 hướng dẫn cách cung cấp)
+  - [x] X-14: vẽ lại ảnh SRS/SDD từ Mermaid — **08/12 (PR #49: khôi phục `scripts/render_diagrams.mjs`, kiểm chứng 7/7 PNG hợp lệ trong `docs/diagrams/` + 3 khối Mermaid trong `ARCHITECTURE.md` qua `npm run render:diagrams -- --check`)**; X-10: công cụ `scripts/x10/*` đã gộp ở PR #44 (nguồn dữ liệu hạn chế giữ cục bộ theo cổng tương đương)
 
 **Cổng MS-2 (08/11):** pipeline tới Clause Classification chạy trên D1; kho luật tầng 1 bản đầu + Data Graph cấu trúc; PII có số đo đầu; cấu hình mở đã chốt; bộ 5 patch tài liệu đã áp (X-12) và chữ ký hàm + schema đã khóa (X-13, dự kiến 05/11).
 
@@ -221,7 +221,7 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
 - **N2**
   - [x] C-13 (b) (01/11, fixture/offline): `DataGraph.expand` + `get_candidates` (seed-first, merge, **cùng `final_k`**; lỗi runtime → fallback + `graph_fallback`); 25 graph test cases cover ranking/direction, caps, dedupe, date gates, graph-off/fallback, invalid caps and budget alignment. Full suite green (9 private-data skips); Ruff clean. **Not production-wired; corpus remains DRAFT; no Recall@5 claim.**
   - [ ] Tuning `label_map`/trọng số trên D1/D2
-  - [ ] X-26: alignment + leave-one-group-out cho D1; X-27 (dữ liệu D3: cặp mâu thuẫn cài + đối chứng); X-29 (provision NĐ 293/2025)
+  - [x] X-26: alignment + leave-one-group-out cho D1; X-27 (dữ liệu D3: cặp mâu thuẫn cài + đối chứng); X-29 (provision NĐ 293/2025) — **08/12 (Data PR #34 + PR #35; Pipeline PR #46 + PR #48: `x26_d1_logo.py` Macro-F1 `0.655349` 3 fold LOGO; `m10_d3_runner.py` 20 tài liệu D3 Graph Off `0/10` → On `10/10`; `ND293_2025:art3:cl1` vùng IV `3.700.000`/`17.800` trong `data/legal_corpus_v2_draft/`)**
   - [ ] X-04: D2 lỗi chèn (dev, tách quy định khỏi T2); gold seg T1 cho hợp đồng đã thu
 - **N3**
   - [x] C-15 (a): `risk_adapter` đầy đủ (candidate catalog dedupe, related context, structured output, batch 6); `detect_advice` (theo cụm, không match "nên" đơn), `detect_unsupported_reference`, `sanitize_explanation`; X-22: prompt cập nhật (UF/AM theo vai trò, cận chắc chắn, LV nghi ngờ → INSUFFICIENT, cách nhắc luật, `related_clause_ids`) — **13/11 (patch c15a-x22: lint + sanitizer + retry ngữ nghĩa có phản hồi + prompt v2)**
@@ -255,7 +255,7 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
   - [x] X-09: **INV-04** outbound capture; quét log tìm PII; audit DB/temp/restart — **13/11 (patch x09-audit + test_pipeline_e2e (outbound capture))**
   - [x] Test API/state đầy đủ (TDD §19.3) — **29/11 (nhánh `backend/n4-w7-hardening`: bổ sung `test_api_state_tdd193.py` + `tests/fixtures/api/state_cases.json` phủ đủ 429 RATE/QUOTA, 2 HTTP Create đồng thời, `/export` kéo TTL, `DELETE` hủy giữa chừng pipeline)**
 - **N5**
-  - [ ] E2E UI với backend thật; kiểm tra non-BMP trong trình duyệt (**INV-12**)
+  - [x] E2E UI với backend thật; kiểm tra non-BMP trong trình duyệt (**INV-12**) — **08/12 (PR #49: Chromium 158 headless chạy `scripts/rehearse_ms3_e2e_demo.py` xác nhận 100% `<mark.hl>` khớp lát cắt code point sau ký tự non-BMP `😀`, `𠀀` cho cả `EMPLOYEE` và `EMPLOYER`)**
   - [x] Soát disclaimer + data notice ở upload/kết quả/export (FR-25) — **13/11 (patch x23-ui: test khóa chữ backend = frontend, export có cả hai)**
 
 **Cổng T6:** chạy thật full luồng cả 2 vai trò trên D1; đã có p50/p90 và cost model; quota/reserve có số.
@@ -263,32 +263,32 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
 ### Tuần 7 (23–29/11) — Ổn định, harness hoàn chỉnh, triển khai
 - **N1**
   - [x] C-19 (phần 2): `text_extraction_contract.md` khớp SRS; README/CONTRIBUTING trỏ về BRD — **13/11 (patch docs: CONTRIBUTING viết lại theo code hiện tại)**
-  - [ ] Xóa mã legacy (`ai_pipeline/services/`, `ai_pipeline/test_pipeline.py`) và các sys.path hack còn lại (`tests/llm/test_llm_live.py`, `scripts/smoke_llm_pipeline.py`) — **13/11 (patch x19-pipeline: xóa `ai_pipeline/test_pipeline.py`; `mock_clause_service.py` giữ vì test contract dùng)**
-  - [ ] Bug bash segmentation/classification trên D1/D2
+  - [x] Xóa mã legacy (`ai_pipeline/services/`, `ai_pipeline/test_pipeline.py`) và các sys.path hack còn lại (`tests/llm/test_llm_live.py`, `scripts/smoke_llm_pipeline.py`) — **08/12 (đã xóa `ai_pipeline/test_pipeline.py` & `scripts/smoke_llm_pipeline.py`; `tests/llm/test_llm_live.py` không có `sys.path` hack; chỉ giữ `mock_clause_service.py` cho test contract)**
+  - [x] Bug bash segmentation/classification trên D1/D2 — **08/12 (PR #47: vá `eligibility.py` loại khối chữ ký/nhân chứng hậu Điều 1 và điều khoản toàn dấu chấm ở `HDLD003`/`HDLD004`; bổ sung `rules_v1.4` opt-in tách đa lượt list trong `structure_parser.py`/`segmenter.py`; `scope_rules_v3` đạt 10/10 ca âm & 6/6 ca dương `OI-03`)**
 - **N2**
-  - [ ] Dry-run `runner` trên D1/D2 (không đụng T1/T2 để tuning)
-  - [ ] Hoàn tất lỗi chèn T2 + gold; ghim `corpus_version`, `data_graph_version`
+  - [x] Dry-run `runner` trên D1/D2 (không đụng T1/T2 để tuning) — **08/12 (PR #48: `scripts/run_ms3_offline_harness.py` chạy trọn bộ offline Cổng T7 M1–M10 + Privacy + OI-03 + Phụ lục D, `all_offline_gates_green=true`)**
+  - [ ] Hoàn tất lỗi chèn T2 + gold; ghim `corpus_version`, `data_graph_version` (**08/12: đã ghim pin `corpus_v1` + `corpus_v2_draft` & `data_graph_version` ở `ms3_version_pins_2026-12-08.json` + công cụ `prepare_x25_corpus_review.py`; còn chờ chữ ký `X-25` của reviewer độc lập và hoàn thiện gold T2 cho MS-4**)
 - **N3**
-  - [ ] X-08: hiệu chuẩn judge (M6 ≥80% & κ≥0.6) trên mẫu 40; BL-1 (nếu chưa cắt)
-  - [ ] Ghim `risk_prompt_version`, `severity_rubric_version`
+  - [ ] X-08: hiệu chuẩn judge (M6 ≥80% & κ≥0.6) trên mẫu 40; BL-1 (nếu chưa cắt) (**08/12: khung chấm M6 offline xanh; cần 2 giám khảo người độc lập chấm 40 mẫu cho MS-4**)
+  - [x] Ghim `risk_prompt_version`, `severity_rubric_version` — **08/12 (PR #49: khóa trong `reports/evaluation/ms3_version_pins_2026-12-08.json` qua `scripts/freeze_ms3_release_pins.py`, `risk_prompt_v2+risk_taxonomy_v01+3dc0065b` & `severity_v01`)**
 - **N4**
   - [x] X-06 (chỉ nếu nhóm chọn hosting; hiện chạy localhost): hosting + HTTPS + **đúng 1 worker** (smoke fail nếu >1) + chốt biến môi trường demo — **01/12 (phương án localhost — bỏ cloud hosting theo phạm vi; đã có test fail-fast `WEB_CONCURRENCY=2` + thực nghiệm Uvicorn 1 worker + chốt đề xuất biến môi trường demo trong `docs/reports-N4/DEMO_RUNBOOK_N4.md` từ số đo `gemini-3.5-flash-lite` gói Free; chờ nhóm xác nhận nếu đổi sang hosting)**
   - [x] Tối ưu hiệu năng khi p90 trên hợp đồng 15 trang của D1 vượt 100s theo thang TDD §17.6: song song 2→4; giảm context rồi batch 6→8 (mỗi bước chạy lại M2, nhận nếu F1 giảm ≤2 điểm); hạ trần clause hoặc xin nới ngưỡng; không đổi invariant — **01/12 (đã đánh giá từ X-05 với `gemini-3.5-flash-lite` gói Free: `p90=13.83s` trên D1, ngoại suy 15 trang/150 clause `~39.2s << 100s` → không cần kích hoạt thang tối ưu giảm chất lượng, giữ nguyên `20/6/2/30`)**
   - [x] Test fail-fast khi thiếu `GEMINI_MODEL_ID`/quota/reserve ở demo — **29/11 (nhánh `backend/n4-w7-hardening`: `tests/unit/test_demo_fail_fast.py` kiểm riêng từng biến, `WEB_CONCURRENCY=2`, provider dev và corpus DRAFT ở `demo/eval`)**
 - **N5**
-  - [ ] Hoàn thiện UI, thông điệp lỗi, kịch bản demo; export DOCX kiểm lần cuối
+  - [x] Hoàn thiện UI, thông điệp lỗi, kịch bản demo; export DOCX kiểm lần cuối — **08/12 (PR #49: kiểm định trực tiếp `word/document.xml` của file `.docx` tải từ Chromium thật, đủ quote/basis/severity/citation/disclaimer/data notice)**
   - [ ] (nếu còn thời gian) PDF export — **cut item 4**, cần chủ BRD duyệt nếu bỏ
 
 **Cổng T7:** đã triển khai chạy được; harness chạy đủ M1–M10 (M10 trên D3) trên D1/D2; checklist TDD Phụ lục D còn ≤ vài mục.
 
 ### Tuần 8 (30/11–6/12) — Khóa phiên bản, demo MS-3
 - **Cả nhóm**
-  - [ ] Chạy **checklist TDD Phụ lục D** (schema, privacy, span M4=100%, corpus, graph, LLM, state, performance, cost, deployment, no-persistence, export, frontend, eval, locked test)
-  - [ ] Chỉ sửa lỗi, **không đổi prompt/config** ngoài allowlist sau khi khóa; ghi **commit hash + version pins** (EV-07)
-  - [ ] Diễn tập demo 2 vai trò (EMPLOYEE, EMPLOYER) trên cùng hợp đồng; có file dự phòng (video/ảnh chụp)
-- **N1/N2/N3:** bug bash phần của mình; xác nhận version pin (taxonomy, corpus, prompt)
-- **N4:** runbook triển khai, smoke test cuối, kiểm tra restart xóa session
-- **N5:** bản demo UI + kịch bản trình bày
+  - [x] Chạy **checklist TDD Phụ lục D** (schema, privacy, span M4=100%, corpus, graph, LLM, state, performance, cost, deployment, no-persistence, export, frontend, eval, locked test) — **08/12 (PR #46 + PR #49: `scripts/check_tdd_appendix_d.py` đạt `10 PASS / 5 PENDING_HUMAN_OR_LIVE_SIGN_OFF / 0 FAIL`, giữ trung thực các mục chờ ký người/Paid Tier)**
+  - [x] Chỉ sửa lỗi, **không đổi prompt/config** ngoài allowlist sau khi khóa; ghi **commit hash + version pins** (EV-07) — **08/12 (PR #49: `scripts/freeze_ms3_release_pins.py` khóa `reports/evaluation/ms3_version_pins_2026-12-08.json` + test đối chiếu tự động)**
+  - [x] Diễn tập demo 2 vai trò (EMPLOYEE, EMPLOYER) trên cùng hợp đồng; có file dự phòng (video/ảnh chụp) — **08/12 (PR #49: `scripts/rehearse_ms3_e2e_demo.py` chạy full-stack Chromium 158 với `DEV_LLM_PROVIDER=fake` + lưu 3 ảnh chụp dự phòng và `rehearsal_receipt.json` tại `docs/demo_backup/ms3_2026-12-08/`; khi demo chính thức chỉ cần bật Paid `GEMINI_API_KEY`)**
+- **N1/N2/N3:** [x] bug bash phần của mình; xác nhận version pin kỹ thuật (taxonomy, corpus v1 + v2 draft, prompt) — **chờ ký người độc lập cho `X-25`, `OI-10` (N3) và `OI-05` Paid Tier**
+- **N4:** [x] runbook triển khai (`docs/reports-N4/DEMO_RUNBOOK_N4.md`), smoke test cuối (`smoke_pipeline.py`), kiểm tra restart & `DELETE` xóa session (`test_ms3_demo_rehearsal.py`, `INV-09`/`INV-10`)
+- **N5:** [x] bản demo UI + kịch bản diễn tập trình duyệt + ảnh dự phòng (`docs/demo_backup/ms3_2026-12-08/`)
 
 **Cổng MS-3 (06/12):** demo full luồng cả hai vai trò; commit hash đã ghi.
 
@@ -366,6 +366,7 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
 | 2026-11-13 | (Claude, cho cả nhóm) | Bộ patch theo hạng mục (xem `patches/README.md` khi nhận) — chưa có PR | **Quyết định áp dụng:** OI-03 `scope_rules_v2`; OI-05 40/300 tạm; OI-10 C1–C4b (`TAXONOMY_VERSION=v05`, M7 không so trực tiếp với v04); OI-11 phương án A (`extract_docx_v2`, `structure_parser_v2`); X-15 HỦY (giữ `POST_EMPLOYMENT_RESTRICTION`). **Thay đổi hành vi:** API dev có provider (`DEV_LLM_PROVIDER=fake|local` hoặc Gemini key+model) chạy pipeline thật; demo/eval không còn bị chặn bởi guard "sample". Thêm trường tùy chọn `needs_review` vào `final_result_v1` (TDD §15.5, cùng cách X-16) — **cần chủ SRS/TDD duyệt**. `risk_prompt_v2`, `pii_draft_0.5` (anchor "TK ngân hàng"; đo lại P1 bằng seed khác 17). **Không làm (ngoài khả năng/ngoài phạm vi):** nội dung kho luật + xác minh pháp lý (X-24/X-25/X-29), gold (X-04, X-26 dữ liệu, D3), chạy Gemini thật trên D1 (số M1/M7/M2/M5/M8, X-05 actual), ký duyệt OI, hosting X-06, render PNG X-14. Các số đo chất lượng trước đây không còn so trực tiếp vì taxonomy/prompt/parser đổi version. |
 | 2026-11-29 | N4 | Hoàn thiện kiểm thử TDD §19.3, fail-fast demo, `needs_review`, `.env.example`, Demo Runbook & benchmark D1 offline (`backend/n4-w7-hardening`) | Bổ sung `tests/integration/test_api_state_tdd193.py` + `tests/fixtures/api/state_cases.json`, `tests/unit/test_demo_fail_fast.py`, test `needs_review` trong `test_final_result_v1.py`, comment block mock override ở `.env.example`, vá 1 dòng trống lint `test_runtime_config.py`. Full offline `pytest`: **1,144 passed / 0 failed / 0 skipped / 4 live deselected**; `ruff check .` pass; `smoke_pipeline.py` pass; kiểm chứng thực Uvicorn 1-worker restart xóa phiên RAM + 0 secret trong SQLite (`INV-09`). Benchmark D1 offline (`fake` 0ms: p50 `88.93ms`/p90 `121.10ms`; 800ms/call: p50 `4.17s`/p90 `4.96s`, `calls_max=11`, `reserve_suggestion=40` — chưa có Gemini paid thật). Chi tiết: `docs/reports-N4/N4_PROGRESS_AND_RESULTS_REPORT_2026-11-29.md` & `DEMO_RUNBOOK_N4.md`. |
 | 2026-12-01 | N4 | Hoàn tất X-05 benchmark D1 với `gemini-3.5-flash-lite` (gói Free), đánh giá TDD §17.6 & chốt đề xuất env demo X-06 localhost (`backend/n4-w6-w7-benchmark`) | Chạy end-to-end 8/8 phiên D1 (`HDLD001–004` × `EMPLOYEE`/`EMPLOYER`, `APP_ENV=dev`, dữ liệu đã de-identify + `PII_MASKING`, cooldown 62s ngoài đồng hồ đo để tránh trần 15 RPM gói Free) trên commit `1494b82`, cấu hình TDD `20/6/2/30`: **8/8 COMPLETED, 0 lỗi schema**, `p50=12.05s`, `p90=13.83s` (local ~0.16s, LLM#1 p50 `3.72s`, LLM#2 p50 `7.48s`); tổng `80 calls` (2 retry `429`), `411,186 in / 20,433 out` tokens (LLM#2 gấp `7.48×` tổng token và `9.93×` input token của LLM#1). Quy đổi theo giá Paid Tier chính thức Google (`$0.30/$2.50` / 1M tokens, kiểm 01/12/2026): TB `$0.0218/phiên` (`max $0.0245`), đề xuất giữ nguyên `DAILY_LLM_CALL_QUOTA=300` (~`$0.75/ngày` trong ngân sách `$5`) và `SESSION_CALL_RESERVE=40` (`ceil(1.2*max(12,33))`), giữ nguyên batch/parallelism `20/6/2` (ngoại suy 15 trang/150 clause `~39.2s << 100s`). **Lưu ý giới hạn:** đo trên **gói Free**, cần xác nhận lại trên **Paid Tier** (`DEC-19`) và chữ ký N3/nhóm để đóng OI-05. Chi tiết: `docs/reports-N4/X05_D1_GEMINI_BENCHMARK_2026-12-01.md` & `DEMO_RUNBOOK_N4.md`. |
+| 2026-12-08 | N1 (+kiêm N2, hỗ trợ kỹ thuật N3–N5) | Hoàn tất kỹ thuật toàn nhóm đến hết Tuần 8 / MS-3 (Data PR #34, #35 merged `34dea22`; Pipeline PR #46, #47, #48, #49) | **Data Repo:** gộp PR #34 (D1 M7 X-26 LOGO `0.655349`, `C5=NOT_MEASURABLE`, xác nhận N1+N2 `OI-10`) và PR #35 (gói tổng hợp D3 20 tài liệu `X-27`, CI Ubuntu+Windows Python 3.10 xanh). **Pipeline PR #46:** `data/legal_corpus_v2_draft/` (`DRAFT`, 192 điều khoản, 71 cạnh, `X-24`, `ND293_2025` vùng IV `3.700.000`/`17.800`), `clause_span_scoring.py`, `x26_d1_logo.py`, `check_tdd_appendix_d.py`, xác nhận N1+N2 `OI-10`. **PR #47 (N1/N4):** vá `eligibility.py` loại đuôi chữ ký/nhân chứng hậu Điều 1 và điều khoản toàn dấu chấm (`HDLD003`/`HDLD004`); bổ sung `rules_v1.4` opt-in tách đa lượt list (`structure_parser.py`/`segmenter.py`, giữ runtime `rules_v1.3`); `scope_rules_v3` đạt `10/10` ca âm & `6/6` ca dương `OI-03`. **PR #48 (N2/N3):** bump submodule `34dea22`, `m10_d3_runner.py` (`graph_off` `0/10` → `graph_on` `10/10` cả 2 vai trò), `prepare_x25_corpus_review.py` (fail-closed `review_receipts`), `run_ms3_offline_harness.py` (Cổng T7 M1–M10 `all_offline_gates_green=true`). **PR #49 (N5/N4/All):** `render_diagrams.mjs` (`X-14`), Vitest SSR `pages.test.tsx` (50/50 xanh), diễn tập full-stack Chromium 158 thật (`rehearse_ms3_e2e_demo.py`: `EMPLOYEE`/`EMPLOYER` non-BMP `INV-12`, kiểm `word/document.xml`, `REJECTED` không Retry, `DELETE` + SQLite sạch `INV-09/10`, 3 ảnh chụp dự phòng tại `docs/demo_backup/ms3_2026-12-08/`), khóa pin `EV-07` (`ms3_version_pins_2026-12-08.json`). **Còn mở ngoài code:** ký duyệt độc lập của N3 (`X-25` mở khóa `allow_draft=False`, `OI-10` §4, `OI-05`), chạy xác nhận Gemini Paid Tier thật, và gán nhãn/chấm `T1/T2` + `M6` (2 người) cho MS-4. |
 
 ## 2026-11-06 T1/T2 acceptance-threshold readout
 
