@@ -116,3 +116,30 @@ def test_dropping_weak_group_reparents_children():
         (LETTERED, 2, 0),
         (LETTERED, 2, 0),
     ]
+
+
+def test_list_resets_under_same_article_opt_in_keeps_valid_runs_and_drops_singletons():
+    text = (
+        "Điều 3. Nghĩa vụ và quyền lợi\n"
+        "Nghĩa vụ\n"
+        "a) Hoàn thành công việc\n"
+        "b) Tuân thủ nội quy\n"
+        "c) Bảo vệ tài sản\n"
+        "Quyền lợi\n"
+        "a) Nhận lương đầy đủ\n"
+        "b) Nghỉ phép năm\n"
+    )
+    # Default (allow_list_resets=False) preserves locked rules_v1.1-v1.3 behavior.
+    assert kinds(text) == [(ARTICLE, "3")]
+    # Opt-in allow_list_resets=True recovers both valid a..c and a..b runs.
+    assert kinds(text, allow_list_resets=True) == [
+        (ARTICLE, "3"),
+        (LETTERED, "a"),
+        (LETTERED, "b"),
+        (LETTERED, "c"),
+        (LETTERED, "a"),
+        (LETTERED, "b"),
+    ]
+    # Repeated singletons ("1. x" then "1. y") still fail len >= 2 and are dropped.
+    singleton_reset = "Điều 4. Kiểm tra\n1. Một mục lẻ\n1. Một mục lẻ khác\n"
+    assert kinds(singleton_reset, allow_list_resets=True) == [(ARTICLE, "4")]

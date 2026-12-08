@@ -1,0 +1,112 @@
+{
+  "schema_version": "d1_bugbash_geometry_v1",
+  "scope": "D1_PUBLIC_HDLD001_004_ONLY",
+  "held_out_opened": false,
+  "runtime_default_segmentation_version": "rules_v1.3",
+  "opt_in_list_reset_segmentation_version": "rules_v1.4",
+  "totals": {
+    "rules_v1_3": {
+      "total_clauses": 223,
+      "eligible_clauses": 153,
+      "ineligible_clauses": 70,
+      "coarse_spans_gt_600": 6
+    },
+    "rules_v1_4": {
+      "total_clauses": 234,
+      "eligible_clauses": 162,
+      "ineligible_clauses": 72,
+      "coarse_spans_gt_600": 5
+    }
+  },
+  "documents": [
+    {
+      "document_id": "HDLD001",
+      "source_sha256": "31ea18a5e75bc57beee442d3ef31ab480c558d4c47eb5ab44906474f45cec625",
+      "canonical_chars": 7213,
+      "rules_v1_3": {
+        "segmentation_version": "rules_v1.3",
+        "total_clauses": 54,
+        "eligible_clauses": 37,
+        "ineligible_clauses": 17,
+        "max_clause_chars": 657,
+        "coarse_spans_gt_600": 1
+      },
+      "rules_v1_4": {
+        "segmentation_version": "rules_v1.4",
+        "total_clauses": 54,
+        "eligible_clauses": 37,
+        "ineligible_clauses": 17,
+        "max_clause_chars": 657,
+        "coarse_spans_gt_600": 1
+      }
+    },
+    {
+      "document_id": "HDLD002",
+      "source_sha256": "5342408718b4bde9449427e820e7e6a525df3717fa9c10ad5326c1b525c41711",
+      "canonical_chars": 6822,
+      "rules_v1_3": {
+        "segmentation_version": "rules_v1.3",
+        "total_clauses": 58,
+        "eligible_clauses": 38,
+        "ineligible_clauses": 20,
+        "max_clause_chars": 427,
+        "coarse_spans_gt_600": 0
+      },
+      "rules_v1_4": {
+        "segmentation_version": "rules_v1.4",
+        "total_clauses": 58,
+        "eligible_clauses": 38,
+        "ineligible_clauses": 20,
+        "max_clause_chars": 427,
+        "coarse_spans_gt_600": 0
+      }
+    },
+    {
+      "document_id": "HDLD003",
+      "source_sha256": "f76195cc5da1c65aad45debe3ca44c7dd4df5c077f29b1660555b604197e60f7",
+      "canonical_chars": 9004,
+      "rules_v1_3": {
+        "segmentation_version": "rules_v1.3",
+        "total_clauses": 43,
+        "eligible_clauses": 40,
+        "ineligible_clauses": 3,
+        "max_clause_chars": 1491,
+        "coarse_spans_gt_600": 3
+      },
+      "rules_v1_4": {
+        "segmentation_version": "rules_v1.4",
+        "total_clauses": 54,
+        "eligible_clauses": 49,
+        "ineligible_clauses": 5,
+        "max_clause_chars": 748,
+        "coarse_spans_gt_600": 2
+      }
+    },
+    {
+      "document_id": "HDLD004",
+      "source_sha256": "32f363a4e50ff056c6bc062a123fe8d16699055ca7be596175173381cb07afea",
+      "canonical_chars": 10991,
+      "rules_v1_3": {
+        "segmentation_version": "rules_v1.3",
+        "total_clauses": 68,
+        "eligible_clauses": 38,
+        "ineligible_clauses": 30,
+        "max_clause_chars": 1282,
+        "coarse_spans_gt_600": 2
+      },
+      "rules_v1_4": {
+        "segmentation_version": "rules_v1.4",
+        "total_clauses": 68,
+        "eligible_clauses": 38,
+        "ineligible_clauses": 30,
+        "max_clause_chars": 1282,
+        "coarse_spans_gt_600": 2
+      }
+    }
+  ],
+  "notes": [
+    "Text-free D1-only diagnostic; no T1/T2 files opened and no LLM calls made.",
+    "eligibility.py excludes post-Article-1 signature/witness tails (HDLD003/HDLD004) and dot-only unfilled articles (HDLD004 Điều 10) without changing span partition.",
+    "rules_v1.4 is opt-in (enable_list_resets=True) to keep MS-3 runtime pinned at rules_v1.3."
+  ]
+}
