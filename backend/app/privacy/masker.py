@@ -33,9 +33,9 @@ def mask_value(text: str, pii_type: PiiType) -> str:
     return TYPE_SHORT_CODE[pii_type] * n
 
 
-def mask(canonical_text: str) -> MaskResult:
+def mask(canonical_text: str, *, preserve_notice_duration: bool = False) -> MaskResult:
     """Che PII trên toàn bộ canonical_text. len(masked_text) == len(canonical_text) (INV-01)."""
-    spans = detect(canonical_text)
+    spans = detect(canonical_text, preserve_notice_duration=preserve_notice_duration)
     pieces: list[str] = []
     cursor = 0
     for span in spans:

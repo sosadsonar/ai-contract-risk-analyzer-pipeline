@@ -3,9 +3,9 @@
 Owner: Người 1 (Clause AI). Đồng review: Người 2 (dữ liệu/guideline), Người 3 (risk taxonomy). Ngày: 25/10/2026.
 Nguồn: `PROGRESS.md` tuần 2, SRS DEC-10 / OI-10, BRD §8.2 quy tắc 5–6. Tài liệu này **bổ sung** `CLAUSE_TAXONOMY.md` (con trỏ); không thay nó.
 
-> **Cập nhật 13/11/2026:** chính sách §2 (quy tắc 1–5) và topic bảo mật/không cạnh tranh ở §3 đã được N3 chốt trong `OPEN_ISSUES_HANDLE_v4` §3; C1–C4b đã có trong code (`v05`). Hai topic còn lại của §3 vẫn chờ N2; OI-10 **chưa CLOSED** đến khi xong C5–C6 và đủ chữ ký §4. M7 bản `v05` không so trực tiếp với số đo `v04`.
+> **Đối chiếu cục bộ 04/12/2026:** C1–C4b đã có trong code v05 theo hồ sơ kỹ thuật. N3 đã xác nhận policy và topic bảo mật tại `OPEN_ISSUES_HANDLE_v4` §3. N2 đã xác nhận M7/guideline và hai topic còn lại theo chỉ đạo người dùng. Bản này đồng bộ tài liệu, không đổi code, prompt, fingerprint hoặc Gold.
 >
-> **Trạng thái:** §1 (đóng băng kỹ thuật) **đã có hiệu lực** — test khóa chạy trong CI. §2–§3 là **[Đề xuất N1]**, cần N2 và N3 xác nhận (§4) trước khi đưa vào annotation guideline. Chưa xác nhận thì **không** đổi `LABEL_DEFINITIONS`; xác nhận mà phải đổi định nghĩa thì tăng version (§1.3).
+> **OI-10 chưa CLOSED:** C5 thiếu biên nhận đếm clause trước validator; bảng §4 phân biệt xác nhận nội dung đã có với ghi nhận cuối của các vai trò. Không tạo chữ ký đóng OI-10 khi C1–C6 chưa đủ. M7 v04 lịch sử không gắn lại cho v05.
 
 ## 1. Phần đã đóng băng
 
@@ -34,7 +34,7 @@ Khóa bằng `tests/unit/test_clause_taxonomy_freeze.py` (cùng kiểu với `te
 3. Review bắt buộc N1 + N2 + N3. Báo N2 trước nếu đã có gold gán theo bản cũ (không đổi tên/xóa nhãn khi còn dữ liệu annotate).
 4. Mọi số đo M7 lấy trước đó không còn so sánh được — ghi rõ trong báo cáo.
 
-## 2. Chính sách đa nhãn (OI-10) — [Đề xuất N1]
+## 2. Chính sách đa nhãn (OI-10) — đối chiếu v05
 
 **Quy tắc cho người gán nhãn và cho prompt (một nguồn: guideline ↔ `taxonomy.py` ↔ prompt):**
 
@@ -44,29 +44,51 @@ Khóa bằng `tests/unit/test_clause_taxonomy_freeze.py` (cùng kiểu với `te
 4. Clause chỉ gồm tiêu đề (ví dụ `Điều 5. Tiền lương` khi các khoản con là clause riêng — TDD §11.2) gán theo chủ đề của tiêu đề, không bỏ trống. Hệ thống không có "nhãn rỗng".
 5. Phân loại **không nhận role** (INV-05); nhãn không phụ thuộc NLĐ/NSDLĐ.
 
-**Quy đổi dataset single-label ↔ dự đoán đa nhãn (cho harness M7, C-18 — N2 xác nhận):**
+**Quy đổi dữ liệu và M7 — N2 đã xác nhận trong phạm vi guideline:**
 
-- Dataset `clauses_v06.csv` có một dòng cho một nhãn và không phải partition của `canonical_text` (xem `DATA_PLAN.md` §4). Mỗi clause dự đoán `p` nhận **tập nhãn vàng** = hợp nhãn của các dòng `EXACT` có span giao với `p`. Dòng `CONTEXT` (span null / không chính xác) **không** dùng để chấm.
-- M7 (BRD §8.3) chấm theo cặp (clause, nhãn): mỗi nhãn dự đoán của `p` là một cặp; đúng nếu nằm trong tập nhãn vàng của `p`. Cặp vàng không có dự đoán tính là bỏ sót.
-- Báo thêm chỉ số chẩn đoán "nhãn chính đúng" (nhãn đầu ∈ tập vàng), **không** thay M7. Số nhãn trung bình mỗi clause dự đoán phải được báo cùng M7 để thấy việc "gán thừa nhãn kéo recall".
-- Gold T1/T2 gán trực tiếp theo quy tắc §2 (1–3 nhãn, có nhãn chính), không dùng quy đổi này.
+- D1 v06 ghim HDLD001–004 có 183 dòng nhãn, gồm 174 EXACT và chín CONTEXT. Dataset không phải partition canonical; không biến nhãn lịch sử thành Gold segmentation hoặc tự adjudicate đa nhãn.
+- Chỉ dùng Gold span hợp lệ để chấm; CONTEXT không dùng như exact. Khi span khác nhau, ghép greedy one-to-one IoU ≥0,5: IoU giảm dần, gold_start tăng dần, predicted_start tăng dần, cuối cùng original indices. Mỗi span ghép tối đa một lần, theo OPEN_ISSUES_HANDLE_v4 §3.1 và implementation hiện hành.
+- Nhãn thừa = FP, nhãn thiếu = FN; M7 Macro-F1 theo ngưỡng support cấu hình (mặc định ≥5). Báo nhãn dưới ngưỡng; nhãn chính đúng và số nhãn trung bình là chẩn đoán.
+- Không lấy hợp nhãn mọi span giao nhau hoặc containment để thay M7 chính thức. Không tính lại báo cáo lịch sử trong lượt tài liệu này.
+- Gold, split và quy trình held-out giữ nguyên; không mở T1/T2. Bản nháp hướng dẫn OI-10 đã đồng bộ trên `main` của repo Data qua [PR #33](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/pull/33). Guideline lịch sử vẫn giữ nguyên.
 
-## 3. Ba topic chưa có nhãn riêng — [Đề xuất N1, chờ N2/N3]
+## 3. Ba topic — trạng thái xác nhận theo bằng chứng
 
-12 nhãn đã đóng băng nên **không thêm nhãn**. Đề xuất gán vào nhãn hiện có để annotation guideline có quy tắc thống nhất. Không dùng các gán này để suy ra mức rủi ro pháp lý (risk taxonomy của N3 là nơi quyết định rủi ro).
+Giữ nguyên 12 nhãn và các định nghĩa code. Không suy rủi ro pháp lý từ nhãn Clause.
 
-| Topic | Đề xuất | Lý do / điểm cần N2, N3 xác nhận |
+**Bảo mật/không cạnh tranh/SHTT của NLĐ:** chính `EMPLOYEE_OBLIGATIONS_DISCIPLINE`; thêm `TERMINATION` chỉ khi clause tự nêu hậu quả/điều kiện sau chấm dứt. N3 đã xác nhận tại `OPEN_ISSUES_HANDLE_v4` §3.2. Không yêu cầu xác nhận lại nội dung này.
+
+**Hai topic N2 đã xác nhận cục bộ ngày 04/12/2026:** nguyên văn quyết định đã trình và áp dụng theo chỉ đạo người dùng:
+
+**1. Giải quyết tranh chấp / luật áp dụng**
+
+Gán `OTHER` đứng riêng khi nội dung chính là cơ chế giải quyết tranh chấp hoặc luật áp dụng. Không thêm nhãn mới.
+
+Nếu nội dung chính là một quyền/nghĩa vụ đã có nhãn cụ thể, còn khiếu nại hoặc dẫn chiếu pháp luật chỉ là phần phụ, dùng nhãn cụ thể đó. Không gán theo từ khóa và không ghép `OTHER` với nhãn khác.
+
+**2. Quyền được bồi thường của NLĐ**
+
+Gán theo nội dung chính và chủ thể được xác định từ câu hoặc ngữ cảnh Điều/Mục trực tiếp:
+
+- NSDLĐ có nghĩa vụ bồi thường cho NLĐ → `EMPLOYER_RIGHTS_OBLIGATIONS`.
+- Quyền chung của NLĐ được bồi thường, chưa rõ nghĩa vụ NSDLĐ và không có nhãn cụ thể phù hợp → `OTHER`, kèm notes.
+- Nếu trọng tâm là chế độ tài chính hoặc hậu quả chấm dứt, áp dụng ranh giới `COMPENSATION_BENEFITS` hoặc `TERMINATION` hiện có.
+- Không suy thêm chủ thể khi nguồn chưa rõ; ca chưa rõ giữ `NEEDS_REVIEW`.
+
+Giữ nguyên 12 nhãn, định nghĩa code/prompt và Gold lịch sử. Đây là quyết định annotation Clause, không xác nhận rủi ro hay tính hợp pháp của điều khoản.
+
+Căn cứ: taxonomy v03 §4.3/4.5/4.6, code v05, đề xuất N1 và đối chiếu 12 dòng D1. HDLD004_C041 hỗ trợ ranh giới nghĩa vụ NSDLĐ; HDLD003_C033 là ca chế độ tài chính. HDLD004_C027 chỉ là mẫu chung còn chỗ trống, offset CONTEXT, không dùng làm Gold exact.
+
+## 4. Ghi nhận theo vai trò và phần còn thiếu
+
+| Vai trò | Phạm vi đã có căn cứ | Ghi nhận còn thiếu |
 |---|---|---|
-| Bảo mật thông tin, không cạnh tranh, sở hữu trí tuệ của NLĐ (nhãn `CONFIDENTIALITY_IP` v1 đã mất) | Nhãn chính `EMPLOYEE_OBLIGATIONS_DISCIPLINE`; thêm `TERMINATION` làm nhãn phụ **chỉ khi** clause tự nêu hậu quả/điều kiện sau chấm dứt hợp đồng | Là nghĩa vụ của NLĐ. **Khớp** `RISK_TAXONOMY_v0.1.md` của N3: `POST_EMPLOYMENT_RESTRICTION` (bảo mật, không cạnh tranh, chuyển giao SHTT) tham chiếu clause label `EMPLOYEE_OBLIGATIONS_DISCIPLINE`; N3 xác nhận lại. Nếu cần tách nhóm này để đo, thêm nhãn ở bản taxonomy sau (version mới), không "phân biệt ngầm" trong guideline |
-| Giải quyết tranh chấp / luật áp dụng (`DISPUTE_RESOLUTION` v1 đã mất) | `OTHER` (một nhãn) | Không thuộc nhãn nào trong 11 nhãn nội dung; gần "điều khoản thi hành". Nếu clause trộn với điều khoản thi hành/số bản thì vẫn `OTHER` |
-| Quyền được bồi thường của NLĐ | Hai hướng theo chủ thể câu: câu viết từ **nghĩa vụ NSDLĐ** ("NSDLĐ phải bồi thường…") → `EMPLOYER_RIGHTS_OBLIGATIONS`; **quyền chung của NLĐ** không có chủ thể NSDLĐ rõ ("NLĐ được bồi thường…", ví dụ HDLD004_C027) → `OTHER` theo data v0.3 §4.6 | Định nghĩa hiện tại của hai nhãn **chồng nhau** ở điểm này (`EMPLOYER_RIGHTS_OBLIGATIONS` có "phải bồi thường cho NLĐ", `OTHER` có "quyền được bồi thường của NLĐ"). Quy tắc theo chủ thể là cách đọc nhất quán với v0.3 §4.6; cần N2 ghi vào guideline và kiểm lại 1–2 mẫu |
+| N1 Nhật | Đề xuất kỹ thuật và đa nhãn trong hồ sơ gốc; v05 đã triển khai | Chưa có ghi nhận chấp nhận bản hồ sơ/guideline thống nhất cập nhật 04/12. Không yêu cầu đề xuất lại bộ nhãn |
+| N2 Đức Anh | Đã xác nhận phạm vi annotation, M7 và hai topic trong [guideline Data](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/blob/main/docs/annotation_guideline_oi10_draft.md) | Ghi nhận đóng OI-10 còn chờ C5 và xác nhận chung |
+| N3 Tú | Đã xác nhận policy §3.1 và topic bảo mật §3.2 của OPEN_ISSUES_HANDLE_v4 | Bảng freeze thống nhất chưa có ghi nhận cuối; không xem đây là thiếu quyết định topic bảo mật hoặc yêu cầu review lại WP2/Risk |
 
-Nếu N2/N3 chọn khác: sửa bảng này, sửa `LABEL_DEFINITIONS` nếu cần (tăng `TAXONOMY_VERSION` lên `v05`, mục §1.3), rồi mới đưa vào guideline.
+C5 còn thiếu: đúng nguồn canonical/hash, clause thực sự đủ điều kiện gửi vào model, tổng số clause kiểm và số vi phạm OTHER đi kèm nhãn khác theo từng tài liệu/stream và lần đầu/retry. Báo cáo tổng hợp #43 không đủ. N2 có scorer và mẫu receipt; không tự điền số 0.
 
-## 4. Sign-off
+Khi C5 có số, ghi nhận cuối N1/N2/N3 trên đúng revision tài liệu theo C6. Nếu tỷ lệ đầy đủ lần đầu vượt 2%, nhóm quyết định riêng có chuẩn hóa adapter hay không.
 
-| Người | Việc xác nhận | Trạng thái |
-|---|---|---|
-| N1 | §1 đóng băng kỹ thuật + §2 chính sách đa nhãn | Đề xuất xong (25/10/2026) |
-| N2 | §2 quy đổi dataset ↔ M7; §3 ba topic; ghi vào annotation guideline | **Chờ** |
-| N3 | §3 topic bảo mật/không cạnh tranh có khớp risk taxonomy | **Chờ** |
+Changelog 2026-12-04: sửa phần overlap-union M7 lỗi thời; ghi xác nhận nội dung N2/N3 đã có và phân tách ghi nhận cuối còn thiếu. Giữ §1/fingerprint/code/Gold; không đóng OI-10, không tạo chữ ký hoặc số C5.

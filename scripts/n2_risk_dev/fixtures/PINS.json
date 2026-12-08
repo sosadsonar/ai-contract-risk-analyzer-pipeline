@@ -1,0 +1,36 @@
+{
+  "synthetic_only": true,
+  "date": "2026-12-06",
+  "model": "qwen3.5:4b",
+  "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "fixtures": {
+    "BRD03": {
+      "sha256": "6ab01371b64571df971e5eb4a9077eecb2dac86c456fdf2726d3b6437f7cf847",
+      "text": "Người lao động giao bản chính bằng tốt nghiệp để công ty giữ trong suốt thời gian làm việc."
+    },
+    "TERM-01": {
+      "sha256": "7b38f69a93e014cd110b47085ade374632237d596a80b0321b6c29ebac578026",
+      "text": "Người lao động làm công việc kiểm kê thông thường, theo hợp đồng lao động xác định thời hạn 24 tháng. Nếu đơn phương chấm dứt hợp đồng vì lý do cá nhân và không thuộc trường hợp được miễn báo trước, người lao động chỉ phải báo trước cho công ty 03 ngày làm việc."
+    },
+    "TERM-02": {
+      "sha256": "bf44dd9c85da79b08f2afb18da7a13f62c550daf3300901e045390f2eff22fca",
+      "text": "Người lao động làm công việc kiểm kê thông thường, theo hợp đồng lao động xác định thời hạn 24 tháng. Nếu đơn phương chấm dứt hợp đồng vì lý do cá nhân và không thuộc trường hợp được miễn báo trước, người lao động phải báo trước cho công ty 30 ngày."
+    },
+    "PROB-01": {
+      "sha256": "101adb3e7a99eab080df1848ad3de7b15a2a403ac1105c4e6c5da87787bb36f7",
+      "text": "Công việc yêu cầu trình độ cao đẳng. Hai bên thỏa thuận thử việc một lần trong 45 ngày. Lương thử việc bằng 70% mức lương của chính công việc này."
+    },
+    "PROB-02": {
+      "sha256": "2fbf7f2f7e44424eeab04fa22fddda90528165a0e83e9933fae40b4d4ef698b9",
+      "text": "Công việc yêu cầu trình độ cao đẳng. Hai bên thỏa thuận thử việc một lần trong 45 ngày. Lương thử việc bằng 100% mức lương của chính công việc này."
+    },
+    "PEN-01": {
+      "sha256": "74a36101b8159a8dd544d5923036630fc2c35a376a6006637eb6dd7226662110",
+      "text": "Mỗi lần người lao động đi muộn, công ty phạt 200.000 đồng để xử lý kỷ luật lao động. Đây là khoản phạt cố định, áp dụng kể cả khi không có thiệt hại tài sản."
+    },
+    "PEN-02": {
+      "sha256": "d4c2669f3110492d3890ef19fb3593889c6de0b38c6c6bf3bf4a7b3354c199c2",
+      "text": "Khi người lao động đi muộn, công ty nhắc nhở người lao động tuân thủ giờ làm việc. Công ty không phạt tiền, không cắt lương."
+    }
+  }
+}

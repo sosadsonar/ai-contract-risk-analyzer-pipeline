@@ -1,0 +1,8 @@
+{
+  "scope": "SYNTHETIC_DEV_ONLY_NOT_RUNTIME",
+  "topics": {
+    "employee_notice": ["BLLD2019:art35:cl1", "BLLD2019:art35:cl2"],
+    "probation_pay": ["BLLD2019:art25:cl2", "BLLD2019:art26"],
+    "disciplinary_fine": ["BLLD2019:art127:cl2"]
+  }
+}

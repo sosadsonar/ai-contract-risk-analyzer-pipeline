@@ -67,7 +67,8 @@ def load_legal(cfg: Settings):
     return corpus, retriever, graph
 
 
-def build_runner(cfg: Settings, quota: DailyQuota, runlog: RunLogWriter):
+def build_runner(cfg: Settings, quota: DailyQuota, runlog: RunLogWriter, *,
+                 synthetic_fixture_hashes: frozenset[str] | None = None):
     if not pipeline_enabled(cfg):
         return None
     provider = make_provider(cfg)
@@ -79,7 +80,7 @@ def build_runner(cfg: Settings, quota: DailyQuota, runlog: RunLogWriter):
 
     def deps_for(session):
         return PipelineDeps(run_cfg, provider, SessionLedger(quota, runlog, session.session_id), corpus,
-                            retriever, graph, app_commit)
+                            retriever, graph, app_commit, synthetic_fixture_hashes=synthetic_fixture_hashes)
 
     return make_pipeline_runner(deps_for)
 

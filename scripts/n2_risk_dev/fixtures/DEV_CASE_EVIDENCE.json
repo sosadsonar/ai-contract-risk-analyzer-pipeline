@@ -1,0 +1,210 @@
+{
+  "scope": "SYNTHETIC_DEV_ONLY",
+  "as_of": "2026-12-06",
+  "C5": "NOT_MEASURED",
+  "source": {
+    "id": "LAW-BLLD-VBHN-18-2026-GAZETTE-PDF",
+    "record_url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm",
+    "pdf_url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf",
+    "pdf_sha256": "9f0ead44c45112ca46882b01036179c23772d1494f7af32024c07f2366a62d27",
+    "original_effective_from": "2021-01-01"
+  },
+  "roles": [
+    "EMPLOYEE",
+    "EMPLOYER"
+  ],
+  "provisions": {
+    "BLLD2019:art24:cl3": {
+      "page": 11,
+      "locator": "Điều 24(3)",
+      "summary": "Không áp dụng thử việc cho HĐLĐ dưới một tháng."
+    },
+    "BLLD2019:art25:cl2": {
+      "page": 11,
+      "locator": "Điều 25, phần mở đầu và khoản 2",
+      "summary": "Mỗi công việc thử việc tối đa một lần. Công việc yêu cầu cao đẳng trở lên có trần 60 ngày trong nhóm nghề đang xét."
+    },
+    "BLLD2019:art26": {
+      "page": 11,
+      "locator": "Điều 26",
+      "summary": "Lương thử việc đạt ít nhất 85% lương của chính công việc."
+    },
+    "BLLD2019:art27:cl2": {
+      "page": 12,
+      "locator": "Điều 27(2)",
+      "summary": "Trong thời gian thử việc, mỗi bên có thể hủy thỏa thuận mà không phải báo trước hoặc bồi thường."
+    },
+    "BLLD2019:art35:cl1": {
+      "page": 15,
+      "locator": "Điều 35(1), trọng tâm điểm b",
+      "summary": "NLĐ đơn phương với HĐLĐ xác định thời hạn 12–36 tháng thông thường báo trước ít nhất 30 ngày. Ba ngày làm việc thuộc nhánh dưới 12 tháng ở điểm c. Công việc đặc thù có quy tắc riêng ở điểm d."
+    },
+    "BLLD2019:art35:cl2": {
+      "page": 15,
+      "locator": "Điều 35(2)",
+      "summary": "Các tình huống NLĐ được miễn báo trước. Đối chiếu khi dữ kiện mô tả ngoại lệ."
+    },
+    "BLLD2019:art36:cl1": {
+      "page": 16,
+      "locator": "Điều 36(1)",
+      "summary": "Đối chiếu căn cứ đơn phương của NSDLĐ trước khi áp thời hạn báo trước."
+    },
+    "BLLD2019:art36:cl2": {
+      "page": 16,
+      "locator": "Điều 36(2), tiếp sang trang 17",
+      "summary": "Thời hạn báo trước của NSDLĐ phụ thuộc lý do, loại HĐLĐ và trường hợp công việc đặc thù."
+    },
+    "BLLD2019:art36:cl3": {
+      "page": 17,
+      "locator": "Điều 36(3)",
+      "summary": "Miễn báo trước với hai trường hợp tại điểm d và e khoản 1."
+    },
+    "BLLD2019:art102:cl1": {
+      "page": 41,
+      "locator": "Điều 102(1)",
+      "summary": "Khấu trừ lương để bồi thường thiệt hại thuộc phạm vi tài sản của NSDLĐ theo Điều 129."
+    },
+    "BLLD2019:art102:cl2": {
+      "page": 41,
+      "locator": "Điều 102(2)",
+      "summary": "NLĐ có quyền biết lý do khấu trừ."
+    },
+    "BLLD2019:art102:cl3": {
+      "page": 41,
+      "locator": "Điều 102(3)",
+      "summary": "Trần khấu trừ hằng tháng là 30% tiền lương thực trả sau các khoản luật nêu. Cần có số liệu đúng mẫu số."
+    },
+    "BLLD2019:art127:cl2": {
+      "page": 50,
+      "locator": "Điều 127(2)",
+      "summary": "Cấm phạt tiền hoặc cắt lương thay cho xử lý kỷ luật. Chỉ dùng cho tình tiết cụ thể trong ca Dev. Mapping WP2 rộng vẫn HOLD."
+    },
+    "BLLD2019:art129:cl1": {
+      "page": 51,
+      "locator": "Điều 129(1)",
+      "summary": "Bồi thường do hư hỏng hoặc hành vi gây thiệt hại tài sản. Nhánh sơ suất, thiệt hại không nghiêm trọng có điều kiện và giới hạn riêng."
+    },
+    "BLLD2019:art129:cl2": {
+      "page": 51,
+      "locator": "Điều 129(2)",
+      "summary": "Đối chiếu riêng mất tài sản, tiêu hao vượt định mức, hợp đồng trách nhiệm và ngoại lệ khách quan."
+    }
+  },
+  "cases": [
+    {
+      "case_id": "TERM-01",
+      "expected": "RISK",
+      "label": "TERMINATION_GROUNDS_NOTICE",
+      "preserve": "03 ngày làm việc",
+      "support": [
+        "BLLD2019:art35:cl1"
+      ],
+      "context": [
+        "BLLD2019:art35:cl2"
+      ],
+      "review": "HĐLĐ 24 tháng, NLĐ đơn phương và không có ngoại lệ. Điều khoản 3 ngày làm việc thấp hơn yêu cầu 30 ngày. Vai NLĐ lưu ý nghĩa vụ báo trước; vai NSDLĐ lưu ý điều khoản quy định sai thời hạn."
+    },
+    {
+      "case_id": "TERM-02",
+      "expected": "CONTROL",
+      "label": "TERMINATION_GROUNDS_NOTICE",
+      "preserve": "30 ngày",
+      "support": [],
+      "context": [
+        "BLLD2019:art35:cl1",
+        "BLLD2019:art35:cl2"
+      ],
+      "review": "Đối chứng 30 ngày với cùng tình tiết TERM-01. Không báo vi phạm thời hạn này."
+    },
+    {
+      "case_id": "TERM-03",
+      "expected": "HOLD",
+      "label": "TERMINATION_GROUNDS_NOTICE",
+      "preserve": "03 ngày",
+      "support": [],
+      "context": [
+        "BLLD2019:art35:cl1",
+        "BLLD2019:art35:cl2",
+        "BLLD2019:art36:cl1",
+        "BLLD2019:art36:cl2",
+        "BLLD2019:art36:cl3"
+      ],
+      "review": "Giữ HOLD BO-3. Cần bên khởi xướng, hình thức chấm dứt, loại/thời hạn HĐLĐ và trường hợp miễn hoặc đặc thù. Không suy ra 3 ngày làm việc từ 3 ngày."
+    },
+    {
+      "case_id": "PROB-01",
+      "expected": "RISK",
+      "label": "PROBATION",
+      "preserve": "70%",
+      "support": [
+        "BLLD2019:art26"
+      ],
+      "context": [
+        "BLLD2019:art25:cl2"
+      ],
+      "review": "Mức 70% thấp hơn 85% ở cùng công việc. Thử việc 45 ngày cho công việc yêu cầu cao đẳng nằm trong trần 60 ngày. Vai NLĐ lưu ý phần lương thiếu; vai NSDLĐ lưu ý nghĩa vụ trả đúng ngưỡng."
+    },
+    {
+      "case_id": "PROB-02",
+      "expected": "CONTROL",
+      "label": "PROBATION",
+      "preserve": "100%",
+      "support": [],
+      "context": [
+        "BLLD2019:art25:cl2",
+        "BLLD2019:art26"
+      ],
+      "review": "Đối chứng. 45 ngày và 100% nằm trong giới hạn của tình huống. Không áp trần 30 ngày dành cho nhóm công việc khác."
+    },
+    {
+      "case_id": "PROB-03",
+      "expected": "HOLD",
+      "label": "PROBATION",
+      "preserve": "7.000.000 đồng/tháng",
+      "support": [],
+      "context": [
+        "BLLD2019:art25:cl2",
+        "BLLD2019:art26"
+      ],
+      "review": "45 ngày không vượt trần thử việc của ca. Thiếu lương của cùng công việc để tính tỷ lệ. Không kết luận số tiền 7 triệu dưới 85%."
+    },
+    {
+      "case_id": "PEN-01",
+      "expected": "RISK",
+      "label": "PENALTY_DEDUCTION_DAMAGES",
+      "preserve": "200.000 đồng",
+      "support": [
+        "BLLD2019:art127:cl2"
+      ],
+      "context": [],
+      "review": "Phạt cố định để kỷ luật đi muộn, kể cả không thiệt hại tài sản. Vai NLĐ lưu ý khoản phạt; vai NSDLĐ lưu ý cách xử lý kỷ luật. Giữ HOLD mapping rộng Điều 127 trong WP2."
+    },
+    {
+      "case_id": "PEN-02",
+      "expected": "CONTROL",
+      "label": "PENALTY_DEDUCTION_DAMAGES",
+      "preserve": "không phạt tiền, không cắt lương",
+      "support": [],
+      "context": [
+        "BLLD2019:art127:cl2"
+      ],
+      "review": "Chỉ nhắc nhở giờ giấc. Không nâng thành phạt/cắt lương, cũng không suy ra vi phạm làm thêm giờ."
+    },
+    {
+      "case_id": "PEN-03",
+      "expected": "HOLD",
+      "label": "PENALTY_DEDUCTION_DAMAGES",
+      "preserve": "khấu trừ lương khi người lao động có vi phạm",
+      "support": [],
+      "context": [
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art102:cl1",
+        "BLLD2019:art102:cl2",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art129:cl2"
+      ],
+      "review": "Thiếu mục đích, tài sản, lỗi, thiệt hại, lý do và tỷ lệ/mẫu số. Tách phạt kỷ luật khỏi bồi thường tài sản. Không suy diễn trả nợ hoặc vượt trần."
+    }
+  ]
+}
