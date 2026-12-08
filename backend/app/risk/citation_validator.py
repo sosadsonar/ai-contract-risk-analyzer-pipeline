@@ -3,6 +3,7 @@
 Với mỗi rủi ro: giữ citation thuộc candidate_ids của CHÍNH clause đó VÀ có hiệu lực tại ngày phân tích
 trong corpus đóng; citation ngoài candidate chỉ được đếm (log số lượng, không text) rồi lọc. Hết citation
 hợp lệ ⇒ evidence_status = INSUFFICIENT_EVIDENCE (severity null do assembler tra).
+masked_clause_texts cấp nguồn đã che cho guard PPE và không bật các quy tắc demo.
 Khi runner demo truyền clause_texts, kiểm thêm phạm vi dẫn chiếu cho một số mẫu tổng hợp.
 Phạm vi này không thay thế đánh giá relevance M3b.
 """
@@ -36,6 +37,15 @@ _OTHER_HOURS = re.compile(r"làm thêm|tăng ca|\d+\s+giờ|giờ làm việc[^.
 _TERM_TYPE = re.compile(r"gia hạn|ký (?:lại|tiếp)|loại hợp đồng")
 _DEBT_OR_DOCUMENT = re.compile(r"trả nợ|đặt cọc|giữ\b[^.!?\n]{0,34}\b(?:bằng|giấy tờ)")
 _OUT_OF_SCOPE_FALLBACK = "Chưa đủ căn cứ phù hợp để kết luận về điều khoản này."
+_PPE_CITATION = "ATVSLD2015:art23:cl3:ptb"
+_FREE_PPE = re.compile(
+    r"trang cấp đầy đủ phương tiện bảo vệ cá nhân(?: đạt chuẩn| phù hợp)? "
+    r"không thu tiền(?: người lao động)?(?=\s*(?:[.,;]|$|và\s))"
+)
+_PPE_CHARGE_CLAIM = re.compile(
+    r"vi phạm quy định về việc không được thu tiền từ người lao động "
+    r"để mua phương tiện bảo vệ cá nhân"
+)
 
 
 @dataclass(frozen=True)
@@ -126,18 +136,49 @@ def _normalize_single_supported_issue(item, clause: str):
 
 def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str]],
                        effective: Mapping[str, LegalProvision], *,
-                       clause_texts: Mapping[str, str] | None = None):
+                       clause_texts: Mapping[str, str] | None = None,
+                       masked_clause_texts: Mapping[str, str] | None = None,
+                       guidance_corpus: LegalCorpus | None = None,
+                       guidance_applicability: Mapping[str, Mapping[str, str]] | None = None):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
     """
+    guidance_targets: dict[str, set[str]] = {}
+    if guidance_corpus is not None:
+        from app.legal.corpus_validator import validate_corpus
+
+        validate_corpus(guidance_corpus)
+        for edge in guidance_corpus.edges:
+            if edge.edge_type == "GUIDES" and edge.origin == "MANUAL":
+                if edge.from_citation_id in effective and edge.to_citation_id in effective:
+                    guidance_targets.setdefault(edge.from_citation_id, set()).add(edge.to_citation_id)
     outside = not_eff = downgraded = out_of_scope = contradicted = 0
     result = []
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
+        ppe_clause = masked_clause_texts.get(it.clause_id) if masked_clause_texts is not None else clause
         if clause and contradicts_warning(clause, it.risk_labels):
             contradicted += 1
+            continue
+        if (
+            ppe_clause
+            and it.risk_labels == ["OSH_OBLIGATION"]
+            and it.basis_type == "LEGAL_VIOLATION"
+            and it.evidence_status == "SUPPORTED"
+            and it.citation_ids == [_PPE_CITATION]
+            and _FREE_PPE.search(unicodedata.normalize("NFC", ppe_clause).casefold())
+            and _PPE_CHARGE_CLAIM.search(unicodedata.normalize("NFC", it.explanation).casefold())
+        ):
+            # Preserve the item for review because the same clause can contain other obligations.
+            result.append(replace(
+                it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
+                explanation="Điều khoản có nội dung cấp bảo hộ không thu tiền. Cần đối chiếu lại cáo buộc thu tiền với câu nguồn.",
+                sanitized=True, need_review=True,
+            ))
+            contradicted += 1
+            downgraded += 1
             continue
         if (
             clause
@@ -161,9 +202,18 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             if cid not in effective:
                 not_eff += 1
                 continue
-            if scope is not None and not any(
-                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in scope
-            ):
+            direct_scope = scope is None or any(
+                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in scope or ()
+            )
+            # Dev opt-in only: a verified direct GUIDES edge and an explicit
+            # application-condition MATCH are both required. Missing/UNKNOWN
+            # facts cannot turn a foreign source into a supported citation.
+            fact_match = (guidance_applicability or {}).get(it.clause_id, {}).get(cid) == "MATCH"
+            guided_scope = fact_match and scope is not None and any(
+                target == f"BLLD2019:{part}" or target.startswith(f"BLLD2019:{part}:")
+                for target in guidance_targets.get(cid, ()) for part in scope
+            )
+            if not direct_scope and not guided_scope:
                 out_of_scope += 1
                 relevant_rejected = True
                 continue

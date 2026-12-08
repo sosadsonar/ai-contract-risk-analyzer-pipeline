@@ -12,6 +12,8 @@ from typing import Sequence
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
+from app.clause.taxonomy import validate_labels
+
 
 def _normalize(text: str) -> str:
     return unicodedata.normalize("NFC", text).casefold()
@@ -35,9 +37,10 @@ def add_source_working_conditions(
         raise ValueError("Dev clause texts and predictions must align")
     result = []
     for text, labels in zip(texts, predictions):
-        if not labels:
-            raise ValueError("Dev clause prediction must contain a label")
-        if _SECURITY_WORKING_CONDITIONS.search(_normalize(text)):
+        validate_labels(list(labels))
+        if _SECURITY_WORKING_CONDITIONS.search(_normalize(text)) and tuple(labels) == ("OTHER",):
+            result.append(("WORKING_CONDITIONS",))
+        elif _SECURITY_WORKING_CONDITIONS.search(_normalize(text)):
             retained = tuple(dict.fromkeys(labels[:2]))
             result.append(retained if "WORKING_CONDITIONS" in retained
                           else (labels[0], "WORKING_CONDITIONS"))
