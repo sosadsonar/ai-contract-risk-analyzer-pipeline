@@ -1,0 +1,15 @@
+{
+  "scope": "TARGETED_LOCAL_TECHNICAL_CHECKS_ONLY",
+  "regression_cases": 192,
+  "final_scoped_cases": 17,
+  "retrieval_cases": 3,
+  "real_model_requests": 0,
+  "scorer_rerun": false,
+  "D3_rerun": false,
+  "CI_on_local_commit": "NOT_RUN_NOT_PUSHED",
+  "source_masked_only": true,
+  "schema_and_DOCX_export_checked": true,
+  "C5": "INCOMPLETE_FIRST_ATTEMPT",
+  "C6": "OPEN",
+  "HOLD_RUNTIME": 16
+}

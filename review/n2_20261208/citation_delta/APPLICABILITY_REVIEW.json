@@ -1,0 +1,41 @@
+{
+  "BR-011": {
+    "roles": [
+      "EMPLOYEE",
+      "EMPLOYER"
+    ],
+    "status": "HOLD",
+    "mapping_status": "PROPOSED_CONDITIONAL_NOT_INSTALLED",
+    "source_verified": "Pinned Gold case hash at 40e59ffc; unique exact match in current D1 canonical per GOLD_SPAN_PROVENANCE.json",
+    "candidate_citations": [
+      "BLLD2019:art29:cl1",
+      "BLLD2019:art29:cl2"
+    ],
+    "MATCH_requires": "Source/related clause explicitly establishes temporary transfer to work different from the contract; each claimed duration/notice/consent violation needs its own facts",
+    "UNKNOWN": "Generic readiness to accept any reassignment does not establish transfer type, duration, grounds, notice or written consent",
+    "NO_MATCH": "Verified context describes a different kind of reassignment; only this citation branch is excluded, not all Risk",
+    "gold_preserved": {
+      "EMPLOYEE": "UNILATERAL_CHANGE/UNFAVORABLE",
+      "EMPLOYER": "UNILATERAL_CHANGE/AMBIGUOUS"
+    }
+  },
+  "BR-015": {
+    "roles": [
+      "EMPLOYEE",
+      "EMPLOYER"
+    ],
+    "status": "HOLD_CITATION_SCOPE",
+    "source_verified": "Pinned 45-code-point Gold case hash; unique exact match in current D1 canonical per sidecar",
+    "reason": "Generic breach of State law is not enough to select a particular point a/b/c/d/dd/e/g of Article 36.1",
+    "lead_in_is_not_direct_evidence": true,
+    "next_decision": "Review full termination clause/context against concrete statutory grounds. A structured comparison of the enumeration is review context, not an automatic single-point citation",
+    "gold_decision_changed": false,
+    "oracle_changed": false
+  },
+  "common": {
+    "current_offset_sidecar_only": true,
+    "original_gold_modified": false,
+    "citation_scoring_enabled": false,
+    "HOLD_RUNTIME": 16
+  }
+}
