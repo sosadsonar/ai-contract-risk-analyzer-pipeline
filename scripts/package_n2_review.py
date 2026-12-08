@@ -9,23 +9,23 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 def payload_paths(root):
-    names = {".gitattributes", "pyproject.toml", "README_N2_REVIEW.md", "docs/CLAUSE_TAXONOMY_FREEZE.md",
-             "docs/N2_INTEGRATION_LEDGER_20261208.md", "docs/superpowers/plans/2026-12-08-n2-integration.md",
-             "scripts/build_n2_review_corpus.py", "scripts/verify_n2_review.py", "scripts/probe_n2_review.py",
-             "scripts/package_n2_review.py", "tests/integration/test_n2_masked_source.py",
-             "tests/unit/test_n2_review_corpus.py", "tests/unit/test_n2_retained_patches.py",
-             "tests/unit/test_clause_taxonomy_freeze.py", "ai_pipeline/__init__.py"}
-    for directory, suffixes in [
-        ("backend/app", {".py", ".json"}), ("ai_pipeline/schemas", {".json"}),
-        ("ai_pipeline/evaluation", {".py"}), ("ai_pipeline/services", {".py"}),
-        ("data/legal_corpus", {".json", ".jsonl", ".yaml"}),
-        ("data/legal_corpus_v2_draft", {".json", ".jsonl", ".yaml", ".md"}),
-        ("data/legal_corpus_n2_review_20261208", {".json", ".jsonl", ".yaml"}),
-        ("review/n2_20261208", {".json", ".jsonl", ".csv", ".md", ".py"}),
-    ]:
-        names.update(p.relative_to(root).as_posix() for p in (root / directory).rglob("*")
-                     if p.is_file() and p.suffix in suffixes and "__pycache__" not in p.parts)
+    names = json.loads((root / "PAYLOAD_ALLOWLIST.json").read_bytes())
+    if not isinstance(names, list) or any(not isinstance(n, str) for n in names) or len(names) != len(set(names)):
+        raise ValueError("invalid explicit payload allowlist")
     return sorted(names)
+
+
+def canonical_payload_bytes(name, body):
+    # Evidence receipts retain externally pinned exact bytes. Source/config text
+    # uses LF, independent of the checkout's core.autocrlf setting.
+    return body if name.startswith("review/") else body.replace(b"\r\n", b"\n")
+
+
+def reject_unexpected_review_files(root, names):
+    actual = {p.relative_to(root).as_posix() for p in (root / "review").rglob("*") if p.is_file()}
+    unexpected = actual - set(names)
+    if unexpected:
+        raise ValueError(f"unexpected review payload: {sorted(unexpected)}")
 
 
 SECRET = re.compile(rb"(?:ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza[A-Za-z0-9_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
@@ -33,7 +33,9 @@ SECRET = re.compile(rb"(?:ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza
 
 def collect(root):
     files = {}
-    for name in payload_paths(root):
+    names = payload_paths(root)
+    reject_unexpected_review_files(root, names)
+    for name in names:
         path = root / name
         if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
             raise ValueError(f"missing or unsafe payload: {name}")
@@ -42,7 +44,7 @@ def collect(root):
         body = path.read_bytes()
         if SECRET.search(body):
             raise ValueError(f"possible credential in payload: {name}")
-        files[name] = body
+        files[name] = canonical_payload_bytes(name, body)
     return files
 
 
@@ -54,6 +56,7 @@ def write_pin(root):
         "implementation_commit": commit, "dev_corpus": "data/legal_corpus_n2_review_20261208",
         "default_runtime_corpus": "data/legal_corpus", "clause_prompt": "clause_prompt_v1+v05+f1446409",
         "risk_prompt": "risk_prompt_v2+risk_taxonomy_v01+3dc0065b",
+        "byte_policy": "LF source/config; exact bytes for explicit review evidence; review/** -text in Git",
         "C5": "INCOMPLETE_FIRST_ATTEMPT", "C6": "OPEN", "HOLD_RUNTIME": 16,
         "model_requests_this_session": 0, "model_acceptance": "NOT_ESTABLISHED_ON_THIS_COMBINED_CANDIDATE",
         "files": {name: hashlib.sha256(body).hexdigest() for name, body in files.items()},
@@ -74,7 +77,8 @@ def export(root, output):
             archive.writestr(name, body)
         archive.writestr("SHA256SUMS", sums.encode("utf8"))
     print(json.dumps({"archive": str(output), "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
-                      "files": len(files) + 1, "raw_contracts": 0, "model_calls": 0}, indent=2))
+                      "files": len(files) + 1, "inventory": "exact reviewed allowlist; no contract-document files",
+                      "secret_scan": "PASS", "model_calls": 0}, indent=2))
 
 
 if __name__ == "__main__":

@@ -43,9 +43,25 @@ _FREE_PPE = re.compile(
     r"không thu tiền(?: người lao động)?(?=\s*(?:[.,;]|$|và\s))"
 )
 _PPE_CHARGE_CLAIM = re.compile(
+    r"(?:điều khoản(?: số)? \d+ (?:của hợp đồng )?)?"
     r"vi phạm quy định về việc không được thu tiền từ người lao động "
     r"để mua phương tiện bảo vệ cá nhân"
+    r"(?: theo luật an toàn, vệ sinh lao động 2015)?[.!]?"
 )
+_OTHER_PPE_OR_COST = re.compile(r"phương tiện bảo vệ cá nhân|bảo hộ|phí|tiền|khấu trừ|chi trả|tự mua|thay thế")
+
+
+def _contradicted_single_ppe_charge(clause: str, explanation: str) -> bool:
+    """Downgrade only the recorded single allegation on an unambiguous free-PPE source."""
+    source = " ".join(unicodedata.normalize("NFC", clause).casefold().split())
+    allegation = " ".join(unicodedata.normalize("NFC", explanation).casefold().split())
+    free = _FREE_PPE.search(source)
+    if free is None or _PPE_CHARGE_CLAIM.fullmatch(allegation) is None:
+        return False
+    remainder = source[:free.start()] + " " + source[free.end():]
+    # An additional PPE/cost fact may support the warning. Preserve it rather
+    # than infer that free initial provision resolves every later obligation.
+    return _OTHER_PPE_OR_COST.search(remainder) is None
 
 
 @dataclass(frozen=True)
@@ -168,8 +184,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             and it.basis_type == "LEGAL_VIOLATION"
             and it.evidence_status == "SUPPORTED"
             and it.citation_ids == [_PPE_CITATION]
-            and _FREE_PPE.search(unicodedata.normalize("NFC", ppe_clause).casefold())
-            and _PPE_CHARGE_CLAIM.search(unicodedata.normalize("NFC", it.explanation).casefold())
+            and _contradicted_single_ppe_charge(ppe_clause, it.explanation)
         ):
             # Preserve the item for review because the same clause can contain other obligations.
             result.append(replace(

@@ -9,6 +9,9 @@ import yaml
 
 def build(source: Path, target: Path):
     manifest_body = (source / "manifest.yaml").read_bytes().replace(b"\r\n", b"\n")
+    expected_source = "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4"
+    if hashlib.sha256(manifest_body).hexdigest() != expected_source:
+        raise ValueError("source manifest pin mismatch")
     manifest = yaml.safe_load(manifest_body)
     payload = {}
     for name, expected in manifest["checksums"].items():
