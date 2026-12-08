@@ -220,7 +220,39 @@ def _sequence_ok(kind: str, numbers: list[Optional[str]]) -> bool:
     return letters[0].lower() == "a" and all(_letter_follows(a, b) for a, b in pairs)
 
 
-def _drop_unreliable(cands, assigned) -> set[int]:
+def _is_run_start(kind: str, num: Optional[str]) -> bool:
+    if num is None:
+        return False
+    if kind == NUMBERED:
+        return int(num) == 1
+    if kind == LETTERED:
+        return num.lower() == "a"
+    if kind == ROMAN:
+        return roman_value(num) == 1
+    return False
+
+
+def _split_member_runs(
+    kind: str,
+    members: list[int],
+    cands: list[tuple[int, str, Optional[str], int]],
+) -> list[list[int]]:
+    if kind not in (NUMBERED, LETTERED, ROMAN):
+        return [members]
+    runs: list[list[int]] = []
+    current: list[int] = []
+    for pos, idx in enumerate(members):
+        if pos > 0 and _is_run_start(kind, cands[idx][2]):
+            runs.append(current)
+            current = [idx]
+        else:
+            current.append(idx)
+    if current:
+        runs.append(current)
+    return runs
+
+
+def _drop_unreliable(cands, assigned, *, allow_list_resets: bool = False) -> set[int]:
     """Chỉ số các marker yếu thuộc nhóm không đủ tin cậy (<2 mục hoặc sai thứ tự)."""
     groups: dict[tuple[str, Optional[int]], list[int]] = {}
     for idx, ((_, kind, _, _), (_, parent)) in enumerate(zip(cands, assigned)):
@@ -228,16 +260,20 @@ def _drop_unreliable(cands, assigned) -> set[int]:
             groups.setdefault((kind, parent), []).append(idx)
     bad: set[int] = set()
     for (kind, _parent), members in groups.items():
-        # Một nhóm có thể gồm nhiều "lượt" cùng cha (vd. a) b) ... rồi cha mới); tách lượt khi
-        # số quay về đầu — đơn giản hóa: kiểm toàn nhóm theo thứ tự xuất hiện.
-        if len(members) < 2 or not _sequence_ok(kind, [cands[i][2] for i in members]):
-            bad.update(members)
+        if not allow_list_resets:
+            if len(members) < 2 or not _sequence_ok(kind, [cands[i][2] for i in members]):
+                bad.update(members)
+            continue
+        for run in _split_member_runs(kind, members, cands):
+            if len(run) < 2 or not _sequence_ok(kind, [cands[i][2] for i in run]):
+                bad.update(run)
     return bad
 
 
 def parse_structure(
     masked_text: str, boundary_guard: Callable[[int], bool] = lambda pos: True, *,
     allow_plus: bool = False, allowed_plus_positions: set[int] | None = None,
+    allow_list_resets: bool = False,
 ) -> list[HeadingMark]:
     """Trả danh sách `HeadingMark` đã chấp nhận, sắp theo `start` tăng dần.
 
@@ -245,6 +281,7 @@ def parse_structure(
     chặt bên trong một placeholder PII; marker đó bị bỏ.
     `allow_plus` bật pattern `+` (segmenter bật qua `enable_plus_lists`, rules_v1.2+);
     `allowed_plus_positions` giới hạn các vị trí `+` được nhận (cổng khối cha ≥ 160 ký tự).
+    `allow_list_resets` cho phép nhiều lượt đánh số liên tiếp cùng cha (vd. `a)..i)` rồi `a)..b)`).
     """
     cands = [c for c in _candidates(masked_text, allow_plus=allow_plus)
              if boundary_guard(c[0]) and (c[1] != PLUS or allowed_plus_positions is None
@@ -253,7 +290,7 @@ def parse_structure(
     # Lặp tới khi ổn định: bỏ nhóm yếu có thể làm đổi cha của các marker còn lại.
     for _ in range(len(cands) + 1):
         assigned = _assign_levels(cands)
-        bad = _drop_unreliable(cands, assigned)
+        bad = _drop_unreliable(cands, assigned, allow_list_resets=allow_list_resets)
         if not bad:
             break
         cands = [c for i, c in enumerate(cands) if i not in bad]
