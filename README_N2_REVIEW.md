@@ -50,3 +50,7 @@ Kết quả xét từng patch ở `review/n2_20261208/PATCH_REVIEW.json`. Review
 ## Sửa CI PR50 ngày09/12
 
 Receipt kiểm trước ở58d767a là lịch sử. CI sau khi đăng PR phát hiện lỗi câu dẫn nút cha nhiều dòng bị nhận BM25. Đã khôi phục gate theo cấu trúc có node con, giữ nguyên yêu cầu test và bổ sung ca LF/CRLF/dòng gộp. Bộ kiểm liên quan66 ca và3 truy xuất Dev191 đã qua; CI trên head sửa mới được theo dõi riêng. Xem `review/n2_20261208/CI_RETRIEVER_FIX_20261209.json`.
+
+## Phụ lục review ngày10/12
+
+Xem [phụ lục nguồn/ngữ cảnh/C5 và kiểm tương thích PR48/49](review/n2_20261210/README.md). Đây là kiểm kỹ thuật AI trong lúc chờ review nhóm, không phải xác nhận của Nhật/Tú. Các gate và HOLD giữ nguyên.

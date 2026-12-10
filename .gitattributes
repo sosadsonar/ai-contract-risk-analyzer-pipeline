@@ -12,3 +12,6 @@ data/legal_corpus_n2_review_20261208/*.yaml text eol=lf
 review/n2_20261208/** -text
 INTEGRATION_PIN.json text eol=lf
 PAYLOAD_ALLOWLIST.json text eol=lf
+
+# Additive review annex retains exact evidence bytes.
+review/n2_20261210/** -text

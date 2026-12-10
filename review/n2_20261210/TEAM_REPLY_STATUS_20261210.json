@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-10",
+  "repository": "sosadsonar/ai-contract-risk-analyzer-pipeline",
+  "PR": 50,
+  "head": "b11a865b6e99e29cc256befbfae9c7f7083b2c33",
+  "PR_comment_count": 1,
+  "only_comment_author": "24021368-DucAnh",
+  "teammate_reply_count": 0,
+  "formal_review_count": 0,
+  "inline_review_comment_count": 0,
+  "draft": false,
+  "merged": false,
+  "ready_for_review_event": {
+    "actor": "24021368-DucAnh",
+    "created_at_utc": "2026-12-09T16:11:56Z"
+  },
+  "recent_issue_comments_since_2026_12_09": {"pipeline": 0, "data": 0},
+  "automatic_checks": "5 success; manual live LLM skipped",
+  "pipeline_main": "bd8e293f9b0d4f8ca8a2c733c2e604e4270a4e18",
+  "data_main": "34dea228500229f6f2b1c1d536cfd140e0da2a69",
+  "method": "Connected GitHub read-only tools: merged PR timeline, reviews, PR metadata, events, recent issue comments, branches and check-runs",
+  "limits": "No private chat/email channels checked; Ready for review is not approval; no gate closed"
+}
