@@ -1,0 +1,89 @@
+{
+  "status": "PROPOSAL_NOT_INSTALLED_OR_APPROVED",
+  "proposed_ev07": {
+    "schema_version": "ms3_version_pins_v1",
+    "milestone": "MS-3 (Week 8 technical freeze, EV-07)",
+    "data_submodule_commit": "99f7e29141294ae3391754aa122518dfec81e0b9",
+    "runtime_versions": {
+      "pipeline_version": "pipeline_v1",
+      "pdf_extraction_version": "extract_pdf_v1",
+      "docx_extraction_version": "extract_docx_v2",
+      "scope_rule_version": "scope_rules_v3",
+      "pii_masking_version": "pii_draft_0.5",
+      "structure_parser_version": "structure_parser_v2",
+      "segmentation_schema_version": "segmentation_v1",
+      "segmentation_default_base_version": "rules_v1.1",
+      "segmentation_runtime_version": "rules_v1.3",
+      "segmentation_opt_in_list_reset_version": "rules_v1.4",
+      "clause_data_taxonomy_version": "clause_taxonomy_v03",
+      "clause_definition_version": "v05",
+      "clause_prompt_base_version": "clause_prompt_v1",
+      "clause_prompt_pin": "clause_prompt_v1+v05+f1446409",
+      "risk_taxonomy_version": "risk_taxonomy_v01",
+      "severity_rubric_version": "severity_v01",
+      "risk_prompt_base_version": "risk_prompt_v2",
+      "risk_prompt_pin": "risk_prompt_v2+risk_taxonomy_v01+3dc0065b"
+    },
+    "corpora": {
+      "runtime_v1_approved": {
+        "corpus_version": "legal_corpus_2026-11-14_v02",
+        "graph_version": "data_graph_2026-11-13_v02",
+        "release_status": "APPROVED",
+        "provisions_count": 16,
+        "edges_count": 5,
+        "labels_count": 7,
+        "files_sha256": {
+          "manifest.yaml": "8605b8a5e606bb313fec220ed090d424cb36a2d9248695e3651857d9c601c9f9",
+          "provisions.jsonl": "f8a3b6b5bd34d0352da1dad05e156b246cd78e470386c5634732073151dfb44b",
+          "edges.jsonl": "bce0f9dcf457f130493816ff3e3281268abaf2c1b760696cb49452fe91f9e098",
+          "label_map.yaml": "e9b652af68e25ea55f2d7bf32599256aea9a2d1cf4afda416ef880f2a4dc89ad"
+        }
+      },
+      "candidate_v2_draft": {
+        "corpus_version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
+        "graph_version": "data_graph_2026-12-08_n2_v2_rc1",
+        "release_status": "DRAFT",
+        "provisions_count": 192,
+        "edges_count": 71,
+        "labels_count": 12,
+        "files_sha256": {
+          "manifest.yaml": "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4",
+          "provisions.jsonl": "69bcdf7e0584c99ff58379101032715de544e294f085daa7ace1b2271fffc4ef",
+          "edges.jsonl": "cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e",
+          "label_map.yaml": "4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457"
+        }
+      },
+      "n2_authorized_dev": {
+        "corpus_version": "legal_corpus_2026-12-08_n2_dev191_no_nd293",
+        "graph_version": "data_graph_2026-12-08_n2_dev191_no_nd293",
+        "release_status": "DRAFT",
+        "provisions_count": 191,
+        "edges_count": 71,
+        "labels_count": 12,
+        "files_sha256": {
+          "manifest.yaml": "c4a062766d78bf426f26e63b2354f3be9c3e9e1c0fc3344f78b10463475a57fa",
+          "provisions.jsonl": "6c0e8b850b33fd4b12a7786008d0b235d65f6c1abb2cb86683e9a6ad71abd5f7",
+          "edges.jsonl": "cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e",
+          "label_map.yaml": "28da84ed8d7d42aeb7676dff240c4f19a8e42ee6bab0ca53b74f22a74bbd0f4e"
+        }
+      }
+    },
+    "schemas_sha256": {
+      "clause_output_v3.json": "33b643651f450d86db579aded614f3d42280e9e718ddce102668d86254b35266",
+      "extraction_v1.json": "f5e2be9167aaa8720b48da2cb6eb165bc6de173e5a68aa6dfd615a0af2b527b7",
+      "final_result_v1.json": "23c293a613f5327598ce74fe5e95d26236cb5459c19d6952f0effd337c7070d8",
+      "risk_output_v2.json": "4443bb65aae3d570e45ea33d959cde61de151a77274c496cc134380f99dc819a"
+    },
+    "notes": [
+      "EV-07 deterministic pin manifest; git HEAD is stamped dynamically at runtime via resolve_app_commit().",
+      "candidate_v2_draft remains DRAFT and fail-closed pending independent human X-25 sign-off."
+    ]
+  },
+  "C5": "INCOMPLETE_FIRST_ATTEMPT",
+  "C6": "OPEN",
+  "X25": "PENDING_INDEPENDENT_SIGNOFF",
+  "HOLD_RUNTIME": 16,
+  "ATVSLD_HOLD_REPRODUCIBILITY": 2,
+  "remaining_findings": [],
+  "limits": "Technical consistency only; not final revision freeze, independent legal review, signatures or model acceptance"
+}

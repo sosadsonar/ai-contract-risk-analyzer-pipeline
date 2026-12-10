@@ -1,0 +1,22 @@
+{
+  "scope": "NEW_LOCAL_READ_ONLY_METADATA_PREFLIGHT",
+  "head": "c78c7a06575a23b79f0416a7d61b70865b90e0f4",
+  "worktree_unchanged": true,
+  "unit_tests_passed": 5,
+  "unit_test_scope": "comparison and sidecar proposal only",
+  "actual_metadata_runs": 1,
+  "ruff": "PASS",
+  "AI_technical_review": "no blocker for scoped sidecar with externally verified clean/pinned checkout; no human approval",
+  "findings": 3,
+  "proposal_installed": false,
+  "root_files_or_Gold_modified": false,
+  "new_model_requests": 0,
+  "D3_or_scorer_runs": 0,
+  "new_external_messages": 0,
+  "push_or_merge": false,
+  "C5": "INCOMPLETE_FIRST_ATTEMPT",
+  "C6": "OPEN",
+  "X25": "PENDING_INDEPENDENT_SIGNOFF",
+  "HOLD_RUNTIME": 16,
+  "ATVSLD_HOLD_REPRODUCIBILITY": 2
+}
