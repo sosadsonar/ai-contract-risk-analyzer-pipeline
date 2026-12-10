@@ -234,21 +234,23 @@ class DataGraph:
         query_text: str = "",
         audit: dict[str, Any] | None = None,
     ) -> tuple[BaselineCandidate, ...]:
-        """Expand depth-1 edges and bounded depth-2 stem children into a deduplicated top-K pool."""
+        """Keep one-hop defaults; depth-2 stem experiments require explicit opt-in (OI-09 stays closed)."""
         import time
 
         t_start = time.perf_counter()
         final_k = cfg.RETRIEVAL_FINAL_K
         neighbor_cap = cfg.GRAPH_MAX_NEIGHBORS_PER_SEED
         child_cap = cfg.GRAPH_MAX_CHILDREN_PER_SEED
-        stem_child_cap = getattr(cfg, "GRAPH_MAX_STEM_CHILDREN_PER_STEM", child_cap)
+        raw_stem_child_cap = getattr(cfg, "GRAPH_MAX_STEM_CHILDREN_PER_STEM", None)
+        stem_child_cap = child_cap if raw_stem_child_cap is None else raw_stem_child_cap
         raw_query_stem_cap = getattr(cfg, "GRAPH_MAX_STEM_CHILDREN_PER_QUERY", None)
         baseline_reserve = getattr(cfg, "GRAPH_MIN_BASELINE_BACKUPS", 0)
+        unfold_stems = getattr(cfg, "GRAPH_STEM_UNFOLD_ENABLED", False)
         unfold_guides = getattr(cfg, "GRAPH_UNFOLD_GUIDED_CLAUSES", False)
         if (
             isinstance(baseline_reserve, bool) or not isinstance(baseline_reserve, int)
             or baseline_reserve < 0
-            or not isinstance(unfold_guides, bool)
+            or not isinstance(unfold_guides, bool) or not isinstance(unfold_stems, bool)
         ):
             raise ValueError("data graph: invalid opt-in reserve or guided-clause setting")
 
@@ -362,7 +364,7 @@ class DataGraph:
         # Depth 2: deduplicated bounded unfolding of colon-ending REFERS_TO stems
         telemetry["stems_discovered"] = len(unique_stems)
         guided_children = []
-        if unique_stems and query_stem_cap > 0:
+        if unfold_stems and unique_stems and query_stem_cap > 0:
             pass1_ids = set(graph_candidates.keys())
             unfolded_child_ids: set[str] = set()
             query_tokens = set(_tokens(query_text))

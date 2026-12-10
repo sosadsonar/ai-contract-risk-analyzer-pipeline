@@ -19,7 +19,7 @@ def test_retained_graph_opt_in_reserves_baseline_and_is_bounded():
     graph = DataGraph(corpus, allow_draft=True)
     cfg = SimpleNamespace(RETRIEVAL_FINAL_K=8, GRAPH_MAX_NEIGHBORS_PER_SEED=4,
                           GRAPH_MAX_CHILDREN_PER_SEED=2, GRAPH_MIN_BASELINE_BACKUPS=2,
-                          GRAPH_UNFOLD_GUIDED_CLAUSES=True)
+                          GRAPH_UNFOLD_GUIDED_CLAUSES=True, GRAPH_STEM_UNFOLD_ENABLED=True)
     audit = {}
     output = graph.expand(baseline.seeds, baseline.baseline_pool, cfg,
                           as_of=date(2026, 12, 8), query_text="kỷ luật sa thải tái phạm", audit=audit)
@@ -29,8 +29,8 @@ def test_retained_graph_opt_in_reserves_baseline_and_is_bounded():
     assert all(p.citation_id in {o.citation_id for o in output} for p in baseline.baseline_pool[:5])
 
 
-def test_retained_prompt_is_the_measured_d1_profile():
-    assert prompt_pin() == "clause_prompt_v1+v05+f1446409"
+def test_clause_prompt_keeps_n1_ms3_profile():
+    assert prompt_pin() == "clause_prompt_v1+v05+fb57629b"
 
 
 def test_retained_dev_tfidf_does_not_mix_other_with_specific_label():

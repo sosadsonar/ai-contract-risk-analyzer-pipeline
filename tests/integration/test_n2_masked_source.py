@@ -54,7 +54,7 @@ def config():
         RETRIEVAL_SEED_K=3, RETRIEVAL_FINAL_K=8, GRAPH_MAX_NEIGHBORS_PER_SEED=4,
         GRAPH_MAX_CHILDREN_PER_SEED=2, CLAUSE_GRAPH_MAX_RELATED=3,
         CLAUSE_GRAPH_MAX_CONTEXT_CHARS=6000, TEMPERATURE=0.0,
-        GRAPH_MIN_BASELINE_BACKUPS=2, GRAPH_UNFOLD_GUIDED_CLAUSES=True,
+        GRAPH_MIN_BASELINE_BACKUPS=2, GRAPH_UNFOLD_GUIDED_CLAUSES=True, GRAPH_STEM_UNFOLD_ENABLED=True,
     )
 
 
@@ -103,7 +103,8 @@ def test_ordinary_docx_passes_only_masked_source(monkeypatch, role, free):
     Draft202012Validator(schema).validate(art.final_result)
     risk, = art.final_result["risks"]
     assert bool(risk.get("needs_review")) is free
-    assert art.citation_stats.contradicted_by_clause == int(free)
+    assert art.citation_stats.contradicted_by_clause == 0
+    assert art.citation_stats.ppe_downgraded_by_clause == int(free)
     if not free:
         assert CITATION in risk["citation_ids"]
     assert Document(io.BytesIO(export_docx(build_report_model(art.final_result)))).paragraphs
@@ -132,7 +133,8 @@ def test_guard_keeps_independent_warning_and_multiclaim():
     assert result[0].need_review and result[0].evidence_status == "INSUFFICIENT_EVIDENCE"
     assert result[1] == independent
     assert result[2] == multi
-    assert stats.contradicted_by_clause == 1
+    assert stats.contradicted_by_clause == 0
+    assert stats.ppe_downgraded_by_clause == 1
 
 
 def test_missing_source_keeps_legacy_behavior():
@@ -163,4 +165,5 @@ def test_legacy_demo_ppe_guard_is_preserved():
         effective_provisions(corpus, date(2026, 12, 8)), clause_texts={
             item.clause_id: "Công ty trang cấp đầy đủ phương tiện bảo vệ cá nhân đạt chuẩn không thu tiền."})
     assert result[0].need_review
-    assert stats.contradicted_by_clause == 1
+    assert stats.contradicted_by_clause == 0
+    assert stats.ppe_downgraded_by_clause == 1

@@ -4,6 +4,8 @@ Với mỗi rủi ro: giữ citation thuộc candidate_ids của CHÍNH clause �
 trong corpus đóng; citation ngoài candidate chỉ được đếm (log số lượng, không text) rồi lọc. Hết citation
 hợp lệ ⇒ evidence_status = INSUFFICIENT_EVIDENCE (severity null do assembler tra).
 masked_clause_texts cấp nguồn đã che cho guard PPE và không bật các quy tắc demo.
+Guard PPE chỉ nhận đúng một cáo buộc đã ghi và câu nguồn cấp miễn phí rõ ràng;
+không phải bộ phát hiện mâu thuẫn PPE tổng quát. Cách diễn đạt khác giữ nguyên để review.
 Khi runner demo truyền clause_texts, kiểm thêm phạm vi dẫn chiếu cho một số mẫu tổng hợp.
 Phạm vi này không thay thế đánh giá relevance M3b.
 """
@@ -70,7 +72,8 @@ class CitationStats:
     not_effective: int = 0
     downgraded_to_insufficient: int = 0
     out_of_scope: int = 0
-    contradicted_by_clause: int = 0
+    contradicted_by_clause: int = 0  # Removed demo items only.
+    ppe_downgraded_by_clause: int = 0  # Retained items, subset of downgraded_to_insufficient.
 
 
 def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
@@ -153,23 +156,12 @@ def _normalize_single_supported_issue(item, clause: str):
 def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str]],
                        effective: Mapping[str, LegalProvision], *,
                        clause_texts: Mapping[str, str] | None = None,
-                       masked_clause_texts: Mapping[str, str] | None = None,
-                       guidance_corpus: LegalCorpus | None = None,
-                       guidance_applicability: Mapping[str, Mapping[str, str]] | None = None):
+                       masked_clause_texts: Mapping[str, str] | None = None):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
     """
-    guidance_targets: dict[str, set[str]] = {}
-    if guidance_corpus is not None:
-        from app.legal.corpus_validator import validate_corpus
-
-        validate_corpus(guidance_corpus)
-        for edge in guidance_corpus.edges:
-            if edge.edge_type == "GUIDES" and edge.origin == "MANUAL":
-                if edge.from_citation_id in effective and edge.to_citation_id in effective:
-                    guidance_targets.setdefault(edge.from_citation_id, set()).add(edge.to_citation_id)
-    outside = not_eff = downgraded = out_of_scope = contradicted = 0
+    outside = not_eff = downgraded = out_of_scope = contradicted = ppe_downgraded = 0
     result = []
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
@@ -189,10 +181,10 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             # Preserve the item for review because the same clause can contain other obligations.
             result.append(replace(
                 it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
-                explanation="Điều khoản có nội dung cấp bảo hộ không thu tiền. Cần đối chiếu lại cáo buộc thu tiền với câu nguồn.",
+                explanation=_OUT_OF_SCOPE_FALLBACK,
                 sanitized=True, need_review=True,
             ))
-            contradicted += 1
+            ppe_downgraded += 1
             downgraded += 1
             continue
         if (
@@ -220,15 +212,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             direct_scope = scope is None or any(
                 cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in scope or ()
             )
-            # Dev opt-in only: a verified direct GUIDES edge and an explicit
-            # application-condition MATCH are both required. Missing/UNKNOWN
-            # facts cannot turn a foreign source into a supported citation.
-            fact_match = (guidance_applicability or {}).get(it.clause_id, {}).get(cid) == "MATCH"
-            guided_scope = fact_match and scope is not None and any(
-                target == f"BLLD2019:{part}" or target.startswith(f"BLLD2019:{part}:")
-                for target in guidance_targets.get(cid, ()) for part in scope
-            )
-            if not direct_scope and not guided_scope:
+            if not direct_scope:
                 out_of_scope += 1
                 relevant_rejected = True
                 continue
@@ -242,4 +226,4 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             it = replace(it, explanation=_OUT_OF_SCOPE_FALLBACK, sanitized=True, need_review=True)
         it = replace(it, citation_ids=valid, evidence_status=status)
         result.append(_normalize_single_supported_issue(it, clause) if clause else it)
-    return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted)
+    return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted, ppe_downgraded)

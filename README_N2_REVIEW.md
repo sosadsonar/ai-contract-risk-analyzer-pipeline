@@ -1,3 +1,17 @@
+# Trạng thái sau review N1 ngày 10/12/2026
+
+Phản hồi của Nhật trên head75b01a4 là CHANGES_REQUESTED, chưa phải acceptance; chưa thấy phản hồi Tú khi tiếp nhận. Bản sửa mới trả prompt Clause về `clause_prompt_v1+v05+fb57629b` của N1/EV07. Không đo lại M7 và không chuyển điểm lịch sử sang bản này. Graph mặc định một bước; `GRAPH_STEM_UNFOLD_ENABLED=False`, `GRAPH_UNFOLD_GUIDED_CLAUSES=False`, `GRAPH_MIN_BASELINE_BACKUPS=0`. Cấu hình mở hai bước chỉ phục vụ thử nghiệm được opt-in; OI09 chưa được mở lại hay cho phép đổi mặc định sản phẩm.
+
+Guard PPE vẫn chỉ xử lý đúng cáo buộc đã ghi trên nguồn miễn phí rõ ràng; diễn đạt khác không được suy là đã bao phủ. Bộ đếm `contradicted_by_clause` chỉ tính item bị loại, còn `ppe_downgraded_by_clause` tính item được giữ và hạ (nằm trong tổng `downgraded_to_insufficient`, không cộng hai số để tính tổng item). Dùng thông báo thiếu căn cứ chung. Nhánh guidance chưa có caller đã bỏ; các knob Graph hiện khai báo trong Settings và mặc định tắt/0.
+
+Bảng sign-off §4 giữ nội dung upstream, không tạo xác nhận mới. Guideline Data §14 là nguồn chính; bản trong review là dẫn xuất portable. Đề xuất cùng revision nằm ở `docs/decisions/N2_C6_COMMON_PIN_REVIEW_20261210.md`. C6 OPEN, C5 toàn D1 INCOMPLETE_FIRST_ATTEMPT, X25 chờ độc lập; 16 HOLD_RUNTIME, 2 ATVSLĐ HOLD_REPRODUCIBILITY, BR011/015 citation HOLD giữ nguyên. Gold gốc, RC02, main không sửa; NĐ293 ngoài runtime; T1/T2 đóng; chưa merge.
+
+Các receipt và overlay cũ trong review giữ nguyên byte, gắn với revision gốc. Đặc biệt proposal f1446409 và kết quả ba finding trên c78c7a0 là lịch sử trước review N1, không phải pin hiện tại hay overlay để cài. Xem `review/n2_20261210/N1_REVIEW_RESPONSE.md` cho phân loại từng finding.
+
+---
+
+## Hồ sơ lịch sử trước review N1 (không dùng làm trạng thái hiện tại)
+
 # N2 — ứng viên tích hợp cục bộ 08/12/2026
 
 Bản riêng để review kỹ thuật, dựa trên PR47 `0ac4652`; đã nhận kết quả D1/corpus do Nhật đưa lên thay phần việc giao Sang. Chưa phải bản phát hành hay nghiệm thu toàn N2.

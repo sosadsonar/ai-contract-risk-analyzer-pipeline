@@ -17,7 +17,7 @@ def main():
     corpus = load_corpus(ROOT / "data/legal_corpus_n2_review_20261208", allow_draft=True)
     cfg = SimpleNamespace(RETRIEVAL_FINAL_K=8, DATA_GRAPH_ENABLED=True, GRAPH_MAX_NEIGHBORS_PER_SEED=4,
                           GRAPH_MAX_CHILDREN_PER_SEED=2, GRAPH_MIN_BASELINE_BACKUPS=2,
-                          GRAPH_UNFOLD_GUIDED_CLAUSES=True)
+                          GRAPH_UNFOLD_GUIDED_CLAUSES=True, GRAPH_STEM_UNFOLD_ENABLED=True)
     cases = [
         ("DISCIPLINE", "Công ty kỷ luật bằng hình thức chuyển công tác. Người lao động tái phạm trong thời gian chưa xóa kỷ luật sẽ bị sa thải.",
          "EMPLOYEE_OBLIGATIONS_DISCIPLINE", ["BLLD2019:art125:cl3", "BLLD2019:art126"]),

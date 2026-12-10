@@ -3,9 +3,9 @@
 Owner: Người 1 (Clause AI). Đồng review: Người 2 (dữ liệu/guideline), Người 3 (risk taxonomy). Ngày: 25/10/2026.
 Nguồn: `PROGRESS.md` tuần 2, SRS DEC-10 / OI-10, BRD §8.2 quy tắc 5–6. Tài liệu này **bổ sung** `CLAUSE_TAXONOMY.md` (con trỏ); không thay nó.
 
-> **Ứng viên N2 cục bộ 08/12/2026:** chính sách §2–§3 kế thừa hồ sơ cũ; C6 vẫn OPEN. Xác nhận mới của N1/N2/N3 phải cùng pin ứng viên. C5 lần đầu chưa đầy đủ; C5 không phải điều kiện tiên quyết để đóng riêng C6. Không tạo xác nhận N2 từ tuyên bố N1 kiêm nhiệm ở upstream.
+> **Cập nhật 08/12/2026:** N1 + N2 (`Ngô Hoàng Nhật`, N1 kiêm nhiệm N2 kế thừa bản công bố N2 `1084c4d` ngày 06/12/2026) đã đồng xác nhận chốt `§2` (quy đổi dataset ↔ M7 theo **greedy one-to-one `IoU ≥ 0.5`** khớp `OPEN_ISSUES_HANDLE_v4.md` §3.1.6) và cả 3 topic ở `§3` (kèm đối chiếu mẫu `HDLD004_C027`), đồng bộ vào `ai_pipeline/data/docs/annotation_guideline_oi10_draft.md` §14 (giữ nguyên `docs/annotation_guideline.md` theo hash đóng băng `current_freeze_2026-11-06`). `C1–C4b` đã khóa trong code (`v05`); `C5` đã kiểm toán là `NOT_MEASURABLE` trên gói D1 đã lưu (`0/138` lượt đầu `768` token + `40` clause thiếu raw body; `0/40` phục hồi ở `2048` token). `OI-10` **chưa đổi sang `CLOSED`** cho tới khi N3 ký đóng bảng `§4` và nhóm chốt xử lý `C5`. M7 bản `v05` không so trực tiếp với số đo `v04`.
 >
-> **Trạng thái:** §1 khóa taxonomy kỹ thuật; §2–§3 giữ chính sách đã có hồ sơ. §4 của ứng viên cần xác nhận cùng pin từ N1/N2/N3; C6 OPEN, độc lập với C5.
+> **Trạng thái:** §1 (đóng băng kỹ thuật) **đã có hiệu lực** — test khóa chạy trong CI. §2–§3 **đã được N1 + N2 chốt (08/12/2026)**, khớp quyết định kỹ thuật N3 tại `OPEN_ISSUES_HANDLE_v4.md` §3.1–§3.2; không đổi `LABEL_DEFINITIONS` (`TAXONOMY_VERSION` giữ nguyên `v05`). Còn chờ N3 ký đóng bảng `§4`.
 
 ## 1. Phần đã đóng băng
 
@@ -54,20 +54,20 @@ Khóa bằng `tests/unit/test_clause_taxonomy_freeze.py` (cùng kiểu với `te
 
 ## 3. Ba topic chưa có nhãn riêng — [N1 + N2 đã xác nhận 08/12/2026; Topic 1 khớp N3 `OPEN_ISSUES_HANDLE_v4` §3.2]
 
-12 nhãn đã đóng băng nên **không thêm nhãn**. Ba quy tắc dưới đây đã được N1 + N2 đồng xác nhận và ghi vào `review/n2_20261208/guideline/annotation_guideline_n2_review_20261208.md` §14.3 mà **không** cần sửa `LABEL_DEFINITIONS` (`TAXONOMY_VERSION` giữ `v05`). Không dùng nhãn Clause để suy ra mức rủi ro pháp lý (risk taxonomy của N3 là nơi quyết định rủi ro).
+12 nhãn đã đóng băng nên **không thêm nhãn**. Ba quy tắc dưới đây đã được N1 + N2 đồng xác nhận và ghi vào `ai_pipeline/data/docs/annotation_guideline_oi10_draft.md` §14.3 mà **không** cần sửa `LABEL_DEFINITIONS` (`TAXONOMY_VERSION` giữ `v05`). Không dùng nhãn Clause để suy ra mức rủi ro pháp lý (risk taxonomy của N3 là nơi quyết định rủi ro).
 
 | Topic | Quy tắc đã chốt (N1 + N2) | Căn cứ & đối chiếu |
 |---|---|---|
-| Bảo mật thông tin, không cạnh tranh, sở hữu trí tuệ của NLĐ (nhãn `CONFIDENTIALITY_IP` v1 đã mất) | Nhãn chính `EMPLOYEE_OBLIGATIONS_DISCIPLINE`; thêm `TERMINATION` làm nhãn phụ **chỉ khi** clause tự nêu hậu quả/điều kiện sau chấm dứt hợp đồng | **N1, N2, N3 đã xác nhận nội dung.** Khớp `RISK_TAXONOMY_v0.1.md` (`POST_EMPLOYMENT_RESTRICTION` → `EMPLOYEE_OBLIGATIONS_DISCIPLINE`, N3 xác nhận tại `OPEN_ISSUES_HANDLE_v4.md` §3.2; N2 công bố tại `review/n2_20261208/guideline/annotation_guideline_n2_review_20261208.md` §14.3). Giữ một bộ nhãn thống nhất, không tách ngầm trong guideline. |
-| Giải quyết tranh chấp / luật áp dụng (`DISPUTE_RESOLUTION` v1 đã mất) | Gán `OTHER` (đứng một mình) khi nội dung chính là cơ chế giải quyết tranh chấp hoặc luật áp dụng; nếu khiếu nại/dẫn chiếu luật chỉ là phần phụ của một quyền/nghĩa vụ đã có nhãn cụ thể thì giữ nhãn cụ thể đó (không ghép `OTHER`) | **Chính sách kế thừa; xác nhận trên revision ứng viên còn chờ.** Khớp `review/n2_20261208/guideline/annotation_guideline_n2_review_20261208.md` §14.3; đã đối chiếu các điều khoản thi hành/dẫn chiếu chung trên D1 (`HDLD003_C057`, `HDLD004_C042` → `OTHER`). |
-| Quyền được bồi thường của NLĐ | Xét trọng tâm trước, chủ thể sau: nghĩa vụ NSDLĐ phải bồi thường rõ chủ thể ("NSDLĐ phải bồi thường…") → `EMPLOYER_RIGHTS_OBLIGATIONS`; quyền chung của NLĐ chưa rõ chủ thể nghĩa vụ NSDLĐ → `OTHER` kèm `notes`; nếu trọng tâm là chế độ tài chính hoặc hậu quả trực tiếp khi chấm dứt thì áp ranh giới `COMPENSATION_BENEFITS` / `TERMINATION` hiện có | **Chính sách kế thừa; xác nhận trên revision ứng viên còn chờ.** Đã đối chiếu mẫu `HDLD004_C027` (`clauses_v06.csv`: [không kèm trích đoạn D1], `OTHER`, `OFFSET_CONTEXT`) khớp quy tắc chủ thể; ca nguồn chưa rõ giữ `NEEDS_REVIEW`. |
+| Bảo mật thông tin, không cạnh tranh, sở hữu trí tuệ của NLĐ (nhãn `CONFIDENTIALITY_IP` v1 đã mất) | Nhãn chính `EMPLOYEE_OBLIGATIONS_DISCIPLINE`; thêm `TERMINATION` làm nhãn phụ **chỉ khi** clause tự nêu hậu quả/điều kiện sau chấm dứt hợp đồng | **N1, N2, N3 đã xác nhận nội dung.** Khớp `RISK_TAXONOMY_v0.1.md` (`POST_EMPLOYMENT_RESTRICTION` → `EMPLOYEE_OBLIGATIONS_DISCIPLINE`, N3 xác nhận tại `OPEN_ISSUES_HANDLE_v4.md` §3.2; N2 công bố tại `annotation_guideline_oi10_draft.md` §14.3). Giữ một bộ nhãn thống nhất, không tách ngầm trong guideline. |
+| Giải quyết tranh chấp / luật áp dụng (`DISPUTE_RESOLUTION` v1 đã mất) | Gán `OTHER` (đứng một mình) khi nội dung chính là cơ chế giải quyết tranh chấp hoặc luật áp dụng; nếu khiếu nại/dẫn chiếu luật chỉ là phần phụ của một quyền/nghĩa vụ đã có nhãn cụ thể thì giữ nhãn cụ thể đó (không ghép `OTHER`) | **N1 + N2 đã xác nhận (08/12/2026).** Khớp `annotation_guideline_oi10_draft.md` §14.3; đã đối chiếu các điều khoản thi hành/dẫn chiếu chung trên D1 (`HDLD003_C057`, `HDLD004_C042` → `OTHER`). |
+| Quyền được bồi thường của NLĐ | Xét trọng tâm trước, chủ thể sau: nghĩa vụ NSDLĐ phải bồi thường rõ chủ thể ("NSDLĐ phải bồi thường…") → `EMPLOYER_RIGHTS_OBLIGATIONS`; quyền chung của NLĐ chưa rõ chủ thể nghĩa vụ NSDLĐ → `OTHER` kèm `notes`; nếu trọng tâm là chế độ tài chính hoặc hậu quả trực tiếp khi chấm dứt thì áp ranh giới `COMPENSATION_BENEFITS` / `TERMINATION` hiện có | **N1 + N2 đã xác nhận (08/12/2026).** Đã đối chiếu mẫu `HDLD004_C027` (`clauses_v06.csv`: [trích đoạn D1 đã bỏ], `OTHER`, `OFFSET_CONTEXT`) khớp quy tắc chủ thể; ca nguồn chưa rõ giữ `NEEDS_REVIEW`. |
 
 ## 4. Sign-off
 
 | Người | Việc xác nhận | Trạng thái |
 |---|---|---|
-| N1 | §1 đóng băng kỹ thuật + §2 chính sách đa nhãn (greedy `IoU ≥ 0.5`) + §3 ba topic | **Đã có xác nhận policy ở revision cũ; chưa ghi nhận xác nhận trên pin tích hợp này** (`Ngô Hoàng Nhật`) |
-| N2 | §2 quy đổi dataset ↔ M7 (greedy `IoU ≥ 0.5`); §3 ba topic (đã kiểm `HDLD004_C027`); đồng bộ `review/n2_20261208/guideline/annotation_guideline_n2_review_20261208.md` §14 | **Chưa ghi nhận xác nhận của Đức Anh trên ứng viên này.** Bản hướng dẫn N2 `1084c4d` giữ làm bằng chứng lịch sử; câu N1 kiêm nhiệm N2 ở upstream không thay xác nhận của người dùng |
+| N1 | §1 đóng băng kỹ thuật + §2 chính sách đa nhãn (greedy `IoU ≥ 0.5`) + §3 ba topic | **Đã xác nhận** (`Ngô Hoàng Nhật` — đề xuất 25/10/2026; chốt đồng bộ `v05` ngày 08/12/2026) |
+| N2 | §2 quy đổi dataset ↔ M7 (greedy `IoU ≥ 0.5`); §3 ba topic (đã kiểm `HDLD004_C027`); đồng bộ `annotation_guideline_oi10_draft.md` §14 | **Đã xác nhận** (`Ngô Hoàng Nhật` kiêm nhiệm N2 ngày 08/12/2026, kế thừa bản hướng dẫn N2 `1084c4d` ngày 06/12/2026) |
 | N3 | §3 topic bảo mật/không cạnh tranh khớp risk taxonomy & ký đóng freeze chung `OI-10` | **Đã chốt kỹ thuật tại `OPEN_ISSUES_HANDLE_v4.md` §3.2 (13/11/2026); chờ N3 ký đóng bảng §4** |
 
-> N2 local integration 08/12: giữ nguyên nội dung chính sách, không tạo chữ ký. Xác nhận §4 phải trỏ cùng INTEGRATION_PIN.json; C6 mở độc lập với C5.
+> Review N2 10/12: bảng §4 giữ nguyên theo upstream để bảo toàn lịch sử, không tạo xác nhận mới trên PR50. Đề xuất xác nhận cùng pin được tách tại `docs/decisions/N2_C6_COMMON_PIN_REVIEW_20261210.md`; C6 của ứng viên vẫn OPEN.

@@ -54,7 +54,7 @@ def write_pin(root):
     pin = {
         "status": "LOCAL_REVIEW_CANDIDATE_NOT_RELEASED", "baseline": "0ac46520109531a01e1e3d625fb1ed5da2925aba",
         "implementation_commit": commit, "dev_corpus": "data/legal_corpus_n2_review_20261208",
-        "default_runtime_corpus": "data/legal_corpus", "clause_prompt": "clause_prompt_v1+v05+f1446409",
+        "default_runtime_corpus": "data/legal_corpus", "clause_prompt": "clause_prompt_v1+v05+fb57629b",
         "risk_prompt": "risk_prompt_v2+risk_taxonomy_v01+3dc0065b",
         "byte_policy": "LF source/config; exact bytes for explicit review evidence; review/** -text in Git",
         "C5": "INCOMPLETE_FIRST_ATTEMPT", "C6": "OPEN", "HOLD_RUNTIME": 16,
