@@ -1,0 +1,17 @@
+{
+  "status": "OPEN",
+  "revision_reference": "INTEGRATION_PIN.json content pin; final Git commit recorded in package receipt",
+  "scope": "Guideline policy 3.1/3.2 and N1/N2/N3 confirmation of section4 on the same candidate",
+  "N1": "Existing policy confirmation on old revision retained; new common candidate confirmation not recorded",
+  "N2": "Existing guideline publication retained; no human approval from Duc Anh on this candidate recorded",
+  "N3": "Existing policy/topic confirmation retained; section4 confirmation of this common candidate not recorded",
+  "upstream_N1_acting_as_N2": "Historical upstream statement retained in Git provenance, not treated as Duc Anh signoff",
+  "C5_is_prerequisite_for_separate_C6": false,
+  "OI10_closure_requires": "C1-C6 all satisfied; separate C6 closure is not full OI10 closure",
+  "human_signatures_created": false,
+  "guideline_files": [
+    "docs/CLAUSE_TAXONOMY_FREEZE.md",
+    "review/n2_20261208/guideline/annotation_guideline_n2_review_20261208.md"
+  ],
+  "guideline_provenance": "review/n2_20261208/guideline/PROVENANCE.json"
+}

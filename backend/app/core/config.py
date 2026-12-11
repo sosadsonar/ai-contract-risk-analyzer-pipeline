@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     RETRIEVAL_FINAL_K: int = Field(default=8, gt=0)
     GRAPH_MAX_NEIGHBORS_PER_SEED: int = Field(default=4, gt=0)
     GRAPH_MAX_CHILDREN_PER_SEED: int = Field(default=2, gt=0)
+    # Review-only experiments; OI-09 one-hop runtime default remains unchanged.
+    GRAPH_STEM_UNFOLD_ENABLED: bool = False
+    GRAPH_UNFOLD_GUIDED_CLAUSES: bool = False
+    GRAPH_MIN_BASELINE_BACKUPS: int = Field(default=0, ge=0)
+    GRAPH_MAX_STEM_CHILDREN_PER_STEM: int | None = Field(default=None, gt=0)
+    GRAPH_MAX_STEM_CHILDREN_PER_QUERY: int | None = Field(default=None, gt=0)
     CLAUSE_GRAPH_MAX_RELATED: int = Field(default=3, gt=0)
     CLAUSE_GRAPH_MAX_CONTEXT_CHARS: int = Field(default=6000, gt=0)
     SCOPE_TITLE_SCAN_CHARS: int = Field(default=1000, gt=0)

@@ -108,6 +108,7 @@ class BaselineRetriever:
         with_children = {":".join(p.parent_path[:-1]) for p in active if len(p.parent_path) > 2}
         ranked = []
         for provision, bm25_score in zip(active, positive):
+            # Parent scope introductions may span lines; children carry their substantive evidence.
             if provision.citation_id in with_children:
                 bm25_score = 0.0
             lexical_normalized = bm25_score / denominator if denominator > 0 else 0.0

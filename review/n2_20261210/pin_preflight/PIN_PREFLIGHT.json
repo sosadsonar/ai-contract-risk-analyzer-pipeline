@@ -1,0 +1,95 @@
+{
+  "scope": "READ_ONLY_CROSS_PIN_METADATA",
+  "saved_EV07_sha256": "588a0b7855cc771493c2376ad454c7d200c3b6396ea57ab36c42e11c16e677c0",
+  "current_integration_pin_sha256": "7fd2532f9f96d8acb7aaa683000392e8c6b1442ef984b736fbbe797bf376d3d8",
+  "head": "c78c7a06575a23b79f0416a7d61b70865b90e0f4",
+  "findings": [
+    {
+      "code": "CLAUSE_PROMPT_MISMATCH",
+      "saved_EV07": "clause_prompt_v1+v05+fb57629b",
+      "current_N2": "clause_prompt_v1+v05+f1446409"
+    },
+    {
+      "code": "DATA_GITLINK_MISMATCH",
+      "saved_EV07": "34dea228500229f6f2b1c1d536cfd140e0da2a69",
+      "current_N2": "99f7e29141294ae3391754aa122518dfec81e0b9"
+    },
+    {
+      "code": "AUTHORIZED_DEV_VIEW_MISSING",
+      "saved_EV07": null,
+      "current_N2": {
+        "corpus_version": "legal_corpus_2026-12-08_n2_dev191_no_nd293",
+        "graph_version": "data_graph_2026-12-08_n2_dev191_no_nd293",
+        "release_status": "DRAFT",
+        "provisions_count": 191,
+        "edges_count": 71,
+        "labels_count": 12,
+        "files_sha256": {
+          "manifest.yaml": "c4a062766d78bf426f26e63b2354f3be9c3e9e1c0fc3344f78b10463475a57fa",
+          "provisions.jsonl": "6c0e8b850b33fd4b12a7786008d0b235d65f6c1abb2cb86683e9a6ad71abd5f7",
+          "edges.jsonl": "cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e",
+          "label_map.yaml": "28da84ed8d7d42aeb7676dff240c4f19a8e42ee6bab0ca53b74f22a74bbd0f4e"
+        }
+      }
+    }
+  ],
+  "status": "BLOCKED_CONFIGURATION_DRIFT",
+  "new_model_calls": 0,
+  "scorer_or_D3_runs": 0,
+  "runtime_or_Gold_writes": 0,
+  "facts": {
+    "clause_prompt": "clause_prompt_v1+v05+f1446409",
+    "risk_prompt": "risk_prompt_v2+risk_taxonomy_v01+3dc0065b",
+    "data_submodule_commit": "99f7e29141294ae3391754aa122518dfec81e0b9",
+    "corpora": {
+      "runtime_v1_approved": {
+        "corpus_version": "legal_corpus_2026-11-14_v02",
+        "graph_version": "data_graph_2026-11-13_v02",
+        "release_status": "APPROVED",
+        "provisions_count": 16,
+        "edges_count": 5,
+        "labels_count": 7,
+        "files_sha256": {
+          "manifest.yaml": "8605b8a5e606bb313fec220ed090d424cb36a2d9248695e3651857d9c601c9f9",
+          "provisions.jsonl": "f8a3b6b5bd34d0352da1dad05e156b246cd78e470386c5634732073151dfb44b",
+          "edges.jsonl": "bce0f9dcf457f130493816ff3e3281268abaf2c1b760696cb49452fe91f9e098",
+          "label_map.yaml": "e9b652af68e25ea55f2d7bf32599256aea9a2d1cf4afda416ef880f2a4dc89ad"
+        }
+      },
+      "candidate_v2_draft": {
+        "corpus_version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
+        "graph_version": "data_graph_2026-12-08_n2_v2_rc1",
+        "release_status": "DRAFT",
+        "provisions_count": 192,
+        "edges_count": 71,
+        "labels_count": 12,
+        "files_sha256": {
+          "manifest.yaml": "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4",
+          "provisions.jsonl": "69bcdf7e0584c99ff58379101032715de544e294f085daa7ace1b2271fffc4ef",
+          "edges.jsonl": "cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e",
+          "label_map.yaml": "4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457"
+        }
+      },
+      "n2_authorized_dev": {
+        "corpus_version": "legal_corpus_2026-12-08_n2_dev191_no_nd293",
+        "graph_version": "data_graph_2026-12-08_n2_dev191_no_nd293",
+        "release_status": "DRAFT",
+        "provisions_count": 191,
+        "edges_count": 71,
+        "labels_count": 12,
+        "files_sha256": {
+          "manifest.yaml": "c4a062766d78bf426f26e63b2354f3be9c3e9e1c0fc3344f78b10463475a57fa",
+          "provisions.jsonl": "6c0e8b850b33fd4b12a7786008d0b235d65f6c1abb2cb86683e9a6ad71abd5f7",
+          "edges.jsonl": "cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e",
+          "label_map.yaml": "28da84ed8d7d42aeb7676dff240c4f19a8e42ee6bab0ca53b74f22a74bbd0f4e"
+        }
+      }
+    },
+    "schemas_sha256": {
+      "clause_output_v3.json": "33b643651f450d86db579aded614f3d42280e9e718ddce102668d86254b35266",
+      "extraction_v1.json": "f5e2be9167aaa8720b48da2cb6eb165bc6de173e5a68aa6dfd615a0af2b527b7",
+      "final_result_v1.json": "23c293a613f5327598ce74fe5e95d26236cb5459c19d6952f0effd337c7070d8",
+      "risk_output_v2.json": "4443bb65aae3d570e45ea33d959cde61de151a77274c496cc134380f99dc819a"
+    }
+  }
+}

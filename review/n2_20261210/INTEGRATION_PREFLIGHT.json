@@ -1,0 +1,57 @@
+{
+  "baseline": "b11a865b6e99e29cc256befbfae9c7f7083b2c33",
+  "scope": "GIT_OBJECT_SIMULATION_AND_PIN_REVIEW_ONLY",
+  "simulations": [
+    {
+      "PR": 48,
+      "head": "740f69290495598e43dfc65885f42f909fd1bd11",
+      "textual_merge_clean": true,
+      "simulation_tree": "d2e315cd9407f508e53d63d9e62ee1f790f51fb5",
+      "conflict_paths": [],
+      "direct_changed_file_overlap": [],
+      "real_merge_performed": false
+    },
+    {
+      "PR": 49,
+      "head": "dcb27538bf0cb5da16099e28d09ed89db12e118c",
+      "textual_merge_clean": true,
+      "simulation_tree": "ff9b78179fddce4ced833e8e813ad5fc325db83d",
+      "conflict_paths": [],
+      "direct_changed_file_overlap": [],
+      "real_merge_performed": false
+    }
+  ],
+  "configuration_decisions": [
+    {
+      "item": "Clause prompt",
+      "PR50": "clause_prompt_v1+v05+f1446409",
+      "PR49_saved_pin": "clause_prompt_v1+v05+fb57629b",
+      "required_action": "Agree final prompt and regenerate EV07 from final code. Existing D1 M7 stays pinned to historical inputs; no new quality claim."
+    },
+    {
+      "item": "Dev execution corpus",
+      "PR50": "Dev191 no ND293",
+      "PR49_saved_pin": "candidate192 DRAFT containing ND293",
+      "required_action": "Keep candidate192 as reference only, include authorized Dev191 separately in EV07. Keep approved16 runtime default. Do not promote ND293."
+    },
+    {
+      "item": "Data gitlink",
+      "PR50": "160000 commit 99f7e29141294ae3391754aa122518dfec81e0b9\tai_pipeline/data",
+      "PR49": "160000 commit 34dea228500229f6f2b1c1d536cfd140e0da2a69\tai_pipeline/data",
+      "required_action": "PR48/49 advance to34dea22. Preserve the already pinned guideline provenance; verify actual gitlink against final freeze metadata without running D3."
+    },
+    {
+      "item": "Two pin systems",
+      "required_action": "Reconcile root INTEGRATION_PIN and EV07 snapshot at the agreed final revision. Rehash after source/guideline decisions, not before human signoff."
+    }
+  ],
+  "does_not_prove": [
+    "tests pass on merged tree",
+    "model quality",
+    "legal acceptance",
+    "C6 human signatures"
+  ],
+  "no_model_requests": true,
+  "no_D3_or_scorer_runs": true,
+  "protected_refs_changed": false
+}

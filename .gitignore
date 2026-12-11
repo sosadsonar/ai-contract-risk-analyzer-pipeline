@@ -27,3 +27,9 @@ dist/
 
 # X-10 local candidate links (không commit)
 scripts/x10/_local/
+
+# Local verification output (never part of the review payload).
+/*_n2.log
+/red_*.log
+/green_*.log
+/n2_*.log

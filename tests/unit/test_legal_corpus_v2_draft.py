@@ -74,7 +74,7 @@ def test_v2_draft_retrieval_checks_and_hold_receipt() -> None:
         GRAPH_MAX_CHILDREN_PER_SEED=2,
         DATA_GRAPH_ENABLED=True,
         GRAPH_MIN_BASELINE_BACKUPS=2,
-        GRAPH_UNFOLD_GUIDED_CLAUSES=True,
+        GRAPH_UNFOLD_GUIDED_CLAUSES=True, GRAPH_STEM_UNFOLD_ENABLED=True,
     )
     retriever = BaselineRetriever(corpus, allow_draft=True)
     graph = DataGraph(corpus, allow_draft=True)

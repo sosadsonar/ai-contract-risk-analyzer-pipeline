@@ -1,0 +1,100 @@
+{
+  "scope": "OFFLINE_ANNOTATION_REVIEW_ONLY",
+  "status": "DRAFT",
+  "runtime_enabled": false,
+  "corpus_version": "legal_corpus_2026-12-06_wp2_offline_checkbox3_v01",
+  "provision_count": 121,
+  "manifest_sha256": "0b78b905c5ec938a2175ac4fe6ab4e93a8206aaf30cde00ec8b2463ae2d0810f",
+  "base_wp2_manifest_sha256": "d4fb9621240dcd46326f3e1afc5e0c080b756e46e7f9109065a7948ae47cc8e4",
+  "corpus_file_checksums": {
+    "provisions.jsonl": "debc4b295649105273abd96acb954bc12e8aa1b31d0b44810d328e40ff8c5f77",
+    "edges.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "label_map.yaml": "735b5ab075bacb211cdba5711f879530be01322107e0ee281937e86c95c92694"
+  },
+  "source_pdf_sha256": "9f0ead44c45112ca46882b01036179c23772d1494f7af32024c07f2366a62d27",
+  "source_docx_sha256": "1386441b1f513defdd55186d7e65b8432dcac87c2e0d78676de25facb9c5e6ff",
+  "provisions": {
+    "BLLD2019:art124": {
+      "content_sha256": "a892e762a05c89b571a761b91500fe1fc9b62467e8e873034c947fa7ce2da2be",
+      "pdf_pages_1based": [
+        49
+      ],
+      "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=49",
+      "pdf_docx_match_after_nfc_and_whitespace_normalization": true
+    },
+    "BLLD2019:art125:cl3": {
+      "content_sha256": "4236df655719a24811acdbe107d03d14e8606820b632e300c9ddcaf66f8667a5",
+      "pdf_pages_1based": [
+        49
+      ],
+      "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=49",
+      "pdf_docx_match_after_nfc_and_whitespace_normalization": true
+    },
+    "BLLD2019:art129:cl1": {
+      "content_sha256": "0c1689b45558c949e8e196b779d6fe975ca5609bee3211e7544eedb43ff27511",
+      "pdf_pages_1based": [
+        51,
+        51
+      ],
+      "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=51",
+      "pdf_exact_normalized": false,
+      "pdf_match_after_ignoring_whitespace": true,
+      "docx_exact_normalized": true
+    },
+    "BLLD2019:art129:cl2": {
+      "content_sha256": "118c79b685eb536d9cc50bc9e943899f44ae98d244de98b752858df1fd860d38",
+      "pdf_pages_1based": [
+        51,
+        51
+      ],
+      "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=51",
+      "pdf_exact_normalized": false,
+      "pdf_match_after_ignoring_whitespace": true,
+      "docx_exact_normalized": true
+    },
+    "BLLD2019:art130": {
+      "content_sha256": "ef8d8ed24d15ebee3cf0886397b0864512d4e7e773aefd191de62222a6fe037c",
+      "pdf_pages_1based": [
+        51
+      ],
+      "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=51",
+      "pdf_docx_match_after_nfc_and_whitespace_normalization": true
+    },
+    "BLLD2019:art29:cl1": {
+      "content_sha256": "044209acfa16adff5319b77995736cd80bf43ba8de9ec3000fd98214698e03d9",
+      "pdf_pages_1based": [
+        12,
+        12
+      ],
+      "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=12",
+      "pdf_exact_normalized": false,
+      "pdf_match_after_ignoring_whitespace": true,
+      "docx_exact_normalized": true
+    },
+    "BLLD2019:art29:cl2": {
+      "content_sha256": "650ea7d7b2055905433b639a8fe191769c63f0509f321dcbd54256b97812af1a",
+      "pdf_pages_1based": [
+        12,
+        12
+      ],
+      "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=12",
+      "pdf_exact_normalized": true,
+      "pdf_match_after_ignoring_whitespace": true,
+      "docx_exact_normalized": true
+    },
+    "BLLD2019:art36:cl1": {
+      "content_sha256": "e31c9764585bc4ba6d024181ff930aed2316349afd079d00397a69b6d760294b",
+      "pdf_pages_1based": [
+        16,
+        16
+      ],
+      "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=16",
+      "pdf_exact_normalized": false,
+      "pdf_match_after_ignoring_whitespace": true,
+      "docx_exact_normalized": true
+    }
+  },
+  "runtime_main_snapshot": "1494b8267f6658895ddc3cdfbd8d4348f7af1612",
+  "runtime_citation_scoring_enabled": false,
+  "C5": "NOT_MEASURED"
+}

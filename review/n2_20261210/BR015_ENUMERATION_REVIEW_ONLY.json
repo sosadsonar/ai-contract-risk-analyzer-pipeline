@@ -1,0 +1,66 @@
+[
+  {
+    "citation_id": "BLLD2019:art36:cl1:pta",
+    "content_sha256": "040d3ae3ff556730e40f83dd65a96adb0f2a5b568eca9d13d9b5fbdbdcc471ac",
+    "origin": "CURRENT_DEV191",
+    "matches_correct_source_article": true,
+    "content": "a) Người lao động thường xuyên không hoàn thành công việc theo hợp đồng lao động được xác định theo tiêu chí đánh giá mức độ hoàn thành công việc trong quy chế của người sử dụng lao động. Quy chế đánh giá mức độ hoàn thành công việc do người sử dụng lao động ban hành nhưng phải tham khảo ý kiến tổ chức đại diện người lao động tại cơ sở đối với nơi có tổ chức đại diện người lao động tại cơ sở;",
+    "role": "REVIEW_ENUMERATION_CONTEXT_NOT_AUTOMATIC_CITATION"
+  },
+  {
+    "citation_id": "BLLD2019:art36:cl1:ptb",
+    "content_sha256": "7d3c877b07dff6db2cef3a55f3d6521d1a03b8e35bcf1981dbd043061fbe4750",
+    "origin": "CURRENT_DEV191",
+    "matches_correct_source_article": true,
+    "content": "b) Người lao động bị ốm đau, tai nạn đã điều trị 12 tháng liên tục đối với người làm việc theo hợp đồng lao động không xác định thời hạn hoặc đã điều trị 06 tháng liên tục đối với người làm việc theo hợp đồng lao động xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng hoặc quá nửa thời hạn hợp đồng lao động đối với người làm việc theo hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng mà khả năng lao động chưa hồi phục. Khi sức khỏe của người lao động bình phục thì người sử dụng lao động xem xét để tiếp tục giao kết hợp đồng lao động với người lao động;",
+    "role": "REVIEW_ENUMERATION_CONTEXT_NOT_AUTOMATIC_CITATION"
+  },
+  {
+    "citation_id": "BLLD2019:art36:cl1:ptc",
+    "content_sha256": "4ae087a91b220b082a5596ac0dd43205ce87e708f554107dbd79fd3c2150fe0b",
+    "origin": "CURRENT_DEV191",
+    "matches_correct_source_article": true,
+    "content": "c) Do thiên tai, hỏa hoạn, dịch bệnh nguy hiểm, địch họa hoặc di dời, thu hẹp sản xuất, kinh doanh theo yêu cầu của cơ quan nhà nước có thẩm quyền mà người sử dụng lao động đã tìm mọi biện pháp khắc phục nhưng vẫn buộc phải giảm chỗ làm việc;",
+    "role": "REVIEW_ENUMERATION_CONTEXT_NOT_AUTOMATIC_CITATION"
+  },
+  {
+    "citation_id": "BLLD2019:art36:cl1:ptd",
+    "content_sha256": "4bf609d22b531cb99d365ea69acdf6e85cfaef071a3434d49c806acf2dc705d5",
+    "origin": "CURRENT_DEV191",
+    "matches_correct_source_article": true,
+    "content": "d) Người lao động không có mặt tại nơi làm việc sau thời hạn quy định tại Điều 31 của Bộ luật này;",
+    "role": "REVIEW_ENUMERATION_CONTEXT_NOT_AUTOMATIC_CITATION"
+  },
+  {
+    "citation_id": "BLLD2019:art36:cl1:ptđ",
+    "content_sha256": "cf67b41e80201b02034fdf9734af93ab3e5458bc5ac26c86ec1565bfb4ef0624",
+    "origin": "CURRENT_DEV191",
+    "matches_correct_source_article": true,
+    "content": "đ) Người lao động đủ tuổi nghỉ hưu theo quy định tại Điều 169 của Bộ luật này, trừ trường hợp có thỏa thuận khác;",
+    "role": "REVIEW_ENUMERATION_CONTEXT_NOT_AUTOMATIC_CITATION"
+  },
+  {
+    "citation_id": "BLLD2019:art36:cl1:pte",
+    "content_sha256": "10fdf6079884e5bfca54d8ec91cc666f14830d93bae08eef06ca4bef39667cab",
+    "origin": "CURRENT_DEV191",
+    "matches_correct_source_article": true,
+    "content": "e) Người lao động tự ý bỏ việc mà không có lý do chính đáng từ 05 ngày làm việc liên tục trở lên;",
+    "role": "REVIEW_ENUMERATION_CONTEXT_NOT_AUTOMATIC_CITATION"
+  },
+  {
+    "citation_id": "BLLD2019:art36:cl1:ptg",
+    "content_sha256": "18cb6f50ba1b7c0afe12d191cb42156e2968889d4d8f07c9ae9973ca6cbe53cf",
+    "origin": "CURRENT_DEV191",
+    "matches_correct_source_article": true,
+    "content": "g) Người lao động cung cấp không trung thực thông tin theo quy định tại khoản 2 Điều 16 của Bộ luật này khi giao kết hợp đồng lao động làm ảnh hưởng đến việc tuyển dụng người lao động.",
+    "role": "REVIEW_ENUMERATION_CONTEXT_NOT_AUTOMATIC_CITATION"
+  },
+  {
+    "citation_id": "BLLD2019:art39",
+    "content_sha256": "80ae2b1731e84074350901f9436594fe09b1fdaf62deb59188b634e351614b0d",
+    "origin": "EXTRACTED_FROM_PINNED_PRIMARY_SOURCE_NOT_INSTALLED",
+    "matches_correct_source_article": true,
+    "content": "Điều 39. Đơn phương chấm dứt hợp đồng lao động trái pháp luật\nĐơn phương chấm dứt hợp đồng lao động trái pháp luật là trường hợp chấm dứt\nhợp đồng lao động không đúng quy định tại các điều 35, 36 và 37 của Bộ luật này.",
+    "role": "REVIEW_ENUMERATION_CONTEXT_NOT_AUTOMATIC_CITATION"
+  }
+]

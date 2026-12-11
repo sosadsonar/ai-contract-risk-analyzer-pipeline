@@ -1,0 +1,34 @@
+{
+  "status": "PROPOSAL_NOT_EXECUTED",
+  "current_C5": "FIRST_ATTEMPT_INCOMPLETE; HISTORICAL_NOT_MEASURED",
+  "decision_to_answer": "Can the pinned final Clause path record raw first-attempt labels and retry outcomes correctly on a bounded Dev subset?",
+  "max_real_HTTP_requests": 2,
+  "batches": 1,
+  "max_clauses": 20,
+  "sampling": "Deterministically select first 20 eligible clauses from pinned D1 Dev scope/order before any request; record IDs, input hashes and exact eligibility/prompt pins",
+  "provider": "Existing local Ollama only; no download or paid/external service",
+  "profile": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 8192,
+    "num_predict": 2048,
+    "num_thread": 9,
+    "think": false
+  },
+  "retry": "At most one explicit schema retry under the identical profile; no hidden transport retry; all HTTP sends count",
+  "capture": "Persist response raw body, parsed IDs/labels before validator, rejected IDs/error codes and attempt number; persist only request hashes/options, not contract text",
+  "stop": [
+    "2 real HTTP requests reached",
+    "transport/provider error: stop immediately",
+    "unexpected scope/pin/PII: stop before sending",
+    "invalid JSON with no recoverable labels: mark raw coverage incomplete"
+  ],
+  "denominator": "Only eligible clauses in this pinned subset. Unparseable raw is missing, not zero mixed-OTHER",
+  "does_not_establish": [
+    "full-D1 first-attempt C5",
+    "historical Gemini C5",
+    "model quality or legal acceptance",
+    "C6 closure"
+  ],
+  "requests_sent_this_session": 0
+}

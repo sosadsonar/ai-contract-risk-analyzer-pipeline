@@ -3,6 +3,9 @@
 Với mỗi rủi ro: giữ citation thuộc candidate_ids của CHÍNH clause đó VÀ có hiệu lực tại ngày phân tích
 trong corpus đóng; citation ngoài candidate chỉ được đếm (log số lượng, không text) rồi lọc. Hết citation
 hợp lệ ⇒ evidence_status = INSUFFICIENT_EVIDENCE (severity null do assembler tra).
+masked_clause_texts cấp nguồn đã che cho guard PPE và không bật các quy tắc demo.
+Guard PPE chỉ nhận đúng một cáo buộc đã ghi và câu nguồn cấp miễn phí rõ ràng;
+không phải bộ phát hiện mâu thuẫn PPE tổng quát. Cách diễn đạt khác giữ nguyên để review.
 Khi runner demo truyền clause_texts, kiểm thêm phạm vi dẫn chiếu cho một số mẫu tổng hợp.
 Phạm vi này không thay thế đánh giá relevance M3b.
 """
@@ -36,6 +39,31 @@ _OTHER_HOURS = re.compile(r"làm thêm|tăng ca|\d+\s+giờ|giờ làm việc[^.
 _TERM_TYPE = re.compile(r"gia hạn|ký (?:lại|tiếp)|loại hợp đồng")
 _DEBT_OR_DOCUMENT = re.compile(r"trả nợ|đặt cọc|giữ\b[^.!?\n]{0,34}\b(?:bằng|giấy tờ)")
 _OUT_OF_SCOPE_FALLBACK = "Chưa đủ căn cứ phù hợp để kết luận về điều khoản này."
+_PPE_CITATION = "ATVSLD2015:art23:cl3:ptb"
+_FREE_PPE = re.compile(
+    r"trang cấp đầy đủ phương tiện bảo vệ cá nhân(?: đạt chuẩn| phù hợp)? "
+    r"không thu tiền(?: người lao động)?(?=\s*(?:[.,;]|$|và\s))"
+)
+_PPE_CHARGE_CLAIM = re.compile(
+    r"(?:điều khoản(?: số)? \d+ (?:của hợp đồng )?)?"
+    r"vi phạm quy định về việc không được thu tiền từ người lao động "
+    r"để mua phương tiện bảo vệ cá nhân"
+    r"(?: theo luật an toàn, vệ sinh lao động 2015)?[.!]?"
+)
+_OTHER_PPE_OR_COST = re.compile(r"phương tiện bảo vệ cá nhân|bảo hộ|phí|tiền|khấu trừ|chi trả|tự mua|thay thế")
+
+
+def _contradicted_single_ppe_charge(clause: str, explanation: str) -> bool:
+    """Downgrade only the recorded single allegation on an unambiguous free-PPE source."""
+    source = " ".join(unicodedata.normalize("NFC", clause).casefold().split())
+    allegation = " ".join(unicodedata.normalize("NFC", explanation).casefold().split())
+    free = _FREE_PPE.search(source)
+    if free is None or _PPE_CHARGE_CLAIM.fullmatch(allegation) is None:
+        return False
+    remainder = source[:free.start()] + " " + source[free.end():]
+    # An additional PPE/cost fact may support the warning. Preserve it rather
+    # than infer that free initial provision resolves every later obligation.
+    return _OTHER_PPE_OR_COST.search(remainder) is None
 
 
 @dataclass(frozen=True)
@@ -44,7 +72,8 @@ class CitationStats:
     not_effective: int = 0
     downgraded_to_insufficient: int = 0
     out_of_scope: int = 0
-    contradicted_by_clause: int = 0
+    contradicted_by_clause: int = 0  # Removed demo items only.
+    ppe_downgraded_by_clause: int = 0  # Retained items, subset of downgraded_to_insufficient.
 
 
 def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
@@ -126,18 +155,37 @@ def _normalize_single_supported_issue(item, clause: str):
 
 def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str]],
                        effective: Mapping[str, LegalProvision], *,
-                       clause_texts: Mapping[str, str] | None = None):
+                       clause_texts: Mapping[str, str] | None = None,
+                       masked_clause_texts: Mapping[str, str] | None = None):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
     """
-    outside = not_eff = downgraded = out_of_scope = contradicted = 0
+    outside = not_eff = downgraded = out_of_scope = contradicted = ppe_downgraded = 0
     result = []
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
+        ppe_clause = masked_clause_texts.get(it.clause_id) if masked_clause_texts is not None else clause
         if clause and contradicts_warning(clause, it.risk_labels):
             contradicted += 1
+            continue
+        if (
+            ppe_clause
+            and it.risk_labels == ["OSH_OBLIGATION"]
+            and it.basis_type == "LEGAL_VIOLATION"
+            and it.evidence_status == "SUPPORTED"
+            and it.citation_ids == [_PPE_CITATION]
+            and _contradicted_single_ppe_charge(ppe_clause, it.explanation)
+        ):
+            # Preserve the item for review because the same clause can contain other obligations.
+            result.append(replace(
+                it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
+                explanation=_OUT_OF_SCOPE_FALLBACK,
+                sanitized=True, need_review=True,
+            ))
+            ppe_downgraded += 1
+            downgraded += 1
             continue
         if (
             clause
@@ -161,9 +209,10 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             if cid not in effective:
                 not_eff += 1
                 continue
-            if scope is not None and not any(
-                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in scope
-            ):
+            direct_scope = scope is None or any(
+                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in scope or ()
+            )
+            if not direct_scope:
                 out_of_scope += 1
                 relevant_rejected = True
                 continue
@@ -177,4 +226,4 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             it = replace(it, explanation=_OUT_OF_SCOPE_FALLBACK, sanitized=True, need_review=True)
         it = replace(it, citation_ids=valid, evidence_status=status)
         result.append(_normalize_single_supported_issue(it, clause) if clause else it)
-    return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted)
+    return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted, ppe_downgraded)

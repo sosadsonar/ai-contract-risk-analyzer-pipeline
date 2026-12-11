@@ -2,3 +2,16 @@
 data/legal_corpus/*.jsonl text eol=lf
 data/legal_corpus/*.yaml text eol=lf
 backend/app/risk/dev_injection_candidate.py text eol=lf
+
+data/legal_corpus_v2_draft/*.jsonl text eol=lf
+data/legal_corpus_v2_draft/*.yaml text eol=lf
+data/legal_corpus_n2_review_20261208/*.jsonl text eol=lf
+data/legal_corpus_n2_review_20261208/*.yaml text eol=lf
+
+# External evidence retains exact bytes; source pins use canonical LF.
+review/n2_20261208/** -text
+INTEGRATION_PIN.json text eol=lf
+PAYLOAD_ALLOWLIST.json text eol=lf
+
+# Additive review annex retains exact evidence bytes.
+review/n2_20261210/** -text
