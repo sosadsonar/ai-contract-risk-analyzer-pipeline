@@ -1,7 +1,7 @@
 {
   "status": "LOCAL_REVIEW_CANDIDATE_NOT_RELEASED",
   "baseline": "0ac46520109531a01e1e3d625fb1ed5da2925aba",
-  "implementation_commit": "7b3af3c836ddb151c5149a87eb0ca8848c85e65f",
+  "implementation_commit": "5ab952750a86c769e1df390e9d4847399fdc3c40",
   "dev_corpus": "data/legal_corpus_n2_review_20261208",
   "default_runtime_corpus": "data/legal_corpus",
   "clause_prompt": "clause_prompt_v1+v05+fb57629b",
@@ -14,8 +14,7 @@
   "model_acceptance": "NOT_ESTABLISHED_ON_THIS_COMBINED_CANDIDATE",
   "files": {
     ".gitattributes": "c1f921026ba66b92031b90add31cae1df09ea279b2d79c8f828207355a9794eb",
-    "PAYLOAD_ALLOWLIST.json": "d7edc4eb341cdcb150b07468fc1f44fe52cb477faf0e5d3ce38c461814c54791",
-    "PROGRESS.md": "d1b2a5906d1f2b8072a80f4a9a676ed247a2adc217fa21c17e348e7541da5b8a",
+    "PAYLOAD_ALLOWLIST.json": "f01fc4a26c96ec9c4759050872b566777859388c9cdc9aea68effb10f3b890eb",
     "README_N2_REVIEW.md": "cfb72ceef152593a551806a1bcd03324d063b1bea4472877f63ca8053b2db9df",
     "ai_pipeline/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "ai_pipeline/evaluation/__init__.py": "8a6a59855e5db1d41d3af679bc07cce7d6cbde6f29855207cd9e81f5089f36f1",
@@ -183,7 +182,7 @@
     "review/n2_20261210/C5_SUBSET_SUMMARY_20261209.json": "cfcbd0745a2701ade55af601d1767d53a31021b95620be3abd24de3f8b427ba3",
     "review/n2_20261210/INTEGRATION_PREFLIGHT.json": "80d8fcc57b45294a781367998a9d35294455d0d43e5da00fa31eb9519e28d1a4",
     "review/n2_20261210/N1_REVIEW_FIX_RECEIPT.json": "c12bc08728936ed482433102267f9c238524714f8953d10f40f9bb57fa307c46",
-    "review/n2_20261210/N1_REVIEW_RESPONSE.md": "2a9ffbb5026b3253a2730512917f6896ba67cf2983243fbf4c723a204c1a5f0f",
+    "review/n2_20261210/N1_REVIEW_RESPONSE.md": "a20fbf68fd4dd3089035c67aaecfbe0b2cde43fd952b1fce2c552dbcb2f999a2",
     "review/n2_20261210/README.md": "7cae9629226d95275394e9f886777e568687760d974d3e17747308ad312f3a2c",
     "review/n2_20261210/RECEIPT.json": "beb85940345c9dfa1f911b8f8cdf062c64581b6e1dc3649e02a2fab95329360d",
     "review/n2_20261210/SHA256SUMS": "b46c70c5fc5e77325059a20c94c8798a1fa39b014d2710e4c3ed0b79c8919f3f",
@@ -216,6 +215,6 @@
     "tests/unit/test_n2_n1_review_regressions.py": "a2077f8f538a4017a4684ae7cc7e77374e0c31fa8368ea1d6a0c0141a7b4cfe8",
     "tests/unit/test_n2_retained_patches.py": "9e0f2f7e348d90374757640cbe6d64325f5e3544e3cfe88449b574a098ebebe3",
     "tests/unit/test_n2_review_corpus.py": "27052fd392a210f139a37da63122cdbdf645f447d1e17bd5f970f203f0cf7719",
-    "tests/unit/test_n2_review_findings.py": "1f57e0cfd3899a320c6876266b67b4ba2bb2a5636f423de6472b9fc4cd2c7992"
+    "tests/unit/test_n2_review_findings.py": "f2a8b64466d03f9e44dca19ffe3e437718000363a5fc18caf63c5f14cbb4fddb"
   }
 }

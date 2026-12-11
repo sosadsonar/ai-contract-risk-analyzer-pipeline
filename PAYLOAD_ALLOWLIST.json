@@ -1,7 +1,6 @@
 [
   ".gitattributes",
   "PAYLOAD_ALLOWLIST.json",
-  "PROGRESS.md",
   "README_N2_REVIEW.md",
   "ai_pipeline/__init__.py",
   "ai_pipeline/evaluation/__init__.py",

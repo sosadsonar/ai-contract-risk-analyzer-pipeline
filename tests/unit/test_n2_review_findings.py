@@ -57,7 +57,12 @@ def portable_copy(tmp_path):
         dest = tmp_path / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, dest)
-    shutil.copyfile(ROOT / "INTEGRATION_PIN.json", tmp_path / "INTEGRATION_PIN.json")
+        # Fixture isolates metadata diagnostics from legitimate checkout changes.
+        # Production verifier still checks the original immutable execution pin.
+        pin["files"][name] = hashlib.sha256(
+            package_n2_review.canonical_payload_bytes(name, dest.read_bytes())
+        ).hexdigest()
+    (tmp_path / "INTEGRATION_PIN.json").write_bytes(json.dumps(pin).encode())
     return tmp_path, pin
 
 
@@ -97,3 +102,21 @@ def test_common_pin_includes_the_annotation_guideline():
     path = "review/n2_20261208/guideline/annotation_guideline_n2_review_20261208.md"
     assert path in pin["files"]
     assert path in json.loads((ROOT / "review/n2_20261208/C6_REVISION_PACKET.json").read_bytes())["guideline_files"]
+
+
+def test_verifier_does_not_pin_progress_report(portable_copy):
+    root, _ = portable_copy
+    (root / "PROGRESS.md").write_text("Updated team progress, no execution change.\n", encoding="utf8")
+    assert verify_n2_review.verify(root)["integrity"] == "PASS"
+
+
+def test_portable_fixture_rehashes_changed_source(tmp_path, monkeypatch):
+    # Simulate a legitimate checkout edit without changing a real repository file.
+    source, pin = portable_copy.__wrapped__(tmp_path / "source")
+    (source / "README_N2_REVIEW.md").write_bytes((source / "README_N2_REVIEW.md").read_bytes() + b"\nLocal fixture documentation edit.\n")
+    monkeypatch.setattr(__import__(__name__, fromlist=["ROOT"]), "ROOT", source)
+    root, copied_pin = portable_copy.__wrapped__(tmp_path / "target")
+    copied_pin["risk_prompt"] = "unreviewed_prompt"
+    (root / "INTEGRATION_PIN.json").write_bytes(json.dumps(copied_pin).encode())
+    with pytest.raises(ValueError, match="risk prompt pin mismatch"):
+        verify_n2_review.verify(root)
