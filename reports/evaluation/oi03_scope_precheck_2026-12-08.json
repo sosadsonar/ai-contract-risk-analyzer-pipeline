@@ -1,0 +1,271 @@
+{
+  "schema_version": "oi03_scope_precheck_report_v1",
+  "scope_rule_version": "scope_rules_v3",
+  "source_spec": "docs/decisions/OPEN_ISSUES_HANDLE_v4.md#4.4",
+  "full_suite_ran": true,
+  "skipped_submodule_cases": [],
+  "confusion_matrix": {
+    "tp": 6,
+    "tn": 10,
+    "fp": 0,
+    "fn": 0
+  },
+  "negative_rejected": "10/10",
+  "positive_accepted": "6/6",
+  "meets_oi03_technical_gate": true,
+  "cases": [
+    {
+      "id": "neg_01_internal_labor_rules",
+      "category": "nội quy",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_02_collective_bargaining_agreement",
+      "category": "thỏa ước",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_03_hr_decision",
+      "category": "quyết định nhân sự",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_04_confidentiality_commitment",
+      "category": "cam kết",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_05_job_offer_letter",
+      "category": "thư mời nhận việc",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_06_service_piecework_contract",
+      "category": "hợp đồng dịch vụ/khoán",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_07_standalone_appendix",
+      "category": "phụ lục đứng riêng",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_08_sale_contract",
+      "category": "mua bán",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_09_lease_contract",
+      "category": "thuê",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "neg_10_handover_minutes",
+      "category": "biên bản",
+      "format": "text",
+      "extractor_source": "inline_text",
+      "expected_accept": false,
+      "actual_accept": false,
+      "score": 0,
+      "signals": [
+        "negative_title"
+      ],
+      "passed": true
+    },
+    {
+      "id": "pos_01_d1_hdld001",
+      "category": "D1 HDLD001",
+      "format": "submodule_text",
+      "extractor_source": "submodule_canonical_text",
+      "expected_accept": true,
+      "actual_accept": true,
+      "score": 9,
+      "signals": [
+        "strong_title",
+        "employee_party",
+        "employer_party",
+        "employment:pay",
+        "employment:hours",
+        "employment:job",
+        "employment:term",
+        "structure"
+      ],
+      "passed": true
+    },
+    {
+      "id": "pos_02_d1_hdld002",
+      "category": "D1 HDLD002",
+      "format": "submodule_text",
+      "extractor_source": "submodule_canonical_text",
+      "expected_accept": true,
+      "actual_accept": true,
+      "score": 9,
+      "signals": [
+        "strong_title",
+        "employee_party",
+        "employer_party",
+        "employment:pay",
+        "employment:hours",
+        "employment:job",
+        "employment:term",
+        "structure"
+      ],
+      "passed": true
+    },
+    {
+      "id": "pos_03_d1_hdld003",
+      "category": "D1 HDLD003",
+      "format": "submodule_text",
+      "extractor_source": "submodule_canonical_text",
+      "expected_accept": true,
+      "actual_accept": true,
+      "score": 9,
+      "signals": [
+        "strong_title",
+        "employee_party",
+        "employer_party",
+        "employment:pay",
+        "employment:job",
+        "employment:term",
+        "structure"
+      ],
+      "passed": true
+    },
+    {
+      "id": "pos_04_d1_hdld004_docx",
+      "category": "D1 HDLD004 (DOCX extractor)",
+      "format": "submodule_docx",
+      "extractor_source": "extract_docx_v2",
+      "expected_accept": true,
+      "actual_accept": true,
+      "score": 9,
+      "signals": [
+        "strong_title",
+        "employee_party",
+        "employer_party",
+        "employment:pay",
+        "employment:hours",
+        "employment:job",
+        "employment:term",
+        "structure"
+      ],
+      "passed": true
+    },
+    {
+      "id": "pos_05_probation_contract_pdf",
+      "category": "hợp đồng thử việc (PDF extractor)",
+      "format": "synthetic_pdf",
+      "extractor_source": "extract_pdf_v1",
+      "expected_accept": true,
+      "actual_accept": true,
+      "score": 9,
+      "signals": [
+        "strong_title",
+        "employee_party",
+        "employer_party",
+        "employment:pay",
+        "employment:hours",
+        "employment:job",
+        "employment:term",
+        "structure"
+      ],
+      "passed": true
+    },
+    {
+      "id": "pos_06_contract_with_trailing_appendix_docx",
+      "category": "hợp đồng có phụ lục cuối file (DOCX extractor)",
+      "format": "synthetic_docx",
+      "extractor_source": "extract_docx_v2",
+      "expected_accept": true,
+      "actual_accept": true,
+      "score": 9,
+      "signals": [
+        "strong_title",
+        "employee_party",
+        "employer_party",
+        "employment:pay",
+        "employment:hours",
+        "employment:job",
+        "employment:term",
+        "structure"
+      ],
+      "passed": true
+    }
+  ],
+  "notes": [
+    "No T1/T2 documents opened; positive real contracts are strictly public D1 (HDLD001-004).",
+    "Technical acceptance gate verified; formal SRS OI-03 closure still requires team sign-off in OPEN_ISSUES_HANDLE_v4.md §8."
+  ]
+}

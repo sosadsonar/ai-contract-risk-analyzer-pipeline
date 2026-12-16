@@ -1,0 +1,129 @@
+{
+  "schema_version": "ms3_t7_offline_harness_v1",
+  "scope": "OFFLINE_DEV_SYNTHETIC_AND_COMMITTED_D1_D3_REPORTS",
+  "held_out_t1_t2_opened": false,
+  "live_paid_llm_called": false,
+  "all_offline_gates_green": true,
+  "metrics": {
+    "M1": {
+      "synthetic_f1": 1.0,
+      "d1_bugbash_totals": {
+        "rules_v1_3": {
+          "total_clauses": 223,
+          "eligible_clauses": 153,
+          "ineligible_clauses": 70,
+          "coarse_spans_gt_600": 6
+        },
+        "rules_v1_4": {
+          "total_clauses": 234,
+          "eligible_clauses": 162,
+          "ineligible_clauses": 72,
+          "coarse_spans_gt_600": 5
+        }
+      }
+    },
+    "M2_M2b": {
+      "synthetic_micro_f1": 1.0,
+      "synthetic_basis_type_accuracy": 1.0,
+      "basis_type_verified": true
+    },
+    "M3a_M4_dual_role_pipeline": {
+      "roles": {
+        "EMPLOYEE": {
+          "clauses": 4,
+          "risks": 2,
+          "citations": 2,
+          "llm_calls": 2,
+          "schema_errors": [],
+          "contains_non_bmp": true
+        },
+        "EMPLOYER": {
+          "clauses": 4,
+          "risks": 2,
+          "citations": 2,
+          "llm_calls": 2,
+          "schema_errors": [],
+          "contains_non_bmp": true
+        }
+      },
+      "m3a": {
+        "valid": 4,
+        "total": 4,
+        "rate": 1.0
+      },
+      "m4": {
+        "valid": 8,
+        "total": 8,
+        "rate": 1.0
+      }
+    },
+    "M5": {
+      "synthetic_recall": 1.0,
+      "hits": 1,
+      "total": 1
+    },
+    "M6": {
+      "framework_agreement": 1.0,
+      "framework_kappa": 1.0,
+      "m6_acceptance_met": false,
+      "note": "Offline framework check only; real M6 acceptance requires 2 independent human raters."
+    },
+    "M7_X26": {
+      "source": "live_submodule",
+      "macro_f1": 0.6553485441850754,
+      "micro_f1": 0.6684782608695652,
+      "logo_folds": 3,
+      "C5": "NOT_MEASURABLE",
+      "C6": "OPEN"
+    },
+    "M8": {
+      "scope": "DEV_OFFLINE_CORPUS_V2_DRAFT_RECEIPT_QUERIES",
+      "corpus_version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
+      "k": 5,
+      "final_k": 8,
+      "cases": 2,
+      "graph_off_recall_at_5": 1.0,
+      "graph_on_recall_at_5": 1.0,
+      "graph_added_candidate_count": 2
+    },
+    "M9": {
+      "synthetic_correct_rate": 1.0,
+      "advice_lint_detected": true,
+      "unsupported_ref_sanitized": true,
+      "human_m9_pending_ms4": true
+    },
+    "M10_X27": {
+      "source": "live_submodule",
+      "documents": 20,
+      "employee_graph_off_recall": 0.0,
+      "employee_graph_on_recall": 1.0,
+      "employer_graph_on_recall": 1.0,
+      "false_alarm_rate_graph_on": 0.0
+    }
+  },
+  "privacy_inv01": {
+    "length_preserved": true,
+    "pii_removed": true,
+    "spans_detected": 3
+  },
+  "oi03_scope_precheck": {
+    "scope_rule_version": "scope_rules_v3",
+    "confusion_matrix": {
+      "tp": 6,
+      "tn": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "meets_oi03_technical_gate": true
+  },
+  "x25_corpus_v2_draft_audit": {
+    "corpus_version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
+    "release_status": "DRAFT",
+    "all_technical_checks_passed": true
+  },
+  "tdd_appendix_d_summary": {
+    "PASS": 10,
+    "PENDING_HUMAN_OR_LIVE_SIGN_OFF": 5,
+    "FAIL": 0
+  }
+}

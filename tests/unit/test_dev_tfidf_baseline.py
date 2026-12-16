@@ -58,3 +58,11 @@ def test_source_signal_preserves_existing_three_labels():
 def test_source_signal_rejects_mixed_other():
     with pytest.raises(ValueError, match="OTHER"):
         add_source_working_conditions(["Người lao động đặt cọc."], [("OTHER", "JOB_INFO")])
+
+
+def test_other_replacement_is_explicit_and_bounded_to_dev_signals():
+    signal = "Người lao động đặt cọc."
+    full = ("JOB_INFO", "LEAVE", "TERMINATION")
+    assert add_source_working_conditions(
+        [signal, "A", signal], [("OTHER",), ("OTHER",), full], replace_other=True
+    ) == (("WORKING_CONDITIONS",), ("OTHER",), full)

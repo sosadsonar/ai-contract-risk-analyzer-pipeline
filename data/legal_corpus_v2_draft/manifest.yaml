@@ -1,0 +1,8 @@
+corpus_version: legal_corpus_2026-12-08_n2_v2_rc1_draft
+graph_version: data_graph_2026-12-08_n2_v2_rc1
+timezone: Asia/Ho_Chi_Minh
+release_status: DRAFT
+checksums:
+  provisions.jsonl: 69bcdf7e0584c99ff58379101032715de544e294f085daa7ace1b2271fffc4ef
+  edges.jsonl: cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e
+  label_map.yaml: 4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457

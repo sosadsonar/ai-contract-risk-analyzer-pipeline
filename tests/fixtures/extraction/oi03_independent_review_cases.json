@@ -1,0 +1,139 @@
+{
+  "schema_version": "oi03_independent_review_v1",
+  "source_spec": "docs/decisions/OPEN_ISSUES_HANDLE_v4.md#4.4",
+  "acceptance_criteria": {
+    "negative_required_rejects": 10,
+    "negative_total": 10,
+    "positive_min_accepts": 5,
+    "positive_total": 6
+  },
+  "negative_cases": [
+    {
+      "id": "neg_01_internal_labor_rules",
+      "category": "nội quy",
+      "expected_accept": false,
+      "format": "text",
+      "text": "NỘI QUY LAO ĐỘNG\nÁp dụng cho toàn thể người lao động và người sử dụng lao động tại Công ty Cổ phần Minh Khang.\nĐiều 1. Thời giờ làm việc và thời giờ nghỉ ngơi: 8 giờ/ngày, 48 giờ/tuần.\nĐiều 2. Kỷ luật lao động, tiền lương và trách nhiệm vật chất."
+    },
+    {
+      "id": "neg_02_collective_bargaining_agreement",
+      "category": "thỏa ước",
+      "expected_accept": false,
+      "format": "text",
+      "text": "THỎA ƯỚC LAO ĐỘNG TẬP THỂ\nGiữa đại diện tập thể người lao động và người sử dụng lao động.\nĐiều 1. Phạm vi áp dụng và thời hạn thỏa ước là 03 năm.\nĐiều 2. Tiền lương, tiền thưởng, phụ cấp và thời giờ làm việc."
+    },
+    {
+      "id": "neg_03_hr_decision",
+      "category": "quyết định nhân sự",
+      "expected_accept": false,
+      "format": "text",
+      "text": "QUYẾT ĐỊNH ĐIỀU CHUYỂN NHÂN SỰ\nCăn cứ nhu cầu công việc giữa người sử dụng lao động và người lao động.\nĐiều 1. Điều chuyển chức danh công việc của nhân sự sang phòng Kế toán.\nĐiều 2. Mức tiền lương và phụ cấp giữ nguyên theo thời hạn hiện hành."
+    },
+    {
+      "id": "neg_04_confidentiality_commitment",
+      "category": "cam kết",
+      "expected_accept": false,
+      "format": "text",
+      "text": "CAM KẾT BẢO MẬT THÔNG TIN\nNgười lao động cam kết với người sử dụng lao động về bảo mật bí mật kinh doanh trong suốt thời gian làm việc và sau khi chấm dứt công việc.\nĐiều 1. Phạm vi thông tin mật và tiền lương thưởng liên quan.\nĐiều 2. Trách nhiệm bồi thường."
+    },
+    {
+      "id": "neg_05_job_offer_letter",
+      "category": "thư mời nhận việc",
+      "expected_accept": false,
+      "format": "text",
+      "text": "THƯ MỜI NHẬN VIỆC\nNgười sử dụng lao động trân trọng thông báo kết quả tuyển dụng và mời người lao động nhận việc.\nĐiều 1. Chức danh công việc: Kỹ sư phần mềm; thời gian thử việc: 60 ngày.\nĐiều 2. Tiền lương gộp, phụ cấp và giờ làm việc tiêu chuẩn."
+    },
+    {
+      "id": "neg_06_service_piecework_contract",
+      "category": "hợp đồng dịch vụ/khoán",
+      "expected_accept": false,
+      "format": "text",
+      "text": "HỢP ĐỒNG DỊCH VỤ TƯ VẤN\nBên sử dụng lao động thuê bên cung cấp thực hiện công việc kiểm toán độc lập; người lao động của bên cung cấp nhận thù lao theo khối lượng.\nĐiều 1. Phạm vi công việc và thời hạn.\nĐiều 2. Phí dịch vụ và thanh toán."
+    },
+    {
+      "id": "neg_07_standalone_appendix",
+      "category": "phụ lục đứng riêng",
+      "expected_accept": false,
+      "format": "text",
+      "text": "PHỤ LỤC HỢP ĐỒNG LAO ĐỘNG SỐ 01\nGiữa người sử dụng lao động và người lao động về việc điều chỉnh tiền lương.\nĐiều 1. Mức lương mới từ ngày 01/01/2026.\nĐiều 2. Hiệu lực thi hành và các điều khoản khác."
+    },
+    {
+      "id": "neg_08_sale_contract",
+      "category": "mua bán",
+      "expected_accept": false,
+      "format": "text",
+      "text": "HỢP ĐỒNG MUA BÁN HÀNG HÓA\nBên bán giao lô máy tính cho bên mua theo thời hạn giao hàng.\nĐiều 1. Quy cách hàng hóa và đơn giá thanh toán.\nĐiều 2. Bảo hành và giải quyết tranh chấp."
+    },
+    {
+      "id": "neg_09_lease_contract",
+      "category": "thuê",
+      "expected_accept": false,
+      "format": "text",
+      "text": "HỢP ĐỒNG THUÊ VĂN PHÒNG\nBên cho thuê bàn giao mặt bằng làm việc cho bên thuê trong thời hạn 24 tháng.\nĐiều 1. Giá thuê và phương thức thanh toán.\nĐiều 2. Quyền và nghĩa vụ của hai bên."
+    },
+    {
+      "id": "neg_10_handover_minutes",
+      "category": "biên bản",
+      "expected_accept": false,
+      "format": "text",
+      "text": "BIÊN BẢN BÀN GIAO CÔNG VIỆC VÀ THANH LÝ\nHôm nay người lao động và người sử dụng lao động lập biên bản bàn giao thiết bị, xác nhận tiền lương và thời giờ làm việc còn lại.\nĐiều 1. Nội dung bàn giao.\nĐiều 2. Xác nhận của hai bên."
+    }
+  ],
+  "positive_cases": [
+    {
+      "id": "pos_01_d1_hdld001",
+      "category": "D1 HDLD001",
+      "expected_accept": true,
+      "format": "submodule_text",
+      "submodule_relpath": "data/processed/raw_text/HDLD001.txt"
+    },
+    {
+      "id": "pos_02_d1_hdld002",
+      "category": "D1 HDLD002",
+      "expected_accept": true,
+      "format": "submodule_text",
+      "submodule_relpath": "data/processed/raw_text/HDLD002.txt"
+    },
+    {
+      "id": "pos_03_d1_hdld003",
+      "category": "D1 HDLD003",
+      "expected_accept": true,
+      "format": "submodule_text",
+      "submodule_relpath": "data/processed/raw_text/HDLD003.txt"
+    },
+    {
+      "id": "pos_04_d1_hdld004_docx",
+      "category": "D1 HDLD004 (DOCX extractor)",
+      "expected_accept": true,
+      "format": "submodule_docx",
+      "submodule_relpath": "data/raw/contracts/HDLD004.docx"
+    },
+    {
+      "id": "pos_05_probation_contract_pdf",
+      "category": "hợp đồng thử việc (PDF extractor)",
+      "expected_accept": true,
+      "format": "synthetic_pdf",
+      "lines": [
+        "HỢP ĐỒNG THỬ VIỆC",
+        "Người sử dụng lao động: Công ty TNHH Ánh Dương.",
+        "Người lao động: Lê Minh Quân.",
+        "Điều 1. Công việc và thời gian thử việc 60 ngày tại bộ phận kỹ thuật.",
+        "Điều 2. Tiền lương thử việc bằng 85 phần trăm mức lương chính và thời giờ làm việc 8 giờ mỗi ngày."
+      ]
+    },
+    {
+      "id": "pos_06_contract_with_trailing_appendix_docx",
+      "category": "hợp đồng có phụ lục cuối file (DOCX extractor)",
+      "expected_accept": true,
+      "format": "synthetic_docx",
+      "lines": [
+        "HỢP ĐỒNG LAO ĐỘNG",
+        "Bên sử dụng lao động: Công ty Cổ phần Sao Mai. Người lao động: Phạm Thị Lan.",
+        "Điều 1. Chức danh công việc: Chuyên viên nhân sự, thời hạn 12 tháng.",
+        "Điều 2. Tiền lương cơ bản, phụ cấp và thời giờ làm việc theo quy định.",
+        "PHỤ LỤC 01",
+        "Danh mục thiết bị làm việc được bàn giao kèm theo hợp đồng lao động."
+      ]
+    }
+  ]
+}

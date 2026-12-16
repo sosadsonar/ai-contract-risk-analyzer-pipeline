@@ -303,3 +303,28 @@ def test_to_dict_matches_segmentation_v1_shape():
 def test_segmentation_is_deterministic():
     text = load("nested_article_subclauses.txt")
     assert run(text).to_dict() == run(text).to_dict()
+
+
+def test_list_resets_rules_v14_splits_multi_run_article_and_keeps_partition():
+    text = (
+        "Điều 3. Nghĩa vụ và quyền lợi\n"
+        "Nghĩa vụ\n"
+        "a) Thực hiện đúng công việc được giao.\n"
+        "b) Chấp hành kỷ luật lao động.\n"
+        "Quyền lợi\n"
+        "a) Hưởng lương theo thỏa thuận.\n"
+        "b) Nghỉ phép năm có hưởng lương.\n"
+    )
+    masked = mask(text)
+    v13 = segment(text, masked.masked_text, masked.pii_spans, enable_plus_lists=True, enable_blank_line_paragraphs=True)
+    v14 = segment(
+        text, masked.masked_text, masked.pii_spans,
+        enable_plus_lists=True, enable_blank_line_paragraphs=True, enable_list_resets=True,
+    )
+    check_partition(text, v13)
+    check_partition(text, v14)
+    assert v13.segmentation_version == "rules_v1.3"
+    assert len(v13.clauses) == 1
+    assert v14.segmentation_version == "rules_v1.4"
+    assert len(v14.clauses) == 5
+    assert [c.structure.number for c in v14.clauses] == ["3", "a", "b", "a", "b"]

@@ -6,6 +6,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -79,3 +81,15 @@ def test_cli_outputs_jsonl(tmp_path):
                           "--document-name", "Luật thử", "--version", "v", "--effective-from", "2021-01-01"],
                          capture_output=True, text=True, encoding="utf-8", env= {**os.environ, "PYTHONUTF8": "1"}, check=True)
     assert len([json.loads(x) for x in res.stdout.splitlines()]) == 7
+
+
+@pytest.mark.parametrize("separator", ["\n", "\r\n", " "])
+def test_parent_scope_introduction_never_gains_bm25_from_wrapping(separator):
+    rows = _rows()
+    for row in rows:
+        if row["citation_id"] == "TEST:art25":
+            row["content"] = separator.join(["Điều 25. Thời gian thử việc", "Các trường hợp thử việc được quy định dưới đây:"])
+    pool = BaselineRetriever(_corpus(rows), final_k=7, seed_k=1).retrieve(
+        "thời gian thử việc", ["CONTRACT_TERM"], as_of=date(2026, 1, 1)).baseline_pool
+    parent = next(c for c in pool if c.citation_id == "TEST:art25")
+    assert parent.bm25_normalized == 0

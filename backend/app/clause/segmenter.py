@@ -39,6 +39,7 @@ from app.privacy.pii_types import PiiSpan
 SEGMENTATION_VERSION = "rules_v1.1"
 PLUS_SEGMENTATION_VERSION = "rules_v1.2"
 BLANK_PARAGRAPH_SEGMENTATION_VERSION = "rules_v1.3"
+LIST_RESET_SEGMENTATION_VERSION = "rules_v1.4"
 SEGMENTATION_SCHEMA_VERSION = "segmentation_v1"
 OFFSET_UNIT = "unicode_code_point"
 
@@ -211,6 +212,7 @@ def segment(
     max_clauses: int = MAX_CLAUSES,
     enable_plus_lists: bool = False,
     enable_blank_line_paragraphs: bool = False,
+    enable_list_resets: bool = False,
 ) -> SegmentationResult:
     """Cắt hợp đồng thành clause. Chạy trên `masked_text`, span tính trên `canonical_text`.
 
@@ -227,7 +229,10 @@ def segment(
     guard = lambda pos: boundary_guard(pos, pii_spans)  # noqa: E731
     allowed_plus_positions = None
     if enable_plus_lists:
-        baseline = segment(canonical_text, masked_text, pii_spans, max_clauses=max_clauses)
+        baseline = segment(
+            canonical_text, masked_text, pii_spans,
+            max_clauses=max_clauses, enable_list_resets=enable_list_resets,
+        )
         # The parent block is the unsplit rules_v1.1 segment on the same source.
         allowed_plus_positions = {
             c.start_char + match.start() + len(match.group()) - len(match.group().lstrip(" \t"))
@@ -236,7 +241,8 @@ def segment(
         }
     marks: list[HeadingMark] = parse_structure(
         masked_text, guard, allow_plus=enable_plus_lists,
-        allowed_plus_positions=allowed_plus_positions)
+        allowed_plus_positions=allowed_plus_positions,
+        allow_list_resets=enable_list_resets)
 
     # (start, end, mark_index | None): None = vùng paragraph không thuộc heading nào.
     pieces: list[tuple[int, int, Optional[int]]] = []
@@ -303,8 +309,12 @@ def segment(
         )
 
     _assert_invariants(canonical_text, clauses, pii_spans)
-    version = (BLANK_PARAGRAPH_SEGMENTATION_VERSION if enable_blank_line_paragraphs
-               else PLUS_SEGMENTATION_VERSION if enable_plus_lists else SEGMENTATION_VERSION)
+    version = (
+        LIST_RESET_SEGMENTATION_VERSION if enable_list_resets
+        else BLANK_PARAGRAPH_SEGMENTATION_VERSION if enable_blank_line_paragraphs
+        else PLUS_SEGMENTATION_VERSION if enable_plus_lists
+        else SEGMENTATION_VERSION
+    )
     return SegmentationResult(clauses=clauses, warnings=warnings, segmentation_version=version)
 
 

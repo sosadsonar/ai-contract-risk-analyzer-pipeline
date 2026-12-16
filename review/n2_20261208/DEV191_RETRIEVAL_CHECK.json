@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "case": "DISCIPLINE",
+      "top8": [
+        "BLLD2019:art125:cl3",
+        "BLLD2019:art124:cl4",
+        "BLLD2019:art127:cl2",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art126",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art124:cl2"
+      ],
+      "required_missing": [],
+      "fallback": false
+    },
+    {
+      "case": "DAMAGE",
+      "top8": [
+        "BLLD2019:art130:cl1",
+        "BLLD2019:art129:cl1",
+        "BLLD2019:art129:cl2",
+        "BLLD2019:art102:cl1",
+        "BLLD2019:art17:cl3",
+        "BLLD2019:art102:cl3",
+        "BLLD2019:art130",
+        "BLLD2019:art127:cl2"
+      ],
+      "required_missing": [],
+      "fallback": false
+    },
+    {
+      "case": "WAGE_CONTROL",
+      "top8": [
+        "BLLD2019:art94:cl1",
+        "BLLD2019:art97:cl4",
+        "BLLD2019:art21:cl1:ptđ",
+        "ND145_2020:art57:cl1",
+        "ND145_2020:art56:cl1",
+        "BLLD2019:art35:cl2:ptb",
+        "BLLD2019:art24:cl2",
+        "ND145_2020:art55:cl3"
+      ],
+      "required_missing": [],
+      "fallback": false
+    }
+  ],
+  "scope": "RETRIEVAL_ONLY_NOT_RISK_OR_MODEL_ACCEPTANCE",
+  "model_calls": 0,
+  "HOLD_RUNTIME": 16
+}

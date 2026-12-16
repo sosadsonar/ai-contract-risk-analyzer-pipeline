@@ -75,26 +75,43 @@ npm run dev
 
 ## 4. Quy trình Smoke Test trước buổi Demo
 
-1. **Smoke toàn pipeline offline (0 lỗi schema):**
+1. **Smoke toàn bộ runtime 1-worker (2 vai trò + Export DOCX + Restart `INV-09`) chỉ bằng 1 lệnh:**
+   ```powershell
+   # Chạy offline (0 chi phí, DevFakeClient):
+   python scripts/smoke_demo_runtime.py
+
+   # Hoặc kiểm chứng nhanh với Gemini (.env):
+   python scripts/smoke_demo_runtime.py --provider gemini
+   ```
+   Lệnh tự động khởi chạy tiến trình Uvicorn 1-worker thật → kiểm `GET /health` & chế độ `pipeline` → chạy cả 2 vai trò `EMPLOYEE` & `EMPLOYER` trên hợp đồng DOCX có ký tự non-BMP (`INV-12`) → kiểm độ trễ polling `≤ 2s` (`NFR-PERF-02`) → validate `final_result_v1` + `app_commit` (`EV-07`) → kiểm file DOCX xuất ra đủ `disclaimer` + `data_notice` → dừng & khởi động lại Uvicorn thật để xác minh phiên cũ trả `404/410` và SQLite có **0 byte** PII/nội dung (`INV-09`).
+
+2. **Smoke nhanh pipeline thuần offline (0 lỗi schema):**
    ```powershell
    python scripts/smoke_pipeline.py
    ```
    Kỳ vọng: `clauses=4 risks=2 citations=2 llm_calls=2 schema_errors=0`.
 
-2. **Kiểm tra health & chế độ chạy:**
+3. **Kiểm tra health & chế độ chạy khi tự bật server:**
    ```powershell
    curl.exe -s http://127.0.0.1:8000/health
    curl.exe -s http://127.0.0.1:8000/
    ```
    Kỳ vọng: `{"status":"ok"}` và `{"message":"AI Contract Risk Analyzer API (pipeline)"}` (tuyệt đối không hiện `dev sample`).
 
-3. **Kiểm tra fail-fast cấu hình demo:**
+4. **Kiểm tra fail-fast cấu hình demo:**
    ```powershell
    python -m pytest tests/unit/test_demo_fail_fast.py -v
    ```
    Xác nhận thiếu riêng từng biến (`GEMINI_API_KEY`, `GEMINI_MODEL_ID`, `DAILY_LLM_CALL_QUOTA`, `SESSION_CALL_RESERVE`, `RATE_LIMIT_HMAC_SALT`), `WEB_CONCURRENCY=2`, hoặc corpus `DRAFT` đều chặn khởi động ngay lập tức.
 
-4. **Diễn tập 2 vai trò trên cùng hợp đồng:**
+5. **Kiểm tra Frontend N5 (`frontend/`):**
+   ```powershell
+   cd frontend
+   npm test
+   npm run build
+   ```
+
+6. **Diễn tập 2 vai trò trên cùng hợp đồng (thủ công qua UI):**
    - Phiên 1: Upload hợp đồng với `role=EMPLOYEE` → polling `/status` đến `COMPLETED` → kiểm tra `/result` (highlight, citation, disclaimer, data notice) → `/export?format=docx` → `DELETE /sessions/{id}`.
    - Phiên 2: Upload lại cùng hợp đồng với `role=EMPLOYER` → so sánh góc nhìn rủi ro và mức độ nghiêm trọng theo vai trò → `DELETE /sessions/{id}`.
 

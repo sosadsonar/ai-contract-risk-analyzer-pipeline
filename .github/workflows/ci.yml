@@ -88,7 +88,7 @@ jobs:
         id: data-pin
         run: |
           pin="$(git rev-parse HEAD:ai_pipeline/data)"
-          if [ "$pin" != "d9b393efa7b51eef55326bf808cea352891348c5" ]; then
+          if [ "$pin" != "34dea228500229f6f2b1c1d536cfd140e0da2a69" ]; then
             echo "::error title=Thiếu profile D1::Data pin này chưa có profile D1 đã kiểm chứng."
             exit 1
           fi

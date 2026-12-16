@@ -8,7 +8,7 @@ Trạng thái: **con trỏ** (SRS Phụ lục C, C-19). File này không còn ch
 | Cần gì | Ở đâu |
 |---|---|
 | Danh sách 12 nhãn + semantics | data repo `docs/clause_taxonomy_v03.md` (qua submodule `ai_pipeline/data`, ghim `a086606`) và annotation guideline v1.0 |
-| Nhãn + định nghĩa dùng trong prompt | `backend/app/clause/taxonomy.py` (`LABEL_DEFINITIONS`, `TAXONOMY_VERSION = v04`, `DATA_TAXONOMY_VERSION = clause_taxonomy_v03`, `validate_labels`); prompt tự sinh từ đây |
+| Nhãn + định nghĩa dùng trong prompt | `backend/app/clause/taxonomy.py` (`LABEL_DEFINITIONS`, `TAXONOMY_VERSION = v05`, `DATA_TAXONOMY_VERSION = clause_taxonomy_v03`, `validate_labels`); prompt tự sinh từ đây |
 | Quy tắc đóng băng, đa nhãn | BRD 0.5 §8.2 quy tắc 5–6; SRS DEC-10, OI-10 (freeze ở MS-1, 25/10/2026) |
 | Risk taxonomy, severity | **tách biệt** với clause taxonomy (BRD OI-01); không đặt trong file này |
 
@@ -23,7 +23,7 @@ Trạng thái: **con trỏ** (SRS Phụ lục C, C-19). File này không còn ch
 
 ## 3. Câu hỏi còn mở (cần nhóm chốt trước MS-1)
 
-> **25/10/2026:** N1 đã đóng băng phần kỹ thuật và đề xuất cách gán cho 3 câu hỏi dưới đây trong [`CLAUSE_TAXONOMY_FREEZE.md`](CLAUSE_TAXONOMY_FREEZE.md) §2–§3; **chờ N2/N3 xác nhận**. Cho tới khi xác nhận, định nghĩa trong `taxonomy.py` không đổi.
+> **08/12/2026:** N1 + N2 đã xác nhận chốt §2 (greedy `IoU ≥ 0.5`) và §3 (cả 3 topic, kèm kiểm `HDLD004_C027`) trong [`CLAUSE_TAXONOMY_FREEZE.md`](CLAUSE_TAXONOMY_FREEZE.md) và `ai_pipeline/data/docs/annotation_guideline_oi10_draft.md` §14; `TAXONOMY_VERSION` giữ `v05`, không đổi `LABEL_DEFINITIONS`. Còn chờ N3 ký đóng bảng §4 trước khi đổi `OI-10` sang `CLOSED`.
 
 1. Nhãn v1 `CONFIDENTIALITY_IP` và `DISPUTE_RESOLUTION` đã mất; mapping bảo mật/không cạnh tranh và giải quyết tranh chấp **chưa** được data v0.3 chốt. Prompt không gán mặc định hai topic này; cần quy định trong annotation guideline khi gặp mẫu có chúng. Không dùng một mapping đề xuất để suy ra mức rủi ro pháp lý.
 2. Quyền được bồi thường của NLĐ hiện thuộc `OTHER` (theo v0.3 §4.6, ví dụ HDLD004_C027) vì chưa có class chuyên biệt.
