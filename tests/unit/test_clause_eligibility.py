@@ -1,6 +1,7 @@
+import pytest
 from app.ai.clause_adapter import masked_items_from_segmentation
 from app.clause.eligibility import is_eligible_clause_for_classification, source_position_metadata
-from app.clause.segmenter import ClauseStructure, SegmentationResult, SegmentedClause
+from app.clause.segmenter import ClauseStructure, SegmentationResult, SegmentedClause, segment
 
 
 def test_source_only_eligibility():
@@ -77,3 +78,62 @@ def test_hdld003_style_closing_signature_cue_is_excluded():
     positions = source_position_metadata(clauses)
     assert positions[0]["in_signature_block"] is False
     assert positions[1]["in_signature_block"] is True
+
+
+@pytest.mark.parametrize("body", [
+    "Người làm chứng xác nhận việc bàn giao.",
+    "Người làm chứng (nếu có) phải ký biên bản.",
+    "Đại diện bên A chịu trách nhiệm lập biên bản.",
+    "Người làm chứng:\nHai bên thống nhất mời người chứng kiến việc bàn giao.",
+])
+def test_signature_cues_in_article_body_do_not_exclude_following_articles(body):
+    source = (
+        "Điều 1. Công việc\nThực hiện kiểm toán.\n"
+        f"Điều 2. Nghĩa vụ\n{body}\n"
+        "Điều 3. Tiền lương\nLương được trả hàng tháng."
+    )
+    result = segment(source, source, [], enable_plus_lists=True, enable_blank_line_paragraphs=True)
+    assert len(result.clauses) == 3
+    assert all(not meta["in_signature_block"] for meta in source_position_metadata(result.clauses))
+    assert [item.clause_id for item in masked_items_from_segmentation(result, source)] == [
+        clause.clause_id for clause in result.clauses
+    ]
+
+
+def test_mixed_last_article_keeps_obligation_and_excludes_separate_form_tail():
+    parts = [
+        "Thông tin người sử dụng lao động\nĐẠI DIỆN BÊN A",
+        "Điều 1. Công việc\nBên B thực hiện kiểm kê.",
+        "Điều 2. Hiệu lực\nHai bên giữ một bản.\nNGƯỜI LAO ĐỘNG\n(BÊN B)",
+        "Họ và tên: ........................",
+        "NGƯỜI LÀM CHỨNG (nếu có):\n- Ký tên:",
+    ]
+    source = "\n".join(parts)
+    clauses = []
+    offset = 0
+    for index, part in enumerate(parts, 1):
+        clauses.append(SegmentedClause(
+            f"cl_{index:04d}", part, offset, offset + len(part), ClauseStructure(1, None, None),
+        ))
+        offset += len(part) + 1
+
+    positions = source_position_metadata(clauses)
+    assert [p["in_signature_block"] for p in positions] == [False, False, False, True, True]
+    assert [item.clause_id for item in masked_items_from_segmentation(SegmentationResult(clauses), source)] == [
+        "cl_0002", "cl_0003",
+    ]
+
+
+def test_standalone_witness_label_only_starts_signature_tail_after_last_article():
+    parts = [
+        "Điều 1. Công việc\nThực hiện kiểm toán.",
+        "Người làm chứng:\nHai bên mời đại diện công đoàn dự bàn giao.",
+        "Điều 2. Tiền lương\nThanh toán vào cuối tháng.",
+        "NGƯỜI LÀM CHỨNG (nếu có):",
+        "Họ và tên: ........................",
+    ]
+    clauses = [SegmentedClause(str(i), part, 0, len(part), ClauseStructure(1, None, None))
+               for i, part in enumerate(parts)]
+    assert [p["in_signature_block"] for p in source_position_metadata(clauses)] == [
+        False, False, False, True, True,
+    ]
