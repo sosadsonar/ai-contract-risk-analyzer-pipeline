@@ -14,6 +14,12 @@ from scripts.build_n2_review_corpus import build
 from tests.integration.test_n2_masked_source import CITATION, EXPLANATION, ROOT, warning
 
 
+def test_review_payload_includes_v2_release_evidence():
+    names = package_n2_review.payload_paths(ROOT)
+    for evidence in ("review_receipts.json", "sources.json"):
+        assert f"data/legal_corpus_v2_draft/{evidence}" in names
+
+
 @pytest.mark.parametrize("extra_explanation", [False, True])
 def test_ppe_guard_does_not_erase_replacement_fee_or_additional_claim(extra_explanation):
     corpus = load_corpus(ROOT / "data/legal_corpus_n2_review_20261208", allow_draft=True)
@@ -120,3 +126,12 @@ def test_portable_fixture_rehashes_changed_source(tmp_path, monkeypatch):
     (root / "INTEGRATION_PIN.json").write_bytes(json.dumps(copied_pin).encode())
     with pytest.raises(ValueError, match="risk prompt pin mismatch"):
         verify_n2_review.verify(root)
+
+
+def test_approved_source_reproduces_dev191_without_approval(tmp_path):
+    target = tmp_path / "dev191"
+    build(ROOT / "data/legal_corpus_v2_draft", target)
+    snapshot = ROOT / "data/legal_corpus_n2_review_20261208"
+    for name in ("manifest.yaml", "provisions.jsonl", "edges.jsonl", "label_map.yaml"):
+        assert (target / name).read_bytes() == (snapshot / name).read_bytes().replace(b"\r\n", b"\n")
+    assert not (target / "review_receipts.json").exists()

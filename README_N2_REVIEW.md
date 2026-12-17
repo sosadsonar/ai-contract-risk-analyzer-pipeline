@@ -1,4 +1,30 @@
-# Trạng thái sau review N1 ngày 10/12/2026
+# N2 Data Lead · Đối chiếu ngày 17/12/2026
+
+Đây là gói kiểm tra kỹ thuật nội bộ. Dùng `INTEGRATION_PIN.json` để xác định mã nguồn và hash từng tệp. Trong bản Git, xem `docs/reports-N2/N2_INTEGRATION_2026-12-17.md` để đối chiếu từng PR. Các ghi chú từ 08–10/12 bên dưới chỉ mô tả phiên bản tại thời điểm đó.
+
+| Phạm vi | Trạng thái |
+| --- | --- |
+| Runtime | V1, 16 điều khoản. Giữ cấu hình đang chạy. |
+| Corpus v2 của [#46](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/pull/46) | 192 điều khoản, 71 cạnh. Chủ sở hữu đã phê duyệt nội bộ. Chưa có thẩm định độc lập. |
+| Dev191 | DRAFT, 191 điều khoản, 71 cạnh. Không đưa NĐ293 vào bản này. |
+| [WP2](https://github.com/24021368-DucAnh/ai-contract-risk-analyzer/issues/31) | 100 cặp đã đối chiếu. Giữ 16 HOLD_RUNTIME trong 50 cặp có điều kiện. Chờ góp ý COND_08 và COND_07 cùng biên nhận Risk trên phiên bản đã khóa. |
+
+Không dùng gói này để chấm T1/T2. C5 thiếu log đầu tiên, C6 và M6 còn chờ xác nhận. Phần web và trình diễn dùng repo Pipeline đầy đủ. Bảng tên nhãn nằm ở `backend/app/result/risk_names.json`.
+
+## Cách kiểm từ bản giải nén
+
+Dùng môi trường Python Pipeline có sẵn, không cần tải model:
+
+```powershell
+python scripts/verify_n2_review.py
+python -m pytest -o addopts='' -q tests/integration/test_n2_masked_source.py tests/unit/test_n2_retained_patches.py tests/unit/test_n2_review_corpus.py tests/unit/test_clause_taxonomy_freeze.py tests/unit/test_n2_review_findings.py
+```
+
+Các test DOCX tạo nội dung tổng hợp trong RAM và dùng provider giả. `source_masked_only` được kiểm ngay tại đầu vào validator; không đưa canonical text vào guard. Gói portable chỉ gồm source, luật công khai, ID/nhãn/offset/hash và fixture phần mềm tổng hợp, không có PDF/DOCX hợp đồng gốc, raw HTTP hợp đồng, SQLite hay secret.
+
+`review/n2_20261208/scorer_return/` giữ source/đầu vào/báo cáo trả về của Nhật làm bằng chứng, không được chạy lại ở vòng này. Đầu vào khớp SHA-256 bản RECOVERY2. Macro-F1 0,6553485441850754 là số đo cũ trên 174 Gold EXACT / 178 dự đoán, không phải điểm mới của candidate.
+
+## Lịch sử phản hồi N1 ngày 10/12/2026
 
 Phản hồi của Nhật trên head75b01a4 là CHANGES_REQUESTED, chưa phải acceptance; chưa thấy phản hồi Tú khi tiếp nhận. Bản sửa mới trả prompt Clause về `clause_prompt_v1+v05+fb57629b` của N1/EV07. Không đo lại M7 và không chuyển điểm lịch sử sang bản này. Graph mặc định một bước; `GRAPH_STEM_UNFOLD_ENABLED=False`, `GRAPH_UNFOLD_GUIDED_CLAUSES=False`, `GRAPH_MIN_BASELINE_BACKUPS=0`. Cấu hình mở hai bước chỉ phục vụ thử nghiệm được opt-in; OI09 chưa được mở lại hay cho phép đổi mặc định sản phẩm.
 
@@ -12,7 +38,7 @@ Các receipt và overlay cũ trong review giữ nguyên byte, gắn với revisi
 
 ## Hồ sơ lịch sử trước review N1 (không dùng làm trạng thái hiện tại)
 
-# N2 — ứng viên tích hợp cục bộ 08/12/2026
+## Ứng viên tích hợp cục bộ 08/12/2026
 
 Bản riêng để review kỹ thuật, dựa trên PR47 `0ac4652`; đã nhận kết quả D1/corpus do Nhật đưa lên thay phần việc giao Sang. Chưa phải bản phát hành hay nghiệm thu toàn N2.
 
@@ -28,19 +54,6 @@ Bản riêng để review kỹ thuật, dựa trên PR47 `0ac4652`; đã nhận 
 | BR-011/015 | Có sidecar offset đúng hash và delta citation riêng | Giữ HOLD, Gold/oracle không đổi |
 
 `INTEGRATION_PIN.json` ghim nội dung code, corpus, prompt, scorer, guideline và biên nhận. Revision Git cuối của gói được ghi trong biên nhận ZIP bên ngoài để tránh hash tự tham chiếu.
-
-## Cách kiểm từ bản giải nén
-
-Dùng môi trường Python Pipeline có sẵn, không cần tải model:
-
-```powershell
-python scripts/verify_n2_review.py
-python -m pytest -o addopts='' -q tests/integration/test_n2_masked_source.py tests/unit/test_n2_retained_patches.py tests/unit/test_n2_review_corpus.py tests/unit/test_clause_taxonomy_freeze.py tests/unit/test_n2_review_findings.py
-```
-
-Các test DOCX tạo nội dung tổng hợp trong RAM và dùng provider giả. `source_masked_only` được kiểm ngay tại đầu vào validator; không đưa canonical text vào guard. Gói portable chỉ gồm source, luật công khai, ID/nhãn/offset/hash và fixture phần mềm tổng hợp, không có PDF/DOCX hợp đồng gốc, raw HTTP hợp đồng, SQLite hay secret.
-
-`review/n2_20261208/scorer_return/` giữ source/đầu vào/báo cáo trả về của Nhật làm bằng chứng, không được chạy lại ở vòng này. Đầu vào khớp SHA-256 bản RECOVERY2. Macro-F1 0,6553485441850754 là số đo cũ trên 174 Gold EXACT / 178 dự đoán, không phải điểm mới của candidate.
 
 ## Phân loại xét tích hợp
 

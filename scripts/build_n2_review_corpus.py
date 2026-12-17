@@ -1,4 +1,4 @@
-"""Build the authorized Dev-only view of Nhat's draft; never overwrite a corpus."""
+"""Build the authorized Dev-only view of a pinned v2 source; never overwrite a corpus."""
 import argparse
 import hashlib
 import json
@@ -9,8 +9,11 @@ import yaml
 
 def build(source: Path, target: Path):
     manifest_body = (source / "manifest.yaml").read_bytes().replace(b"\r\n", b"\n")
-    expected_source = "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4"
-    if hashlib.sha256(manifest_body).hexdigest() != expected_source:
+    reviewed_sources = {
+        "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4",  # Dec 8 draft
+        "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",  # #46 owner approval
+    }
+    if hashlib.sha256(manifest_body).hexdigest() not in reviewed_sources:
         raise ValueError("source manifest pin mismatch")
     manifest = yaml.safe_load(manifest_body)
     payload = {}
