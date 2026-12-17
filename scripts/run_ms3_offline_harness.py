@@ -76,13 +76,12 @@ from ai_pipeline.evaluation.x26_d1_logo import (  # noqa: E402
     evaluate_d1_x26_logo,
     load_d1_similarity_groups,
 )
-from scripts.check_tdd_appendix_d import CURRENT_HARNESS  # noqa: E402
-from scripts.check_tdd_appendix_d import run_checks as run_appendix_d
+from scripts import check_tdd_appendix_d as appendix  # noqa: E402
 from scripts.prepare_x25_corpus_review import audit_corpus_v2_draft  # noqa: E402
 
 DEFAULT_X26_INPUT = ROOT / "ai_pipeline/data/data/evaluation/d1_m7_scorer_input_2026-12-08.json"
 DEFAULT_X26_METADATA = ROOT / "ai_pipeline/data/data/contracts_metadata.csv"
-DEFAULT_OUTPUT = ROOT / CURRENT_HARNESS
+DEFAULT_OUTPUT = ROOT / appendix.CURRENT_HARNESS
 SYNTHETIC_NON_BMP_CONTRACT_LINES = [
     "HỢP ĐỒNG LAO ĐỘNG",
     "Người sử dụng lao động: Công ty TNHH Ánh Dương. Người lao động: Trần Thị B, SĐT 0987654321.",
@@ -336,7 +335,7 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
     oi03_path = ROOT / "reports/evaluation/oi03_scope_precheck_2026-12-08.json"
     oi03_report = json.loads(oi03_path.read_text(encoding="utf-8")) if oi03_path.is_file() else None
     x25_audit = audit_corpus_v2_draft()
-    appendix_d = run_appendix_d(ROOT, building_harness=True)
+    appendix_d = appendix.run_checks(ROOT, building_harness=True)
 
     all_offline_gates_green = (
         m1_smoke.f1 == 1.0
