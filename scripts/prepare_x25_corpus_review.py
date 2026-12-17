@@ -25,6 +25,8 @@ from app.domain.errors import LegalCorpusConflict  # noqa: E402
 from app.legal.corpus_loader import load_corpus  # noqa: E402
 from app.legal.corpus_review import validate_review_bundle  # noqa: E402
 
+from scripts.x25_retrieval import audit_retrieval  # noqa: E402
+
 DEFAULT_CORPUS_DIR = ROOT / "data/legal_corpus_v2_draft"
 OFFICIAL_SOURCES_KNOWN: dict[str, dict[str, str]] = {
     "BLLD2019": {
@@ -48,7 +50,7 @@ OFFICIAL_SOURCES_KNOWN: dict[str, dict[str, str]] = {
 
 
 def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, Any]:
-    """Verify structural, X-24, X-29, and fail-closed DRAFT invariants of corpus v2 draft."""
+    """Check corpus v2 structure, X-24, X-29 and runtime access for its release status."""
     corpus = load_corpus(corpus_dir, allow_draft=True)
     fail_closed = False
     try:
@@ -83,12 +85,7 @@ def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, An
         and corpus.label_map.get("COMPENSATION_BENEFITS", {}).get("ND293_2025:art3:cl1") == 0.85
     )
 
-    receipt_path = corpus_dir / "RECEIPT.json"
-    receipt = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.is_file() else {}
-    retrieval_checks = receipt.get("retrieval_checks", [])
-    retrieval_all_clean = bool(retrieval_checks) and all(
-        not row.get("missing") and not row.get("graph_fallback") for row in retrieval_checks
-    )
+    retrieval = audit_retrieval(corpus_dir, corpus)
 
     checks = {
         "release_status_is_draft": corpus.release_status == "DRAFT",
@@ -101,13 +98,15 @@ def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, An
         "x24_art124_split_cl1_to_cl4": art124_split_ok,
         "x24_art125_cl3_refers_to_art126": art126_edge_ok,
         "x29_nd293_region_iv_and_weight": nd293_ok,
-        "receipt_retrieval_checks_clean": retrieval_all_clean,
+        "receipt_retrieval_checks_clean": retrieval["stored_receipt_valid"],
+        "retrieval_replay_passed": retrieval["retrieval_replay_passed"],
     }
     return {
         "corpus_version": corpus.corpus_version,
         "graph_version": corpus.graph_version,
         "release_status": corpus.release_status,
         "document_ids": sorted(doc_meta),
+        "retrieval": retrieval,
         "checks": checks,
         "all_technical_checks_passed": all(checks.values()),
     }
