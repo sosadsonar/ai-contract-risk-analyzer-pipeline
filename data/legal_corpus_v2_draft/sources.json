@@ -1,0 +1,112 @@
+[
+  {
+    "source_id": "LAW-BLLD-45-2019",
+    "document_id": "BLLD2019",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2019/12/45.signed.pdf",
+    "source_sha256": "a0c0fcc3b9e040bcdcab70191f0ab95952183be94a6f5bc6424e8d3e85697139",
+    "accessed_on": "2026-11-15",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "Bản PDF chính thức dùng cho hồ sơ phát hành, theo corpus_v2_source_register_2026-11-15.csv. Thay cặp URL và hash HTML thiếu ngày truy cập. Vị trí điều khoản giữ theo văn bản."
+  },
+  {
+    "source_id": "LAW-TT-10-2020",
+    "document_id": "TT10_2020",
+    "source_url": "https://pbgdpl.udn.vn/FileCongvan/2022/1/2022m1_100000000.9754103PBQPPL_CVD_454406.pdf",
+    "source_sha256": "8fc6241a5e3e1e4d1b3a9600231a321a1900294b323bedcb8e311026a283562d",
+    "accessed_on": "2026-12-17",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "Bản PDF đăng trên trang phổ biến pháp luật của Đại học Đà Nẵng. URL PDF cũ tại quanhelaodong.molisa.gov.vn hết thời gian chờ. Hash này thuộc bản tải mới."
+  },
+  {
+    "source_id": "LAW-BHXH-41-2024",
+    "document_id": "BHXH2024",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/41-2024-qh15.pdf",
+    "source_sha256": "d46db2fcf0a62e8d788f99612071c881bbba0e00ec1992691f615fd1832ce8e8",
+    "accessed_on": "2026-12-17",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "legal_source_receipts_2026-11-02.csv không có cột ngày truy cập. Đã mở đúng URL PDF ngày 17/12/2026 để đối chiếu. SHA-256 lấy từ hồ sơ cũ, chưa băm lại trong lần rà này."
+  },
+  {
+    "source_id": "LAW-ATVSLD-84-2015",
+    "document_id": "ATVSLD2015",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2015/07/84.signed.pdf",
+    "source_sha256": "7b2eb250573593b9bd479e164f27269ed8d5cb6f9ffb5bc30266d7f8c9f27f1a",
+    "accessed_on": "2026-12-17",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "SHA-256 tính từ nội dung PDF tải trực tiếp."
+  },
+  {
+    "source_id": "LAW-ND-145-2020",
+    "document_id": "ND145_2020",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/12/145.signed.pdf",
+    "source_sha256": "a72a1ff295cc06fbddd335d57257688f5118826968cd8b62d58f50fc1554b230",
+    "accessed_on": "2026-11-15",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "corpus_v2_source_register_2026-11-15.csv, LAW-ND-145-2020."
+  },
+  {
+    "source_id": "LAW-BLDS-91-2015-P1",
+    "document_id": "BLDS2015",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2016/01/91.signed.pdf",
+    "source_sha256": "d2f9e486faa8aa205dff952c813251acb82475a614b388d2a52449a05dd37205",
+    "accessed_on": "2026-12-17",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "Phần 1. SHA-256 tính từ nội dung PDF tải trực tiếp."
+  },
+  {
+    "source_id": "LAW-BLDS-91-2015-P2",
+    "document_id": "BLDS2015",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2016/01/91_.pdf",
+    "source_sha256": "dd2c45f8dee4e0d7b0416786b236e9588092863edcef64db07ef2b74954bba50",
+    "accessed_on": "2026-12-17",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "Phần 2. SHA-256 tính từ nội dung PDF tải trực tiếp."
+  },
+  {
+    "source_id": "LAW-ND-283-2026",
+    "document_id": "ND2832026",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/283-ndcp.signed.pdf",
+    "source_sha256": "b99a15a503d63e5da9ba3125a9f23a3970933eb2ffc8830fa7d579f5962b0e58",
+    "accessed_on": "2026-12-17",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "legal_source_receipts_2026-11-02.csv không có cột ngày truy cập. Đã mở đúng URL PDF ngày 17/12/2026 để đối chiếu. SHA-256 lấy từ hồ sơ cũ, chưa băm lại trong lần rà này."
+  },
+  {
+    "source_id": "LAW-BVDLCN-91-2025",
+    "document_id": "BVDLCN2025",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf",
+    "source_sha256": "c3b87f994cedcedb69d38c590dcca2bb7700aab65e518a2a3a5ffbf22048b9ee",
+    "accessed_on": "2026-12-17",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "SHA-256 tính từ nội dung PDF tải trực tiếp."
+  },
+  {
+    "source_id": "LAW-ND-293-2025",
+    "document_id": "ND293_2025",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/11/293-cp.signed.pdf",
+    "source_sha256": "80d2943b04403338a18af20c488b4f215a98b023046ba3775f99b6e2cda93169",
+    "accessed_on": "2026-11-15",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "Bản PDF chính thức dùng cho hồ sơ phát hành, theo corpus_v2_source_register_2026-11-15.csv. Thay cặp URL và hash HTML thiếu ngày truy cập. Vị trí điều khoản giữ theo văn bản."
+  },
+  {
+    "source_id": "LAW-ATVSLD-84-2015-AMENDMENT-41-2024",
+    "document_id": "ATVSLD2015",
+    "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/41-2024-qh15.pdf",
+    "source_sha256": "d46db2fcf0a62e8d788f99612071c881bbba0e00ec1992691f615fd1832ce8e8",
+    "accessed_on": "2026-12-17",
+    "rights_status": "APPROVED",
+    "artifact_type": "PDF",
+    "note": "Cùng bản PDF Luật 41/2024/QH15 với LAW-BHXH-41-2024. Trang 85 của PDF, Điều 139 khoản 1 điểm b sửa khoản 1 Điều 43 Luật 84/2015/QH13. Ngày truy cập và SHA-256 được kế thừa từ bản ghi LAW-BHXH-41-2024."
+  }
+]

@@ -23,14 +23,11 @@
   - `data/legal_corpus/` (`legal_corpus_2026-11-14_v02`) giữ nguyên để rollback.
   - `load_corpus(Path("data/legal_corpus_v2_draft"), allow_draft=False)` từ chối fail-closed.
 
-ACK
 ## 3. Checksum ghim hiện tại (`manifest.yaml`)
 
-- `provisions.jsonl`: `69bcdf7e0584c99ff58379101032715de544e294f085daa7ace1b2271fffc4ef`
+- `provisions.jsonl`: `803c1022da0c991650a1b7fc2770a9302034a040914e00d53e07405d6a4b4694`
 - `edges.jsonl`: `cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e`
 - `label_map.yaml`: `4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457`
-
-N3 here, đã sửa lại hash trong manifest, do các file đều bị chuyển từ LF -> CRLF hết cả
 
 ## 4. Bước mở khóa `allow_draft=False` (sau khi Reviewer ký)
 
