@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 for _entry in (str(ROOT), str(ROOT / "backend")):
     if _entry not in sys.path:
@@ -111,6 +113,38 @@ def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, An
     }
 
 
+def _approved_reference(folder: Path) -> dict:
+    """Read the exact receipt pinned by the already validated release manifest."""
+    manifest = yaml.safe_load((folder / "manifest.yaml").read_bytes())
+    raw = (folder / "review_receipts.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != manifest["checksums"].get("review_receipts.json"):
+        raise LegalCorpusConflict("Approved review receipt checksum mismatch")
+    return json.loads(raw)
+
+
+def _unsigned_copy(reference: dict, reviewer: str, reviewed_on: str) -> dict:
+    # Copy evidence only. Never carry forward an approval or a previous signer's identity.
+    pending = dict(decision="PENDING", reviewer_n2=reviewer, reviewer_independent="", reviewed_on=reviewed_on)
+    fields = {
+        "provisions": ("citation_id", "version", "content_sha256", "effective_from", "effective_to", "amendment_chain"),
+        "edges": ("from_citation_id", "to_citation_id", "edge_type", "origin"),
+        "labels": ("label", "citation_id", "weight"),
+    }
+    result = {}
+    for section, keys in fields.items():
+        result[section] = [
+            {**pending, **{key: row.get(key) for key in (*keys, "source_id", "source_locator")}}
+            for row in reference[section]
+        ]
+    result["sources"] = [
+        {**{key: row[key] for key in ("source_id", "document_id", "source_url", "source_sha256", "accessed_on")},
+         "rights_status": "PENDING_INDEPENDENT_HUMAN_VERIFICATION"}
+        for row in reference["sources"]
+    ]
+    result["release"] = {**pending, "note": "Pending independent review of the approved corpus."}
+    return result
+
+
 def build_unsigned_review_template(
     corpus_dir: Path = DEFAULT_CORPUS_DIR,
     *,
@@ -119,6 +153,8 @@ def build_unsigned_review_template(
 ) -> dict[str, Any]:
     """Build an unsigned review_receipts template matching app.legal.corpus_review schema."""
     corpus = load_corpus(corpus_dir, allow_draft=True)
+    if corpus.release_status == "APPROVED":
+        return _unsigned_copy(_approved_reference(corpus_dir), reviewer_n2, reviewed_on)
     doc_ids = sorted({p.document_id for p in corpus.provisions})
 
     sources: list[dict[str, Any]] = []
@@ -221,7 +257,8 @@ def build_unsigned_review_template(
 def verify_signed_receipt(corpus_dir: Path, receipt_path: Path) -> None:
     """Validate a signed review_receipts.json against corpus using app.legal.corpus_review."""
     corpus = load_corpus(corpus_dir, allow_draft=True)
-    validate_review_bundle(corpus, receipt_path.read_bytes())
+    approved = _approved_reference(corpus_dir) if corpus.release_status == "APPROVED" else None
+    validate_review_bundle(corpus, receipt_path.read_bytes(), approved=approved)
 
 
 def main() -> int:
