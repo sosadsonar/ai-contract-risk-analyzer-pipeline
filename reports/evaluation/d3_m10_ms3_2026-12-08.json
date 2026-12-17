@@ -3,9 +3,13 @@
   "scope": "D3_SYNTHETIC_DEV_GITHUB_HANDOFF",
   "held_out_opened": false,
   "documents_count": 20,
+  "evaluation_mode": "HANDOFF_REPRODUCTION",
+  "independent_gold": false,
+  "gold_sha256": null,
+  "acceptance_eligible": false,
   "contradictory_pairs": 10,
   "control_pairs": 10,
-  "reference_pair_labels_source": "D3_SYNTHETIC_HANDOFF_PAIR_OUTPUT_CORROBORATED_BY_RESULT_JSON",
+  "reference_pair_labels_source": "PROXY_PREDICTIONS",
   "locked_scorer_reference_sha256": "09998c3ffc5b470c11ad2cdee10a25215ba86593282deb0b600d368cc44af26b",
   "expected_locked_scorer_sha256_match": true,
   "without_pair_same_risk_calls": {
@@ -218,6 +222,6 @@
   },
   "notes": [
     "Evaluated using ai_pipeline.evaluation.metrics.contradiction.compare_graph_on_off.",
-    "Synthetic D3 Dev handoff only; no locked Gold or T1/T2 documents opened."
+    "Proxy labels come from pair predictions. Reproduction only."
   ]
 }

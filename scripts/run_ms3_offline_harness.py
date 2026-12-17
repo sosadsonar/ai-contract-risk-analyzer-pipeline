@@ -423,8 +423,8 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
         and "999" not in sanitized
         and privacy["passed"]
         and m8_summary["graph_on_recall_at_5"] == 1.0
-        and m10_report["m10_brd_primary"]["EMPLOYEE"]["graph_on"]["recall"] == 1.0
-        and m10_report["m10_brd_primary"]["EMPLOYER"]["graph_on"]["recall"] == 1.0
+        and m10_report.get("evaluation_mode") == "HANDOFF_REPRODUCTION"
+        and m10_report.get("acceptance_eligible") is False
         and x25_audit["all_technical_checks_passed"]
         and appendix_d["counts"]["FAIL"] == 0
         and (oi03_report is None or oi03_report["meets_oi03_technical_gate"])
@@ -471,6 +471,8 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
             },
             "M10_X27": {
                 "source": m10_source,
+                "evaluation_mode": m10_report.get("evaluation_mode"),
+                "acceptance_eligible": False,
                 "documents": m10_report["documents_count"],
                 "employee_graph_off_recall": m10_report["m10_brd_primary"]["EMPLOYEE"]["graph_off"]["recall"],
                 "employee_graph_on_recall": m10_report["m10_brd_primary"]["EMPLOYEE"]["graph_on"]["recall"],
