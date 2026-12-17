@@ -1,0 +1,16 @@
+{
+  "baseline_commit": "58d767adc5800894535251b2ce2451c207e78d26",
+  "failure_observed_in": "PR50 pytest py3.10 and py3.12",
+  "root_cause": "Formatting-based newline exemption gave BM25 to structural parent lead-ins with children",
+  "fix": "Restore structural with_children gate; retain label weighting and substantive standalone article BM25",
+  "existing_test_weakened": false,
+  "regression": "Existing failure plus new LF/CRLF/space-wrapped parent cases; RED3fail5pass -> GREEN8legal-tools cases",
+  "related_tests_passed": 66,
+  "dev191_retrieval_checks_passed": 3,
+  "model_requests": 0,
+  "CI_new_head": "PENDING_PUSH",
+  "old_verification_records": "Historical at58d767a; new receipt is authoritative for this fix",
+  "C5": "FULL_D1_INCOMPLETE",
+  "C6": "OPEN",
+  "HOLD_RUNTIME": 16
+}

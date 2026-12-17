@@ -1,0 +1,84 @@
+{
+  "task_D1": {
+    "status": "RECEIVED_VIA_NHAT_DATA_PR34_MERGED",
+    "checks": {
+      "input_sha256_matches_historical": true,
+      "micro_counts_match": true,
+      "macro_f1_matches": true,
+      "boundary_counts_match": true
+    },
+    "fp_fn_breakdown": {
+      "fn_unmatched_gold": 37,
+      "fn_aligned_wrong_label": 14,
+      "fp_unmatched_no_overlap": 35,
+      "fp_unmatched_with_overlap": 16,
+      "fp_aligned_extra_on_tp": 6,
+      "fp_aligned_wrong_label": 14
+    },
+    "scorer_rerun": false,
+    "model_calls": 0
+  },
+  "task_corpus": {
+    "status": "AUDIT_CORRECTIONS_RECEIVED_VIA_NHAT_PIPELINE_PR46_OPEN_DRAFT",
+    "revision": "198dc4c32a2bf45df804ccc9840b78e0634aea14",
+    "nodes": 192,
+    "edges": 71,
+    "clause_labels": 12,
+    "duplicate_ids": [],
+    "dangling_edges": [],
+    "dangling_mapping": [],
+    "inconsistent_document_metadata": [],
+    "missing_effective_from": [],
+    "manifest_checksums_match": true,
+    "new_ids_from_Dev186": [
+      "BLLD2019:art124:cl1",
+      "BLLD2019:art124:cl2",
+      "BLLD2019:art124:cl3",
+      "BLLD2019:art124:cl4",
+      "BLLD2019:art126",
+      "ND293_2025:art3:cl1"
+    ],
+    "art124_art130_heading_only": {
+      "BLLD2019:art124": "Điều 124. Hình thức xử lý kỷ luật lao động",
+      "BLLD2019:art130": "Điều 130. Xử lý bồi thường thiệt hại"
+    },
+    "art124_art130_not_mapped": true,
+    "art125_reference_closed": true,
+    "source_receipts": {
+      "BLLD2019": {
+        "url": "https://phapluat.gov.vn/legal-documents/139264?tabName=noidung",
+        "html_sha256": "efa68ae8c16997748c2dc4d4178e1be02e357faa7c8f525c8564548e7f0a2dd0",
+        "amendment_check": "71/2025/QH15 (art154 cl8a), 113/2025/QH15 (art139 cl1), 124/2025/QH15 (art59 cl2 pta, art61 cl3); art29/36/124/125/126/130 unamended"
+      },
+      "ND293_2025": {
+        "url": "https://phapluat.gov.vn/legal-documents/183939?tabName=noidung",
+        "html_sha256": "5243e0e27881686bdc478a8af6182e11c41a94ec9d1f9a0da4405a497fff2016",
+        "effective_from": "2026-01-01"
+      }
+    },
+    "limits": "Checks cover returned structural corrections and source-receipt presence; not fresh independent article-by-article legal/locator/effectivity approval",
+    "hold_preserved": {
+      "BR-011": {
+        "citations": [
+          "BLLD2019:art29:cl1",
+          "BLLD2019:art29:cl2"
+        ],
+        "status": "HOLD",
+        "reason": "MISSING_CONDITIONAL_WP2_MAPPING"
+      },
+      "BR-015": {
+        "citations": [
+          "BLLD2019:art36:cl1"
+        ],
+        "status": "HOLD",
+        "reason": "LEAD_IN_ONLY"
+      }
+    },
+    "release_status": "DRAFT",
+    "ND293": "Remote draft addition kept outside authorized runtime"
+  },
+  "handoff_status": "Do not ask Sang to repeat these two deliverables; continue from Nhat artifacts",
+  "C5": "INCOMPLETE_FIRST_ATTEMPT",
+  "C6": "OPEN",
+  "HOLD_RUNTIME": 16
+}
