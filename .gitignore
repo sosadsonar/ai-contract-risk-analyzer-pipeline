@@ -27,3 +27,6 @@ dist/
 
 # X-10 local candidate links (không commit)
 scripts/x10/_local/
+
+AGENTS.md
+CLAUDE.md
