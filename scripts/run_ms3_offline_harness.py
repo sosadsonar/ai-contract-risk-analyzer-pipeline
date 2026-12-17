@@ -27,7 +27,7 @@ from app.ai.dev_fake_client import FAKE_MODEL_ID, DevFakeClient  # noqa: E402
 from app.ai.provider import InMemoryLedger  # noqa: E402
 from app.legal.baseline_retriever import BaselineRetriever  # noqa: E402
 from app.legal.corpus_loader import load_corpus  # noqa: E402
-from app.legal.data_graph import DataGraph, get_candidates  # noqa: E402
+from app.legal.data_graph import DataGraph  # noqa: E402
 from app.pipeline import PipelineDeps, analyze  # noqa: E402
 from app.privacy.masker import mask  # noqa: E402
 from app.privacy.pii_types import TYPE_SHORT_CODE, TYPE_TAG, MaskResult, PiiType  # noqa: E402
@@ -65,10 +65,6 @@ from ai_pipeline.evaluation.metrics.quote_span import (  # noqa: E402
     QuoteSpanCase,
     evaluate_quote_spans,
 )
-from ai_pipeline.evaluation.metrics.retrieval import (  # noqa: E402
-    RetrievalCase,
-    evaluate_retrieval,
-)
 from ai_pipeline.evaluation.metrics.risk_classification import (  # noqa: E402
     RiskRecord,
     evaluate_risk_classification,
@@ -82,6 +78,7 @@ from ai_pipeline.evaluation.x26_d1_logo import (  # noqa: E402
     load_d1_similarity_groups,
 )
 from scripts.check_tdd_appendix_d import run_checks as run_appendix_d  # noqa: E402
+from scripts.m8_paired_dev import evaluate_dev  # noqa: E402
 from scripts.prepare_x25_corpus_review import audit_corpus_v2_draft  # noqa: E402
 
 DEFAULT_X26_INPUT = ROOT / "ai_pipeline/data/data/evaluation/d1_m7_scorer_input_2026-12-08.json"
@@ -280,53 +277,7 @@ def _run_dual_role_pipeline_m3a_m4() -> dict[str, Any]:
 def _run_m8_paired_retrieval_on_v2_draft() -> dict[str, Any]:
     v2_dir = ROOT / "data/legal_corpus_v2_draft"
     corpus = load_corpus(v2_dir, allow_draft=True)
-    retriever = BaselineRetriever(corpus, allow_draft=True)
-    graph = DataGraph(corpus, allow_draft=True)
-    receipt = json.loads((v2_dir / "RECEIPT.json").read_text(encoding="utf-8"))
-    as_of = date(2026, 12, 8)
-    cfg_off = SimpleNamespace(
-        DATA_GRAPH_ENABLED=False, RETRIEVAL_SEED_K=3, RETRIEVAL_FINAL_K=8,
-        GRAPH_MAX_NEIGHBORS_PER_SEED=4, GRAPH_MAX_CHILDREN_PER_SEED=2,
-    )
-    cfg_on = SimpleNamespace(
-        DATA_GRAPH_ENABLED=True, RETRIEVAL_SEED_K=3, RETRIEVAL_FINAL_K=8,
-        GRAPH_MAX_NEIGHBORS_PER_SEED=4, GRAPH_MAX_CHILDREN_PER_SEED=2,
-    )
-    expected_gold = {
-        "PENALTY_FINE": "BLLD2019:art127:cl2",
-        "DOC_RETENTION": "BLLD2019:art17:cl1",
-        "NOTICE_UNILATERAL": "BLLD2019:art35:cl1",
-        "MIN_WAGE_REGION_IV": "ND293_2025:art3:cl1",
-        "TRIAL_CONTROL": "BLLD2019:art25:cl2",
-    }
-    cases: list[RetrievalCase] = []
-    for row in receipt["retrieval_checks"]:
-        case_name = row["case"]
-        gold_cid = expected_gold.get(case_name)
-        if not gold_cid:
-            continue
-        pool_off, _ = get_candidates(retriever, None, row["query"], [row["label"]], as_of, cfg_off)
-        pool_on, _ = get_candidates(retriever, graph, row["query"], [row["label"]], as_of, cfg_on)
-        cases.append(
-            RetrievalCase(
-                case_id=case_name,
-                gold_citation_id=gold_cid,
-                baseline_candidate_ids=[c.citation_id for c in pool_off],
-                graph_candidate_ids=[c.citation_id for c in pool_on],
-                source_document_id=case_name,
-            )
-        )
-    res = evaluate_retrieval(cases, final_k=8, k=5)
-    return {
-        "scope": "DEV_OFFLINE_CORPUS_V2_DRAFT_RECEIPT_QUERIES",
-        "corpus_version": corpus.corpus_version,
-        "k": res.k,
-        "final_k": res.final_k,
-        "cases": len(cases),
-        "graph_off_recall_at_5": res.graph_off.recall,
-        "graph_on_recall_at_5": res.graph_on.recall,
-        "graph_added_candidate_count": res.graph_added_candidate_count,
-    }
+    return evaluate_dev(corpus)
 
 
 def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
@@ -422,7 +373,7 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
         and advice_detected
         and "999" not in sanitized
         and privacy["passed"]
-        and m8_summary["graph_on_recall_at_5"] == 1.0
+        and m8_summary["coverage"] == 1.0 and not m8_summary["fallback_case_ids"]
         and m10_report.get("evaluation_mode") == "HANDOFF_REPRODUCTION"
         and m10_report.get("acceptance_eligible") is False
         and x25_audit["all_technical_checks_passed"]
