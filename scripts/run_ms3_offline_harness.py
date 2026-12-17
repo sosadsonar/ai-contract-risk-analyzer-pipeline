@@ -25,6 +25,7 @@ for _entry in (str(ROOT), str(ROOT / "backend")):
 
 from app.ai.dev_fake_client import FAKE_MODEL_ID, DevFakeClient  # noqa: E402
 from app.ai.provider import InMemoryLedger  # noqa: E402
+from app.domain.errors import LegalCorpusConflict  # noqa: E402
 from app.legal.baseline_retriever import BaselineRetriever  # noqa: E402
 from app.legal.corpus_loader import load_corpus  # noqa: E402
 from app.legal.data_graph import DataGraph  # noqa: E402
@@ -79,10 +80,12 @@ from ai_pipeline.evaluation.x26_d1_logo import (  # noqa: E402
 )
 from scripts.check_tdd_appendix_d import run_checks as run_appendix_d  # noqa: E402
 from scripts.m8_paired_dev import evaluate_dev  # noqa: E402
+from scripts.ms3_gate_policy import aggregate, evaluate_gates, oi03_status, valid_reproduction  # noqa: E402
 from scripts.prepare_x25_corpus_review import audit_corpus_v2_draft  # noqa: E402
 
 DEFAULT_X26_INPUT = ROOT / "ai_pipeline/data/data/evaluation/d1_m7_scorer_input_2026-12-08.json"
 DEFAULT_X26_METADATA = ROOT / "ai_pipeline/data/data/contracts_metadata.csv"
+OI03_PATH = ROOT / "reports/evaluation/oi03_scope_precheck_2026-12-08.json"
 DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_t7_offline_harness_2026-12-08.json"
 CONTACT = "offline-check@example.org"
 SYNTHETIC_NON_BMP_CONTRACT_LINES = [
@@ -280,7 +283,7 @@ def _run_m8_paired_retrieval_on_v2_draft() -> dict[str, Any]:
     return evaluate_dev(corpus)
 
 
-def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
+def _collect(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
     # M1 synthetic smoke + D1 bugbash report summary
     m1_smoke = evaluate_segmentation(
         [CharacterSpan(0, 40), CharacterSpan(41, 100)],
@@ -294,7 +297,14 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
         RiskRecord("cl_0001", "EMPLOYEE", "DEPOSIT_DOCUMENT_HELD", "LEGAL_VIOLATION", 0, 50, "SYNTH_1"),
         RiskRecord("cl_0002", "EMPLOYEE", "UNILATERAL_CHANGE", "AMBIGUOUS", 51, 120, "SYNTH_1"),
     ]
-    m2_res = evaluate_risk_classification(m2_gold, m2_gold)
+    predicted = [
+        RiskRecord("cl_0002", "EMPLOYEE", "UNILATERAL_CHANGE", "AMBIGUOUS", 51, 120, "SYNTH_1"),
+        RiskRecord("cl_0001", "EMPLOYEE", "DEPOSIT_DOCUMENT_HELD", "LEGAL_VIOLATION", 0, 50, "SYNTH_1"),
+    ]
+    m2_res = evaluate_risk_classification(m2_gold, predicted)
+    negative = evaluate_risk_classification(m2_gold, [
+        RiskRecord("cl_0001", "EMPLOYEE", "DEPOSIT_DOCUMENT_HELD", "AMBIGUOUS", 0, 50, "SYNTH_1"),
+    ])
 
     # M3a + M4 live DevFakeClient dual-role pipeline
     dual_role = _run_dual_role_pipeline_m3a_m4()
@@ -359,40 +369,25 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
     privacy["passed"] = all(privacy[key] for key in (
         "length_preserved", "pii_removed", "fields_preserved", "provider_privacy_ok"
     ))
-    oi03_path = ROOT / "reports/evaluation/oi03_scope_precheck_2026-12-08.json"
-    oi03_report = json.loads(oi03_path.read_text(encoding="utf-8")) if oi03_path.is_file() else None
+    criteria_path = ROOT / "tests/fixtures/extraction/oi03_independent_review_cases.json"
+    criteria = json.loads(criteria_path.read_bytes())["acceptance_criteria"]
+    oi03_report, oi_status = oi03_status(OI03_PATH, criteria)
     x25_audit = audit_corpus_v2_draft()
     appendix_d = run_appendix_d(ROOT)
 
-    all_offline_gates_green = (
-        m1_smoke.f1 == 1.0
-        and dual_role["m3a"]["rate"] == 1.0
-        and dual_role["m4"]["rate"] == 1.0
-        and all(not r["schema_errors"] for r in dual_role["roles"].values())
-        and m5_res.recall == 1.0
-        and advice_detected
-        and "999" not in sanitized
-        and privacy["passed"]
-        and m8_summary["coverage"] == 1.0 and not m8_summary["fallback_case_ids"]
-        and m10_report.get("evaluation_mode") == "HANDOFF_REPRODUCTION"
-        and m10_report.get("acceptance_eligible") is False
-        and x25_audit["all_technical_checks_passed"]
-        and appendix_d["counts"]["FAIL"] == 0
-        and (oi03_report is None or oi03_report["meets_oi03_technical_gate"])
-    )
-
-    return {
+    report = {
         "schema_version": "ms3_t7_offline_harness_v1",
         "scope": "OFFLINE_DEV_SYNTHETIC_AND_COMMITTED_D1_D3_REPORTS",
         "held_out_t1_t2_opened": False,
         "live_paid_llm_called": False,
-        "all_offline_gates_green": all_offline_gates_green,
+        "acceptance_status": "PENDING",
         "metrics": {
             "M1": {
                 "synthetic_f1": m1_smoke.f1,
                 "d1_bugbash_totals": d1_geom["totals"] if d1_geom else None,
             },
             "M2_M2b": {
+                "negative_control_passed": negative["micro_f1"] == 2 / 3 and negative["basis_type_accuracy"] == 0,
                 "synthetic_micro_f1": m2_res["micro_f1"],
                 "synthetic_basis_type_accuracy": m2_res["basis_type_accuracy"],
                 "basis_type_verified": m2_res["basis_type_accuracy"] == 1.0,
@@ -407,6 +402,7 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
             },
             "M7_X26": {
                 "source": x26_source,
+                "schema_version": x26_report.get("schema_version"),
                 "macro_f1": x26_report["aggregate"]["macro_f1"],
                 "micro_f1": x26_report["aggregate"]["micro_f1"],
                 "logo_folds": len(x26_report["folds"]),
@@ -422,6 +418,7 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
             },
             "M10_X27": {
                 "source": m10_source,
+                "evidence_valid": valid_reproduction(m10_report),
                 "evaluation_mode": m10_report.get("evaluation_mode"),
                 "acceptance_eligible": False,
                 "documents": m10_report["documents_count"],
@@ -432,15 +429,7 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
             },
         },
         "privacy_inv01": privacy,
-        "oi03_scope_precheck": (
-            {
-                "scope_rule_version": oi03_report["scope_rule_version"],
-                "confusion_matrix": oi03_report["confusion_matrix"],
-                "meets_oi03_technical_gate": oi03_report["meets_oi03_technical_gate"],
-            }
-            if oi03_report
-            else None
-        ),
+        "oi03_scope_precheck": oi03_report,
         "x25_corpus_v2_draft_audit": {
             "corpus_version": x25_audit["corpus_version"],
             "release_status": x25_audit["release_status"],
@@ -448,6 +437,24 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
         },
         "tdd_appendix_d_summary": appendix_d["counts"],
     }
+
+    report["offline_gates"] = evaluate_gates(report, oi_status)
+    return report
+
+
+def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
+    try:
+        report = _collect(allow_missing_submodule=allow_missing_submodule)
+    except (ValueError, TypeError, OSError, KeyError, AttributeError, RuntimeError, LegalCorpusConflict) as exc:
+        # Never serialize exceptions that may include input text.
+        report = {
+            "schema_version": "ms3_t7_offline_harness_v1",
+            "acceptance_status": "PENDING",
+            "offline_gates": {"collection": "ERROR"},
+            "error_type": type(exc).__name__,
+        }
+    report["all_offline_gates_green"] = aggregate(report["offline_gates"])
+    return report
 
 
 def main() -> int:
@@ -459,15 +466,8 @@ def main() -> int:
     report = run_harness(allow_missing_submodule=args.allow_missing_submodule)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({
-        "all_offline_gates_green": report["all_offline_gates_green"],
-        "m3a": report["metrics"]["M3a_M4_dual_role_pipeline"]["m3a"]["rate"],
-        "m4": report["metrics"]["M3a_M4_dual_role_pipeline"]["m4"]["rate"],
-        "m7_macro_f1": round(report["metrics"]["M7_X26"]["macro_f1"], 6),
-        "m8_graph_on": report["metrics"]["M8"]["graph_on_recall_at_5"],
-        "m10_graph_on": report["metrics"]["M10_X27"]["employee_graph_on_recall"],
-        "appendix_d": report["tdd_appendix_d_summary"],
-    }))
+    print(json.dumps({"all_offline_gates_green": report["all_offline_gates_green"],
+                      "offline_gates": report["offline_gates"]}))
     return 0 if report["all_offline_gates_green"] else 1
 
 
