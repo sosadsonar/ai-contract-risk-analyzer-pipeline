@@ -7,7 +7,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
   return {
     plugins: [react()],
-    server: { proxy: { "/api": env.VITE_API_PROXY_TARGET || "http://localhost:8000" } },
+    server: {
+      fs: { allow: [".", "../backend/app/result/risk_names.json"] },
+      proxy: { "/api": env.VITE_API_PROXY_TARGET || "http://localhost:8000" },
+    },
     test: { environment: "node" },
   };
 });
