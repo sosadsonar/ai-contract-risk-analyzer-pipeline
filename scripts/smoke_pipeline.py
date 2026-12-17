@@ -44,7 +44,7 @@ def main() -> int:
                           DATA_GRAPH_ENABLED=True, RETRIEVAL_SEED_K=3, RETRIEVAL_FINAL_K=8,
                           GRAPH_MAX_NEIGHBORS_PER_SEED=4, GRAPH_MAX_CHILDREN_PER_SEED=2, CLAUSE_GRAPH_MAX_RELATED=3,
                           CLAUSE_GRAPH_MAX_CONTEXT_CHARS=6000, TEMPERATURE=0.0)
-    corpus = load_corpus(ROOT / "data/legal_corpus", allow_draft=True)
+    corpus = load_corpus(ROOT / "data/legal_corpus_v2_draft", allow_draft=True)
     deps = PipelineDeps(cfg, DevFakeClient(app_env="dev"), InMemoryLedger(), corpus,
                         BaselineRetriever(corpus, allow_draft=True), DataGraph(corpus, allow_draft=True), "smoke")
     art = asyncio.run(analyze(buf.getvalue(), "smoke.docx", "EMPLOYEE", session_id="smoke",
