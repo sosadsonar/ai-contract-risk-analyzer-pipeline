@@ -34,5 +34,5 @@ def test_clause_prompt_keeps_n1_ms3_profile():
 
 
 def test_retained_dev_tfidf_does_not_mix_other_with_specific_label():
-    result = add_source_working_conditions(["Công ty giữ bản chính bằng tốt nghiệp."], [("OTHER",)])
+    result = add_source_working_conditions(["Công ty giữ bản chính bằng tốt nghiệp."], [("OTHER",)], replace_other=True)
     assert result == (("WORKING_CONDITIONS",),)

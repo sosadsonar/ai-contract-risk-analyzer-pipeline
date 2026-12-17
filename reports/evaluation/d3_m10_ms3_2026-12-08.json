@@ -1,0 +1,223 @@
+{
+  "schema_version": "d3_m10_ms3_report_v1",
+  "scope": "D3_SYNTHETIC_DEV_GITHUB_HANDOFF",
+  "held_out_opened": false,
+  "documents_count": 20,
+  "contradictory_pairs": 10,
+  "control_pairs": 10,
+  "reference_pair_labels_source": "D3_SYNTHETIC_HANDOFF_PAIR_OUTPUT_CORROBORATED_BY_RESULT_JSON",
+  "locked_scorer_reference_sha256": "09998c3ffc5b470c11ad2cdee10a25215ba86593282deb0b600d368cc44af26b",
+  "expected_locked_scorer_sha256_match": true,
+  "without_pair_same_risk_calls": {
+    "EMPLOYEE/graph_off": [
+      0,
+      0
+    ],
+    "EMPLOYEE/graph_on": [
+      0,
+      0
+    ],
+    "EMPLOYER/graph_off": [
+      0,
+      0
+    ],
+    "EMPLOYER/graph_on": [
+      0,
+      0
+    ]
+  },
+  "bootstrap_config": {
+    "iterations": 1000,
+    "random_seed": 0
+  },
+  "m10_brd_primary": {
+    "EMPLOYEE": {
+      "graph_off": {
+        "detected": 0,
+        "contradictory_total": 10,
+        "recall": 0.0,
+        "false_alarms": 0,
+        "control_total": 10,
+        "false_alarm_rate": 0.0,
+        "missed_pair_ids": [
+          "D3_V02_001:cl_0001-cl_0002",
+          "D3_V02_003:cl_0001-cl_0002",
+          "D3_V02_005:cl_0001-cl_0002",
+          "D3_V02_007:cl_0001-cl_0002",
+          "D3_V02_009:cl_0001-cl_0002",
+          "D3_V02_011:cl_0001-cl_0002",
+          "D3_V02_013:cl_0001-cl_0002",
+          "D3_V02_015:cl_0001-cl_0002",
+          "D3_V02_017:cl_0001-cl_0002",
+          "D3_V02_019:cl_0001-cl_0002"
+        ],
+        "false_alarm_pair_ids": [],
+        "recall_ci95_low": 0.0,
+        "recall_ci95_high": 0.0,
+        "false_alarm_ci95_low": 0.0,
+        "false_alarm_ci95_high": 0.0,
+        "cluster_count": 20
+      },
+      "graph_on": {
+        "detected": 10,
+        "contradictory_total": 10,
+        "recall": 1.0,
+        "false_alarms": 0,
+        "control_total": 10,
+        "false_alarm_rate": 0.0,
+        "missed_pair_ids": [],
+        "false_alarm_pair_ids": [],
+        "recall_ci95_low": 1.0,
+        "recall_ci95_high": 1.0,
+        "false_alarm_ci95_low": 0.0,
+        "false_alarm_ci95_high": 0.0,
+        "cluster_count": 20
+      }
+    },
+    "EMPLOYER": {
+      "graph_off": {
+        "detected": 0,
+        "contradictory_total": 10,
+        "recall": 0.0,
+        "false_alarms": 0,
+        "control_total": 10,
+        "false_alarm_rate": 0.0,
+        "missed_pair_ids": [
+          "D3_V02_001:cl_0001-cl_0002",
+          "D3_V02_003:cl_0001-cl_0002",
+          "D3_V02_005:cl_0001-cl_0002",
+          "D3_V02_007:cl_0001-cl_0002",
+          "D3_V02_009:cl_0001-cl_0002",
+          "D3_V02_011:cl_0001-cl_0002",
+          "D3_V02_013:cl_0001-cl_0002",
+          "D3_V02_015:cl_0001-cl_0002",
+          "D3_V02_017:cl_0001-cl_0002",
+          "D3_V02_019:cl_0001-cl_0002"
+        ],
+        "false_alarm_pair_ids": [],
+        "recall_ci95_low": 0.0,
+        "recall_ci95_high": 0.0,
+        "false_alarm_ci95_low": 0.0,
+        "false_alarm_ci95_high": 0.0,
+        "cluster_count": 20
+      },
+      "graph_on": {
+        "detected": 10,
+        "contradictory_total": 10,
+        "recall": 1.0,
+        "false_alarms": 0,
+        "control_total": 10,
+        "false_alarm_rate": 0.0,
+        "missed_pair_ids": [],
+        "false_alarm_pair_ids": [],
+        "recall_ci95_low": 1.0,
+        "recall_ci95_high": 1.0,
+        "false_alarm_ci95_low": 0.0,
+        "false_alarm_ci95_high": 0.0,
+        "cluster_count": 20
+      }
+    }
+  },
+  "m10_fr32_strict_ambiguous": {
+    "EMPLOYEE": {
+      "graph_off": {
+        "detected": 0,
+        "contradictory_total": 10,
+        "recall": 0.0,
+        "false_alarms": 0,
+        "control_total": 10,
+        "false_alarm_rate": 0.0,
+        "missed_pair_ids": [
+          "D3_V02_001:cl_0001-cl_0002",
+          "D3_V02_003:cl_0001-cl_0002",
+          "D3_V02_005:cl_0001-cl_0002",
+          "D3_V02_007:cl_0001-cl_0002",
+          "D3_V02_009:cl_0001-cl_0002",
+          "D3_V02_011:cl_0001-cl_0002",
+          "D3_V02_013:cl_0001-cl_0002",
+          "D3_V02_015:cl_0001-cl_0002",
+          "D3_V02_017:cl_0001-cl_0002",
+          "D3_V02_019:cl_0001-cl_0002"
+        ],
+        "false_alarm_pair_ids": [],
+        "recall_ci95_low": 0.0,
+        "recall_ci95_high": 0.0,
+        "false_alarm_ci95_low": 0.0,
+        "false_alarm_ci95_high": 0.0,
+        "cluster_count": 20
+      },
+      "graph_on": {
+        "detected": 10,
+        "contradictory_total": 10,
+        "recall": 1.0,
+        "false_alarms": 0,
+        "control_total": 10,
+        "false_alarm_rate": 0.0,
+        "missed_pair_ids": [],
+        "false_alarm_pair_ids": [],
+        "recall_ci95_low": 1.0,
+        "recall_ci95_high": 1.0,
+        "false_alarm_ci95_low": 0.0,
+        "false_alarm_ci95_high": 0.0,
+        "cluster_count": 20
+      }
+    },
+    "EMPLOYER": {
+      "graph_off": {
+        "detected": 0,
+        "contradictory_total": 10,
+        "recall": 0.0,
+        "false_alarms": 0,
+        "control_total": 10,
+        "false_alarm_rate": 0.0,
+        "missed_pair_ids": [
+          "D3_V02_001:cl_0001-cl_0002",
+          "D3_V02_003:cl_0001-cl_0002",
+          "D3_V02_005:cl_0001-cl_0002",
+          "D3_V02_007:cl_0001-cl_0002",
+          "D3_V02_009:cl_0001-cl_0002",
+          "D3_V02_011:cl_0001-cl_0002",
+          "D3_V02_013:cl_0001-cl_0002",
+          "D3_V02_015:cl_0001-cl_0002",
+          "D3_V02_017:cl_0001-cl_0002",
+          "D3_V02_019:cl_0001-cl_0002"
+        ],
+        "false_alarm_pair_ids": [],
+        "recall_ci95_low": 0.0,
+        "recall_ci95_high": 0.0,
+        "false_alarm_ci95_low": 0.0,
+        "false_alarm_ci95_high": 0.0,
+        "cluster_count": 20
+      },
+      "graph_on": {
+        "detected": 10,
+        "contradictory_total": 10,
+        "recall": 1.0,
+        "false_alarms": 0,
+        "control_total": 10,
+        "false_alarm_rate": 0.0,
+        "missed_pair_ids": [],
+        "false_alarm_pair_ids": [],
+        "recall_ci95_low": 1.0,
+        "recall_ci95_high": 1.0,
+        "false_alarm_ci95_low": 0.0,
+        "false_alarm_ci95_high": 0.0,
+        "cluster_count": 20
+      }
+    }
+  },
+  "verified_files_sha256": {
+    "CLAUSE_OUTPUT.json": "7d89f0cc1a7bdd8c9c0553befe7979bb1168c83a54add620c507e601201b9bbd",
+    "CONFIG.json": "c864bb6c2f0ad1eb50f8fbe63dce6f7e1c4d040ad4c3b11d3c2c2b901f3d8c47",
+    "INFERENCE_INPUT.json": "495b22430133c52511b320d3acad2aa3b7e9e48f3a6e61df8741f7cd1a890a75",
+    "PAIR_OUTPUT.json": "d1d7f278a340dedd80c365c18db452499fd5c54cab1c04bf86b2bd28d4957b4e",
+    "PREDICTIONS.json": "b943187d0c27d4d2c68b779fe45a083b56277bd9dc508d81684ab02d4545ac78",
+    "README.md": "dc53accd2952c322c5bd1673e2464243506b8bb95a1f004dcff63e3ea557b6bc",
+    "RESULT.json": "02285e2c17c8256ce07420a04b45e97e5d5547ab46f7aea478b82a03de358ebe",
+    "RUN_EVIDENCE.json": "4451a9750ec5019fd252f75755685612f6c00d785923beac2ebed939b373a898"
+  },
+  "notes": [
+    "Evaluated using ai_pipeline.evaluation.metrics.contradiction.compare_graph_on_off.",
+    "Synthetic D3 Dev handoff only; no locked Gold or T1/T2 documents opened."
+  ]
+}

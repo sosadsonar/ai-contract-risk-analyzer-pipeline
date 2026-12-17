@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from scripts.check_tdd_appendix_d import run_checks
+import yaml
+
+from scripts.check_tdd_appendix_d import ROOT, run_checks
 
 
 def test_tdd_appendix_d_covers_all_15_categories_honestly() -> None:
@@ -29,8 +31,37 @@ def test_tdd_appendix_d_covers_all_15_categories_honestly() -> None:
         "Locked test",
     }
     assert set(by_cat) == expected_categories
-    # Honesty checks: unapproved v2 DRAFT corpus and unmeasured C5/OI-10 must not be falsely marked PASS
-    assert by_cat["Corpus"]["status"] == "PENDING_HUMAN_OR_LIVE_SIGN_OFF"
+    manifest = yaml.safe_load((ROOT / "data/legal_corpus_v2_draft/manifest.yaml").read_bytes())
+    corpus_statuses = {"APPROVED": "PASS", "DRAFT": "PENDING_HUMAN_OR_LIVE_SIGN_OFF"}
+    assert by_cat["Corpus"]["status"] == corpus_statuses[manifest["release_status"]]
     assert by_cat["Eval"]["status"] == "PENDING_HUMAN_OR_LIVE_SIGN_OFF"
     assert "NOT_MEASURABLE" in by_cat["Eval"]["notes"]
     assert "X-25" in by_cat["Corpus"]["notes"]
+
+
+def test_eval_checks_current_report_and_rejects_failed_run(monkeypatch):
+    from pathlib import Path
+
+    from scripts.run_ms3_offline_harness import DEFAULT_OUTPUT
+
+    current = DEFAULT_OUTPUT.relative_to(ROOT).as_posix()
+    read = Path.read_bytes
+
+    def failed(path):
+        if path == DEFAULT_OUTPUT:
+            return b'{"all_offline_gates_green": false}'
+        return read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", failed)
+    item = next(i for i in run_checks()["items"] if i["category"] == "Eval")
+    assert current in item["evidence"]
+    assert item["status"] == "FAIL"
+    assert "passes" not in item["notes"]
+
+
+def test_review_reports_use_lf():
+    from scripts.freeze_ms3_release_pins import DEFAULT_OUTPUT as pins
+    from scripts.run_ms3_offline_harness import DEFAULT_OUTPUT as report
+
+    for path in (pins, report):
+        assert b"\r" not in path.read_bytes()
