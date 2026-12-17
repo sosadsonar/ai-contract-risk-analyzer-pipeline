@@ -30,6 +30,7 @@ from app.legal.corpus_loader import load_corpus  # noqa: E402
 from app.legal.data_graph import DataGraph, get_candidates  # noqa: E402
 from app.pipeline import PipelineDeps, analyze  # noqa: E402
 from app.privacy.masker import mask  # noqa: E402
+from app.privacy.pii_types import TYPE_SHORT_CODE, TYPE_TAG, MaskResult, PiiType  # noqa: E402
 from app.risk.lint import detect_advice, sanitize_explanation  # noqa: E402
 from docx import Document  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
@@ -54,6 +55,11 @@ from ai_pipeline.evaluation.metrics.injected_recall import (  # noqa: E402
 from ai_pipeline.evaluation.metrics.judge_agreement import (  # noqa: E402
     PairedRating,
     evaluate_judge,
+)
+from ai_pipeline.evaluation.metrics.privacy import (  # noqa: E402
+    PreserveSpan,
+    PrivacySpan,
+    evaluate_privacy,
 )
 from ai_pipeline.evaluation.metrics.quote_span import (  # noqa: E402
     QuoteSpanCase,
@@ -81,11 +87,12 @@ from scripts.prepare_x25_corpus_review import audit_corpus_v2_draft  # noqa: E40
 DEFAULT_X26_INPUT = ROOT / "ai_pipeline/data/data/evaluation/d1_m7_scorer_input_2026-12-08.json"
 DEFAULT_X26_METADATA = ROOT / "ai_pipeline/data/data/contracts_metadata.csv"
 DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_t7_offline_harness_2026-12-08.json"
+CONTACT = "offline-check@example.org"
 SYNTHETIC_NON_BMP_CONTRACT_LINES = [
     "HỢP ĐỒNG LAO ĐỘNG",
     "Người sử dụng lao động: Công ty TNHH Ánh Dương. Người lao động: Trần Thị B, SĐT 0987654321.",
     "Điều 1. Công việc và địa điểm 😀",
-    "Người lao động làm chuyên viên vận hành tại chi nhánh 𠀀 theo phân công của công ty.",
+    f"Người lao động làm chuyên viên vận hành tại chi nhánh 𠀀 theo phân công của công ty. Email: {CONTACT}",
     "Điều 2. Thử việc",
     "Thời gian thử việc là 90 ngày với mức lương 75% lương chính.",
     "Điều 3. Giấy tờ tùy thân",
@@ -128,6 +135,71 @@ def _offline_cfg() -> SimpleNamespace:
     )
 
 
+class PrivacyProbe(DevFakeClient):
+    """Inspect synthetic messages in memory before the fake provider consumes them."""
+
+    def __init__(self, sensitive: tuple[str, ...]):
+        super().__init__(app_env="dev")
+        self.sensitive = sensitive
+        self.stages: set[str] = set()
+        self.leaked = False
+
+    async def generate_structured(self, *, messages, **kwargs):
+        request = json.loads(messages[1]["content"])
+        self.stages.add(request["schema_version"].partition("_")[0])
+        for value in (request, messages):
+            body = json.dumps(value, ensure_ascii=False)
+            if any(token in body for token in self.sensitive):
+                self.leaked = True
+                raise ValueError("Synthetic privacy check failed at provider boundary")
+        return await super().generate_structured(messages=messages, **kwargs)
+
+
+def check_masking(text: str, masked: MaskResult, gold: list[PrivacySpan],
+                  preserve: list[PreserveSpan]) -> dict[str, Any]:
+    result = {
+        "length_preserved": len(masked.masked_text) == len(text),
+        "pii_removed": False,
+        "fields_preserved": False,
+        "spans_detected": len(masked.pii_spans),
+    }
+    if not result["length_preserved"]:
+        return result
+    score = evaluate_privacy(
+        text, masked.masked_text,
+        predicted_spans=[PrivacySpan(s.type.value, s.start, s.end) for s in masked.pii_spans],
+        gold_pii_spans=gold, preserve_spans=preserve,
+    )
+    result["fields_preserved"] = score.preserved_count == len(preserve)
+    # A changed span alone does not prove that the entire value was redacted.
+    for span in gold:
+        kind = PiiType(span.kind)
+        width = span.end - span.start
+        tag = TYPE_TAG[kind]
+        expected = tag.ljust(width, "_") if width >= len(tag) else TYPE_SHORT_CODE[kind] * width
+        if masked.masked_text[span.start:span.end] != expected or text[span.start:span.end] in masked.masked_text:
+            return result
+    result["pii_removed"] = bool(gold) and all(
+        group.masked_count == group.gold_count for group in (score.high_sensitivity, score.standard_sensitivity)
+    )
+    return result
+
+
+def _privacy_smoke() -> dict[str, Any]:
+    text = "😀 Lương 5.000.000 đồng. "
+    preserve = [PreserveSpan(0, len(text))]
+    gold = []
+    for label, kind, value in (
+        ("Email", "EMAIL", "nguyenvana@example.com"),
+        ("SĐT", "PHONE", "0912345678"),
+        ("CCCD", "NATIONAL_ID_OR_PASSPORT", "012345678901"),
+    ):
+        text += f"{label}: "
+        gold.append(PrivacySpan(kind, len(text), len(text) + len(value)))
+        text += value + ". "
+    return check_masking(text, mask(text), gold, preserve)
+
+
 def _run_dual_role_pipeline_m3a_m4() -> dict[str, Any]:
     cfg = _offline_cfg()
     docx_bytes = _make_docx_bytes(SYNTHETIC_NON_BMP_CONTRACT_LINES)
@@ -141,9 +213,10 @@ def _run_dual_role_pipeline_m3a_m4() -> dict[str, Any]:
     citation_checks: list[CitationCheck] = []
 
     for role in ("EMPLOYEE", "EMPLOYER"):
+        probe = PrivacyProbe((CONTACT, "0987654321", "Trần Thị B"))
         deps = PipelineDeps(
             cfg=cfg,
-            provider=DevFakeClient(app_env="dev"),
+            provider=probe,
             ledger=InMemoryLedger(),
             corpus=corpus,
             retriever=BaselineRetriever(corpus, allow_draft=False),
@@ -190,6 +263,7 @@ def _run_dual_role_pipeline_m3a_m4() -> dict[str, Any]:
             "risks": len(result["risks"]),
             "citations": len(result["citations"]),
             "llm_calls": deps.ledger.calls,
+            "provider_privacy_ok": not probe.leaked and probe.stages == {"clause", "risk"},
             "schema_errors": schema_errors,
             "contains_non_bmp": any(ord(ch) > 0xFFFF for ch in canonical),
         }
@@ -329,8 +403,11 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
         raise FileNotFoundError(f"Missing D3 handoff dir: {DEFAULT_D3_DIR}")
 
     # Privacy INV-01 + OI-03 + X-25 corpus draft audit + Appendix D
-    sample_pii = "Email: nguyenvana@example.com, SĐT: 0912345678, CCCD: 012345678901."
-    masked = mask(sample_pii)
+    privacy = _privacy_smoke()
+    privacy["provider_privacy_ok"] = all(r["provider_privacy_ok"] for r in dual_role["roles"].values())
+    privacy["passed"] = all(privacy[key] for key in (
+        "length_preserved", "pii_removed", "fields_preserved", "provider_privacy_ok"
+    ))
     oi03_path = ROOT / "reports/evaluation/oi03_scope_precheck_2026-12-08.json"
     oi03_report = json.loads(oi03_path.read_text(encoding="utf-8")) if oi03_path.is_file() else None
     x25_audit = audit_corpus_v2_draft()
@@ -344,8 +421,7 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
         and m5_res.recall == 1.0
         and advice_detected
         and "999" not in sanitized
-        and len(masked.masked_text) == len(sample_pii)
-        and "0912345678" not in masked.masked_text
+        and privacy["passed"]
         and m8_summary["graph_on_recall_at_5"] == 1.0
         and m10_report["m10_brd_primary"]["EMPLOYEE"]["graph_on"]["recall"] == 1.0
         and m10_report["m10_brd_primary"]["EMPLOYER"]["graph_on"]["recall"] == 1.0
@@ -402,11 +478,7 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
                 "false_alarm_rate_graph_on": m10_report["m10_brd_primary"]["EMPLOYEE"]["graph_on"]["false_alarm_rate"],
             },
         },
-        "privacy_inv01": {
-            "length_preserved": len(masked.masked_text) == len(sample_pii),
-            "pii_removed": all(tok not in masked.masked_text for tok in ("nguyenvana@example.com", "0912345678", "012345678901")),
-            "spans_detected": len(masked.pii_spans),
-        },
+        "privacy_inv01": privacy,
         "oi03_scope_precheck": (
             {
                 "scope_rule_version": oi03_report["scope_rule_version"],
