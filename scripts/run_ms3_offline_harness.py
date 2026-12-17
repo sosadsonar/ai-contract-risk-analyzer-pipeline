@@ -36,6 +36,7 @@ from jsonschema import Draft202012Validator  # noqa: E402
 
 from ai_pipeline.evaluation.m10_d3_runner import (  # noqa: E402
     DEFAULT_D3_DIR,
+    EXPECTED_LOCKED_SCORER_SHA256,
     run_m10_d3_evaluation,
 )
 from ai_pipeline.evaluation.metrics.citation_validity import (  # noqa: E402
@@ -75,12 +76,13 @@ from ai_pipeline.evaluation.x26_d1_logo import (  # noqa: E402
     evaluate_d1_x26_logo,
     load_d1_similarity_groups,
 )
-from scripts.check_tdd_appendix_d import run_checks as run_appendix_d  # noqa: E402
+from scripts.check_tdd_appendix_d import CURRENT_HARNESS  # noqa: E402
+from scripts.check_tdd_appendix_d import run_checks as run_appendix_d
 from scripts.prepare_x25_corpus_review import audit_corpus_v2_draft  # noqa: E402
 
 DEFAULT_X26_INPUT = ROOT / "ai_pipeline/data/data/evaluation/d1_m7_scorer_input_2026-12-08.json"
 DEFAULT_X26_METADATA = ROOT / "ai_pipeline/data/data/contracts_metadata.csv"
-DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_t7_offline_harness_2026-12-08.json"
+DEFAULT_OUTPUT = ROOT / CURRENT_HARNESS
 SYNTHETIC_NON_BMP_CONTRACT_LINES = [
     "HỢP ĐỒNG LAO ĐỘNG",
     "Người sử dụng lao động: Công ty TNHH Ánh Dương. Người lao động: Trần Thị B, SĐT 0987654321.",
@@ -205,9 +207,9 @@ def _run_dual_role_pipeline_m3a_m4() -> dict[str, Any]:
 
 def _run_m8_paired_retrieval_on_v2_draft() -> dict[str, Any]:
     v2_dir = ROOT / "data/legal_corpus_v2_draft"
-    corpus = load_corpus(v2_dir, allow_draft=True)
-    retriever = BaselineRetriever(corpus, allow_draft=True)
-    graph = DataGraph(corpus, allow_draft=True)
+    corpus = load_corpus(v2_dir, allow_draft=False)
+    retriever = BaselineRetriever(corpus, allow_draft=False)
+    graph = DataGraph(corpus, allow_draft=False)
     receipt = json.loads((v2_dir / "RECEIPT.json").read_text(encoding="utf-8"))
     as_of = date(2026, 12, 8)
     cfg_off = SimpleNamespace(
@@ -244,7 +246,7 @@ def _run_m8_paired_retrieval_on_v2_draft() -> dict[str, Any]:
         )
     res = evaluate_retrieval(cases, final_k=8, k=5)
     return {
-        "scope": "DEV_OFFLINE_CORPUS_V2_DRAFT_RECEIPT_QUERIES",
+        "scope": "DEV_OFFLINE_CORPUS_V2_RECEIPT_QUERIES",
         "corpus_version": corpus.corpus_version,
         "k": res.k,
         "final_k": res.final_k,
@@ -300,7 +302,7 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
     else:
         raise FileNotFoundError(f"Missing X-26 input: {DEFAULT_X26_INPUT}")
 
-    # M8 paired graph_off vs graph_on on v2 draft
+    # M8 paired graph_off vs graph_on on the v2 candidate
     m8_summary = _run_m8_paired_retrieval_on_v2_draft()
 
     # M9 explanation quality metric + lint check
@@ -328,13 +330,13 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
     else:
         raise FileNotFoundError(f"Missing D3 handoff dir: {DEFAULT_D3_DIR}")
 
-    # Privacy INV-01 + OI-03 + X-25 corpus draft audit + Appendix D
+    # Privacy INV-01 + OI-03 + X-25 corpus audit + Appendix D
     sample_pii = "Email: nguyenvana@example.com, SĐT: 0912345678, CCCD: 012345678901."
     masked = mask(sample_pii)
     oi03_path = ROOT / "reports/evaluation/oi03_scope_precheck_2026-12-08.json"
     oi03_report = json.loads(oi03_path.read_text(encoding="utf-8")) if oi03_path.is_file() else None
     x25_audit = audit_corpus_v2_draft()
-    appendix_d = run_appendix_d(ROOT)
+    appendix_d = run_appendix_d(ROOT, building_harness=True)
 
     all_offline_gates_green = (
         m1_smoke.f1 == 1.0
@@ -347,11 +349,15 @@ def run_harness(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
         and len(masked.masked_text) == len(sample_pii)
         and "0912345678" not in masked.masked_text
         and m8_summary["graph_on_recall_at_5"] == 1.0
+        and m10_report.get("held_out_opened") is False
+        and m10_report.get("expected_locked_scorer_sha256_match") is True
+        and m10_report.get("locked_scorer_reference_sha256") == EXPECTED_LOCKED_SCORER_SHA256
         and m10_report["m10_brd_primary"]["EMPLOYEE"]["graph_on"]["recall"] == 1.0
         and m10_report["m10_brd_primary"]["EMPLOYER"]["graph_on"]["recall"] == 1.0
         and x25_audit["all_technical_checks_passed"]
         and appendix_d["counts"]["FAIL"] == 0
-        and (oi03_report is None or oi03_report["meets_oi03_technical_gate"])
+        and oi03_report is not None
+        and oi03_report["meets_oi03_technical_gate"] is True
     )
 
     return {
@@ -433,7 +439,7 @@ def main() -> int:
 
     report = run_harness(allow_missing_submodule=args.allow_missing_submodule)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({
         "all_offline_gates_green": report["all_offline_gates_green"],
         "m3a": report["metrics"]["M3a_M4_dual_role_pipeline"]["m3a"]["rate"],

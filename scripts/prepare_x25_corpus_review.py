@@ -46,13 +46,18 @@ OFFICIAL_SOURCES_KNOWN: dict[str, dict[str, str]] = {
 
 
 def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, Any]:
-    """Verify structural, X-24, X-29, and fail-closed DRAFT invariants of corpus v2 draft."""
+    """Verify structural, X-24, X-29, and release policy for corpus v2."""
     corpus = load_corpus(corpus_dir, allow_draft=True)
-    fail_closed = False
+    policy = None
     try:
-        load_corpus(corpus_dir, allow_draft=False)
+        strict = load_corpus(corpus_dir, allow_draft=False)
     except LegalCorpusConflict:
-        fail_closed = True
+        if corpus.release_status != "DRAFT":
+            raise
+        policy_ok = True
+    else:
+        policy_ok = strict.release_status == corpus.release_status == "APPROVED"
+        policy = json.loads((corpus_dir / "review_receipts.json").read_bytes()).get("approval_policy")
 
     prov_by_id = {p.citation_id: p for p in corpus.provisions}
     doc_meta: dict[str, set[tuple[str, str]]] = {}
@@ -89,8 +94,7 @@ def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, An
     )
 
     checks = {
-        "release_status_is_draft": corpus.release_status == "DRAFT",
-        "fail_closed_without_allow_draft": fail_closed,
+        "release_policy_enforced": policy_ok,
         "provision_count_192": len(corpus.provisions) == 192,
         "edge_count_71": len(corpus.edges) == 71,
         "label_count_12": len(corpus.label_map) == 12,
@@ -106,6 +110,7 @@ def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, An
         "graph_version": corpus.graph_version,
         "release_status": corpus.release_status,
         "document_ids": sorted(doc_meta),
+        "approval_policy": policy,
         "checks": checks,
         "all_technical_checks_passed": all(checks.values()),
     }
@@ -229,7 +234,7 @@ def main() -> int:
     parser.add_argument("--corpus-dir", type=Path, default=DEFAULT_CORPUS_DIR)
     parser.add_argument("--audit", action="store_true")
     parser.add_argument("--emit-template", type=Path, default=None)
-    parser.add_argument("--verify-signed", type=Path, default=None)
+    parser.add_argument("--verify-signed", type=Path, help="Independent review only. Use --audit for the manifest-bound release.")
     args = parser.parse_args()
 
     if args.emit_template is not None:

@@ -1,6 +1,6 @@
 """EV-07 MS-3 version pin lock generator and verifier.
 
-Captures all runtime module versions, prompt pins, legal corpus v1 + v2 draft hashes,
+Captures all runtime module versions, prompt pins, legal corpus v1 + v2 candidate hashes,
 JSON schema SHA-256 digests, and pinned data submodule commit without embedding a
 self-referential HEAD commit hash inside the committed manifest.
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -44,7 +45,7 @@ from app.risk.taxonomy import (  # noqa: E402
     SEVERITY_RUBRIC_VERSION,
 )
 
-DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_version_pins_2026-12-08.json"
+DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_version_pins_2026-12-17.json"
 PINNED_DATA_SUBMODULE_COMMIT = "34dea228500229f6f2b1c1d536cfd140e0da2a69"
 
 
@@ -55,7 +56,7 @@ def _sha256_canonical(path: Path) -> str:
 def _corpus_pin(corpus_dir: Path, *, allow_draft: bool) -> dict[str, Any]:
     corpus = load_corpus(corpus_dir, allow_draft=allow_draft)
     files = {}
-    for fname in ("manifest.yaml", "provisions.jsonl", "edges.jsonl", "label_map.yaml"):
+    for fname in ("manifest.yaml", "provisions.jsonl", "edges.jsonl", "label_map.yaml", "review_receipts.json"):
         fpath = corpus_dir / fname
         if fpath.is_file():
             files[fname] = _sha256_canonical(fpath)
@@ -71,6 +72,11 @@ def _corpus_pin(corpus_dir: Path, *, allow_draft: bool) -> dict[str, Any]:
 
 
 def collect_version_pins(root: Path = ROOT) -> dict[str, Any]:
+    entry = subprocess.check_output(
+        ["git", "-C", str(root), "ls-tree", "HEAD", "--", "ai_pipeline/data"], text=True
+    ).split()
+    if entry != ["160000", "commit", PINNED_DATA_SUBMODULE_COMMIT, "ai_pipeline/data"]:
+        raise ValueError("Data gitlink does not match the reviewed MS-3 release pin")
     schemas_dir = root / "ai_pipeline/schemas"
     schema_hashes = {
         p.name: _sha256_canonical(p) for p in sorted(schemas_dir.glob("*.json"))
@@ -101,12 +107,12 @@ def collect_version_pins(root: Path = ROOT) -> dict[str, Any]:
         },
         "corpora": {
             "runtime_v1_approved": _corpus_pin(root / "data/legal_corpus", allow_draft=False),
-            "candidate_v2_draft": _corpus_pin(root / "data/legal_corpus_v2_draft", allow_draft=True),
+            "candidate_v2_draft": _corpus_pin(root / "data/legal_corpus_v2_draft", allow_draft=False),
         },
         "schemas_sha256": schema_hashes,
         "notes": [
             "EV-07 deterministic pin manifest; git HEAD is stamped dynamically at runtime via resolve_app_commit().",
-            "candidate_v2_draft remains DRAFT and fail-closed pending independent human X-25 sign-off.",
+            "candidate_v2_draft is owner-approved for internal evaluation. Runtime remains v1.",
         ],
     }
 
@@ -118,7 +124,7 @@ def main() -> int:
 
     pins = collect_version_pins(ROOT)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(pins, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(pins, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({
         "pipeline_version": pins["runtime_versions"]["pipeline_version"],
         "scope_rule_version": pins["runtime_versions"]["scope_rule_version"],

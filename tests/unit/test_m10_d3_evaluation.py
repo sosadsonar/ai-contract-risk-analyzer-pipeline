@@ -101,3 +101,29 @@ def test_m10_d3_saved_report_contract_without_submodule() -> None:
     assert saved["documents_count"] == 20
     assert saved["m10_brd_primary"]["EMPLOYEE"]["graph_on"]["recall"] == pytest.approx(1.0)
     assert saved["m10_brd_primary"]["EMPLOYER"]["graph_on"]["recall"] == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("case", ["missing_hash", "missing_control", "duplicate_mode", "no_predictions", "bad_bool"])
+def test_d3_rejects_incomplete_or_ambiguous_evidence(tmp_path, case):
+    _write_mini_d3_pack(tmp_path)
+    manifest = tmp_path / "MANIFEST.json"
+    meta = json.loads(manifest.read_bytes())
+    hashes = meta["files_sha256"]
+    if case == "missing_hash":
+        del hashes["PREDICTIONS.json"]
+    else:
+        path = tmp_path / ("PAIR_OUTPUT.json" if case == "bad_bool" else "PREDICTIONS.json")
+        data = json.loads(path.read_bytes())
+        if case == "missing_control":
+            data[0]["documents"].pop()
+        elif case == "duplicate_mode":
+            data.append(data[0])
+        elif case == "no_predictions":
+            data.clear()
+        else:
+            data["predictions"][0]["contradictory"] = "false"
+        path.write_bytes(json.dumps(data).encode())
+        hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest.write_bytes(json.dumps(meta).encode())
+    with pytest.raises(ValueError):
+        run_m10_d3_evaluation(tmp_path, iterations=10)

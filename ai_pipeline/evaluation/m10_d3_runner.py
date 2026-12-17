@@ -36,9 +36,14 @@ def run_m10_d3_evaluation(
     if not isinstance(files_sha256, dict) or not files_sha256:
         raise ValueError("MANIFEST.json missing files_sha256")
 
+    required = {"CONFIG.json", "INFERENCE_INPUT.json", "PAIR_OUTPUT.json", "PREDICTIONS.json", "RESULT.json"}
+    if not required.issubset(files_sha256):
+        raise ValueError("Missing D3 input hashes")
     verified_digests: dict[str, str] = {}
     for fname, expected in sorted(files_sha256.items()):
         fpath = d3_dir / fname
+        if fpath.resolve().parent != d3_dir.resolve() or fpath.is_symlink():
+            raise ValueError("D3 evidence must be local to its pack")
         if not fpath.is_file():
             raise FileNotFoundError(f"Missing D3 file: {fname}")
         actual = _sha256_canonical(fpath)
@@ -56,6 +61,11 @@ def run_m10_d3_evaluation(
         raise ValueError("D3 evaluation must never open held-out T1/T2 data")
 
     pair_by_doc = {row["document_id"]: row for row in pair_out["predictions"]}
+    ids = {doc["document_id"] for doc in inf["documents"]}
+    if not ids or len(ids) != len(inf["documents"]) or len(pair_by_doc) != len(pair_out["predictions"]):
+        raise ValueError("Missing or duplicate D3 documents")
+    if set(pair_by_doc) != ids or any(not isinstance(row["contradictory"], bool) for row in pair_by_doc.values()):
+        raise ValueError("Invalid D3 pair labels")
     pairs: list[ClausePair] = []
     for doc in inf["documents"]:
         doc_id = doc["document_id"]
@@ -67,7 +77,7 @@ def run_m10_d3_evaluation(
                 document_id=doc_id,
                 clause_a="cl_0001",
                 clause_b="cl_0002",
-                contradictory=bool(pair_by_doc[doc_id]["contradictory"]),
+                contradictory=pair_by_doc[doc_id]["contradictory"],
             )
         )
 
@@ -75,6 +85,12 @@ def run_m10_d3_evaluation(
     for entry in preds:
         role = entry["role"]
         mode = entry["mode"]
+        if role not in {"EMPLOYEE", "EMPLOYER"} or mode not in {"graph_on", "graph_off"}:
+            raise ValueError("Unknown D3 role or graph mode")
+        if mode in grouped_risks.get(role, {}):
+            raise ValueError("Duplicate D3 role and graph mode")
+        if len(entry["documents"]) != len(ids) or {d["document_id"] for d in entry["documents"]} != ids:
+            raise ValueError("Incomplete D3 prediction coverage")
         links: list[RiskLink] = []
         for doc in entry["documents"]:
             doc_id = doc["document_id"]
@@ -89,6 +105,9 @@ def run_m10_d3_evaluation(
                 )
         grouped_risks.setdefault(role, {})[mode] = links
 
+    expected = {f"{role}/{mode}" for role in grouped_risks for mode in ("graph_on", "graph_off")}
+    if not expected or set(result_ref["with_pair"]) != expected or any(len(m) != 2 for m in grouped_risks.values()):
+        raise ValueError("Incomplete D3 role or graph comparison")
     brd_results: dict[str, dict[str, Any]] = {}
     fr32_results: dict[str, dict[str, Any]] = {}
     for role, by_mode in sorted(grouped_risks.items()):

@@ -26,3 +26,10 @@ def test_d1_profile_reads_only_validated_prefix(non_dev_in_prefix):
         rows = list(csv.DictReader(io.StringIO(output.getvalue())))
         assert len(rows) == D1_ROWS
         assert {row["contract_id"] for row in rows} == set(D1_IDS)
+
+
+def test_ci_fixture_profile_matches_release():
+    from scripts.freeze_ms3_release_pins import PINNED_DATA_SUBMODULE_COMMIT
+    from scripts.stage_d1_ci_data import D1_PIN
+
+    assert D1_PIN == PINNED_DATA_SUBMODULE_COMMIT

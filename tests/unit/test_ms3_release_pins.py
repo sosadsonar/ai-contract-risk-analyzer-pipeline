@@ -20,10 +20,22 @@ def test_ms3_version_pins_match_committed_manifest() -> None:
     assert fresh["runtime_versions"]["segmentation_runtime_version"] == "rules_v1.3"
     assert fresh["runtime_versions"]["segmentation_opt_in_list_reset_version"] == "rules_v1.4"
     assert fresh["corpora"]["runtime_v1_approved"]["release_status"] == "APPROVED"
-    assert fresh["corpora"]["candidate_v2_draft"]["release_status"] == "DRAFT"
+    candidate = fresh["corpora"]["candidate_v2_draft"]
+    assert candidate["release_status"] == "APPROVED"
+    assert "review_receipts.json" in candidate["files_sha256"]
     assert set(fresh["schemas_sha256"]) == {
         "clause_output_v3.json",
         "extraction_v1.json",
         "final_result_v1.json",
         "risk_output_v2.json",
     }
+
+
+def test_release_pin_rejects_different_gitlink(monkeypatch):
+    import pytest
+
+    from scripts import freeze_ms3_release_pins as pins
+
+    monkeypatch.setattr(pins, "PINNED_DATA_SUBMODULE_COMMIT", "0" * 40)
+    with pytest.raises(ValueError, match="gitlink"):
+        pins.collect_version_pins(ROOT)
