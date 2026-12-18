@@ -238,6 +238,8 @@ async def analyze(
         art.risk_output.items, art.candidates, effective,
         clause_texts=masked_by_id if synthetic_demo else None,
         masked_clause_texts=masked_by_id,
+        local_scope=(getattr(cfg, "APP_ENV", None) == "dev"
+                     and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"),
     )
     cleaned = []
     for it in validated:
