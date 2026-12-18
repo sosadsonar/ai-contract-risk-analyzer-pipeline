@@ -1,5 +1,4 @@
 import pytest
-
 from app.ai.risk_adapter import RiskItemOut
 from app.risk.citation_validator import validate_citations
 
