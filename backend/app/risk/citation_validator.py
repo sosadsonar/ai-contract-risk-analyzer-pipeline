@@ -23,6 +23,7 @@ from app.risk.closed_clause_controls import (
     contradicts_warning,
     is_demo_diploma_retention_only,
     is_demo_job_description_only,
+    is_isolated_task_at_site,
     isolated_disciplinary_fine,
     isolated_probation_pay,
 )
@@ -72,7 +73,7 @@ class CitationStats:
     not_effective: int = 0
     downgraded_to_insufficient: int = 0
     out_of_scope: int = 0
-    contradicted_by_clause: int = 0  # Removed demo items only.
+    contradicted_by_clause: int = 0  # Contradicted items removed in demo or local Dev.
     ppe_downgraded_by_clause: int = 0  # Retained items, subset of downgraded_to_insufficient.
 
 
@@ -177,6 +178,10 @@ def _local_scope(item, source, valid):
         return None
     if debt in valid and not re.search(r"trả nợ|trừ nợ|gán nợ", text):
         return None
+    # A probation limit cannot support a finding solely about the contract's duration.
+    if (labels == {"CONTRACT_TERM_TYPE"} and "thử việc" not in text
+            and any(cid.split(":")[:2] == ["BLLD2019", "art25"] for cid in valid)):
+        return None
     if "PROBATION" in labels or "thử việc" in claim:
         if "thử việc" not in text or not valid:
             return None
@@ -213,6 +218,11 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         allowed = set(candidate_ids.get(it.clause_id, ()))
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
         ppe_clause = masked_clause_texts.get(it.clause_id) if masked_clause_texts is not None else clause
+        if (local_scope and ppe_clause and not it.related_clause_ids and not it.labels_dropped
+                and not it.need_review and it.risk_labels == ["CONTRACT_TERM_TYPE"] and it.basis_type == "UNFAVORABLE"
+                and is_isolated_task_at_site(ppe_clause)):
+            contradicted += 1
+            continue
         if clause and contradicts_warning(clause, it.risk_labels):
             contradicted += 1
             continue

@@ -31,6 +31,23 @@ def _clause_body(clause: str) -> str:
     return " ".join(_HEADING.sub("", text, count=1).split())
 
 
+_TASK_AT_SITE = re.compile(
+    r"(?:điều \d+[.:] (?:công việc|mô tả công việc|vị trí công việc) )?"
+    r"(?:người lao động|nlđ) làm công việc (?P<task>[^\W\d_]+(?: [^\W\d_]+){0,4}) "
+    r"tại (?:kho|nhà máy|xưởng|văn phòng|cửa hàng|chi nhánh)(?: của công ty)?[.]?"
+)
+_TERM_CUE = re.compile(
+    r"\b(?:hạn|hợp đồng|thời|mùa|vụ|ngày|tháng|năm|tuần|đợt|tạm|khi|đến|dự án|theo|ký|thay|kỳ|suốt|trong|từ)\b"
+)
+
+
+def is_isolated_task_at_site(clause: str) -> bool:
+    """Retain qualifiers and non-job headings. Only rule out a contract-term inference."""
+    text = " ".join(unicodedata.normalize("NFC", clause).casefold().split())
+    match = _TASK_AT_SITE.fullmatch(text)
+    return match is not None and not _TERM_CUE.search(match["task"])
+
+
 def is_demo_job_description_only(clause: str) -> bool:
     """Match the synthetic job description only when no other terms are in the clause."""
     return _clause_body(clause) == "người lao động làm công việc kiểm kê tại kho của công ty."
