@@ -95,3 +95,28 @@ def test_additional_case_from_external_spec(folder, tmp_path, monkeypatch):
     monkeypatch.setattr(retrieval, "get_candidates", respond)
     result = retrieval.audit_retrieval(folder, load_corpus(folder, allow_draft=True), path)
     assert result["cases_replayed"] == 6 and result["retrieval_replay_passed"]
+
+def test_original_receipt_replays(folder):
+    result = audit_corpus_v2_draft(folder)
+    assert result["all_technical_checks_passed"]
+    assert result["retrieval"]["cases_replayed"] == 5
+
+
+@pytest.mark.parametrize("key", ["retrieval_checks", "query"])
+@pytest.mark.parametrize("invalid_first", [True, False])
+def test_duplicate_receipt_keys_fail_before_replay(folder, key, invalid_first):
+    path = folder / "RECEIPT.json"
+    receipt = json.loads(path.read_bytes())
+    root = key == "retrieval_checks"
+    value = receipt[key] if root else receipt["retrieval_checks"][0][key]
+    valid = json.dumps(key) + ": " + json.dumps(value)
+    invalid = json.dumps(key) + (": []" if root else ': ""')
+    pair = (invalid, valid) if invalid_first else (valid, invalid)
+    raw = json.dumps(receipt)
+    assert valid in raw
+    path.write_bytes(raw.replace(valid, ", ".join(pair), 1).encode())
+
+    result = audit_corpus_v2_draft(folder)
+    assert not result["all_technical_checks_passed"]
+    assert not result["retrieval"]["stored_receipt_valid"]
+    assert result["retrieval"]["cases_replayed"] == 0
