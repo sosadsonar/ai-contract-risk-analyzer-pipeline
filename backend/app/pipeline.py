@@ -109,6 +109,20 @@ def _cancel_point(check_cancel: Optional[Callable[[], bool]]) -> None:
         raise StageCancelled()
 
 
+def _document_query_labels(text: str, labels: list[str]) -> list[str]:
+    """Dev retrieval only. Keep original classification and use the corpus label map."""
+    import re
+    import unicodedata
+
+    query = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    if "WORKING_CONDITIONS" not in labels and re.search(
+        r"\bgiữ (?:bản chính|bản gốc) (?:văn bằng|bằng tốt nghiệp|chứng chỉ|giấy tờ tùy thân)\b",
+        query,
+    ):
+        return [*labels, "WORKING_CONDITIONS"]
+    return labels
+
+
 async def analyze(
     data: bytes,
     display_name: str,
@@ -204,8 +218,11 @@ async def analyze(
     for c in analyzed:
         ids: list[str] = []
         if deps.retriever is not None:
+            query_labels = labels_by_id[c.clause_id]
+            if getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local":
+                query_labels = _document_query_labels(masked_by_id[c.clause_id], query_labels)
             pool, fallback = get_candidates(deps.retriever, deps.data_graph, masked_by_id[c.clause_id],
-                                            labels_by_id[c.clause_id], analysis_date, cfg)
+                                            query_labels, analysis_date, cfg)
             art.graph_fallbacks += int(fallback)
             for cand in pool:
                 ids.append(cand.citation_id)
