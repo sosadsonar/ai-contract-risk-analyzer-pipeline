@@ -26,9 +26,37 @@ _DISCIPLINARY_FINE = re.compile(
 )
 
 
+def denies_pay_delay(text: str) -> bool:
+    """Match a prohibition on late payment, not a separate ban on resignation."""
+    clause = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    return bool(re.search(
+        r"\b(?:(?:không|chưa|chẳng)(?: bao giờ| hề| từng)? "
+        r"(?:được(?: phép)?|có thể|cho phép|có quyền)|cấm(?: được| cho phép)?) "
+        r"(?:chậm trả|trả (?:tiền )?lương (?:chậm|trễ)|nợ (?:tiền )?lương)\b",
+        clause,
+    ))
+
+
 def _clause_body(clause: str) -> str:
     text = unicodedata.normalize("NFC", clause).casefold().strip()
     return " ".join(_HEADING.sub("", text, count=1).split())
+
+
+_TASK_AT_SITE = re.compile(
+    r"(?:điều \d+[.:] (?:công việc|mô tả công việc|vị trí công việc) )?"
+    r"(?:người lao động|nlđ) làm công việc (?P<task>[^\W\d_]+(?: [^\W\d_]+){0,4}) "
+    r"tại (?:kho|nhà máy|xưởng|văn phòng|cửa hàng|chi nhánh)(?: của công ty)?[.]?"
+)
+_TERM_CUE = re.compile(
+    r"\b(?:hạn|hợp đồng|thời|mùa|vụ|ngày|tháng|năm|tuần|đợt|tạm|khi|đến|dự án|theo|ký|thay|kỳ|suốt|trong|từ)\b"
+)
+
+
+def is_isolated_task_at_site(clause: str) -> bool:
+    """Retain qualifiers and non-job headings. Only rule out a contract-term inference."""
+    text = " ".join(unicodedata.normalize("NFC", clause).casefold().split())
+    match = _TASK_AT_SITE.fullmatch(text)
+    return match is not None and not _TERM_CUE.search(match["task"])
 
 
 def is_demo_job_description_only(clause: str) -> bool:

@@ -1,0 +1,190 @@
+{
+  "dataset": "retrieval_synthetic_v1",
+  "split": "test",
+  "analysis_date": "2026-12-08",
+  "acceptance_eligible": false,
+  "origin": "AI_SYNTHETIC",
+  "label_source": "AI_ASSIGNED",
+  "cases": [
+    {
+      "case": "T001",
+      "source_document_id": "SYN-T001",
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "query": "Khi giao kết, doanh nghiệp có thể thông báo sai vị trí làm việc và điều kiện an toàn cho ứng viên dù đã nhận được yêu cầu cung cấp thông tin cụ thể."
+    },
+    {
+      "case": "T002",
+      "source_document_id": "SYN-T002",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "query": "Khi ký hợp đồng, người được tuyển phải khai trung thực về trình độ tay nghề và tình trạng sức khỏe theo yêu cầu trực tiếp liên quan đến công việc."
+    },
+    {
+      "case": "T003",
+      "source_document_id": "SYN-T003",
+      "label": "CONTRACT_TERM",
+      "query": "Một phần của hợp đồng lao động trái pháp luật sẽ khiến toàn bộ hợp đồng mất hiệu lực, kể cả khi các phần còn lại hoàn toàn độc lập."
+    },
+    {
+      "case": "T004",
+      "source_document_id": "SYN-T004",
+      "label": "CONTRACT_TERM",
+      "query": "Nếu một phần hợp đồng đã bị tuyên vô hiệu, hai bên sẽ sửa phần đó cho phù hợp với thỏa ước lao động tập thể hoặc pháp luật lao động."
+    },
+    {
+      "case": "T005",
+      "source_document_id": "SYN-T005",
+      "label": "CONTRACT_TERM",
+      "query": "Chức danh kỹ thuật viên yêu cầu bằng trung cấp kỹ thuật. Hai bên ấn định thời gian thử việc 50 ngày."
+    },
+    {
+      "case": "T006",
+      "source_document_id": "SYN-T006",
+      "label": "CONTRACT_TERM",
+      "query": "Cùng một công việc đóng gói, người đã hoàn thành đợt thử việc đầu phải trải qua đợt thử việc thứ hai trước khi được nhận."
+    },
+    {
+      "case": "T007",
+      "source_document_id": "SYN-T007",
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "query": "Kết thúc thời gian thử việc, bên tuyển dụng có quyền giữ kín kết quả đánh giá và không thông báo cho người làm thử."
+    },
+    {
+      "case": "T008",
+      "source_document_id": "SYN-T008",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Lúc phát lương, phòng kế toán chỉ báo số thực lĩnh qua tin nhắn, không gửi bảng kê chi tiết tiền ngoài giờ và số đã trừ."
+    },
+    {
+      "case": "T009",
+      "source_document_id": "SYN-T009",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Đối với nhân viên là công dân Việt Nam làm tại Việt Nam, lương hợp đồng được ghi và trả hoàn toàn bằng đô la Mỹ."
+    },
+    {
+      "case": "T010",
+      "source_document_id": "SYN-T010",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Nhóm thợ hưởng lương khoán theo công trình kéo dài bốn tháng sẽ không được tạm ứng hằng tháng dù đã hoàn thành từng phần việc."
+    },
+    {
+      "case": "T011",
+      "source_document_id": "SYN-T011",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Nếu thiên tai bất khả kháng làm gián đoạn việc trả lương dù đã tìm mọi cách khắc phục, nhà máy được lùi ngày trả thêm 45 ngày."
+    },
+    {
+      "case": "T012",
+      "source_document_id": "SYN-T012",
+      "label": "WORKING_TIME",
+      "query": "Chủ nhật là ngày nghỉ hằng tuần của tổ trực. Mỗi giờ tăng ca ban ngày vào chủ nhật được thanh toán bằng 160% tiền công giờ thường."
+    },
+    {
+      "case": "T013",
+      "source_document_id": "SYN-T013",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Khi tăng ca ban đêm, ngoài lương tăng ca và khoản phụ trội ca đêm, công ty chỉ cộng thêm 5% tiền lương ban ngày tương ứng."
+    },
+    {
+      "case": "T014",
+      "source_document_id": "SYN-T014",
+      "label": "LEAVE",
+      "query": "Nhân viên dùng phép năm liền năm ngày chỉ được ứng trước tối đa số tiền bằng lương của một ngày nghỉ."
+    },
+    {
+      "case": "T015",
+      "source_document_id": "SYN-T015",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Khi có khoản khấu trừ lương, người lao động không có quyền yêu cầu giải thích vì sao tiền lương của mình bị trừ."
+    },
+    {
+      "case": "T016",
+      "source_document_id": "SYN-T016",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "query": "Hình thức kỷ luật kéo dài thời hạn nâng lương được áp dụng trong chín tháng."
+    },
+    {
+      "case": "T017",
+      "source_document_id": "SYN-T017",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "query": "Xưởng có quyền xử lý kỷ luật cả hành vi chưa quy định trong nội quy, không ghi trong hợp đồng và cũng không có quy định pháp luật lao động tương ứng."
+    },
+    {
+      "case": "T018",
+      "source_document_id": "SYN-T018",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "query": "Sơ suất gây hỏng thiết bị ở mức không nghiêm trọng, thiệt hại bằng năm tháng lương tối thiểu vùng, vẫn phải bồi thường sáu tháng lương."
+    },
+    {
+      "case": "T019",
+      "source_document_id": "SYN-T019",
+      "label": "INSURANCE_SAFETY",
+      "query": "Khi công nhân bị tai nạn lao động, đơn vị từ chối ứng trước chi phí sơ cứu và cấp cứu, yêu cầu chờ gia đình nộp tiền."
+    },
+    {
+      "case": "T020",
+      "source_document_id": "SYN-T020",
+      "label": "INSURANCE_SAFETY",
+      "query": "Công nhân có bảo hiểm y tế tự gánh toàn bộ phần đồng chi trả trong đợt điều trị tai nạn lao động từ sơ cứu đến khi ổn định."
+    },
+    {
+      "case": "T021",
+      "source_document_id": "SYN-T021",
+      "label": "WORKING_CONDITIONS",
+      "query": "Người thường xuyên tiếp xúc với hơi dung môi độc hại có thể tùy ý không sử dụng phương tiện bảo vệ cá nhân được cấp trong lúc pha chế."
+    },
+    {
+      "case": "T022",
+      "source_document_id": "SYN-T022",
+      "label": "INSURANCE_SAFETY",
+      "query": "Với người lao động Việt Nam làm việc theo hợp đồng không xác định thời hạn, mức đóng hằng tháng của chính người lao động vào quỹ hưu trí và tử tuất là 12% tiền lương làm căn cứ đóng bảo hiểm xã hội."
+    },
+    {
+      "case": "T023",
+      "source_document_id": "SYN-T023",
+      "label": "INSURANCE_SAFETY",
+      "query": "Đối với nhân viên thuộc diện tham gia bắt buộc theo hợp đồng lao động, doanh nghiệp chỉ đóng 1% tiền lương làm căn cứ đóng bảo hiểm xã hội vào quỹ ốm đau và thai sản mỗi tháng."
+    },
+    {
+      "case": "T024",
+      "source_document_id": "SYN-T024",
+      "label": "INSURANCE_SAFETY",
+      "query": "Nếu doanh nghiệp không đóng bảo hiểm xã hội bắt buộc gây thiệt hại cho quyền lợi hợp pháp của nhân viên, doanh nghiệp vẫn được miễn mọi trách nhiệm bồi thường cho nhân viên."
+    },
+    {
+      "case": "T025",
+      "source_document_id": "SYN-T025",
+      "label": "TERMINATION",
+      "query": "Với hợp đồng tám tháng làm công việc thu ngân thông thường, người lao động nghỉ theo nguyện vọng cá nhân chỉ cần báo trước một ngày làm việc."
+    },
+    {
+      "case": "T026",
+      "source_document_id": "SYN-T026",
+      "label": "TERMINATION",
+      "query": "Người bị quấy rối tình dục tại nơi làm việc phải tiếp tục làm đủ thời hạn báo trước mới được tự chấm dứt hợp đồng vì lý do này."
+    },
+    {
+      "case": "T027",
+      "source_document_id": "SYN-T027",
+      "label": "TERMINATION",
+      "query": "Công ty được đơn phương chấm dứt hợp đồng nếu lúc ký người lao động khai gian trình độ nghề, ảnh hưởng trực tiếp tới quyết định tuyển dụng."
+    },
+    {
+      "case": "T028",
+      "source_document_id": "SYN-T028",
+      "label": "TRAINING",
+      "query": "Khi đơn phương chấm dứt hợp đồng lao động trái pháp luật, người lao động vẫn được miễn hoàn trả mọi chi phí đào tạo nghề hợp lệ do doanh nghiệp đã chi theo hợp đồng đào tạo."
+    },
+    {
+      "case": "T029",
+      "source_document_id": "SYN-T029",
+      "label": "TERMINATION",
+      "query": "Trợ cấp mất việc làm sau khi thu hẹp sản xuất được tính trên lương bình quân của hai tháng liền trước khi mất việc."
+    },
+    {
+      "case": "T030",
+      "source_document_id": "SYN-T030",
+      "label": "TERMINATION",
+      "query": "Khi thôi việc, nhân viên yêu cầu bản sao tài liệu liên quan đến quá trình làm việc phải tự thanh toán phí sao và gửi tài liệu."
+    }
+  ]
+}

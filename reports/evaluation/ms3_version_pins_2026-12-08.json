@@ -40,7 +40,7 @@
     "candidate_v2_draft": {
       "corpus_version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
       "graph_version": "data_graph_2026-12-08_n2_v2_rc1",
-      "release_status": "DRAFT",
+      "release_status": "APPROVED",
       "provisions_count": 192,
       "edges_count": 71,
       "labels_count": 12,

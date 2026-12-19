@@ -1,0 +1,293 @@
+{
+  "dataset": "retrieval_synthetic_v1",
+  "split": "dev",
+  "analysis_date": "2026-12-08",
+  "acceptance_eligible": false,
+  "origin": "AI_SYNTHETIC",
+  "label_source": "AI_ASSIGNED",
+  "reference_type": "PROVISIONAL_DEV",
+  "review_status": "AI_PROPOSED",
+  "corpus_manifest_sha256": "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",
+  "annotations": [
+    {
+      "case": "D001",
+      "citation_id": "BLLD2019:art17:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "c245197aa7905924295a4c3cf67fce0f2ba357bf8b475bd5768cd34d38eb59c7",
+      "rationale": "Giấy tờ tùy thân bản chính nằm trong sự quản lý của bên tuyển dụng."
+    },
+    {
+      "case": "D002",
+      "citation_id": "BLLD2019:art17:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "bb50daa1e4b537eb2c5635e1daa7a384c98c439a0112175e5ca61ef7ad35b2b5",
+      "rationale": "Khoản bảo đảm bằng tiền để thực hiện hợp đồng."
+    },
+    {
+      "case": "D003",
+      "citation_id": "BLLD2019:art17:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "bfb6173c9a748a4d1303a252a1dcbe2890d4fbf207c03a9d89464f6c99eef748",
+      "rationale": "Chủ nợ đồng thời là đơn vị buộc người vay làm việc để trả nợ."
+    },
+    {
+      "case": "D004",
+      "citation_id": "BLLD2019:art14:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "2073ecef254df1f5c1c797807ac682ce8c20c06e71925e7d41e90abe70945d09",
+      "rationale": "Số bản và quyền giữ bản của hợp đồng bằng văn bản."
+    },
+    {
+      "case": "D005",
+      "citation_id": "BLLD2019:art13:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "27e3fe416ce1be086a1d9ee14fa01705d9b49442d727621b8703502fa75053e1",
+      "rationale": "Dấu hiệu nhận diện quan hệ lao động khi thỏa thuận mang tên khác."
+    },
+    {
+      "case": "D006",
+      "citation_id": "BLLD2019:art25:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "dfc1307a7176d9dcc234b685494a80c1630f3c7a1d203f0ae25f4d6dc6bed15c",
+      "rationale": "Thời hạn thử việc theo yêu cầu trình độ từ cao đẳng trở lên."
+    },
+    {
+      "case": "D007",
+      "citation_id": "BLLD2019:art24:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "c87dfdbafa8efdcb325397b3f8a14062b8c8612b4b670531d4cfc9a35a0d0957",
+      "rationale": "Quan hệ giữa thời hạn hợp đồng dưới một tháng và thử việc."
+    },
+    {
+      "case": "D008",
+      "citation_id": "BLLD2019:art26",
+      "version": "45/2019/QH14",
+      "content_sha256": "41de4976b6c92997e2a5fe04ce9eaf3b04e1b5e35ea03a19b00c3bd82b4c8af5",
+      "rationale": "Tỷ lệ lương thử việc so với lương của công việc."
+    },
+    {
+      "case": "D009",
+      "citation_id": "BLLD2019:art27:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "1cc43d2156d3a9cd159750fad839600b3090596a8df6a73e1a20beb717c338a3",
+      "rationale": "Quyền hủy trong thời gian thử việc và điều kiện báo trước."
+    },
+    {
+      "case": "D010",
+      "citation_id": "BLLD2019:art96:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "5a4b6f22609d0c23df64f767564eee482a222b3eae78f6f950fcfadefe4f697d",
+      "rationale": "Phân bổ chi phí trả lương qua tài khoản."
+    },
+    {
+      "case": "D011",
+      "citation_id": "BLLD2019:art94:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "644c7e76721750438065dcd1da2b207ea2ac3dc90cbc46b1dc351502673e67c7",
+      "rationale": "Hạn chế cách sử dụng lương sau khi nhận."
+    },
+    {
+      "case": "D012",
+      "citation_id": "BLLD2019:art102:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "8623ad78748009acd78ad16b1cd81bf0a4454eaf7bc1418685ff7b03f80792d4",
+      "rationale": "Giới hạn khấu trừ hằng tháng trên tiền lương sau các khoản phải trích."
+    },
+    {
+      "case": "D013",
+      "citation_id": "BLLD2019:art101:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "fd3396f2a6b1501982da9e2072992f0bc6f059bcf5d4ebc2e4f0e2b802f38764",
+      "rationale": "Tính lãi đối với khoản tạm ứng tiền lương."
+    },
+    {
+      "case": "D014",
+      "citation_id": "BLLD2019:art98:cl1:pta",
+      "version": "45/2019/QH14",
+      "content_sha256": "c26713b8ea86813318ef7fc1aecf7036320938a87f730a634a6ee76ea2c398ba",
+      "rationale": "Mức tối thiểu cho giờ làm thêm ngày thường, chọn điểm quy định tỷ lệ."
+    },
+    {
+      "case": "D015",
+      "citation_id": "BLLD2019:art98:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "532f188079eefc41ae0deeede91198ef66f8b06f148ab1b8f1e64dc913466f3f",
+      "rationale": "Khoản trả thêm do làm ban đêm trong giờ bình thường."
+    },
+    {
+      "case": "D016",
+      "citation_id": "BLLD2019:art97:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "c0c50e0d26cd7890cd428d4e92879cbd1211e49318af4e0081a65194b6b2922e",
+      "rationale": "Kỳ trả lương của người hưởng lương tháng."
+    },
+    {
+      "case": "D017",
+      "citation_id": "BLLD2019:art127:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "c32ae0e9ff2588bf3633ebfc6f3d00e0cf00636accd64bac8d95a35c49067a54",
+      "rationale": "Phạt tiền thay xử lý kỷ luật."
+    },
+    {
+      "case": "D018",
+      "citation_id": "BLLD2019:art127:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "352c5a41c6c95f64da69d28a023b90e1e6da87b171e8764a25b5c69f47eca1aa",
+      "rationale": "Xâm phạm danh dự trong quá trình kỷ luật."
+    },
+    {
+      "case": "D019",
+      "citation_id": "BLLD2019:art130:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "5f1f937fb648e1adfebe3773d50186beec621e7c3ce7684f89186a8c6fe21ee7",
+      "rationale": "Các yếu tố phải xem xét khi quyết định mức bồi thường."
+    },
+    {
+      "case": "D020",
+      "citation_id": "ATVSLD2015:art23:cl3:ptb",
+      "version": "14/VBHN-VPQH",
+      "content_sha256": "41885de7b84cd8ec958dc69f5dcab83a066519e912524ea2f45b5325ae38b05d",
+      "rationale": "Cách thức cấp bảo hộ, cụ thể là chi tiền thay hiện vật."
+    },
+    {
+      "case": "D021",
+      "citation_id": "ATVSLD2015:art21:cl1",
+      "version": "14/VBHN-VPQH",
+      "content_sha256": "9b6d1c0badde6b574fd345c7edd77bec28c2fdb7a9b25be08fa125c17b95ae2d",
+      "rationale": "Tần suất khám của nhóm làm nghề đặc biệt nặng nhọc."
+    },
+    {
+      "case": "D022",
+      "citation_id": "ATVSLD2015:art38:cl3",
+      "version": "14/VBHN-VPQH",
+      "content_sha256": "80365b338c78d2e262a7bdc83b3ea19c7770a4a22fc7af88080d0c7759f59325",
+      "rationale": "Tiền lương khi nghỉ điều trị và phục hồi do tai nạn lao động."
+    },
+    {
+      "case": "D023",
+      "citation_id": "BHXH2024:art13:cl1",
+      "version": "19/VBHN-VPQH",
+      "content_sha256": "f8f8b7da912299159ed56349da35ddb4b354f1084f1131b4d3bc0432d523c8ba",
+      "rationale": "Trách nhiệm đăng ký tham gia của bên sử dụng lao động."
+    },
+    {
+      "case": "D024",
+      "citation_id": "BHXH2024:art31:cl1:ptb",
+      "version": "19/VBHN-VPQH",
+      "content_sha256": "8159dca86e4def29944662579a96512696c08b78e5ecbefd75e41fb463bb4721",
+      "rationale": "Thành phần lương đóng bảo hiểm trong chế độ tiền lương do doanh nghiệp quyết định."
+    },
+    {
+      "case": "D025",
+      "citation_id": "BLLD2019:art35:cl1:pta",
+      "version": "45/2019/QH14",
+      "content_sha256": "19dcfeb1810414edb5ff3fe245138f39cf626978f87927b4b50c3aaaf7f92d07",
+      "rationale": "Thời hạn báo trước thông thường của người làm việc theo hợp đồng không xác định thời hạn."
+    },
+    {
+      "case": "D026",
+      "citation_id": "BLLD2019:art35:cl2:ptb",
+      "version": "45/2019/QH14",
+      "content_sha256": "6289caca29a78608ed7fde6a46333a907cb13ec3c3143e1512b0a5789a61e2cb",
+      "rationale": "Ngoại lệ báo trước do không được trả đủ lương, không có sự kiện bất khả kháng."
+    },
+    {
+      "case": "D027",
+      "citation_id": "BLLD2019:art36:cl1:pte",
+      "version": "45/2019/QH14",
+      "content_sha256": "10fdf6079884e5bfca54d8ec91cc666f14830d93bae08eef06ca4bef39667cab",
+      "rationale": "Điều kiện về số ngày bỏ việc liên tục trong căn cứ đơn phương của công ty."
+    },
+    {
+      "case": "D028",
+      "citation_id": "BLLD2019:art46:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "5b8bb1cb88853c3258610852b0c2945b9d1599856e20deff5c3369b79ab49a2f",
+      "rationale": "Kỳ bình quân lương để tính trợ cấp thôi việc."
+    },
+    {
+      "case": "D029",
+      "citation_id": "BLLD2019:art48:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "fc59e8b469c050c3939837c16bdabfb62e1e8c7ab9b643ee4d7cd37badadaa86",
+      "rationale": "Thời hạn thanh toán các khoản liên quan khi kết thúc hợp đồng."
+    },
+    {
+      "case": "D030",
+      "citation_id": "BLLD2019:art48:cl3:pta",
+      "version": "45/2019/QH14",
+      "content_sha256": "71d9daadea020cfef1bc9129911907344819c000b6056c3a25754c264e3291e2",
+      "rationale": "Thủ tục xác nhận quá trình đóng bảo hiểm sau khi chấm dứt."
+    },
+    {
+      "case": "D031",
+      "citation_id": "BLLD2019:art50",
+      "version": "45/2019/QH14",
+      "content_sha256": "13a08b1b98267243619f847d4507cc95edeca62d6abdc6688769b71b052af966",
+      "rationale": "Chủ thể có thẩm quyền tuyên bố hợp đồng lao động vô hiệu."
+    },
+    {
+      "case": "D032",
+      "citation_id": "TT10_2020:art3:cl3",
+      "version": "10/2020/TT-BLĐTBXH",
+      "content_sha256": "9dc2b1be0361eb45a0a1eda8c9ed070936bcbf55b1d904fdeddf7abda1ab7232",
+      "rationale": "Cách ghi địa điểm khi thường xuyên làm việc ở nhiều nơi."
+    },
+    {
+      "case": "D033",
+      "citation_id": "BLLD2019:art17:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "c245197aa7905924295a4c3cf67fce0f2ba357bf8b475bd5768cd34d38eb59c7",
+      "rationale": "Văn bằng bản gốc được giao cho bên tuyển dụng giữ."
+    },
+    {
+      "case": "D034",
+      "citation_id": "BLLD2019:art17:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "bb50daa1e4b537eb2c5635e1daa7a384c98c439a0112175e5ca61ef7ad35b2b5",
+      "rationale": "Tài sản cá nhân dùng làm bảo đảm thực hiện hợp đồng."
+    },
+    {
+      "case": "D035",
+      "citation_id": "BLLD2019:art25:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "dfc1307a7176d9dcc234b685494a80c1630f3c7a1d203f0ae25f4d6dc6bed15c",
+      "rationale": "Yêu cầu trình độ của vị trí và độ dài giai đoạn làm thử."
+    },
+    {
+      "case": "D036",
+      "citation_id": "BLLD2019:art26",
+      "version": "45/2019/QH14",
+      "content_sha256": "41de4976b6c92997e2a5fe04ce9eaf3b04e1b5e35ea03a19b00c3bd82b4c8af5",
+      "rationale": "So sánh lương làm thử và lương của cùng vị trí."
+    },
+    {
+      "case": "D037",
+      "citation_id": "BLLD2019:art94:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "644c7e76721750438065dcd1da2b207ea2ac3dc90cbc46b1dc351502673e67c7",
+      "rationale": "Ép sử dụng tiền lương tại đơn vị được chỉ định."
+    },
+    {
+      "case": "D038",
+      "citation_id": "BLLD2019:art127:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "c32ae0e9ff2588bf3633ebfc6f3d00e0cf00636accd64bac8d95a35c49067a54",
+      "rationale": "Cắt lương thay cho hình thức kỷ luật."
+    },
+    {
+      "case": "D039",
+      "citation_id": "ATVSLD2015:art23:cl3:ptb",
+      "version": "14/VBHN-VPQH",
+      "content_sha256": "41885de7b84cd8ec958dc69f5dcab83a066519e912524ea2f45b5325ae38b05d",
+      "rationale": "Thu tiền người lao động để mua phương tiện bảo vệ cá nhân."
+    },
+    {
+      "case": "D040",
+      "citation_id": "BLLD2019:art35:cl2:ptb",
+      "version": "45/2019/QH14",
+      "content_sha256": "6289caca29a78608ed7fde6a46333a907cb13ec3c3143e1512b0a5789a61e2cb",
+      "rationale": "Điều kiện nghỉ không báo trước do trả lương muộn ngoài ngoại lệ bất khả kháng."
+    }
+  ]
+}

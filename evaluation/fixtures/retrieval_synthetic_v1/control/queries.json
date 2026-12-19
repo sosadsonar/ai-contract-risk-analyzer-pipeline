@@ -1,0 +1,50 @@
+{
+  "dataset": "retrieval_synthetic_v1",
+  "split": "control",
+  "analysis_date": "2026-12-08",
+  "acceptance_eligible": false,
+  "origin": "AI_SYNTHETIC",
+  "label_source": "AI_ASSIGNED",
+  "cases": [
+    {
+      "case": "C001",
+      "label": "CONTRACT_TERM",
+      "query": "Mọi vị trí đều áp dụng thời gian thử việc bốn mươi ngày."
+    },
+    {
+      "case": "C002",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Phụ trội làm thêm được tính theo một hệ số duy nhất là 1,8 lần tiền lương giờ."
+    },
+    {
+      "case": "C003",
+      "label": "TERMINATION",
+      "query": "Thời gian báo trước khi một bên muốn nghỉ là mười ngày."
+    },
+    {
+      "case": "C004",
+      "label": "INSURANCE_SAFETY",
+      "query": "Doanh nghiệp thanh toán một phần chi phí y tế phát sinh sau tai nạn lao động."
+    },
+    {
+      "case": "C005",
+      "label": "LEAVE",
+      "query": "Số ngày nghỉ hằng năm của nhân viên văn phòng làm đủ mười hai tháng trong điều kiện bình thường được ấn định là tám ngày làm việc."
+    },
+    {
+      "case": "C006",
+      "label": "WORKING_TIME",
+      "query": "Thời điểm bắt đầu và kết thúc khung giờ làm việc ban đêm tại xưởng lần lượt là 23 giờ và 5 giờ sáng hôm sau."
+    },
+    {
+      "case": "C007",
+      "label": "LEAVE",
+      "query": "Người lao động kết hôn chỉ được nghỉ việc riêng hưởng nguyên lương một ngày."
+    },
+    {
+      "case": "C008",
+      "label": "WORKING_TIME",
+      "query": "Mỗi tuần người lao động phải làm việc bình thường sáu ngày, mỗi ngày mười giờ, tổng cộng sáu mươi giờ chưa tính tăng ca."
+    }
+  ]
+}

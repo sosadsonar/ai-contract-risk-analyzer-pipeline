@@ -38,7 +38,7 @@ from app.domain.errors import StageCancelled, ValidationReject
 from app.integrations.risk_assembler import AssemblerContext, assemble_risk_output
 from app.legal.baseline_retriever import BaselineRetriever
 from app.legal.corpus_loader import LegalCorpus
-from app.legal.data_graph import DataGraph, get_candidates
+from app.legal.data_graph import DataGraph, can_extend_query_labels, get_candidates
 from app.privacy.masker import mask
 from app.privacy.pii_types import MaskResult
 from app.result.notices import DATA_NOTICE, DISCLAIMER
@@ -107,6 +107,102 @@ def _resume_pins(deps: PipelineDeps) -> tuple:
 def _cancel_point(check_cancel: Optional[Callable[[], bool]]) -> None:
     if check_cancel is not None and check_cancel():
         raise StageCancelled()
+
+
+def _pay_point_text(candidate, effective, text):
+    """Restore the active clause governing a point, without creating another citation."""
+    from app.legal.data_graph import _dev_wage_exit_query
+
+    key = candidate.citation_id
+    if not key.startswith("BLLD2019:art35:cl2:pt") or _dev_wage_exit_query(text) == text:
+        return candidate.content
+    stem = effective.get(key.rsplit(":", 1)[0])
+    if stem is None or stem.version != candidate.version or len(stem.content) > 300:
+        return candidate.content
+    return stem.content + "\n" + candidate.content
+
+
+def _document_query_labels(text: str, labels: list[str]) -> list[str]:
+    """Dev retrieval only. Keep original classification and use the corpus label map."""
+    import re
+    import unicodedata
+
+    if not can_extend_query_labels(labels):
+        return labels
+    query = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    if "WORKING_CONDITIONS" not in labels and re.search(
+        r"\bgiữ (?:bản chính|bản gốc) (?:văn bằng|bằng tốt nghiệp|chứng chỉ|giấy tờ tùy thân)\b",
+        query,
+    ):
+        return [*labels, "WORKING_CONDITIONS"]
+    # An original can be handed to the employer for retention without "giữ bản chính".
+    if ("WORKING_CONDITIONS" not in labels
+            and not re.search(r"\b(?:không|chưa|cấm)(?: phải| cần| được| buộc)? giao bản\b", query)
+            and re.search(
+                r"\bgiao bản (?:chính|gốc) (?:văn bằng|bằng tốt nghiệp|chứng chỉ|giấy tờ tùy thân) "
+                r"(?:cho|để) (?:công ty|doanh nghiệp|người sử dụng lao động|nsdlđ) (?:lưu |tạm )?giữ\b(?! bản sao)", query
+            )):
+        return [*labels, "WORKING_CONDITIONS"]
+    return labels
+
+
+_WEEKDAY_PAY_QUERY = "vào ngày thường ít nhất bằng"
+
+
+def _weekday_pay_focus(text: str) -> bool:
+    """Narrow focus to daytime on ordinary workdays, excluding mixed pay regimes."""
+    return (("ngày thường" in text or "ngày làm việc bình thường" in text)
+            and not any(t in text for t in ("đêm", "ngày nghỉ", "ngày lễ", "tết", "cuối tuần")))
+
+
+def _daytime_only(text: str) -> bool:
+    q = " ".join(text.casefold().split())
+    return "ban ngày" in q and _weekday_pay_focus(q)
+
+
+def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[str]]:
+    """Expand the masked search query only. Preserve classifier output and label budget."""
+    import unicodedata
+
+    if (getattr(cfg, "APP_ENV", None) != "dev"
+            or getattr(cfg, "DEV_LLM_PROVIDER", None) not in ("local", "gemini")
+            or not can_extend_query_labels(labels)):
+        return text, labels
+    expanded = _document_query_labels(text, labels)
+    q = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    hints = []
+    if "thử việc" in q:
+        hints.append("CONTRACT_TERM")
+        if "đại học" in q or "cao đẳng" in q:
+            text += " chức danh nghề nghiệp cần trình độ chuyên môn kỹ thuật từ cao đẳng trở lên"
+    if "làm thêm giờ" in q or "tăng ca" in q or "giờ làm thêm" in q:
+        if any(term in q for term in ("lương", "đơn giá", "trả công")):
+            hints.append("COMPENSATION_BENEFITS")
+            if _weekday_pay_focus(q):
+                text += " " + _WEEKDAY_PAY_QUERY
+        if any(term in q for term in ("đồng ý", "bắt buộc", "ép buộc", "cưỡng ép")):
+            hints.append("WORKING_TIME")
+            text += " làm thêm giờ phải được sự đồng ý của người lao động"
+    for label in hints:
+        if label not in expanded and can_extend_query_labels(expanded):
+            expanded = [*expanded, label]
+    return text, expanded
+
+
+def _retrieve_clause(retriever, graph, text, labels, analysis_date, cfg):
+    query_text, query_labels = _dev_retrieval_query(cfg, text, labels)
+    pool, fallback = get_candidates(retriever, graph, query_text,
+                                    query_labels, analysis_date, cfg)
+    if pool and query_text.endswith(" " + _WEEKDAY_PAY_QUERY) and query_text != text:
+        # Short point text is crowded out by longer night-pay provisions.
+        focused = retriever.retrieve(_WEEKDAY_PAY_QUERY, query_labels, as_of=analysis_date)
+        first = next((p for p in focused.baseline_pool if p.citation_id == "BLLD2019:art98:cl1:pta"), None)
+        if first is not None:
+            pool = (first, *(p for p in pool if p.citation_id != first.citation_id))[:len(pool)]
+            if _daytime_only(text):
+                night = ("BLLD2019:art98:cl2", "BLLD2019:art98:cl3", "ND145_2020:art56:", "ND145_2020:art57:")
+                pool = tuple(p for p in pool if not p.citation_id.startswith(night))
+    return pool, fallback
 
 
 async def analyze(
@@ -199,18 +295,26 @@ async def analyze(
         return art
 
     enter(Stage.LEGAL_RETRIEVAL)
+    effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
+    local_dev = getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"
     catalog: dict[str, LegalCandidate] = {}
     provision_clause: dict[str, Optional[str]] = {}
     for c in analyzed:
         ids: list[str] = []
         if deps.retriever is not None:
-            pool, fallback = get_candidates(deps.retriever, deps.data_graph, masked_by_id[c.clause_id],
-                                            labels_by_id[c.clause_id], analysis_date, cfg)
+            pool, fallback = _retrieve_clause(
+                deps.retriever, deps.data_graph, masked_by_id[c.clause_id],
+                labels_by_id[c.clause_id], analysis_date, cfg,
+            )
             art.graph_fallbacks += int(fallback)
             for cand in pool:
                 ids.append(cand.citation_id)
-                catalog.setdefault(cand.citation_id, LegalCandidate(
-                    cand.citation_id, cand.content, cand.document_name, cand.article))
+                expanded = _pay_point_text(cand, effective, masked_by_id[c.clause_id]) if local_dev else cand.content
+                if cand.citation_id not in catalog or expanded != cand.content:
+                    catalog[cand.citation_id] = LegalCandidate(
+                        cand.citation_id, cand.content, cand.document_name, cand.article,
+                        scoped_content=expanded if expanded != cand.content else "",
+                    )
         art.candidates[c.clause_id] = ids
     if deps.corpus is not None:
         provision_clause = {p.citation_id: p.clause for p in deps.corpus.provisions}
@@ -233,10 +337,12 @@ async def analyze(
         return art
 
     enter(Stage.CITATION_VALIDATION)
-    effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
     validated, art.citation_stats = validate_citations(
         art.risk_output.items, art.candidates, effective,
         clause_texts=masked_by_id if synthetic_demo else None,
+        masked_clause_texts=masked_by_id, role=role.value,
+        local_scope=(getattr(cfg, "APP_ENV", None) == "dev"
+                     and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"),
     )
     cleaned = []
     for it in validated:

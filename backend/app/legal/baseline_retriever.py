@@ -79,6 +79,10 @@ class BaselineRetriever:
             raise LegalCorpusConflict("retriever: overlapping active provision versions")
         return sorted(active, key=lambda provision: provision.citation_id)
 
+    def has_active(self, citation_id: str, as_of: date) -> bool:
+        """Check availability without adding or ranking any provision."""
+        return any(item.citation_id == citation_id for item in self._effective(as_of))
+
     def retrieve(self, text: str, clause_labels: Sequence[str], *, as_of: date) -> BaselineResult:
         """Normalize BM25 across *date-valid* records, then rank by TDD §14.5.
 
@@ -108,6 +112,7 @@ class BaselineRetriever:
         with_children = {":".join(p.parent_path[:-1]) for p in active if len(p.parent_path) > 2}
         ranked = []
         for provision, bm25_score in zip(active, positive):
+            # Parent scope introductions may span lines; children carry their substantive evidence.
             if provision.citation_id in with_children:
                 bm25_score = 0.0
             lexical_normalized = bm25_score / denominator if denominator > 0 else 0.0
