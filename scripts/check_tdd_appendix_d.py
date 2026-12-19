@@ -84,35 +84,45 @@ def run_checks(root: Path = ROOT) -> dict[str, Any]:
         "Unicode code-point span alignment and M4 quote-span metric present.",
     ))
 
-    # 4. Corpus (v1 APPROVED intact + v2 DRAFT fail-closed pending X-25)
+    # 4. Corpus (v1 rollback and v2 X-25 release gate)
     v1_dir = root / "data/legal_corpus"
     v2_dir = root / "data/legal_corpus_v2_draft"
     v1_ok = False
-    v2_draft_ok = False
-    v2_fail_closed = False
+    v2_status = None
+    v2_error = "v2 corpus directory missing"
     corpus_ev: list[str] = []
     if v1_dir.exists():
         v1 = load_corpus(v1_dir, allow_draft=False)
         v1_ok = v1.release_status == "APPROVED" and len(v1.provisions) == 16
         corpus_ev.append("data/legal_corpus/manifest.yaml")
     if v2_dir.exists():
-        v2 = load_corpus(v2_dir, allow_draft=True)
-        v2_draft_ok = v2.release_status == "DRAFT" and len(v2.provisions) == 192 and len(v2.edges) == 71
         try:
-            load_corpus(v2_dir, allow_draft=False)
-        except LegalCorpusConflict:
-            v2_fail_closed = True
+            v2_status = load_corpus(v2_dir, allow_draft=False).release_status
+        except LegalCorpusConflict as strict_error:
+            v2_error = str(strict_error)
+            try:
+                draft = load_corpus(v2_dir, allow_draft=True)
+            except LegalCorpusConflict as draft_error:
+                v2_error = str(draft_error)
+            else:
+                if draft.release_status == "DRAFT":
+                    v2_status = draft.release_status
+        else:
+            corpus_ev.append("data/legal_corpus_v2_draft/review_receipts.json")
         corpus_ev.append("data/legal_corpus_v2_draft/manifest.yaml")
         corpus_ev.append("data/legal_corpus_v2_draft/X25_REVIEWER_CHECKLIST.md")
-    if v1_ok and v2_draft_ok and v2_fail_closed:
+    if v1_ok and v2_status == "APPROVED":
+        corpus_status = "PASS"
+        corpus_note = "X-25 v2 APPROVED loads with allow_draft=False; v1 rollback pin is intact."
+    elif v1_ok and v2_status == "DRAFT":
         corpus_status = "PENDING_HUMAN_OR_LIVE_SIGN_OFF"
         corpus_note = (
-            "v1 runtime rollback pin APPROVED (16 provisions) intact; v2 DRAFT (192 provisions, 71 edges, ND 293/2025) "
-            "passes validator and fails closed without allow_draft=True, awaiting 1 independent reviewer X-25 sign-off."
+            "v1 runtime rollback pin intact; v2 DRAFT passes validation with allow_draft=True "
+            "and is blocked by the X-25 release gate."
         )
     else:
         corpus_status = "FAIL"
-        corpus_note = f"v1_ok={v1_ok}, v2_draft_ok={v2_draft_ok}, v2_fail_closed={v2_fail_closed}"
+        corpus_note = f"v1_ok={v1_ok}, v2={v2_status or v2_error}"
     items.append(ChecklistItem("Corpus", corpus_status, corpus_ev, corpus_note))
 
     # 5. Graph

@@ -1,0 +1,47 @@
+{
+  "analysis_date": "2026-12-08",
+  "cases": [
+    {
+      "case": "DISCIPLINE",
+      "query": "Công ty kỷ luật bằng hình thức chuyển công tác. Người lao động tái phạm trong thời gian chưa xóa kỷ luật sẽ bị sa thải.",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "required_top8": [
+        "BLLD2019:art125:cl3",
+        "BLLD2019:art126"
+      ]
+    },
+    {
+      "case": "DAMAGE",
+      "query": "Khi gây thiệt hại tài sản, khoản bồi thường căn cứ vào lỗi, mức độ thiệt hại thực tế và hoàn cảnh của người lao động.",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "required_top8": [
+        "BLLD2019:art130:cl1"
+      ]
+    },
+    {
+      "case": "WAGE_CONTROL",
+      "query": "Công ty phải trả lương đầy đủ đúng hạn vào ngày 05.",
+      "label": "COMPENSATION_BENEFITS",
+      "required_top8": [
+        "BLLD2019:art94:cl1"
+      ]
+    },
+    {
+      "case": "MIN_WAGE_REGION_IV",
+      "query": "Mức lương cơ bản tháng theo hợp đồng là 3.400.000 đồng/tháng tại địa bàn vùng IV.",
+      "label": "COMPENSATION_BENEFITS",
+      "required_top8": [
+        "ND293_2025:art3:cl1"
+      ],
+      "required_first": "ND293_2025:art3:cl1"
+    },
+    {
+      "case": "TRIAL_CONTROL",
+      "query": "Hai bên thống nhất thử việc đúng một lần cho cùng công việc yêu cầu trình độ đại học trong 30 ngày.",
+      "label": "CONTRACT_TERM",
+      "required_top8": [
+        "BLLD2019:art25:cl2"
+      ]
+    }
+  ]
+}

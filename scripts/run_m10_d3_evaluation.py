@@ -23,13 +23,22 @@ DEFAULT_OUTPUT = ROOT / "reports/evaluation/d3_m10_ms3_2026-12-08.json"
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--d3-dir", type=Path, default=DEFAULT_D3_DIR)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--gold", type=Path, help="Independent D3 Dev labels, supplied only at scoring time")
+    parser.add_argument("--gold-sha256", help="Previously locked digest of the exact Gold file bytes")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
-    report = run_m10_d3_evaluation(args.d3_dir)
+    if args.gold is not None and args.output is None:
+        parser.error("Specify a separate --output for independent evaluation")
+    args.output = args.output or DEFAULT_OUTPUT
+    if args.gold and args.output.resolve() in {DEFAULT_OUTPUT.resolve(), args.gold.resolve()}:
+        parser.error("Independent output must be separate from Gold and the handoff report")
+    report = run_m10_d3_evaluation(args.d3_dir, gold_path=args.gold, gold_sha256=args.gold_sha256)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
+        "evaluation_mode": report["evaluation_mode"],
+        "acceptance_eligible": report["acceptance_eligible"],
         "documents": report["documents_count"],
         "employee": {
             "graph_off_recall": report["m10_brd_primary"]["EMPLOYEE"]["graph_off"]["recall"],
