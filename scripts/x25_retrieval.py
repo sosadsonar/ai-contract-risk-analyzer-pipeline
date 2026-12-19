@@ -72,11 +72,22 @@ def replay(corpus, cases, as_of, *, enabled):
     return results
 
 
+def _unique_receipt_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"Duplicate receipt key: {key}")
+        obj[key] = value
+    return obj
+
+
 def audit_retrieval(folder, corpus, spec_path=DEFAULT_SPEC):
     result = dict(stored_receipt_valid=False, retrieval_replay_passed=False, cases_replayed=0)
     try:
         as_of, cases = load_cases(spec_path)
-        receipt = json.loads((folder / "RECEIPT.json").read_bytes())
+        receipt = json.loads(
+            (folder / "RECEIPT.json").read_bytes(), object_pairs_hook=_unique_receipt_object
+        )
         if not isinstance(receipt, dict):
             return result
         rows = _index(receipt.get("retrieval_checks"))
