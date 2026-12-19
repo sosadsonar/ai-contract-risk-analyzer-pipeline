@@ -500,3 +500,31 @@ def test_negated_force_majeure_keeps_original_exit_query(negation):
     text = f"Nhân viên nghỉ việc vì công ty nợ lương 60 ngày {negation} bất khả kháng."
     get_candidates(retriever, None, text, ["TERMINATION"], date(2026, 1, 1), cfg)
     assert retriever.retrieve.call_args.args[1] == ["TERMINATION"]
+
+
+@pytest.mark.parametrize("labels", [
+    ["OTHER"],
+    ["JOB_INFO", "CONTRACT_TERM", "WORKING_TIME"],
+    ["JOB_INFO", "CONTRACT_TERM"],
+])
+@pytest.mark.parametrize("text", [
+    "Công ty giữ bản chính văn bằng.",
+    "Nhân viên giao bản gốc chứng chỉ cho doanh nghiệp giữ.",
+    "Công ty viện dẫn bất khả kháng để nợ lương và cấm nhân viên nghỉ việc.",
+])
+def test_query_expansion_respects_label_constraints(labels, text):
+    from unittest.mock import Mock
+
+    from app.clause.taxonomy import validate_labels
+    from app.pipeline import _document_query_labels
+
+    before = labels.copy()
+    retriever = Mock(final_k=8)
+    retriever.has_active.return_value = True
+    retriever.retrieve.return_value = SimpleNamespace(baseline_pool=(), seeds=())
+    cfg = SimpleNamespace(APP_ENV="dev", DEV_LLM_PROVIDER="local", RETRIEVAL_FINAL_K=8, DATA_GRAPH_ENABLED=False)
+    get_candidates(retriever, None, text, _document_query_labels(text, labels), date(2026, 1, 1), cfg)
+    actual = validate_labels(retriever.retrieve.call_args.args[1])
+    assert labels == before and actual[:len(labels)] == before
+    if len(labels) == 2:
+        assert len(actual) == 3

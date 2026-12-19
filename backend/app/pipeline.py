@@ -38,7 +38,7 @@ from app.domain.errors import StageCancelled, ValidationReject
 from app.integrations.risk_assembler import AssemblerContext, assemble_risk_output
 from app.legal.baseline_retriever import BaselineRetriever
 from app.legal.corpus_loader import LegalCorpus
-from app.legal.data_graph import DataGraph, get_candidates
+from app.legal.data_graph import DataGraph, can_extend_query_labels, get_candidates
 from app.privacy.masker import mask
 from app.privacy.pii_types import MaskResult
 from app.result.notices import DATA_NOTICE, DISCLAIMER
@@ -127,6 +127,8 @@ def _document_query_labels(text: str, labels: list[str]) -> list[str]:
     import re
     import unicodedata
 
+    if not can_extend_query_labels(labels):
+        return labels
     query = " ".join(unicodedata.normalize("NFC", text).casefold().split())
     if "WORKING_CONDITIONS" not in labels and re.search(
         r"\bgiữ (?:bản chính|bản gốc) (?:văn bằng|bằng tốt nghiệp|chứng chỉ|giấy tờ tùy thân)\b",

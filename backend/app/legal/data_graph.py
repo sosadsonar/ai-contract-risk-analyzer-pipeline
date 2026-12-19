@@ -474,6 +474,13 @@ def _invokes_force_majeure(text: str) -> bool:
     )
 
 
+def can_extend_query_labels(labels: Sequence[str]) -> bool:
+    """Keep OI-10 and the classifier label budget during Dev query expansion."""
+    from app.clause.taxonomy import MAX_LABELS_PER_CLAUSE, OTHER_LABEL
+
+    return OTHER_LABEL not in labels and 0 < len(labels) < MAX_LABELS_PER_CLAUSE
+
+
 def get_candidates(
     retriever: BaselineRetriever,
     graph: DataGraph | None,
@@ -489,12 +496,12 @@ def get_candidates(
         expanded = _dev_wage_exit_query(masked_text)
         if expanded != masked_text and retriever.has_active("BLLD2019:art35:cl2:ptb", analysis_date):
             masked_text = expanded
-            if "TERMINATION" not in labels:
+            if "TERMINATION" not in labels and can_extend_query_labels(labels):
                 labels = [*labels, "TERMINATION"]
             if (_invokes_force_majeure(masked_text)
                     and retriever.has_active("BLLD2019:art97:cl4", analysis_date)):
                 masked_text += " trả lương chậm biện pháp khắc phục không thể trả lương đúng hạn"
-                if "COMPENSATION_BENEFITS" not in labels:
+                if "COMPENSATION_BENEFITS" not in labels and can_extend_query_labels(labels):
                     labels = [*labels, "COMPENSATION_BENEFITS"]
     baseline = retriever.retrieve(masked_text, labels, as_of=analysis_date)
     if graph is None or not getattr(cfg, "DATA_GRAPH_ENABLED", True):
