@@ -15,7 +15,7 @@ from docx import Document
 from fastapi.testclient import TestClient
 
 from scripts.rehearse_ms3_e2e_demo import (
-    DEFAULT_OUT_DIR,
+    ARCHIVED_OUT_DIR,
     SYNTHETIC_NON_BMP_LINES,
     SYNTHETIC_REJECTED_LINES,
     inspect_docx_xml,
@@ -85,7 +85,9 @@ def test_ms3_dual_role_api_e2e_inv12_docx_and_no_persistence(tmp_path: Path, mon
             assert export_resp.status_code == 200
             docx_file = tmp_path / f"export_{role.lower()}.docx"
             docx_file.write_bytes(export_resp.content)
-            xml_check = inspect_docx_xml(docx_file)
+            xml_check = inspect_docx_xml(docx_file, role)
+            other = "EMPLOYER" if role == "EMPLOYEE" else "EMPLOYEE"
+            assert not inspect_docx_xml(docx_file, other)["all_passed"]
             assert xml_check["all_passed"] is True
             with zipfile.ZipFile(docx_file, "r") as zf:
                 xml = zf.read("word/document.xml").decode("utf-8")
@@ -116,7 +118,7 @@ def test_ms3_dual_role_api_e2e_inv12_docx_and_no_persistence(tmp_path: Path, mon
 
 
 def test_ms3_backup_rehearsal_receipt_and_screenshots_exist() -> None:
-    receipt_path = DEFAULT_OUT_DIR / "rehearsal_receipt.json"
+    receipt_path = ARCHIVED_OUT_DIR / "rehearsal_receipt.json"
     assert receipt_path.is_file()
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     assert receipt["all_checks_passed"] is True
@@ -128,6 +130,6 @@ def test_ms3_backup_rehearsal_receipt_and_screenshots_exist() -> None:
     assert receipt["docx_export_verification"]["all_passed"] is True
     assert receipt["inv09_inv10_no_persistence"]["sqlite_scan"]["clean"] is True
     for png_name in ("employee_result.png", "employer_result.png", "rejected_scope.png"):
-        png_path = DEFAULT_OUT_DIR / png_name
+        png_path = ARCHIVED_OUT_DIR / png_name
         assert png_path.is_file()
         assert png_path.read_bytes()[:8] == PNG_SIG

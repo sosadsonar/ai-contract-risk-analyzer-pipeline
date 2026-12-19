@@ -12,16 +12,11 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 async function loadPlaywright() {
-  try {
-    return await import("playwright");
-  } catch {
-    const fallback =
-      process.env.PLAYWRIGHT_MODULE_PATH ||
-      "/home/sonarx/.npm/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs";
-    return await import(fallback);
-  }
+  const local = process.env.PLAYWRIGHT_MODULE_PATH;
+  return import(local ? pathToFileURL(path.resolve(local)).href : "playwright");
 }
 
 function cpSlice(str, start, end) {
@@ -162,7 +157,7 @@ async function main() {
 
   fs.mkdirSync(outDir, { recursive: true });
   const { chromium } = await loadPlaywright();
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   try {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
@@ -184,7 +179,7 @@ async function main() {
       "EMPLOYER",
       contractDocx,
       path.join(outDir, "employer_result.png"),
-      null
+      args["employer-download"] || path.join(path.dirname(docxDownloadPath), "exported_employer.docx")
     );
     const rej = await runRejectedFlow(
       page,

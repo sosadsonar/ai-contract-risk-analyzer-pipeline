@@ -1,9 +1,9 @@
 """Full-stack MS-3 Week 8 E2E demo rehearsal (FastAPI + Vite + headless Chromium + DOCX XML + INV-09/10/12).
 
-Starts an ephemeral 1-worker FastAPI server (APP_ENV=dev, DEV_LLM_PROVIDER=fake) and Vite dev server
+Starts an ephemeral 1-worker FastAPI server (APP_ENV=dev, DEV_LLM_PROVIDER=fake) and Vite preview server
 (VITE_USE_MOCK=false), drives real Chromium through EMPLOYEE & EMPLOYER flows on a synthetic non-BMP
 Vietnamese labor contract plus an out-of-scope REJECTED flow, verifies the exported DOCX XML and SQLite
-no-persistence invariants, and saves backup screenshots + receipt in docs/demo_backup/ms3_2026-12-08/.
+no-persistence invariants, and saves backup screenshots + receipt in a separate local output directory.
 """
 
 from __future__ import annotations
@@ -30,7 +30,8 @@ for _entry in (str(ROOT), str(ROOT / "backend")):
 from app.result.notices import DATA_NOTICE, DISCLAIMER  # noqa: E402
 from docx import Document  # noqa: E402
 
-DEFAULT_OUT_DIR = ROOT / "docs/demo_backup/ms3_2026-12-08"
+ARCHIVED_OUT_DIR = ROOT / "docs/demo_backup/ms3_2026-12-08"
+DEFAULT_OUT_DIR = ROOT / "build/ms3_rehearsal"
 
 SYNTHETIC_NON_BMP_LINES = [
     "HỢP ĐỒNG LAO ĐỘNG",
@@ -84,11 +85,14 @@ def _http_status(url: str) -> int:
         return int(err.code)
 
 
-def inspect_docx_xml(docx_path: Path) -> dict[str, Any]:
+def inspect_docx_xml(docx_path: Path, role: str) -> dict[str, Any]:
     """Verify required BRD/TDD report elements inside exported word/document.xml."""
     with zipfile.ZipFile(docx_path, "r") as zf:
         xml_text = zf.read("word/document.xml").decode("utf-8")
+    role_name = {"EMPLOYEE": "Người lao động", "EMPLOYER": "Người sử dụng lao động"}[role]
     checks = {
+        "role_matches": f"Vai trò phân tích: {role_name}" in xml_text,
+        "single_notice": xml_text.count(DISCLAIMER[:40]) == 1,
         "has_non_bmp_quote_text": "giữ bản chính văn bằng" in xml_text,
         "has_disclaimer": DISCLAIMER[:40] in xml_text,
         "has_data_notice": DATA_NOTICE[:40] in xml_text,
@@ -107,6 +111,7 @@ def inspect_sqlite_no_content(db_path: Path, forbidden_fragments: list[str]) -> 
 
 
 def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
+    out_dir = out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     api_port = _free_port()
     ui_port = _free_port()
@@ -116,13 +121,14 @@ def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
         contract_docx = tmp_path / "ms3_non_bmp_contract.docx"
         rejected_docx = tmp_path / "ms3_job_offer_rejected.docx"
         exported_docx = tmp_path / "exported_employee.docx"
+        employer_docx = tmp_path / "exported_employer.docx"
         ops_db = tmp_path / "ops_metadata.sqlite3"
         _write_docx(contract_docx, SYNTHETIC_NON_BMP_LINES)
         _write_docx(rejected_docx, SYNTHETIC_REJECTED_LINES)
 
         be_env = os.environ.copy()
         be_env.update({
-            "PYTHONPATH": f"{ROOT / 'backend'}:{ROOT}",
+            "PYTHONPATH": os.pathsep.join(filter(None, (str(ROOT / "backend"), str(ROOT), os.getenv("PYTHONPATH")))),
             "APP_ENV": "dev",
             "DEV_LLM_PROVIDER": "fake",
             "WEB_CONCURRENCY": "1",
@@ -138,8 +144,6 @@ def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
             ],
             cwd=str(ROOT),
             env=be_env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
         )
 
         fe_env = os.environ.copy()
@@ -147,18 +151,13 @@ def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
             "VITE_USE_MOCK": "false",
             "VITE_API_PROXY_TARGET": f"http://127.0.0.1:{api_port}",
         })
-        fe_proc = subprocess.Popen(
-            [
-                "npx", "--no-install", "vite",
-                "--host", "127.0.0.1", "--port", str(ui_port), "--strictPort",
-            ],
-            cwd=str(ROOT / "frontend"),
-            env=fe_env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-
+        fe_proc = None
         try:
+            fe_proc = subprocess.Popen(
+                ["node", "scripts/rehearsal_server.mjs", str(ui_port), str(tmp_path / "ui")],
+                cwd=str(ROOT / "frontend"),
+                env=fe_env,
+            )
             _wait_http(f"http://127.0.0.1:{api_port}/health")
             _wait_http(f"http://127.0.0.1:{ui_port}/")
 
@@ -170,8 +169,9 @@ def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
                 "--rejected-docx", str(rejected_docx),
                 "--out-dir", str(out_dir),
                 "--docx-download", str(exported_docx),
+                "--employer-download", str(employer_docx),
             ]
-            node_out = subprocess.check_output(node_cmd, cwd=str(ROOT / "frontend"), text=True)
+            node_out = subprocess.check_output(node_cmd, cwd=str(ROOT / "frontend"), encoding="utf-8", timeout=180)
             browser_summary = json.loads(node_out.strip().splitlines()[-1])
 
             emp_sid = browser_summary["employee"]["session_id"]
@@ -179,7 +179,8 @@ def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
             emp_after_end = _http_status(f"http://127.0.0.1:{api_port}/api/v1/sessions/{emp_sid}/result")
             empr_after_end = _http_status(f"http://127.0.0.1:{api_port}/api/v1/sessions/{empr_sid}/result")
 
-            docx_check = inspect_docx_xml(exported_docx)
+            docx_check = inspect_docx_xml(exported_docx, "EMPLOYEE")
+            employer_check = inspect_docx_xml(employer_docx, "EMPLOYER")
             sqlite_check = inspect_sqlite_no_content(
                 ops_db,
                 [
@@ -192,11 +193,14 @@ def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
             )
         finally:
             for proc in (fe_proc, be_proc):
+                if proc is None:
+                    continue
                 proc.terminate()
                 try:
                     proc.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     proc.kill()
+                    proc.wait()
 
     receipt = {
         "schema_version": "ms3_e2e_rehearsal_receipt_v1",
@@ -205,6 +209,7 @@ def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
         "live_paid_llm_called": False,
         "browser": browser_summary,
         "docx_export_verification": docx_check,
+        "employer_docx_export_verification": employer_check,
         "inv09_inv10_no_persistence": {
             "employee_result_http_after_end": emp_after_end,
             "employer_result_http_after_end": empr_after_end,
@@ -214,8 +219,11 @@ def run_rehearsal(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
         "all_checks_passed": (
             browser_summary["employee"]["inv12_dom_exact_match"]
             and browser_summary["employer"]["inv12_dom_exact_match"]
+            and all(browser_summary[role]["contains_non_bmp_in_canonical"] for role in ("employee", "employer"))
             and browser_summary["rejected"]["retry_button_count"] == 0
             and docx_check["all_passed"]
+            and employer_check["all_passed"]
+            and sqlite_check["db_bytes"] > 0
             and sqlite_check["clean"]
             and emp_after_end in (404, 410)
             and empr_after_end in (404, 410)
@@ -237,7 +245,8 @@ def main() -> int:
         "browser_version": receipt["browser"]["browser_version"],
         "employee_marks": receipt["browser"]["employee"]["marks_verified"],
         "employer_marks": receipt["browser"]["employer"]["marks_verified"],
-        "docx_ok": receipt["docx_export_verification"]["all_passed"],
+        "docx_ok": receipt["docx_export_verification"]["all_passed"]
+        and receipt["employer_docx_export_verification"]["all_passed"],
         "sqlite_clean": receipt["inv09_inv10_no_persistence"]["sqlite_scan"]["clean"],
     }))
     return 0 if receipt["all_checks_passed"] else 1

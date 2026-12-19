@@ -225,7 +225,7 @@ def _build_risk_item(
     status_message = NEEDS_REVIEW_MESSAGE if needs_review else (INSUFFICIENT_MESSAGE if is_insufficient else None)
     return RiskItem(
         clause_display=displays.get(cid, cid),
-        related_displays=[displays.get(x, x) for x in risk.get("related_clause_ids", [])],
+        related_displays=[displays.get(x, "Điều khoản chưa xác định") for x in risk.get("related_clause_ids", [])],
         needs_review=needs_review,
         status_message=status_message,
         clause_id=cid,

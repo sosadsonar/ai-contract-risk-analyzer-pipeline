@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from ai_pipeline.evaluation.m10_d3_runner import EXPECTED_LOCKED_SCORER_SHA256
+
 REQUIRED = frozenset(("M1", "M2_M2b", "M3a_M4", "M5", "M6_framework", "M7", "M8", "M9",
                       "M10_reproduction", "privacy", "OI03", "X25", "appendix_D"))
 
@@ -48,6 +50,7 @@ def valid_reproduction(report):
             and report["evaluation_mode"] == "HANDOFF_REPRODUCTION"
             and report["held_out_opened"] is False and report["independent_gold"] is False
             and report["acceptance_eligible"] is False and report["expected_locked_scorer_sha256_match"] is True
+            and report.get("locked_scorer_reference_sha256") == EXPECTED_LOCKED_SCORER_SHA256
             and report["reference_pair_labels_source"] == "PROXY_PREDICTIONS"):
         return False
     pos, neg = report["contradictory_pairs"], report["control_pairs"]

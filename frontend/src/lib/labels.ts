@@ -4,30 +4,9 @@
 // Tên tiếng Việt là ĐỀ XUẤT của frontend (tài liệu chưa có tên hiển thị chính thức), cần nhóm duyệt.
 // Nếu backend thêm nhãn mới mà file này chưa có, labelName() trả về chính mã đó (không vỡ UI).
 
-export const RISK_LABEL_NAMES: Record<string, string> = {
-  CONTRACT_TERM_TYPE: "Loại và thời hạn hợp đồng",
-  PROBATION: "Thử việc",
-  WAGE_AMOUNT_COMPONENTS: "Mức lương và các khoản cấu thành",
-  BONUS_BENEFITS: "Thưởng và phụ cấp",
-  PAYMENT_TIMING_METHOD: "Kỳ hạn và hình thức trả lương",
-  WORKING_HOURS_OVERTIME: "Giờ làm việc và làm thêm",
-  REST_AND_LEAVE: "Nghỉ ngơi và nghỉ phép",
-  SOCIAL_INSURANCE: "Bảo hiểm xã hội",
-  OSH_OBLIGATION: "An toàn, vệ sinh lao động",
-  UNILATERAL_CHANGE: "Đơn phương thay đổi nội dung",
-  PENALTY_DEDUCTION_DAMAGES: "Phạt, khấu trừ, bồi thường",
-  DISCIPLINE_OBLIGATION: "Kỷ luật và nghĩa vụ",
-  // X-15 đã hủy (OPEN_ISSUES_HANDLE_v4 §1, 13/11/2026): giữ tên POST_EMPLOYMENT_RESTRICTION.
-  POST_EMPLOYMENT_RESTRICTION: "Ràng buộc sau khi nghỉ việc",
-  DEPOSIT_DOCUMENT_HELD: "Đặt cọc, giữ giấy tờ",
-  DISCRIMINATION_PROTECTED_GROUPS: "Phân biệt đối xử",
-  TRAINING_COMMITMENT: "Cam kết đào tạo",
-  TERMINATION_GROUNDS_NOTICE: "Căn cứ và thời hạn báo trước khi chấm dứt",
-  TERMINATION_SETTLEMENT: "Trợ cấp và thanh toán khi chấm dứt",
-  WAIVER_RIGHTS_DISPUTE: "Từ bỏ quyền, giải quyết tranh chấp",
-  PERSONAL_DATA_PRIVACY: "Dữ liệu cá nhân",
-  CONTRACT_FORM_RULES: "Hình thức hợp đồng, nội quy kèm theo",
-};
+import riskNames from "../../../backend/app/result/risk_names.json";
+
+export const RISK_LABEL_NAMES: Record<string, string> = riskNames;
 
 export const CLAUSE_LABEL_NAMES: Record<string, string> = {
   JOB_INFO: "Công việc",

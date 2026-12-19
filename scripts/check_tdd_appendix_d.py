@@ -36,7 +36,24 @@ def _exists(root: Path, *rel_paths: str) -> tuple[bool, list[str]]:
     return len(present) == len(rel_paths), present
 
 
-def run_checks(root: Path = ROOT) -> dict[str, Any]:
+CURRENT_HARNESS = "reports/evaluation/ms3_t7_offline_harness_2026-12-17.json"
+
+
+def _offline_report_passed(path: Path) -> bool:
+    try:
+        report = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return False
+    return (
+        isinstance(report, dict)
+        and report.get("schema_version") == "ms3_t7_offline_harness_v1"
+        and report.get("all_offline_gates_green") is True
+        and report.get("held_out_t1_t2_opened") is False
+        and report.get("live_paid_llm_called") is False
+    )
+
+
+def run_checks(root: Path = ROOT, *, building_harness: bool = False) -> dict[str, Any]:
     """Run offline checks across all 15 TDD Appendix D categories."""
     items: list[ChecklistItem] = []
 
@@ -189,7 +206,7 @@ def run_checks(root: Path = ROOT) -> dict[str, Any]:
     ok, ev = _exists(
         root,
         "tests/unit/test_demo_fail_fast.py",
-        "reports/evaluation/ms3_version_pins_2026-12-08.json",
+        "reports/evaluation/ms3_version_pins_2026-12-17.json",
     )
     items.append(ChecklistItem(
         "Deployment",
@@ -260,14 +277,20 @@ def run_checks(root: Path = ROOT) -> dict[str, Any]:
         "ai_pipeline/evaluation/m10_d3_runner.py",
         "reports/evaluation/oi03_scope_precheck_2026-12-08.json",
         "reports/evaluation/d3_m10_ms3_2026-12-08.json",
-        "reports/evaluation/ms3_t7_offline_harness_2026-12-08.json",
     )
+    # A fresh run must not depend on the previous run's result.
+    if not building_harness:
+        if (root / CURRENT_HARNESS).is_file():
+            ev.append(CURRENT_HARNESS)
+        ok = ok and _offline_report_passed(root / CURRENT_HARNESS)
     items.append(ChecklistItem(
         "Eval",
         "PENDING_HUMAN_OR_LIVE_SIGN_OFF" if ok else "FAIL",
         ev,
         (
-            "Unified Cổng T7 offline harness (M1-M10, X-26 LOGO, X-27 D3 M10, OI-03 10-neg/6-pos) passes. "
+            ("Offline evidence verified. " if ok and not building_harness else
+             "Offline run in progress. " if ok else "Missing, invalid or failed offline evidence. ")
+            +
             "C5 recorded as NOT_MEASURABLE (missing attempt-1 raw bodies); C6/OI-10 N3 sign-off and M6 two-human kappa remain OPEN."
         ),
     ))

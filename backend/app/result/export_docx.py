@@ -10,11 +10,15 @@ File chỉ tạo trong RAM (bytes), không ghi đĩa.
 from __future__ import annotations
 
 import io
+import json
+from pathlib import Path
 
 from docx import Document
 from docx.shared import Pt
 
 from app.result.report_model import ReportModel
+
+RISK_NAMES = json.loads(Path(__file__).with_name("risk_names.json").read_bytes())
 
 EXPORT_VERSION = "export_docx_v1"
 DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -55,7 +59,9 @@ def export_docx(model: ReportModel) -> bytes:
         if risk.needs_review:
             doc.add_paragraph(risk.status_message or "")
         else:
-            labels = ", ".join(f"{b.label} ({b.basis_type_label})" for b in risk.risk_basis) or ", ".join(risk.risk_labels)
+            labels = ", ".join(
+                f"{RISK_NAMES.get(b.label, b.label)} ({b.basis_type_label})" for b in risk.risk_basis
+            ) or ", ".join(RISK_NAMES.get(label, label) for label in risk.risk_labels)
             doc.add_paragraph(f"Rủi ro: {labels}")
             if risk.show_severity_badge:
                 doc.add_paragraph(f"Mức độ: {risk.severity_label}")
@@ -71,8 +77,6 @@ def export_docx(model: ReportModel) -> bytes:
             doc.add_paragraph(f"Căn cứ: {c.heading}")
             doc.add_paragraph(c.content).runs[0].italic = True
 
-    doc.add_heading("Lưu ý", level=1)
-    doc.add_paragraph(model.disclaimer)
     buf = io.BytesIO()
     doc.save(buf)
     return buf.getvalue()

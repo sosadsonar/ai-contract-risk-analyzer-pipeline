@@ -30,4 +30,20 @@ def test_ms3_offline_harness_saved_report_matches_contract() -> None:
     assert saved["all_offline_gates_green"] is True
     assert saved["held_out_t1_t2_opened"] is False
     assert saved["metrics"]["M6"]["m6_acceptance_met"] is False
-    assert saved["x25_corpus_v2_draft_audit"]["release_status"] == "DRAFT"
+    assert saved["x25_corpus_v2_draft_audit"]["release_status"] == "APPROVED"
+
+
+@pytest.mark.parametrize("key,value", [
+    ("held_out_opened", True),
+    ("expected_locked_scorer_sha256_match", False),
+    ("locked_scorer_reference_sha256", "0" * 64),
+])
+def test_harness_rejects_ineligible_m10_report(monkeypatch, tmp_path, key, value):
+    from scripts import run_ms3_offline_harness as harness
+
+    report = json.loads((harness.ROOT / "reports/evaluation/d3_m10_ms3_2026-12-08.json").read_bytes())
+    report[key] = value
+    (tmp_path / "MANIFEST.json").touch()
+    monkeypatch.setattr(harness, "DEFAULT_D3_DIR", tmp_path)
+    monkeypatch.setattr(harness, "run_m10_d3_evaluation", lambda _: report)
+    assert not harness.run_harness(allow_missing_submodule=True)["all_offline_gates_green"]

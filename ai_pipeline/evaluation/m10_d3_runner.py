@@ -128,7 +128,7 @@ def run_m10_d3_evaluation(
     inputs = {}
     for name in sorted(required if independent else files_sha256):
         path = d3_dir / name
-        if path.resolve().parent != d3_dir.resolve() or path.name != name:
+        if path.resolve().parent != d3_dir.resolve() or path.name != name or path.is_symlink():
             raise ValueError("Invalid handoff filename")
         raw = path.read_bytes().replace(b"\r\n", b"\n")
         actual = hashlib.sha256(raw).hexdigest()

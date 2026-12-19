@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -20,9 +21,35 @@ from scripts.prepare_x25_corpus_review import (
 def test_audit_corpus_v2_draft_passes_all_technical_checks() -> None:
     summary = audit_corpus_v2_draft(DEFAULT_CORPUS_DIR)
     assert summary["release_status"] == "APPROVED"
+    assert summary["approval_policy"] == "OWNER_SINGLE_APPROVER_AI_ASSISTED_V1"
     assert summary["all_technical_checks_passed"] is True
     assert summary["checks"]["release_policy_enforced"] is True
     assert summary["checks"]["x29_nd293_region_iv_and_weight"] is True
+
+
+def test_owner_receipt_does_not_count_as_independent_review() -> None:
+    with pytest.raises(LegalCorpusConflict):
+        verify_signed_receipt(DEFAULT_CORPUS_DIR, DEFAULT_CORPUS_DIR / "review_receipts.json")
+
+
+def test_draft_requires_opt_in(tmp_path: Path) -> None:
+    folder = shutil.copytree(DEFAULT_CORPUS_DIR, tmp_path / "draft")
+    manifest = folder / "manifest.yaml"
+    text = manifest.read_text().replace("release_status: APPROVED", "release_status: DRAFT")
+    manifest.write_text(text.split("  review_receipts.json:")[0], newline="\n")
+    (folder / "review_receipts.json").unlink()
+    summary = audit_corpus_v2_draft(folder)
+    assert summary["release_status"] == "DRAFT"
+    assert summary["approval_policy"] is None
+    assert summary["all_technical_checks_passed"]
+
+
+def test_modified_approval_fails_audit(tmp_path: Path) -> None:
+    folder = shutil.copytree(DEFAULT_CORPUS_DIR, tmp_path / "modified")
+    receipt = folder / "review_receipts.json"
+    receipt.write_bytes(receipt.read_bytes() + b" ")
+    with pytest.raises(LegalCorpusConflict):
+        audit_corpus_v2_draft(folder)
 
 
 def test_unsigned_template_is_rejected_fail_closed(tmp_path: Path) -> None:

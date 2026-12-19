@@ -78,7 +78,7 @@ from ai_pipeline.evaluation.x26_d1_logo import (  # noqa: E402
     evaluate_d1_x26_logo,
     load_d1_similarity_groups,
 )
-from scripts.check_tdd_appendix_d import run_checks as run_appendix_d  # noqa: E402
+from scripts import check_tdd_appendix_d as appendix  # noqa: E402
 from scripts.m8_paired_dev import evaluate_dev  # noqa: E402
 from scripts.ms3_gate_policy import aggregate, evaluate_gates, oi03_status, valid_reproduction  # noqa: E402
 from scripts.prepare_x25_corpus_review import audit_corpus_v2_draft  # noqa: E402
@@ -86,7 +86,7 @@ from scripts.prepare_x25_corpus_review import audit_corpus_v2_draft  # noqa: E40
 DEFAULT_X26_INPUT = ROOT / "ai_pipeline/data/data/evaluation/d1_m7_scorer_input_2026-12-08.json"
 DEFAULT_X26_METADATA = ROOT / "ai_pipeline/data/data/contracts_metadata.csv"
 OI03_PATH = ROOT / "reports/evaluation/oi03_scope_precheck_2026-12-08.json"
-DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_t7_offline_harness_2026-12-08.json"
+DEFAULT_OUTPUT = ROOT / appendix.CURRENT_HARNESS
 CONTACT = "offline-check@example.org"
 SYNTHETIC_NON_BMP_CONTRACT_LINES = [
     "HỢP ĐỒNG LAO ĐỘNG",
@@ -279,7 +279,7 @@ def _run_dual_role_pipeline_m3a_m4() -> dict[str, Any]:
 
 def _run_m8_paired_retrieval_on_v2_draft() -> dict[str, Any]:
     v2_dir = ROOT / "data/legal_corpus_v2_draft"
-    corpus = load_corpus(v2_dir, allow_draft=True)
+    corpus = load_corpus(v2_dir, allow_draft=False)
     return evaluate_dev(corpus)
 
 
@@ -335,7 +335,7 @@ def _collect(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
     else:
         raise FileNotFoundError(f"Missing X-26 input: {DEFAULT_X26_INPUT}")
 
-    # M8 paired graph_off vs graph_on on v2 draft
+    # M8 paired graph_off vs graph_on on the v2 candidate
     m8_summary = _run_m8_paired_retrieval_on_v2_draft()
 
     # M9 explanation quality metric + lint check
@@ -373,7 +373,7 @@ def _collect(*, allow_missing_submodule: bool = False) -> dict[str, Any]:
     criteria = json.loads(criteria_path.read_bytes())["acceptance_criteria"]
     oi03_report, oi_status = oi03_status(OI03_PATH, criteria)
     x25_audit = audit_corpus_v2_draft()
-    appendix_d = run_appendix_d(ROOT)
+    appendix_d = appendix.run_checks(ROOT, building_harness=True)
 
     report = {
         "schema_version": "ms3_t7_offline_harness_v1",
@@ -465,7 +465,7 @@ def main() -> int:
 
     report = run_harness(allow_missing_submodule=args.allow_missing_submodule)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({"all_offline_gates_green": report["all_offline_gates_green"],
                       "offline_gates": report["offline_gates"]}))
     return 0 if report["all_offline_gates_green"] else 1

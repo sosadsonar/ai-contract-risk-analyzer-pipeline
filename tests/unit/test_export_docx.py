@@ -52,3 +52,24 @@ def test_no_risk_message_without_safe_wording():
     result["risks"], result["citations"] = [], []
     text = _text(export_docx(build_report_model(result)))
     assert NO_RISK_MESSAGE in text and "an toàn" not in text
+
+
+def test_export_displays_vietnamese_once_and_hides_unresolved_ids():
+    result = _fixture()
+    result["risks"][0]["related_clause_ids"] = ["cl_unknown", "cl_0002"]
+    text = _text(export_docx(build_report_model(result)))
+    assert "Đặt cọc, giữ giấy tờ" in text and "DEPOSIT_DOCUMENT_HELD" not in text
+    assert "cl_unknown" not in text and "Điều 2" in text
+    assert text.count("Lưu ý") == text.count(result["disclaimer"]) == 1
+    assert text.count(result["data_notice"]) == 1
+
+
+def test_export_labels_match_taxonomy_and_work_without_basis():
+    from app.result.export_docx import RISK_NAMES
+    from app.risk.taxonomy import RISK_LABEL_SET
+
+    assert set(RISK_NAMES) == RISK_LABEL_SET
+    model = build_report_model(_fixture())
+    model.risks[0].risk_basis.clear()
+    text = _text(export_docx(model))
+    assert "Đặt cọc, giữ giấy tờ" in text and "DEPOSIT_DOCUMENT_HELD" not in text
