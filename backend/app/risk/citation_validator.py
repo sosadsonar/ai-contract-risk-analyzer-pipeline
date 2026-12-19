@@ -330,7 +330,7 @@ def _local_scope(item, source, valid, effective, role):
         single = re.fullmatch(
             r"(?:điều [0-9]+[.:] [^.?!]{1,60} )?"
             r"(?:công ty|người sử dụng lao động) giữ bản chính (?:văn )?bằng tốt nghiệp"
-            r" của người lao động(?: trong thời gian làm việc)?[.]?", text
+            r" của người lao động(?: trong thời gian làm việc| trong (?:suốt )?thời hạn hợp đồng(?: lao động)?)?[.]?", text
         )
         if (single and held in valid and item.evidence_status == "SUPPORTED"
                 and item.basis_type == "LEGAL_VIOLATION" and not item.related_clause_ids
@@ -449,6 +449,11 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                 continue
             out_of_scope += len(valid) - len(checked.citation_ids)
             it, valid = checked, checked.citation_ids
+            # The parser also counts preambles. Never present that index as a contract article.
+            heading = re.match(r"^\s*Điều\s+(\d+)[.:]\s", ppe_clause, re.I)
+            ordinal = re.match(r"^Điều khoản số (\d+) của hợp đồng\b", it.explanation)
+            if heading and ordinal and heading[1] != ordinal[1]:
+                it = replace(it, explanation="Điều khoản này" + it.explanation[ordinal.end():], sanitized=True)
         status = it.evidence_status
         if not valid and status == "SUPPORTED":
             status = "INSUFFICIENT_EVIDENCE"

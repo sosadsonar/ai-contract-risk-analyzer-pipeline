@@ -301,3 +301,24 @@ def test_delay_does_not_certify_second_label(role, claim):
     assert rows[0].evidence_status == "INSUFFICIENT_EVIDENCE"
     assert rows[0].need_review and not rows[0].citation_ids
     assert pay_item(role).evidence_status == "SUPPORTED"
+
+
+@pytest.mark.parametrize("duration", ["trong suốt thời hạn hợp đồng", "trong thời hạn hợp đồng lao động"])
+def test_single_affirmative_retention_duration(duration):
+    text = f"Công ty giữ bản chính bằng tốt nghiệp của người lao động {duration}."
+    row = check(text, "DEPOSIT_DOCUMENT_HELD", [DOC], "Ngoại lệ không có căn cứ")
+    assert row.evidence_status == "SUPPORTED"
+    assert "Ngoại lệ" not in row.explanation
+    for source in ["Không yêu cầu " + text, text + " Có thể trả ngay."]:
+        assert check(source, "DEPOSIT_DOCUMENT_HELD", [DOC], "Giữ bằng").evidence_status == "INSUFFICIENT_EVIDENCE"
+
+
+@pytest.mark.parametrize("heading,number,expected", [
+    ("Điều 3. Làm thêm giờ", "4", "Điều khoản này"),
+    ("Điều 3. Làm thêm giờ", "3", "Điều khoản số 3 của hợp đồng"),
+    ("Điều 3a. Điều kiện", "4", "Điều khoản số 4 của hợp đồng"),
+])
+def test_contract_ordinal_is_not_internal_segment_index(heading, number, expected):
+    claim = f"Điều khoản số {number} của hợp đồng nêu Điều 107."
+    row = check(heading, "WORKING_HOURS_OVERTIME", ["art107:cl2:pta"], claim)
+    assert row.explanation == expected + " nêu Điều 107."
