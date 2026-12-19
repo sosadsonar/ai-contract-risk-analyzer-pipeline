@@ -70,6 +70,7 @@ class LegalCandidate:
     content: str
     document_name: str = ""
     article: str = ""
+    scoped_content: str = ""
 
     def to_payload(self) -> dict:
         return {"content": self.content, "metadata": {"document_name": self.document_name, "article": self.article}}
@@ -357,6 +358,35 @@ def _batch_request(role: str, batch: list[RiskItemIn], candidates: dict[str, Leg
 _LOCAL_MAX_EXPLANATION = 600
 
 
+def _delay_guidance(text: str, role: str) -> str:
+    """Bind a contractual pay delay to its own predicate, never a nearby notice period."""
+    import re
+
+    from app.legal.data_graph import _invokes_force_majeure
+
+    clause = " ".join(text.casefold().split())
+    delay = re.search(
+        r"\b(?:chậm trả(?: (?:tiền )?lương)?|trả (?:tiền )?lương (?:chậm|trễ)|nợ (?:tiền )?lương) "
+        r"(\d{1,3} ngày|vô thời hạn|không giới hạn thời gian)\b", clause,
+    )
+    if not delay or not _invokes_force_majeure(clause):
+        return ""
+    if re.search(r"(?:không (?:được|cho phép)|cấm) $", clause[:delay.start()]):
+        return (
+            "\nChú ý phủ định trước thời gian chậm trả. Cấm chậm trả không phải cho phép chậm trả. "
+            "Nếu điều khoản chỉ nêu điều cấm này và nhắc lại quyền theo luật thì trả items rỗng."
+        )
+    impact = ("người lao động có nguy cơ phải chờ nhận lương bao lâu"
+              if role == "EMPLOYEE" else "nghĩa vụ trả lương đúng hạn của doanh nghiệp khi áp dụng điều khoản")
+    return (
+        f"\nThời gian chậm lương trong hợp đồng là {delay[1]}, không phải thời hạn báo trước. "
+        "Ưu tiên PAYMENT_TIMING_METHOD khi điều khoản cho phép trễ quá mức. So sánh thời gian đó với giới hạn "
+        "trong căn cứ trực tiếp về kỳ hạn trả lương, kể cả khi đủ điều kiện ngoại lệ. "
+        "Chỉ trích ID trực tiếp quy định giới hạn này. Thiếu căn cứ thì không kết luận. "
+        f"Nêu rõ tác động cho vai được hỏi: {impact}. Không gộp báo trước hay chế tài vào nhận định về chậm lương."
+    )
+
+
 def _use_bounded_local_schema(cfg, provider):
     from app.ai.dev_local_client import DevLocalClient
 
@@ -444,6 +474,32 @@ async def analyze_risks(
 
     retries = min(max(int(cfg.LLM_AUTO_RETRY), 0), 1)
 
+    pay_prompt_used = False
+
+    def messages_for(batch):
+        nonlocal pay_prompt_used
+        if not bounded_local or len(batch) != 1:
+            return build_messages(_batch_request(role, batch, candidates))
+        from app.legal.data_graph import _dev_wage_exit_query
+
+        item = batch[0]
+        if _dev_wage_exit_query(item.masked_text) == item.masked_text:
+            return build_messages(_batch_request(role, batch, candidates))
+        pay_prompt_used = True
+        scoped = {key: replace(c, content=c.scoped_content or c.content)
+                  for key, c in candidates.items() if key in item.candidate_ids}
+        messages = build_messages(_batch_request(role, batch, scoped))
+        messages[0]["content"] += (
+            "\nPhân biệt quyền nghỉ không báo trước của người lao động với điều kiện chậm trả lương. "
+            "Đọc câu dẫn và ngoại lệ. Chỉ nêu bất lợi cụ thể cho vai đang xét. "
+            "Nếu chỉ nhắc lại quyền có ngoại lệ thì trả items rỗng. Không suy đoán đã có tranh chấp. "
+            "Mỗi nhận định phải có căn cứ trực tiếp. Không dẫn hệ quả sau khi đã nghỉ nếu chưa xảy ra. "
+            "Thiếu văn bản ngoại lệ thì không khẳng định nội dung của ngoại lệ. Không tự gán số điều hợp đồng. "
+            "Tối đa hai câu, dưới 320 ký tự."
+        )
+        messages[0]["content"] += _delay_guidance(item.masked_text, role)
+        return messages
+
     async def run(idx: int, batch: list[RiskItemIn]) -> None:
         nonlocal outside
         attempts = {"n": 0}
@@ -466,7 +522,7 @@ async def analyze_risks(
                 provider,
                 ledger,
                 model_id=model_id,
-                messages=build_messages(_batch_request(role, batch, candidates)),
+                messages=messages_for(batch),
                 response_schema=(
                     _local_response_schema(batch)
                     if bounded_local
@@ -499,6 +555,6 @@ async def analyze_risks(
     return RiskOutput(
         items=merged,
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin(),
+        prompt_version=prompt_pin() + ("+local-pay-delay-v2" if pay_prompt_used else ""),
         citations_outside_candidate=outside,
     )

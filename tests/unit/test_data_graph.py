@@ -378,3 +378,125 @@ def test_expand_limits_total_neighbors_per_seed(fake_corpus, monkeypatch):
     assert [item.citation_id for item in two_neighbors[1:]] == [
         "TESTLAW:art21", "TESTLAW:art22", "TESTLAW:art21:cl1",
     ]
+
+
+@pytest.mark.parametrize("text,match", [
+    ("Người lao động đơn phương chấm dứt vì trả lương không đúng thời hạn.", True),
+    ("NHÂN VIÊN bị nợ lương muốn nghỉ việc ngay, công ty viện dẫn bất khả kháng.", True),
+    ("Chậm trả lương không liên quan đến thời hạn hợp đồng.", False),
+    ("Lao động thôi việc do bên mua nợ tiền hàng.", False),
+    ("Doanh nghiệp chấm dứt vì tự ý bỏ việc và nợ lương.", False),
+    ("Hai bên thống nhất chấm dứt hợp đồng, còn nợ lương.", False),
+    ("Người lao động không bị nợ lương khi nghỉ việc.", False),
+])
+def test_query_for_wage_related_exit(text, match):
+    from app.legal.data_graph import _dev_wage_exit_query
+
+    query = _dev_wage_exit_query(text)
+    assert query.startswith(text)
+    assert (query != text) == match
+    assert "BLLD" not in query
+
+
+@pytest.mark.parametrize("env,provider,changed", [
+    ("dev", "local", True), ("demo", "local", False), ("dev", "gemini", False), ("eval", "local", False),
+])
+def test_wage_query_is_dev_only(env, provider, changed):
+    from unittest.mock import Mock
+
+    text = "NLĐ nghỉ việc vì công ty nợ lương."
+    retriever = Mock(final_k=8)
+    retriever.has_active.return_value = True
+    retriever.retrieve.return_value = SimpleNamespace(baseline_pool=(), seeds=())
+    cfg = SimpleNamespace(APP_ENV=env, DEV_LLM_PROVIDER=provider, RETRIEVAL_FINAL_K=8, DATA_GRAPH_ENABLED=False)
+    labels = ["TERMINATION"]
+    assert get_candidates(retriever, None, text, labels, date(2026, 1, 1), cfg) == ((), False)
+    args = retriever.retrieve.call_args.args
+    assert (args[0] != text) == changed
+    assert args[1] == labels == ["TERMINATION"]
+
+@pytest.mark.parametrize("in_scope", [True, False])
+def test_exit_query_supplements_without_changing_classifier_output(in_scope):
+    from unittest.mock import Mock
+
+    text = "Người lao động xin nghỉ việc vì nợ lương."
+    retriever = Mock(final_k=8)
+    retriever.has_active.return_value = in_scope
+    retriever.retrieve.return_value = SimpleNamespace(baseline_pool=(), seeds=())
+    cfg = SimpleNamespace(APP_ENV="dev", DEV_LLM_PROVIDER="local", RETRIEVAL_FINAL_K=8, DATA_GRAPH_ENABLED=False)
+    labels = ["EMPLOYER_RIGHTS_OBLIGATIONS"]
+    get_candidates(retriever, None, text, labels, date(2026, 1, 1), cfg)
+    args = retriever.retrieve.call_args.args
+    assert (args[0] != text) == in_scope
+    assert labels == ["EMPLOYER_RIGHTS_OBLIGATIONS"]
+    assert args[1] == (labels + ["TERMINATION"] if in_scope else labels)
+
+
+def test_query_scope_checks_date(fake_corpus):
+    r = BaselineRetriever(fake_corpus)
+    assert not r.has_active("TESTLAW:art21", date(1900, 1, 1))
+    assert r.has_active("TESTLAW:art21", date(2022, 1, 1))
+    assert not r.has_active("UNKNOWN:art21", date(2022, 1, 1))
+
+
+@pytest.mark.parametrize("text", [
+    "Người lao động đơn phương chấm dứt vì công ty trả lương không đúng thời hạn, kể cả trường hợp bất khả kháng.",
+    "Nhân viên bị nợ lương muốn nghỉ việc ngay, không báo trước, phía công ty viện dẫn lý do bất khả kháng.",
+])
+@pytest.mark.parametrize("label", ["TERMINATION", "EMPLOYER_RIGHTS_OBLIGATIONS"])
+def test_exit_retrieves_notice_and_pay_exception_from_existing_graph(text, label):
+    from app.core.config import Settings
+
+    corpus = load_corpus(DATA.parent / "legal_corpus_v2_draft", allow_draft=True)
+    cfg = Settings(_env_file=None, APP_ENV="dev", DEV_LLM_PROVIDER="local", DATA_GRAPH_ENABLED=True)
+    pool, fallback = get_candidates(BaselineRetriever(corpus, allow_draft=True), DataGraph(corpus, allow_draft=True),
+                                    text, [label], date(2026, 1, 1), cfg)
+    ids = {row.citation_id for row in pool}
+    assert not fallback and len(ids) == len(pool) <= cfg.RETRIEVAL_FINAL_K
+    assert {"BLLD2019:art35:cl2:ptb", "BLLD2019:art97:cl4"} <= ids
+
+
+def test_point_gets_effective_parent_context_only():
+    from app.pipeline import _pay_point_text
+
+    point = SimpleNamespace(citation_id="BLLD2019:art35:cl2:ptb", version="v1", content="b) Chậm trả lương.")
+    stem = SimpleNamespace(version="v1", content="2. Quyền nghỉ việc không cần báo trước.")
+    refs = {"BLLD2019:art35:cl2": stem}
+    q = "NLĐ nghỉ việc vì bị nợ lương."
+    assert _pay_point_text(point, refs, q) == stem.content + "\n" + point.content
+    assert _pay_point_text(point, refs, "Không liên quan.") == point.content
+    assert _pay_point_text(point, {}, q) == point.content
+    stem.version = "v2"
+    assert _pay_point_text(point, refs, q) == point.content
+
+
+@pytest.mark.parametrize("on", [False, True])
+@pytest.mark.parametrize("text", [
+    "Công ty được nợ lương vô thời hạn do bất khả kháng và nhân viên không được nghỉ việc.",
+    "Vì bất khả kháng, công ty có thể chậm trả lương 38 ngày và cấm nhân viên nghỉ việc.",
+])
+def test_payment_exception_is_searchable_without_graph(text, on):
+    from app.core.config import Settings
+
+    corpus = load_corpus(DATA.parent / "legal_corpus_v2_draft", allow_draft=True)
+    cfg = Settings(_env_file=None, APP_ENV="dev", DEV_LLM_PROVIDER="local", DATA_GRAPH_ENABLED=on)
+    labels = ["TERMINATION"]
+    pool, fallback = get_candidates(BaselineRetriever(corpus, allow_draft=True), DataGraph(corpus, allow_draft=True),
+                                    text, labels, date(2026, 1, 1), cfg)
+    assert not fallback and labels == ["TERMINATION"]
+    assert {"BLLD2019:art97:cl4", "BLLD2019:art35:cl2:ptb"} <= {c.citation_id for c in pool}
+
+
+@pytest.mark.parametrize("negation", [
+    "không do", "không có sự kiện", "không phải do", "không vì lý do", "không có lý do",
+])
+def test_negated_force_majeure_keeps_original_exit_query(negation):
+    from unittest.mock import Mock
+
+    retriever = Mock(final_k=8)
+    retriever.has_active.return_value = True
+    retriever.retrieve.return_value = SimpleNamespace(baseline_pool=(), seeds=())
+    cfg = SimpleNamespace(APP_ENV="dev", DEV_LLM_PROVIDER="local", RETRIEVAL_FINAL_K=8, DATA_GRAPH_ENABLED=False)
+    text = f"Nhân viên nghỉ việc vì công ty nợ lương 60 ngày {negation} bất khả kháng."
+    get_candidates(retriever, None, text, ["TERMINATION"], date(2026, 1, 1), cfg)
+    assert retriever.retrieve.call_args.args[1] == ["TERMINATION"]
