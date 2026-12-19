@@ -142,5 +142,13 @@
       "employment:hours"
     ],
     "text": "THÔNG BÁO\nNgười lao động nhận tiền lương theo công việc và thời giờ làm việc đã đăng ký."
+  },
+  {
+    "id": "job-offer-letter",
+    "accept": false,
+    "signals": [
+      "negative_title"
+    ],
+    "text": "THƯ MỜI NHẬN VIỆC\nNgười sử dụng lao động trân trọng mời người lao động đảm nhận chức danh kỹ sư phần mềm, tiền lương 20 triệu đồng, thời gian thử việc 60 ngày.\nĐiều 1. Công việc.\nĐiều 2. Lương và phúc lợi."
   }
 ]

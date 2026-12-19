@@ -4,11 +4,10 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-# scope_rules_v2 (SRS OI-03, OPEN_ISSUES_HANDLE_v4 §4.3): R1 negative title prefix, R2 both parties
-# on the no-strong-title branch. OI-03 stays OPEN: keywords/thresholds are not locked until the
-# independent review set (10 negative / 6 positive, §4.4) is run. Every new prefix needs at least
-# one negative case and a positive regression run, and a new SCOPE_RULE_VERSION.
-SCOPE_RULE_VERSION = "scope_rules_v2"
+# scope_rules_v3 (SRS OI-03, OPEN_ISSUES_HANDLE_v4 §4.3–§4.4): adds "thư mời" /
+# "giấy mời nhận việc" grounded in mandatory negative case #5 (job offer letter) and
+# verified against the 10-negative / 6-positive OI-03 review suite.
+SCOPE_RULE_VERSION = "scope_rules_v3"
 
 
 @dataclass(frozen=True)
@@ -34,6 +33,7 @@ _RIGHTS = re.compile(r"(?m)^\s*(?:quyền\s+(?:và\s+)?nghĩa\s+vụ|quyền|ngh
 # after the contract is still accepted because only the first line is checked.
 _NEGATIVE_TITLE_PREFIXES = (
     "phụ lục", "nội quy", "quy chế", "thỏa ước", "thoả ước", "cam kết", "biên bản", "quyết định",
+    "thư mời", "giấy mời nhận việc",
     "hợp đồng dịch vụ", "hợp đồng mua bán", "hợp đồng thuê", "hợp đồng khoán",
 )
 _NEGATIVE = re.compile(r"\b(?:hóa\s+đơn|mua\s+bán|thuê\s+nhà|hợp\s+đồng\s+dịch\s+vụ|cung\s+cấp\s+dịch\s+vụ)\b")

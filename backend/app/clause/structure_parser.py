@@ -106,21 +106,33 @@ def roman_value(num: str) -> Optional[int]:
     return total
 
 
-def _resolve_ambiguous(out: list[tuple[int, str, Optional[str], int]]) -> None:
+def _resolve_ambiguous(
+    out: list[tuple[int, str, Optional[str], int]], *, allow_list_resets: bool,
+) -> None:
     """Quyết định roman/lettered cho marker một ký tự (xem docstring module)."""
+    context_kinds = (ROMAN, LETTERED, ARTICLE) if allow_list_resets else (ROMAN, LETTERED)
     for idx, (start, kind, num, depth) in enumerate(out):
         if kind != _AMBIGUOUS:
             continue
         value = roman_value(num)
-        prev = next((c for c in reversed(out[:idx]) if c[1] in (ROMAN, LETTERED)), None)
+        prev = next((c for c in reversed(out[:idx]) if c[1] in context_kinds), None)
         is_roman = False
         if prev is not None and prev[1] == LETTERED and _letter_follows(prev[2], num):
             is_roman = False  # `h) i)`: chữ cái tiếp theo của danh sách lettered
+        elif allow_list_resets and value == 1 and prev is not None and prev[1] == ROMAN:
+            # Keep the restart in the roman group. Run validation drops a lone I
+            # without invalidating the preceding complete run.
+            is_roman = True
         elif prev is not None and prev[1] == ROMAN and prev[2].isupper() == num.isupper():
-            is_roman = value == roman_value(prev[2]) + 1
+            # In opt-in mode, validate a gap as part of the whole run.
+            is_roman = allow_list_resets or value == roman_value(prev[2]) + 1
         elif value == 1:
-            is_roman = any(c[1] == ROMAN and roman_value(c[2]) == 2 and c[2].isupper() == num.isupper()
-                           for c in out[idx + 1:])
+            for _, next_kind, next_num, _ in out[idx + 1:]:
+                if allow_list_resets and next_kind == ARTICLE:
+                    break
+                if next_kind == ROMAN and roman_value(next_num) == 2 and next_num.isupper() == num.isupper():
+                    is_roman = True
+                    break
         out[idx] = (start, ROMAN if is_roman else LETTERED, num, depth)
 
 
@@ -160,7 +172,6 @@ def _candidates(text: str, allow_plus: bool = False) -> list[tuple[int, str, Opt
             continue
         if allow_plus and _PLUS.match(line):
             out.append((start, PLUS, None, 0))
-    _resolve_ambiguous(out)
     return out
 
 
@@ -220,7 +231,39 @@ def _sequence_ok(kind: str, numbers: list[Optional[str]]) -> bool:
     return letters[0].lower() == "a" and all(_letter_follows(a, b) for a, b in pairs)
 
 
-def _drop_unreliable(cands, assigned) -> set[int]:
+def _is_run_start(kind: str, num: Optional[str]) -> bool:
+    if num is None:
+        return False
+    if kind == NUMBERED:
+        return int(num) == 1
+    if kind == LETTERED:
+        return num.lower() == "a"
+    if kind == ROMAN:
+        return roman_value(num) == 1
+    return False
+
+
+def _split_member_runs(
+    kind: str,
+    members: list[int],
+    cands: list[tuple[int, str, Optional[str], int]],
+) -> list[list[int]]:
+    if kind not in (NUMBERED, LETTERED, ROMAN):
+        return [members]
+    runs: list[list[int]] = []
+    current: list[int] = []
+    for pos, idx in enumerate(members):
+        if pos > 0 and _is_run_start(kind, cands[idx][2]):
+            runs.append(current)
+            current = [idx]
+        else:
+            current.append(idx)
+    if current:
+        runs.append(current)
+    return runs
+
+
+def _drop_unreliable(cands, assigned, *, allow_list_resets: bool = False) -> set[int]:
     """Chỉ số các marker yếu thuộc nhóm không đủ tin cậy (<2 mục hoặc sai thứ tự)."""
     groups: dict[tuple[str, Optional[int]], list[int]] = {}
     for idx, ((_, kind, _, _), (_, parent)) in enumerate(zip(cands, assigned)):
@@ -228,16 +271,20 @@ def _drop_unreliable(cands, assigned) -> set[int]:
             groups.setdefault((kind, parent), []).append(idx)
     bad: set[int] = set()
     for (kind, _parent), members in groups.items():
-        # Một nhóm có thể gồm nhiều "lượt" cùng cha (vd. a) b) ... rồi cha mới); tách lượt khi
-        # số quay về đầu — đơn giản hóa: kiểm toàn nhóm theo thứ tự xuất hiện.
-        if len(members) < 2 or not _sequence_ok(kind, [cands[i][2] for i in members]):
-            bad.update(members)
+        if not allow_list_resets:
+            if len(members) < 2 or not _sequence_ok(kind, [cands[i][2] for i in members]):
+                bad.update(members)
+            continue
+        for run in _split_member_runs(kind, members, cands):
+            if len(run) < 2 or not _sequence_ok(kind, [cands[i][2] for i in run]):
+                bad.update(run)
     return bad
 
 
 def parse_structure(
     masked_text: str, boundary_guard: Callable[[int], bool] = lambda pos: True, *,
     allow_plus: bool = False, allowed_plus_positions: set[int] | None = None,
+    allow_list_resets: bool = False,
 ) -> list[HeadingMark]:
     """Trả danh sách `HeadingMark` đã chấp nhận, sắp theo `start` tăng dần.
 
@@ -245,15 +292,21 @@ def parse_structure(
     chặt bên trong một placeholder PII; marker đó bị bỏ.
     `allow_plus` bật pattern `+` (segmenter bật qua `enable_plus_lists`, rules_v1.2+);
     `allowed_plus_positions` giới hạn các vị trí `+` được nhận (cổng khối cha ≥ 160 ký tự).
+    `allow_list_resets` cho phép nhiều lượt đánh số liên tiếp cùng cha (vd. `a)..i)` rồi `a)..b)`).
     """
-    cands = [c for c in _candidates(masked_text, allow_plus=allow_plus)
+    candidates = _candidates(masked_text, allow_plus=allow_plus)
+    if not allow_list_resets:
+        _resolve_ambiguous(candidates, allow_list_resets=False)
+    cands = [c for c in candidates
              if boundary_guard(c[0]) and (c[1] != PLUS or allowed_plus_positions is None
                                            or c[0] in allowed_plus_positions)]
+    if allow_list_resets:
+        _resolve_ambiguous(cands, allow_list_resets=True)
 
     # Lặp tới khi ổn định: bỏ nhóm yếu có thể làm đổi cha của các marker còn lại.
     for _ in range(len(cands) + 1):
         assigned = _assign_levels(cands)
-        bad = _drop_unreliable(cands, assigned)
+        bad = _drop_unreliable(cands, assigned, allow_list_resets=allow_list_resets)
         if not bad:
             break
         cands = [c for i, c in enumerate(cands) if i not in bad]

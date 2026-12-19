@@ -63,13 +63,14 @@ def test_one_party_term_alone_does_not_gain_pair_points():
     assert decision.accept is False
 
 
-def test_scope_rule_version_is_v2():
+def test_scope_rule_version_is_v3():
     from app.document.scope_precheck import SCOPE_RULE_VERSION
-    assert SCOPE_RULE_VERSION == "scope_rules_v2"
+    assert SCOPE_RULE_VERSION == "scope_rules_v3"
 
 
 @pytest.mark.parametrize("title", ["PHỤ LỤC HỢP ĐỒNG LAO ĐỘNG", "Nội quy lao động", "QUY CHẾ LƯƠNG",
                                    "Thỏa ước lao động tập thể", "Biên bản thanh lý", "Quyết định tuyển dụng",
+                                   "Thư mời nhận việc", "Giấy mời nhận việc",
                                    "Hợp đồng khoán việc", "Hợp đồng thuê khoán"])
 def test_negative_title_prefix_rejects_even_with_both_parties(title):
     cfg = SimpleNamespace(SCOPE_TITLE_SCAN_CHARS=1000)
