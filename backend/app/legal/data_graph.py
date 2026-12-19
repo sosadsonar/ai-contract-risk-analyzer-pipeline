@@ -443,6 +443,13 @@ class DataGraph:
         return tuple(replace(item, rank=position) for position, item in enumerate(result, 1))
 
 
+def can_extend_query_labels(labels: Sequence[str]) -> bool:
+    """Keep OI-10 and the classifier label budget during Dev query expansion."""
+    from app.clause.taxonomy import MAX_LABELS_PER_CLAUSE, OTHER_LABEL
+
+    return OTHER_LABEL not in labels and 0 < len(labels) < MAX_LABELS_PER_CLAUSE
+
+
 def get_candidates(
     retriever: BaselineRetriever,
     graph: DataGraph | None,

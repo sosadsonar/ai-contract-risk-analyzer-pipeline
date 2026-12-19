@@ -38,7 +38,7 @@ from app.domain.errors import StageCancelled, ValidationReject
 from app.integrations.risk_assembler import AssemblerContext, assemble_risk_output
 from app.legal.baseline_retriever import BaselineRetriever
 from app.legal.corpus_loader import LegalCorpus
-from app.legal.data_graph import DataGraph, get_candidates
+from app.legal.data_graph import DataGraph, can_extend_query_labels, get_candidates
 from app.privacy.masker import mask
 from app.privacy.pii_types import MaskResult
 from app.result.notices import DATA_NOTICE, DISCLAIMER
@@ -107,6 +107,30 @@ def _resume_pins(deps: PipelineDeps) -> tuple:
 def _cancel_point(check_cancel: Optional[Callable[[], bool]]) -> None:
     if check_cancel is not None and check_cancel():
         raise StageCancelled()
+
+
+def _document_query_labels(text: str, labels: list[str]) -> list[str]:
+    """Dev retrieval only. Keep original classification and use the corpus label map."""
+    import re
+    import unicodedata
+
+    if not can_extend_query_labels(labels):
+        return labels
+    query = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    if "WORKING_CONDITIONS" not in labels and re.search(
+        r"\bgiữ (?:bản chính|bản gốc) (?:văn bằng|bằng tốt nghiệp|chứng chỉ|giấy tờ tùy thân)\b",
+        query,
+    ):
+        return [*labels, "WORKING_CONDITIONS"]
+    # An original can be handed to the employer for retention without "giữ bản chính".
+    if ("WORKING_CONDITIONS" not in labels
+            and not re.search(r"\b(?:không|chưa|cấm)(?: phải| cần| được| buộc)? giao bản\b", query)
+            and re.search(
+                r"\bgiao bản (?:chính|gốc) (?:văn bằng|bằng tốt nghiệp|chứng chỉ|giấy tờ tùy thân) "
+                r"(?:cho|để) (?:công ty|doanh nghiệp|người sử dụng lao động|nsdlđ) (?:lưu |tạm )?giữ\b(?! bản sao)", query
+            )):
+        return [*labels, "WORKING_CONDITIONS"]
+    return labels
 
 
 async def analyze(
@@ -204,8 +228,11 @@ async def analyze(
     for c in analyzed:
         ids: list[str] = []
         if deps.retriever is not None:
+            query_labels = labels_by_id[c.clause_id]
+            if getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local":
+                query_labels = _document_query_labels(masked_by_id[c.clause_id], query_labels)
             pool, fallback = get_candidates(deps.retriever, deps.data_graph, masked_by_id[c.clause_id],
-                                            labels_by_id[c.clause_id], analysis_date, cfg)
+                                            query_labels, analysis_date, cfg)
             art.graph_fallbacks += int(fallback)
             for cand in pool:
                 ids.append(cand.citation_id)
@@ -238,6 +265,8 @@ async def analyze(
         art.risk_output.items, art.candidates, effective,
         clause_texts=masked_by_id if synthetic_demo else None,
         masked_clause_texts=masked_by_id,
+        local_scope=(getattr(cfg, "APP_ENV", None) == "dev"
+                     and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"),
     )
     cleaned = []
     for it in validated:

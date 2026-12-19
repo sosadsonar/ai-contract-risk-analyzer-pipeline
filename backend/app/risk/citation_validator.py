@@ -23,6 +23,7 @@ from app.risk.closed_clause_controls import (
     contradicts_warning,
     is_demo_diploma_retention_only,
     is_demo_job_description_only,
+    is_isolated_task_at_site,
     isolated_disciplinary_fine,
     isolated_probation_pay,
 )
@@ -72,7 +73,7 @@ class CitationStats:
     not_effective: int = 0
     downgraded_to_insufficient: int = 0
     out_of_scope: int = 0
-    contradicted_by_clause: int = 0  # Removed demo items only.
+    contradicted_by_clause: int = 0  # Contradicted items removed in demo or local Dev.
     ppe_downgraded_by_clause: int = 0  # Retained items, subset of downgraded_to_insufficient.
 
 
@@ -153,10 +154,108 @@ def _normalize_single_supported_issue(item, clause: str):
     return replace(item, risk_labels=[primary], explanation=text, labels_dropped=dropped, sanitized=True)
 
 
+# Closed BLLD2019 IDs. The ID-only path is for callers supplying membership
+# without text. When loaded, the provision must also confirm the pinned duration.
+_TRIAL_RULES = {
+    "BLLD2019:art25:cl1": (180, r"quản lý doanh nghiệp"),
+    "BLLD2019:art25:cl2": (60, r"cao đẳng|đại học"),
+    "BLLD2019:art25:cl3": (30, r"trung cấp|công nhân kỹ thuật|nhân viên nghiệp vụ"),
+}
+_TRIAL_DAYS = re.compile(r"(?<![\d.,-])(\d{1,4})\s*ngày\b( làm việc)?")
+
+
+def _trial_claim_matches(text, claim, valid, effective, basis):
+    """Conservative duration check for local Dev. Never infer a missing job category."""
+    if len(valid) != 1 or valid[0] not in _TRIAL_RULES:
+        return False
+    limit, category = _TRIAL_RULES[valid[0]]
+    if not re.search(category, text) or sum(bool(re.search(c, text)) for _, c in _TRIAL_RULES.values()) != 1:
+        return False
+    provision = effective[valid[0]]
+    if provision is not None:
+        wording = unicodedata.normalize("NFC", provision.content).casefold()
+        if not re.match(rf"^\s*(?:\d+\.\s*)?không quá\s+{limit}\s+ngày\b(?!\s+làm việc)", wording):
+            return False
+    facts = list(_TRIAL_DAYS.finditer(text))
+    numbers = list(_TRIAL_DAYS.finditer(claim))
+    if len(facts) != 1 or not numbers or re.search(r"\b(?:tháng|tuần)\b", claim):
+        return False
+    if not re.search(r"thử việc[^.!?;]{0,70}$", text[:facts[0].start()]):
+        return False
+    clause = valid[0].rsplit(":cl", 1)[1]
+    if any(n != clause for n in re.findall(r"\bkhoản\s+(\d+)", claim)):
+        return False
+    if any(n != "25" for n in re.findall(r"\bđiều\s+(\d+)", claim)):
+        return False
+    if facts[0][2] or any(m[2] for m in numbers):
+        return False
+    actual = int(facts[0][1])
+    if basis == "LEGAL_VIOLATION" and actual <= limit:
+        return False
+    if re.search(r"\b(?:không|chưa) vượt\b", claim):
+        return False
+    for m in numbers:
+        value = int(m[1])
+        prefix = claim[:m.start()]
+        is_cap = re.search(r"(?:vượt|tối đa|không quá|giới hạn|ngưỡng)(?: mức| quá| là| tối đa| cho phép)*\s*$", prefix)
+        if value not in (actual, limit) or (is_cap and value != limit):
+            return False
+    return any(int(m[1]) == limit for m in numbers)
+
+
+def _local_scope(item, source, valid, effective):
+    """Conservative Dev checks on already filtered IDs. Never add legal support."""
+    text = " ".join(unicodedata.normalize("NFC", source).casefold().split())
+    claim = " ".join(unicodedata.normalize("NFC", item.explanation).casefold().split())
+    labels = set(item.risk_labels)
+    held = "BLLD2019:art17:cl1"
+    debt = "BLLD2019:art17:cl3"
+    if labels == {"DEPOSIT_DOCUMENT_HELD"} and re.search(r"bản chính|bản gốc", text):
+        # Only render a bounded fact on a single affirmative retention clause.
+        single = re.fullmatch(
+            r"(?:điều [0-9]+[.:] [^.?!]{1,60} )?"
+            r"(?:công ty|người sử dụng lao động) giữ bản chính (?:văn )?bằng tốt nghiệp"
+            r" của người lao động(?: trong thời gian làm việc)?[.]?", text
+        )
+        if (single and held in valid and item.evidence_status == "SUPPORTED"
+                and item.basis_type == "LEGAL_VIOLATION" and not item.related_clause_ids
+                and not item.need_review):
+            return replace(item, citation_ids=[held], sanitized=True, explanation=(
+                "Điều khoản nêu việc giữ bản chính bằng tốt nghiệp của người lao động. "
+                "Khoản 1 Điều 17 Bộ luật Lao động 2019 cấm giữ bản chính văn bằng của người lao động."
+            ))
+        return None
+    if debt in valid and not re.search(r"trả nợ|trừ nợ|gán nợ", text):
+        return None
+    # Renewal and conversion rules do not establish a maximum duration in months.
+    if ("CONTRACT_TERM_TYPE" in labels and valid
+            and all(cid == "BLLD2019:art20:cl2" or cid.startswith("BLLD2019:art20:cl2:") for cid in valid)
+            and re.search(r"\b(?:tối đa|không (?:được )?(?:vượt )?quá|giới hạn)"
+                          r"(?: của hợp đồng(?: lao động)?)?(?: là)? \d+ tháng\b", claim)):
+        return None
+    # A probation limit cannot support a finding solely about the contract's duration.
+    if (labels == {"CONTRACT_TERM_TYPE"} and "thử việc" not in text
+            and any(cid.split(":")[:2] == ["BLLD2019", "art25"] for cid in valid)):
+        return None
+    if "PROBATION" in labels or "thử việc" in claim:
+        if "thử việc" not in text or not valid:
+            return None
+        if _PROBATION_DURATION.search(claim) or re.search(r"tháng|tối đa|quá hạn|vượt[^.!?]{0,45}ngày", claim):
+            if not _trial_claim_matches(text, claim, valid, effective, item.basis_type):
+                return None
+        elif not all(re.fullmatch(r"BLLD2019:art2[4567](?::.*)?", cid) for cid in valid):
+            return None
+    if labels & {"CONTRACT_TERM_TYPE", "UNILATERAL_CHANGE"} and "phân công" in text:
+        if not re.search(r"thay đổi|điều chuyển|đơn phương|thời hạn hợp đồng", text):
+            return None
+    return replace(item, citation_ids=valid)
+
+
 def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str]],
                        effective: Mapping[str, LegalProvision], *,
                        clause_texts: Mapping[str, str] | None = None,
-                       masked_clause_texts: Mapping[str, str] | None = None):
+                       masked_clause_texts: Mapping[str, str] | None = None,
+                       local_scope: bool = False):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
@@ -167,6 +266,11 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         allowed = set(candidate_ids.get(it.clause_id, ()))
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
         ppe_clause = masked_clause_texts.get(it.clause_id) if masked_clause_texts is not None else clause
+        if (local_scope and ppe_clause and not it.related_clause_ids and not it.labels_dropped
+                and not it.need_review and it.risk_labels == ["CONTRACT_TERM_TYPE"] and it.basis_type == "UNFAVORABLE"
+                and is_isolated_task_at_site(ppe_clause)):
+            contradicted += 1
+            continue
         if clause and contradicts_warning(clause, it.risk_labels):
             contradicted += 1
             continue
@@ -218,6 +322,18 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                 continue
             if cid not in valid:
                 valid.append(cid)
+        if local_scope and ppe_clause:
+            checked = _local_scope(it, ppe_clause, valid, effective)
+            if checked is None:
+                downgraded += int(it.evidence_status == "SUPPORTED")
+                out_of_scope += len(valid)
+                result.append(replace(
+                    it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
+                    explanation=_OUT_OF_SCOPE_FALLBACK, sanitized=True, need_review=True,
+                ))
+                continue
+            out_of_scope += len(valid) - len(checked.citation_ids)
+            it, valid = checked, checked.citation_ids
         status = it.evidence_status
         if not valid and status == "SUPPORTED":
             status = "INSUFFICIENT_EVIDENCE"
