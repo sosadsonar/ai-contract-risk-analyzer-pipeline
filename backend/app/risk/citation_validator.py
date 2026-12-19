@@ -62,6 +62,12 @@ def _contradicted_single_ppe_charge(clause: str, explanation: str) -> bool:
     free = _FREE_PPE.search(source)
     if free is None or _PPE_CHARGE_CLAIM.fullmatch(allegation) is None:
         return False
+    # Match the verified affirmative sentence, allowing its section heading.
+    prefix = source[:free.start()].strip()
+    if not re.fullmatch(r"(?:điều \d+[.:] an toàn lao động )?(?:công ty|người sử dụng lao động)", prefix):
+        return False
+    if source[free.end():].strip() and not source[free.end():].lstrip().startswith("."):
+        return False
     remainder = source[:free.start()] + " " + source[free.end():]
     # An additional PPE/cost fact may support the warning. Preserve it rather
     # than infer that free initial provision resolves every later obligation.
@@ -89,9 +95,13 @@ def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
         if labels == {"CONTRACT_TERM_TYPE"} and not _TERM_TYPE.search(text):
             return ()
     if _PROBATION.search(text) and "PROBATION" in labels:
-        if _PROBATION_PAY.search(explanation) or (
-            _PROBATION_PAY.search(text) and not _PROBATION_DURATION.search(explanation)
-        ):
+        duration_claim = bool(_PROBATION_DURATION.search(explanation))
+        pay_claim = bool(_PROBATION_PAY.search(explanation))
+        if duration_claim:
+            # Mixed claims require both scopes. Membership here does not certify
+            # that the claim is supported. Local semantic checks still apply.
+            return ("art24", "art25", "art26", "art27") if pay_claim else ("art24", "art25", "art27")
+        if pay_claim or _PROBATION_PAY.search(text):
             return ("art26",)
         return ("art24", "art25", "art27")
     disciplinary, deduction = _DISCIPLINARY_PAY.search(text), _DEDUCTION.search(text)
@@ -330,7 +340,7 @@ def _local_scope(item, source, valid, effective, role):
         single = re.fullmatch(
             r"(?:điều [0-9]+[.:] [^.?!]{1,60} )?"
             r"(?:công ty|người sử dụng lao động) giữ bản chính (?:văn )?bằng tốt nghiệp"
-            r" của người lao động(?: trong thời gian làm việc)?[.]?", text
+            r" của người lao động(?: trong thời gian làm việc| trong (?:suốt )?thời hạn hợp đồng(?: lao động)?)?[.]?", text
         )
         if (single and held in valid and item.evidence_status == "SUPPORTED"
                 and item.basis_type == "LEGAL_VIOLATION" and not item.related_clause_ids
@@ -390,23 +400,6 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             contradicted += 1
             continue
         if (
-            ppe_clause
-            and it.risk_labels == ["OSH_OBLIGATION"]
-            and it.basis_type == "LEGAL_VIOLATION"
-            and it.evidence_status == "SUPPORTED"
-            and it.citation_ids == [_PPE_CITATION]
-            and _contradicted_single_ppe_charge(ppe_clause, it.explanation)
-        ):
-            # Preserve the item for review because the same clause can contain other obligations.
-            result.append(replace(
-                it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
-                explanation=_OUT_OF_SCOPE_FALLBACK,
-                sanitized=True, need_review=True,
-            ))
-            ppe_downgraded += 1
-            downgraded += 1
-            continue
-        if (
             clause
             and it.risk_labels == ["CONTRACT_TERM_TYPE"]
             and it.basis_type == "UNFAVORABLE"
@@ -437,6 +430,23 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                 continue
             if cid not in valid:
                 valid.append(cid)
+        if (
+            ppe_clause
+            and it.risk_labels == ["OSH_OBLIGATION"]
+            and it.basis_type == "LEGAL_VIOLATION"
+            and it.evidence_status == "SUPPORTED"
+            and it.citation_ids == [_PPE_CITATION]
+            and (not valid or _contradicted_single_ppe_charge(ppe_clause, it.explanation))
+        ):
+            # Only attribute the downgrade to the source if the citation survived filtering.
+            result.append(replace(
+                it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
+                explanation=_OUT_OF_SCOPE_FALLBACK,
+                sanitized=True, need_review=True,
+            ))
+            ppe_downgraded += int(bool(valid))
+            downgraded += 1
+            continue
         if local_scope and ppe_clause:
             checked = _local_scope(it, ppe_clause, valid, effective, role)
             if checked is None:
@@ -449,6 +459,11 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                 continue
             out_of_scope += len(valid) - len(checked.citation_ids)
             it, valid = checked, checked.citation_ids
+            # The parser also counts preambles. Never present that index as a contract article.
+            heading = re.match(r"^\s*Điều\s+(\d+)[.:]\s", ppe_clause, re.I)
+            ordinal = re.match(r"^Điều khoản số (\d+) của hợp đồng\b", it.explanation)
+            if heading and ordinal and heading[1] != ordinal[1]:
+                it = replace(it, explanation="Điều khoản này" + it.explanation[ordinal.end():], sanitized=True)
         status = it.evidence_status
         if not valid and status == "SUPPORTED":
             status = "INSUFFICIENT_EVIDENCE"
