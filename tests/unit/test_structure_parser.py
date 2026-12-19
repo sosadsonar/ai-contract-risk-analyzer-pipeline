@@ -1,11 +1,13 @@
 """C-02: structure_parser — 5 pattern, level/parent, độ tin cậy của list, boundary_guard."""
 
+import pytest
 from app.clause.structure_parser import (
     ARTICLE,
     DASH,
     DECIMAL,
     LETTERED,
     NUMBERED,
+    ROMAN,
     parse_structure,
 )
 
@@ -143,3 +145,45 @@ def test_list_resets_under_same_article_opt_in_keeps_valid_runs_and_drops_single
     # Repeated singletons ("1. x" then "1. y") still fail len >= 2 and are dropped.
     singleton_reset = "Điều 4. Kiểm tra\n1. Một mục lẻ\n1. Một mục lẻ khác\n"
     assert kinds(singleton_reset, allow_list_resets=True) == [(ARTICLE, "4")]
+
+
+@pytest.mark.parametrize(("markers", "expected"), [
+    (["I", "II", "I", "II"], ["I", "II", "I", "II"]),
+    (["I", "II", "III", "IV", "V", "i", "ii", "iii"], ["I", "II", "III", "IV", "V", "i", "ii", "iii"]),
+    (["I", "II", "I", "III", "I", "II", "I"], ["I", "II", "I", "II"]),
+    (["I", "III", "I", "II"], ["I", "II"]),
+    (["i", "ii", "iii", "v", "vi", "I", "II"], ["I", "II"]),
+])
+def test_roman_resets_validate_each_run_under_same_article(markers, expected):
+    text = "Điều 3. Nội dung\n" + "\n".join(f"{num}) Hạng mục bàn giao" for num in markers)
+    marks = parse_structure(text, allow_list_resets=True)
+    assert [(m.kind, m.number, m.parent_index) for m in marks] == [
+        (ARTICLE, "3", None), *((ROMAN, num, 0) for num in expected),
+    ]
+    assert kinds(text) == [(ARTICLE, "3")]
+
+
+def test_roman_reset_with_nested_checklist_and_unrelated_lettered_list():
+    text = (
+        "Điều 2. Bàn giao\nI. Thiết bị\nII. Hồ sơ\n"
+        "a) Bản chính\nb) Bản sao\nI. Trách nhiệm\nII. Thời điểm\n"
+        "Điều 3. Nội quy\n"
+        + "\n".join(f"{letter}) Thực hiện nội quy" for letter in "abcdefghi")
+    )
+    marks = parse_structure(text, allow_list_resets=True)
+    assert [(m.kind, m.number, m.parent_index) for m in marks[:8]] == [
+        (ARTICLE, "2", None), (ROMAN, "I", 0), (ROMAN, "II", 0),
+        (LETTERED, "a", 2), (LETTERED, "b", 2),
+        (ROMAN, "I", 0), (ROMAN, "II", 0), (ARTICLE, "3", None),
+    ]
+    assert [(m.kind, m.number, m.parent_index) for m in marks[8:]] == [
+        (LETTERED, letter, 7) for letter in "abcdefghi"
+    ]
+
+
+def test_guarded_roman_marker_does_not_invalidate_previous_complete_run():
+    text = "Điều 3. Nội dung\nI. Bàn giao\nII. Biên bản\nI. Hồ sơ\nII. Lưu trữ"
+    marks = parse_structure(
+        text, allow_list_resets=True, boundary_guard=lambda pos: pos != text.index("II. Lưu trữ"),
+    )
+    assert [(m.kind, m.number) for m in marks] == [(ARTICLE, "3"), (ROMAN, "I"), (ROMAN, "II")]

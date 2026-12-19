@@ -106,21 +106,33 @@ def roman_value(num: str) -> Optional[int]:
     return total
 
 
-def _resolve_ambiguous(out: list[tuple[int, str, Optional[str], int]]) -> None:
+def _resolve_ambiguous(
+    out: list[tuple[int, str, Optional[str], int]], *, allow_list_resets: bool,
+) -> None:
     """Quyết định roman/lettered cho marker một ký tự (xem docstring module)."""
+    context_kinds = (ROMAN, LETTERED, ARTICLE) if allow_list_resets else (ROMAN, LETTERED)
     for idx, (start, kind, num, depth) in enumerate(out):
         if kind != _AMBIGUOUS:
             continue
         value = roman_value(num)
-        prev = next((c for c in reversed(out[:idx]) if c[1] in (ROMAN, LETTERED)), None)
+        prev = next((c for c in reversed(out[:idx]) if c[1] in context_kinds), None)
         is_roman = False
         if prev is not None and prev[1] == LETTERED and _letter_follows(prev[2], num):
             is_roman = False  # `h) i)`: chữ cái tiếp theo của danh sách lettered
+        elif allow_list_resets and value == 1 and prev is not None and prev[1] == ROMAN:
+            # Keep the restart in the roman group. Run validation drops a lone I
+            # without invalidating the preceding complete run.
+            is_roman = True
         elif prev is not None and prev[1] == ROMAN and prev[2].isupper() == num.isupper():
-            is_roman = value == roman_value(prev[2]) + 1
+            # In opt-in mode, validate a gap as part of the whole run.
+            is_roman = allow_list_resets or value == roman_value(prev[2]) + 1
         elif value == 1:
-            is_roman = any(c[1] == ROMAN and roman_value(c[2]) == 2 and c[2].isupper() == num.isupper()
-                           for c in out[idx + 1:])
+            for _, next_kind, next_num, _ in out[idx + 1:]:
+                if allow_list_resets and next_kind == ARTICLE:
+                    break
+                if next_kind == ROMAN and roman_value(next_num) == 2 and next_num.isupper() == num.isupper():
+                    is_roman = True
+                    break
         out[idx] = (start, ROMAN if is_roman else LETTERED, num, depth)
 
 
@@ -160,7 +172,6 @@ def _candidates(text: str, allow_plus: bool = False) -> list[tuple[int, str, Opt
             continue
         if allow_plus and _PLUS.match(line):
             out.append((start, PLUS, None, 0))
-    _resolve_ambiguous(out)
     return out
 
 
@@ -283,9 +294,14 @@ def parse_structure(
     `allowed_plus_positions` giới hạn các vị trí `+` được nhận (cổng khối cha ≥ 160 ký tự).
     `allow_list_resets` cho phép nhiều lượt đánh số liên tiếp cùng cha (vd. `a)..i)` rồi `a)..b)`).
     """
-    cands = [c for c in _candidates(masked_text, allow_plus=allow_plus)
+    candidates = _candidates(masked_text, allow_plus=allow_plus)
+    if not allow_list_resets:
+        _resolve_ambiguous(candidates, allow_list_resets=False)
+    cands = [c for c in candidates
              if boundary_guard(c[0]) and (c[1] != PLUS or allowed_plus_positions is None
                                            or c[0] in allowed_plus_positions)]
+    if allow_list_resets:
+        _resolve_ambiguous(cands, allow_list_resets=True)
 
     # Lặp tới khi ổn định: bỏ nhóm yếu có thể làm đổi cha của các marker còn lại.
     for _ in range(len(cands) + 1):
