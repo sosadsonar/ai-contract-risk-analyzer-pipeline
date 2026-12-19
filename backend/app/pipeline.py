@@ -120,6 +120,14 @@ def _document_query_labels(text: str, labels: list[str]) -> list[str]:
         query,
     ):
         return [*labels, "WORKING_CONDITIONS"]
+    # An original can be handed to the employer for retention without "giữ bản chính".
+    if ("WORKING_CONDITIONS" not in labels
+            and not re.search(r"\b(?:không|chưa|cấm)(?: phải| cần| được| buộc)? giao bản\b", query)
+            and re.search(
+                r"\bgiao bản (?:chính|gốc) (?:văn bằng|bằng tốt nghiệp|chứng chỉ|giấy tờ tùy thân) "
+                r"(?:cho|để) (?:công ty|doanh nghiệp|người sử dụng lao động|nsdlđ) (?:lưu |tạm )?giữ\b(?! bản sao)", query
+            )):
+        return [*labels, "WORKING_CONDITIONS"]
     return labels
 
 
