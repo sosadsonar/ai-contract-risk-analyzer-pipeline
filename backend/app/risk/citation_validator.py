@@ -227,6 +227,12 @@ def _local_scope(item, source, valid, effective):
         return None
     if debt in valid and not re.search(r"trả nợ|trừ nợ|gán nợ", text):
         return None
+    # Renewal and conversion rules do not establish a maximum duration in months.
+    if ("CONTRACT_TERM_TYPE" in labels and valid
+            and all(cid == "BLLD2019:art20:cl2" or cid.startswith("BLLD2019:art20:cl2:") for cid in valid)
+            and re.search(r"\b(?:tối đa|không (?:được )?(?:vượt )?quá|giới hạn)"
+                          r"(?: của hợp đồng(?: lao động)?)?(?: là)? \d+ tháng\b", claim)):
+        return None
     # A probation limit cannot support a finding solely about the contract's duration.
     if (labels == {"CONTRACT_TERM_TYPE"} and "thử việc" not in text
             and any(cid.split(":")[:2] == ["BLLD2019", "art25"] for cid in valid)):

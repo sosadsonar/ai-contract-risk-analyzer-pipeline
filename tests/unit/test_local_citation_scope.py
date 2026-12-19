@@ -103,3 +103,27 @@ def test_duration_reads_current_provision():
 def test_duration_conflicts(source, claim):
     row = check("Yêu cầu cao đẳng. " + source, "PROBATION", ["art25:cl2"], claim)
     assert row.need_review and not row.citation_ids
+
+
+@pytest.mark.parametrize("ref,claim,ok", [
+    ("art20:cl2:ptb", "Thời hạn tối đa là 24 tháng.", False),
+    ("art20:cl2", "Thời hạn không được quá 36 tháng.", False),
+    ("art20:cl2:ptc", "Hợp đồng không được vượt quá 36 tháng.", False),
+    ("art20:cl2:ptb", "Thời hạn tối đa của hợp đồng là 36 tháng.", False),
+    ("art20:cl2:ptb", "Thời hạn sau gia hạn là 12 tháng.", True),
+    ("art20:cl2:pta", "Thời hạn hợp đồng không quá 36 tháng.", False),
+    ("art20:cl2:ptc", "Thời hạn bị giới hạn 18 tháng.", False),
+    ("art20:cl1:ptb", "Thời hạn hợp đồng tối đa 36 tháng.", True),
+    ("art20:cl2:ptb", "Sau 30 ngày không ký mới thì chuyển sang không xác định thời hạn.", True),
+])
+def test_renewal_does_not_establish_month_cap(ref, claim, ok):
+    result = check("Hợp đồng xác định thời hạn 42 tháng, hết hạn vẫn tiếp tục làm việc.",
+                   "CONTRACT_TERM_TYPE", [ref], claim)
+    assert (result.evidence_status == "SUPPORTED") == ok
+    if not ok:
+        assert result.need_review and not result.citation_ids
+
+def test_cap_with_duration_provision_retained():
+    refs = ["art20:cl1:ptb", "art20:cl2:ptb"]
+    result = check("Hợp đồng 42 tháng.", "CONTRACT_TERM_TYPE", refs, "Thời hạn tối đa là 36 tháng.")
+    assert result.evidence_status == "SUPPORTED"
