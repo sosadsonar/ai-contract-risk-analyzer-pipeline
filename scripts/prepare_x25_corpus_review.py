@@ -52,11 +52,14 @@ OFFICIAL_SOURCES_KNOWN: dict[str, dict[str, str]] = {
 def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, Any]:
     """Check corpus v2 structure, X-24, X-29 and runtime access for its release status."""
     corpus = load_corpus(corpus_dir, allow_draft=True)
-    fail_closed = False
     try:
-        load_corpus(corpus_dir, allow_draft=False)
+        strict = load_corpus(corpus_dir, allow_draft=False)
     except LegalCorpusConflict:
-        fail_closed = True
+        if corpus.release_status != "DRAFT":
+            raise
+        policy_enforced = True
+    else:
+        policy_enforced = strict.release_status == corpus.release_status == "APPROVED"
 
     prov_by_id = {p.citation_id: p for p in corpus.provisions}
     doc_meta: dict[str, set[tuple[str, str]]] = {}
@@ -88,8 +91,7 @@ def audit_corpus_v2_draft(corpus_dir: Path = DEFAULT_CORPUS_DIR) -> dict[str, An
     retrieval = audit_retrieval(corpus_dir, corpus)
 
     checks = {
-        "release_status_is_draft": corpus.release_status == "DRAFT",
-        "fail_closed_without_allow_draft": fail_closed,
+        "release_policy_enforced": policy_enforced,
         "provision_count_192": len(corpus.provisions) == 192,
         "edge_count_71": len(corpus.edges) == 71,
         "label_count_12": len(corpus.label_map) == 12,

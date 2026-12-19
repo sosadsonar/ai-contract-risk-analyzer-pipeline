@@ -1,7 +1,9 @@
 import hashlib
 import json
+import shutil
 
 import pytest
+import yaml
 from app.domain.errors import LegalCorpusConflict
 
 from scripts.prepare_x25_corpus_review import (
@@ -11,9 +13,20 @@ from scripts.prepare_x25_corpus_review import (
 )
 
 
+def make_draft_corpus(tmp_path):
+    folder = shutil.copytree(DEFAULT_CORPUS_DIR, tmp_path / "draft")
+    manifest_path = folder / "manifest.yaml"
+    manifest = yaml.safe_load(manifest_path.read_bytes())
+    manifest["release_status"] = "DRAFT"
+    manifest["checksums"].pop("review_receipts.json", None)
+    manifest_path.write_bytes(yaml.safe_dump(manifest, sort_keys=False).encode())
+    (folder / "review_receipts.json").unlink(missing_ok=True)
+    return folder
+
+
 @pytest.fixture
-def x25_draft_dir():
-    return DEFAULT_CORPUS_DIR
+def x25_draft_dir(tmp_path):
+    return make_draft_corpus(tmp_path)
 
 
 def resolve_sources(bundle, tmp_path):
@@ -72,9 +85,9 @@ def test_draft_with_resolved_synthetic_sources(x25_draft_dir, tmp_path):
     lambda b: b["edges"].pop(),
     lambda b: b["labels"][0].update(weight=-1),
 ])
-def test_candidate_tampering_rejected(change, tmp_path):
-    bundle = _complete(build_unsigned_review_template(reviewer_n2="Synthetic A"))
+def test_candidate_tampering_rejected(change, tmp_path, x25_draft_dir):
+    bundle = _complete(build_unsigned_review_template(x25_draft_dir, reviewer_n2="Synthetic A"))
     resolve_sources(bundle, tmp_path)
     change(bundle)
     with pytest.raises(LegalCorpusConflict):
-        _verify(bundle, DEFAULT_CORPUS_DIR, tmp_path)
+        _verify(bundle, x25_draft_dir, tmp_path)
