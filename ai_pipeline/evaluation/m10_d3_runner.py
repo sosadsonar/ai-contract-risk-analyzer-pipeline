@@ -20,94 +20,144 @@ EXPECTED_LOCKED_SCORER_SHA256 = (
 )
 
 
-def _sha256_canonical(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+def _index(rows, key):
+    if not isinstance(rows, list) or not rows:
+        raise ValueError(f"Missing records for {key}")
+    indexed = {}
+    for row in rows:
+        value = row.get(key) if isinstance(row, dict) else None
+        if not isinstance(value, str) or not value.strip() or value in indexed:
+            raise ValueError(f"Missing or duplicate {key}")
+        indexed[value] = row
+    return indexed
+
+
+def _load_pairs(docs, clauses, labels, independent):
+    if independent:
+        rows = _index(labels.get("pairs"), "pair_id")
+    else:
+        proxy = _index(labels.get("predictions"), "document_id")
+        if proxy.keys() != docs.keys() or any(len(ids) != 2 for ids in clauses.values()):
+            raise ValueError("Proxy requires one two-clause document per prediction")
+        rows = {
+            f"{doc}:{a}-{b}": dict(document_id=doc, clause_a=a, clause_b=b,
+                                  contradictory=proxy[doc].get("contradictory"))
+            for doc, (a, b) in clauses.items()
+        }
+    pairs = []
+    seen = set()
+    for pid, row in rows.items():
+        doc, a, b = (row.get(k) for k in ("document_id", "clause_a", "clause_b"))
+        flag = row.get("contradictory")
+        if not isinstance(flag, bool) or doc not in docs or a not in clauses[doc] or b not in clauses[doc] or a == b:
+            raise ValueError("Invalid pair label or clause reference")
+        key = doc, frozenset((a, b))
+        if key in seen:
+            raise ValueError("Duplicate clause pair")
+        seen.add(key)
+        graph = docs[doc].get("clause_graph")
+        if independent and (not graph or not any(
+            {edge["src"], edge["dst"]} == {a, b} for edge in graph["edges"]
+        )):
+            raise ValueError("Gold pair requires a clause graph edge")
+        pairs.append(ClausePair(pid, doc, a, b, flag))
+    if {p.document_id for p in pairs} != docs.keys():
+        raise ValueError("Incomplete pair coverage")
+    return pairs
+
+
+def _predictions(preds, docs, clauses):
+    grouped = {}
+    for entry in preds:
+        role, mode = entry["role"], entry["mode"]
+        modes = grouped.setdefault(role, {})
+        if mode in modes:
+            raise ValueError("Duplicate role/mode")
+        records = _index(entry["documents"], "document_id")
+        if records.keys() != docs.keys():
+            raise ValueError("Incomplete prediction coverage")
+        links = []
+        for doc, row in records.items():
+            if row.get("status", "SUCCESS") != "SUCCESS" or not isinstance(row.get("risks"), list):
+                raise ValueError("Missing or failed risk prediction")
+            if row.get("source_sha256") != docs[doc].get("source_sha256"):
+                raise ValueError("Prediction source mismatch")
+            for risk in row["risks"]:
+                related = risk.get("related_clause_ids", [])
+                if not isinstance(related, list) or any(
+                    cid not in clauses[doc] for cid in [risk.get("clause_id"), *related]
+                ):
+                    raise ValueError("Invalid risk clause reference")
+                links.append(RiskLink(doc, risk["clause_id"], tuple(related), risk.get("basis_type", "")))
+        modes[mode] = links
+    if set(grouped) != {"EMPLOYEE", "EMPLOYER"}:
+        raise ValueError("Both roles required")
+    return grouped
 
 
 def run_m10_d3_evaluation(
     d3_dir: Path = DEFAULT_D3_DIR,
     *,
+    gold_path: Path | None = None,
+    gold_sha256: str | None = None,
     iterations: int = 1000,
     random_seed: int = 0,
 ) -> dict[str, Any]:
-    """Verify D3 synthetic handoff pack and score M10 via contradiction.py."""
+    """Score frozen Dev predictions. Without Gold, only reproduce the handoff.
+
+    External d3_independent_gold_v1 requires held_out_opened=false, inference_sha256
+    (LF-normalized input) and pairs containing pair_id, document_id, clause_a,
+    clause_b and Boolean contradictory. Pin the exact Gold bytes before inference.
+    Independence of annotation must be established outside this scorer.
+    """
     manifest = json.loads((d3_dir / "MANIFEST.json").read_text(encoding="utf-8"))
     files_sha256 = manifest.get("files_sha256", {})
     if not isinstance(files_sha256, dict) or not files_sha256:
         raise ValueError("MANIFEST.json missing files_sha256")
 
-    required = {"CONFIG.json", "INFERENCE_INPUT.json", "PAIR_OUTPUT.json", "PREDICTIONS.json", "RESULT.json"}
+    independent = gold_path is not None
+    if independent != (gold_sha256 is not None):
+        raise ValueError("Independent scoring requires both Gold and its pinned SHA-256")
+    required = {"INFERENCE_INPUT.json", "CONFIG.json", "PREDICTIONS.json"}
+    if not independent:
+        required.update({"PAIR_OUTPUT.json", "RESULT.json"})
     if not required.issubset(files_sha256):
-        raise ValueError("Missing D3 input hashes")
-    verified_digests: dict[str, str] = {}
-    for fname, expected in sorted(files_sha256.items()):
-        fpath = d3_dir / fname
-        if fpath.resolve().parent != d3_dir.resolve() or fpath.is_symlink():
-            raise ValueError("D3 evidence must be local to its pack")
-        if not fpath.is_file():
-            raise FileNotFoundError(f"Missing D3 file: {fname}")
-        actual = _sha256_canonical(fpath)
-        if actual != expected:
-            raise ValueError(f"SHA-256 mismatch for {fname}: expected {expected}, got {actual}")
-        verified_digests[fname] = actual
+        raise ValueError("Missing required manifest digest")
 
-    config = json.loads((d3_dir / "CONFIG.json").read_text(encoding="utf-8"))
-    inf = json.loads((d3_dir / "INFERENCE_INPUT.json").read_text(encoding="utf-8"))
-    pair_out = json.loads((d3_dir / "PAIR_OUTPUT.json").read_text(encoding="utf-8"))
-    preds = json.loads((d3_dir / "PREDICTIONS.json").read_text(encoding="utf-8"))
-    result_ref = json.loads((d3_dir / "RESULT.json").read_text(encoding="utf-8"))
+    verified_digests = {}
+    inputs = {}
+    for name in sorted(required if independent else files_sha256):
+        path = d3_dir / name
+        if path.resolve().parent != d3_dir.resolve() or path.name != name or path.is_symlink():
+            raise ValueError("Invalid handoff filename")
+        raw = path.read_bytes().replace(b"\r\n", b"\n")
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != files_sha256[name]:
+            raise ValueError(f"SHA-256 mismatch for {name}")
+        verified_digests[name] = actual
+        if name in required:
+            inputs[name] = json.loads(raw)
 
-    if result_ref.get("held_out_opened") is not False:
-        raise ValueError("D3 evaluation must never open held-out T1/T2 data")
+    config = inputs["CONFIG.json"]
+    docs = _index(inputs["INFERENCE_INPUT.json"]["documents"], "document_id")
+    clauses = {doc: tuple(_index(row.get("clauses"), "clause_id")) for doc, row in docs.items()}
+    grouped_risks = _predictions(inputs["PREDICTIONS.json"], docs, clauses)
+    result_ref = inputs.get("RESULT.json", {})
+    if independent:
+        raw = gold_path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != gold_sha256:
+            raise ValueError("Gold SHA-256 mismatch")
+        labels = json.loads(raw)
+        if (labels.get("schema_version") != "d3_independent_gold_v1"
+                or labels.get("held_out_opened") is not False
+                or labels.get("inference_sha256") != verified_digests["INFERENCE_INPUT.json"]):
+            raise ValueError("Invalid Gold provenance or inference digest")
+    else:
+        if result_ref.get("held_out_opened") is not False:
+            raise ValueError("D3 evaluation must never open held-out T1/T2 data")
+        labels = inputs["PAIR_OUTPUT.json"]
+    pairs = _load_pairs(docs, clauses, labels, independent)
 
-    pair_by_doc = {row["document_id"]: row for row in pair_out["predictions"]}
-    ids = {doc["document_id"] for doc in inf["documents"]}
-    if not ids or len(ids) != len(inf["documents"]) or len(pair_by_doc) != len(pair_out["predictions"]):
-        raise ValueError("Missing or duplicate D3 documents")
-    if set(pair_by_doc) != ids or any(not isinstance(row["contradictory"], bool) for row in pair_by_doc.values()):
-        raise ValueError("Invalid D3 pair labels")
-    pairs: list[ClausePair] = []
-    for doc in inf["documents"]:
-        doc_id = doc["document_id"]
-        if doc_id not in pair_by_doc:
-            raise ValueError(f"Missing PAIR_OUTPUT record for {doc_id}")
-        pairs.append(
-            ClausePair(
-                pair_id=f"{doc_id}:cl_0001-cl_0002",
-                document_id=doc_id,
-                clause_a="cl_0001",
-                clause_b="cl_0002",
-                contradictory=pair_by_doc[doc_id]["contradictory"],
-            )
-        )
-
-    grouped_risks: dict[str, dict[str, list[RiskLink]]] = {}
-    for entry in preds:
-        role = entry["role"]
-        mode = entry["mode"]
-        if role not in {"EMPLOYEE", "EMPLOYER"} or mode not in {"graph_on", "graph_off"}:
-            raise ValueError("Unknown D3 role or graph mode")
-        if mode in grouped_risks.get(role, {}):
-            raise ValueError("Duplicate D3 role and graph mode")
-        if len(entry["documents"]) != len(ids) or {d["document_id"] for d in entry["documents"]} != ids:
-            raise ValueError("Incomplete D3 prediction coverage")
-        links: list[RiskLink] = []
-        for doc in entry["documents"]:
-            doc_id = doc["document_id"]
-            for risk in doc.get("risks", []):
-                links.append(
-                    RiskLink(
-                        document_id=doc_id,
-                        clause_id=risk["clause_id"],
-                        related_clause_ids=tuple(risk.get("related_clause_ids", [])),
-                        basis_type=str(risk.get("basis_type", "")),
-                    )
-                )
-        grouped_risks.setdefault(role, {})[mode] = links
-
-    expected = {f"{role}/{mode}" for role in grouped_risks for mode in ("graph_on", "graph_off")}
-    if not expected or set(result_ref["with_pair"]) != expected or any(len(m) != 2 for m in grouped_risks.values()):
-        raise ValueError("Incomplete D3 role or graph comparison")
     brd_results: dict[str, dict[str, Any]] = {}
     fr32_results: dict[str, dict[str, Any]] = {}
     for role, by_mode in sorted(grouped_risks.items()):
@@ -119,6 +169,8 @@ def run_m10_d3_evaluation(
         )
         brd_results[role] = brd
         fr32_results[role] = fr32
+        if independent:
+            continue
         for mode in ("graph_off", "graph_on"):
             expected_pair = result_ref["with_pair"][f"{role}/{mode}"]
             actual_pair = [brd[mode]["detected"], brd[mode]["false_alarms"]]
@@ -129,12 +181,16 @@ def run_m10_d3_evaluation(
 
     return {
         "schema_version": "d3_m10_ms3_report_v1",
-        "scope": manifest.get("scope", "D3_SYNTHETIC_DEV_GITHUB_HANDOFF"),
+        "scope": manifest.get("scope", "D3_DEV" if independent else "D3_SYNTHETIC_DEV_GITHUB_HANDOFF"),
         "held_out_opened": False,
-        "documents_count": len(pairs),
+        "documents_count": len(docs),
+        "evaluation_mode": "INDEPENDENT_EVALUATION" if independent else "HANDOFF_REPRODUCTION",
+        "independent_gold": independent,
+        "gold_sha256": gold_sha256,
+        "acceptance_eligible": False,
         "contradictory_pairs": sum(1 for p in pairs if p.contradictory),
         "control_pairs": sum(1 for p in pairs if not p.contradictory),
-        "reference_pair_labels_source": "D3_SYNTHETIC_HANDOFF_PAIR_OUTPUT_CORROBORATED_BY_RESULT_JSON",
+        "reference_pair_labels_source": "EXTERNAL_GOLD" if independent else "PROXY_PREDICTIONS",
         "locked_scorer_reference_sha256": config.get("scorer_reference_sha256"),
         "expected_locked_scorer_sha256_match": (
             config.get("scorer_reference_sha256") == EXPECTED_LOCKED_SCORER_SHA256
@@ -146,6 +202,7 @@ def run_m10_d3_evaluation(
         "verified_files_sha256": verified_digests,
         "notes": [
             "Evaluated using ai_pipeline.evaluation.metrics.contradiction.compare_graph_on_off.",
-            "Synthetic D3 Dev handoff only; no locked Gold or T1/T2 documents opened.",
+            ("External labels require separate provenance review." if independent
+             else "Proxy labels come from pair predictions. Reproduction only."),
         ],
     }

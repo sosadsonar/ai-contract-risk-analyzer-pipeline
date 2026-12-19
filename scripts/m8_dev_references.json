@@ -1,0 +1,10 @@
+{
+  "reference_type": "PROVISIONAL_DEV",
+  "annotations": [
+    {"case": "DISCIPLINE", "citation_id": "BLLD2019:art125:cl3"},
+    {"case": "DAMAGE", "citation_id": "BLLD2019:art130:cl1"},
+    {"case": "WAGE_CONTROL", "citation_id": "BLLD2019:art94:cl1"},
+    {"case": "MIN_WAGE_REGION_IV", "citation_id": "ND293_2025:art3:cl1"},
+    {"case": "TRIAL_CONTROL", "citation_id": "BLLD2019:art25:cl2"}
+  ]
+}

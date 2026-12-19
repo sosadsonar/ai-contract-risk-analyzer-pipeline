@@ -7,12 +7,21 @@ import unicodedata
 from collections.abc import Mapping
 
 _ARTICLE_ONE = re.compile(r"(?im)^\s*(?:(?:điều|dieu)\s+1\b|i[.)]\s+)")
-_SIGNATURE = re.compile(r"(?im)^\s*đại\s+diện\s+bên\s+[ab]\b")
+_ARTICLE_HEADING = re.compile(r"(?i)^(?:điều|dieu)\s+(?:\d+[a-z]?|[ivxlcdm]+)\b")
+_SIGNATURE = re.compile(
+    r"(?im)^[ \t]*đại\s+diện\s+bên\s+[ab]"
+    r"(?:[ \t]+đại\s+diện\s+bên\s+[ab])?[ \t]*:?[ \t]*$"
+)
+_WITNESS = re.compile(r"(?im)^[ \t]*người\s+làm\s+chứng(?:[ \t]*\(nếu có\))?[ \t]*:?[ \t]*$")
+_SIGNING_INSTRUCTION = r"\([ \t]*ký[ \t]*,[ \t]*ghi\s+rõ\s+họ\s+tên[ \t]*\)"
 _POST_ARTICLE_SIGNATURE = re.compile(
-    r"(?im)(?:^\s*người\s+làm\s+chứng\b"
-    r"|^\s*[-–—•]?\s*ký\s+tên\s*:\s*$"
-    r"|^\s*\(\s*ký\s*,\s*ghi\s+rõ\s+họ\s+tên\s*\)"
-    r"|^\s*người\s+lao\s+động\s*\n\s*\(\s*bên\s+b\s*\))"
+    r"(?im)(?:^[ \t]*[-–—•]?[ \t]*ký\s+tên[ \t]*:[ \t]*$"
+    rf"|^[ \t]*{_SIGNING_INSTRUCTION}(?:[ \t]+{_SIGNING_INSTRUCTION})?[ \t]*$"
+    r"|^[ \t]*người\s+lao\s+động[ \t]*\n[ \t]*\([ \t]*bên\s+b[ \t]*\)[ \t]*$)"
+)
+_SIGNING_PARTY_COLUMNS = re.compile(
+    r"(?i)người\s+(?:sử\s+dụng\s+)?lao\s+động[ \t\n]+"
+    r"người\s+(?:sử\s+dụng\s+)?lao\s+động:?"
 )
 _PLACEHOLDER_ONLY = re.compile(r"^[\s.\u2026_\-–—]+$")
 _HEADING = re.compile(r"(?i)^(?:chương|mục|điều|dieu)\s+(?:\d+[a-z]?|[ivxlcdm]+)\b")
@@ -35,7 +44,7 @@ def is_eligible_clause_for_classification(span_text: str, structure_meta: Mappin
         return False
     if structure_meta.get("before_first_article", False):
         return False
-    if _SIGNATURE.search(text):
+    if structure_meta.get("in_signature_block") is None and _SIGNATURE.match(text):
         return False
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if len(lines) == 1 and (_HEADING.match(lines[0]) or _CONTRACT_TITLE.match(lines[0])):
@@ -60,17 +69,28 @@ def source_position_metadata(clauses: list) -> list[dict[str, bool]]:
     """Compute preamble/signature regions from source-only clause order."""
     first_article = next((i for i, c in enumerate(clauses)
                           if _ARTICLE_ONE.search(c.original_text)), None)
-    sig_candidates = [
-        i
-        for i, c in enumerate(clauses)
-        if _SIGNATURE.search(c.original_text)
-        or (
-            first_article is not None
-            and i > first_article
-            and _POST_ARTICLE_SIGNATURE.search(c.original_text)
-        )
-    ]
-    signature = min(sig_candidates) if sig_candidates else None
+    last_article = next(
+        (i for i in reversed(range(len(clauses))) if _ARTICLE_HEADING.match(clauses[i].original_text.lstrip())),
+        first_article,
+    )
+    signature = None
+    for i, clause in enumerate(clauses):
+        if last_article is not None and i < last_article:
+            continue
+        source = clause.original_text.lstrip()
+        if _SIGNATURE.match(source) or (
+            first_article is not None and i > first_article and _WITNESS.match(source)
+        ):
+            signature = i
+            break
+        if first_article is not None and i >= first_article:
+            cue = _POST_ARTICLE_SIGNATURE.search(source)
+            if cue:
+                # A closing form can share the last clause's span. Keep the contract
+                # content in that span and filter only the separate form spans after it.
+                prefix = source[:cue.start()].strip()
+                signature = i + 1 if prefix and not _SIGNING_PARTY_COLUMNS.fullmatch(prefix) else i
+                break
     return [{"before_first_article": first_article is not None and i < first_article,
              "in_signature_block": signature is not None and i >= signature}
             for i in range(len(clauses))]
