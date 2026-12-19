@@ -95,9 +95,13 @@ def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
         if labels == {"CONTRACT_TERM_TYPE"} and not _TERM_TYPE.search(text):
             return ()
     if _PROBATION.search(text) and "PROBATION" in labels:
-        if _PROBATION_PAY.search(explanation) or (
-            _PROBATION_PAY.search(text) and not _PROBATION_DURATION.search(explanation)
-        ):
+        duration_claim = bool(_PROBATION_DURATION.search(explanation))
+        pay_claim = bool(_PROBATION_PAY.search(explanation))
+        if duration_claim:
+            # Mixed claims require both scopes. Membership here does not certify
+            # that the claim is supported. Local semantic checks still apply.
+            return ("art24", "art25", "art26", "art27") if pay_claim else ("art24", "art25", "art27")
+        if pay_claim or _PROBATION_PAY.search(text):
             return ("art26",)
         return ("art24", "art25", "art27")
     disciplinary, deduction = _DISCIPLINARY_PAY.search(text), _DEDUCTION.search(text)
