@@ -1,0 +1,8 @@
+checksums:
+  edges.jsonl: cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e
+  label_map.yaml: e9a8bf8af63c9f0f247744505a1fda8eba6b2b3b9931e2990555d6795f72767f
+  provisions.jsonl: efb2cd6e93550a15548d9b454d7924b6116f9430fb576f44ee59e74e22645002
+corpus_version: dev107_unreviewed_20261219
+graph_version: data_graph_2026-12-08_n2_v2_rc1
+release_status: DRAFT
+timezone: Asia/Ho_Chi_Minh
