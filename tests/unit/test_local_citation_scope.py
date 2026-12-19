@@ -285,3 +285,19 @@ def test_prohibition_with_multiple_labels(role):
     )
     assert rows[0].need_review and not rows[0].citation_ids
     assert rows[0].evidence_status == "INSUFFICIENT_EVIDENCE"
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+@pytest.mark.parametrize("claim", [PAY_CLAIM.replace("30", "15"), PAY_CLAIM.replace("39", "45"), PAY_CLAIM])
+def test_delay_does_not_certify_second_label(role, claim):
+    from types import SimpleNamespace
+
+    labels = ["WAGE_AMOUNT_COMPONENTS", "PAYMENT_TIMING_METHOD"]
+    item = RiskItemOut("c", "LEGAL_VIOLATION", labels, [PAY_REF], "SUPPORTED", claim)
+    rows, _ = validate_citations(
+        [item], {"c": [PAY_REF]}, {PAY_REF: SimpleNamespace(content=LAW)},
+        masked_clause_texts={"c": PAY_TEXT}, local_scope=True, role=role,
+    )
+    assert rows[0].evidence_status == "INSUFFICIENT_EVIDENCE"
+    assert rows[0].need_review and not rows[0].citation_ids
+    assert pay_item(role).evidence_status == "SUPPORTED"
