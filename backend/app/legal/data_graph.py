@@ -445,35 +445,6 @@ class DataGraph:
         return tuple(replace(item, rank=position) for position, item in enumerate(result, 1))
 
 
-def _dev_wage_exit_query(text: str) -> str:
-    """Expand masked worker-exit queries only. No IDs or changes to the classified labels."""
-    q = " ".join(unicodedata.normalize("NFC", text).casefold().split())
-    if not re.search(r"\b(?:người lao động|nhân viên|nlđ|công nhân)\b", q):
-        return text
-    if not re.search(r"\b(?:nghỉ việc|thôi việc|nghỉ ngang|chấm dứt)\b", q):
-        return text
-    if re.search(
-        r"hai bên (?:cùng )?(?:đồng ý|thỏa thuận|thống nhất)|cho (?:nhân viên|người lao động|nlđ) nghỉ|"
-        r"(?:công ty|doanh nghiệp|nsdlđ|người sử dụng lao động) (?:được |có quyền )?(?:đơn phương )?chấm dứt|"
-        r"không (?:bị |còn )?(?:nợ|chậm|khất) (?:trả )?(?:tiền )?lương", q
-    ):
-        return text
-    if not re.search(
-        r"\b(?:(?:nợ|khất|chậm trả|chậm|trả thiếu|không được trả đủ|không trả đủ) (?:tiền )?lương|"
-        r"(?:tiền )?lương (?:bị )?(?:thanh toán |trả )?(?:chậm|muộn|trễ|không đúng (?:hạn|thời hạn))|"
-        r"không (?:được trả|nhận được) (?:tiền )?lương đúng (?:hạn|hẹn)|giữ lại (?:một phần )?(?:tiền )?lương)\b", q
-    ):
-        return text
-    return text + " không được trả đủ lương hoặc trả lương không đúng thời hạn"
-
-
-def _invokes_force_majeure(text: str) -> bool:
-    phrase = " ".join(unicodedata.normalize("NFC", text).casefold().split())
-    return "bất khả kháng" in phrase and not re.search(
-        r"không (?:(?:phải )?do |có (?:sự kiện |lý do )?|vì (?:lý do )?|phải là )?bất khả kháng", phrase
-    )
-
-
 def can_extend_query_labels(labels: Sequence[str]) -> bool:
     """Keep OI-10 and the classifier label budget during Dev query expansion."""
     from app.clause.taxonomy import MAX_LABELS_PER_CLAUSE, OTHER_LABEL
@@ -516,3 +487,32 @@ def get_candidates(
         ), False
     except Exception:
         return baseline.baseline_pool, True
+
+
+def _dev_wage_exit_query(text: str) -> str:
+    """Expand masked worker-exit queries only. No IDs or changes to the classified labels."""
+    q = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    if not re.search(r"\b(?:người lao động|nhân viên|nlđ|công nhân)\b", q):
+        return text
+    if not re.search(r"\b(?:nghỉ việc|thôi việc|nghỉ ngang|chấm dứt)\b", q):
+        return text
+    if re.search(
+        r"hai bên (?:cùng )?(?:đồng ý|thỏa thuận|thống nhất)|cho (?:nhân viên|người lao động|nlđ) nghỉ|"
+        r"(?:công ty|doanh nghiệp|nsdlđ|người sử dụng lao động) (?:được |có quyền )?(?:đơn phương )?chấm dứt|"
+        r"không (?:bị |còn )?(?:nợ|chậm|khất) (?:trả )?(?:tiền )?lương", q
+    ):
+        return text
+    if not re.search(
+        r"\b(?:(?:nợ|khất|chậm trả|chậm|trả thiếu|không được trả đủ|không trả đủ) (?:tiền )?lương|"
+        r"(?:tiền )?lương (?:bị )?(?:thanh toán |trả )?(?:chậm|muộn|trễ|không đúng (?:hạn|thời hạn))|"
+        r"không (?:được trả|nhận được) (?:tiền )?lương đúng (?:hạn|hẹn)|giữ lại (?:một phần )?(?:tiền )?lương)\b", q
+    ):
+        return text
+    return text + " không được trả đủ lương hoặc trả lương không đúng thời hạn"
+
+
+def _invokes_force_majeure(text: str) -> bool:
+    phrase = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    return "bất khả kháng" in phrase and not re.search(
+        r"không (?:(?:phải )?do |có (?:sự kiện |lý do )?|vì (?:lý do )?|phải là )?bất khả kháng", phrase
+    )
