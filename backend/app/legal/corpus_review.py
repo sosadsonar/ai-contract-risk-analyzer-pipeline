@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import unicodedata
 from datetime import date, datetime
 from typing import Any
 from urllib.parse import urlparse
@@ -30,11 +31,23 @@ def _date(value: Any) -> date:
     return parsed
 
 
+def reviewer_key(name: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", name).casefold().split())
+
+
+def validate_source_digest(source: dict) -> None:
+    digest = source.get("source_sha256")
+    if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        _fail("invalid source_sha256 (SHA-256)")
+    if digest == "0" * 64 or str(source.get("source_id", "")).endswith("_PENDING_OFFICIAL_SHA256"):
+        _fail("unresolved source_sha256 placeholder")
+
+
 def _reviewed(row: dict) -> None:
     if row.get("decision") != "APPROVED":
         _fail("pending or rejected human decision")
     first, second = row.get("reviewer_n2"), row.get("reviewer_independent")
-    if not all(isinstance(x, str) and x.strip() for x in (first, second)) or first == second:
+    if not all(isinstance(x, str) and x.strip() for x in (first, second)) or reviewer_key(first) == reviewer_key(second):
         _fail("two distinct named reviewers required")
     if _date(row.get("reviewed_on")) > _today():
         _fail("future review date")
@@ -73,7 +86,7 @@ def _source(row: dict, sources: dict[tuple, dict]) -> None:
         _fail("missing official page/article locator")
 
 
-def validate_review_bundle(corpus: Any, raw: bytes) -> None:
+def validate_review_bundle(corpus: Any, raw: bytes, *, approved: dict | None = None) -> None:
     """Match signed review coverage to exact runtime content, mapping and graph."""
     try:
         bundle = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs)
@@ -85,19 +98,29 @@ def validate_review_bundle(corpus: Any, raw: bytes) -> None:
     if not sources:
         _fail("empty source register")
     for source in sources.values():
-        digest = source.get("source_sha256")
+        validate_source_digest(source)
         url = source.get("source_url")
-        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
-            _fail("invalid source SHA-256")
         if not isinstance(url, str) or urlparse(url).scheme != "https" or not urlparse(url).netloc:
             _fail("official source URL must use HTTPS")
         if _date(source.get("accessed_on")) > _today() or source.get("rights_status") != "APPROVED":
             _fail("source access date or rights decision unverified")
 
+    if approved is not None:
+        registered = _unique_index(_items(approved, "sources"), ("source_id",), "sources")
+        fields = ("document_id", "source_sha256", "source_url")
+        if sources.keys() != registered.keys() or any(
+            row.get(field) != registered[key].get(field) for key, row in sources.items() for field in fields
+        ):
+            _fail("source differs from approved register")
+
     provisions = _unique_index(_items(bundle, "provisions"), ("citation_id", "version"), "provisions")
     expected_provisions = {(p.citation_id, p.version) for p in corpus.provisions}
     if set(provisions) != expected_provisions:
         _fail("provision review coverage differs from runtime corpus")
+    if approved is not None:
+        for row in approved["provisions"]:
+            if provisions[row["citation_id"], row["version"]].get("source_id") != row["source_id"]:
+                _fail("provision source differs from approved register")
     for provision in corpus.provisions:
         receipt = provisions[(provision.citation_id, provision.version)]
         _reviewed(receipt)
