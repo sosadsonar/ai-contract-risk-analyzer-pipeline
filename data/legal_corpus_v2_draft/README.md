@@ -1,7 +1,7 @@
-# Legal Corpus v2 RC1 Draft (`legal_corpus_2026-12-08_n2_v2_rc1_draft`)
+# Legal Corpus v2 RC1 (`legal_corpus_2026-12-08_n2_v2_rc1_draft`)
 
-- **Status:** `DRAFT` (`release_status: DRAFT` — fail-closed unless `allow_draft=True`).
-- **Rollback Pin Preserved:** `data/legal_corpus/` (`legal_corpus_2026-11-14_v02`, `APPROVED`, 16 provisions, 5 edges) is intentionally kept untouched per `docs/CORPUS_V2_RELEASE_GATE_2026-11-15.md` until 1 independent reviewer (N1 or N3) completes `X-25` sign-off and produces `review_receipts.json`.
+- **Status:** `APPROVED` under `OWNER_SINGLE_APPROVER_AI_ASSISTED_V1`. The manifest binds `review_receipts.json` by SHA-256.
+- **Rollback snapshot:** `data/legal_corpus/` (`legal_corpus_2026-11-14_v02`, 16 provisions, 5 edges).
 - **Contents:** 192 provisions, 71 manual verified edges (`REFERS_TO` / `GUIDES`), 12 clause labels in `label_map.yaml`.
 
 ## Summary of Changes from Dev186
@@ -19,4 +19,4 @@
    - Existing `label_map.yaml` weights unchanged (avoiding overfitting on 4 D1 contracts; awaiting `OI-10` freeze with N1/N3).
    - `BR-011` (`BLLD2019:art29:cl1..cl2`) and `BR-015` (`BLLD2019:art36:cl1`) kept `HOLD`.
 
-See `X25_REVIEWER_CHECKLIST.md` for independent reviewer sign-off steps.
+`RECEIPT.json` and `X25_REVIEWER_CHECKLIST.md` record the earlier draft review. The release decision is in `review_receipts.json`.
