@@ -1,7 +1,7 @@
 {
   "schema_version": "ms3_version_pins_v1",
   "milestone": "MS-3 (Week 8 technical freeze, EV-07)",
-  "data_submodule_commit": "34dea228500229f6f2b1c1d536cfd140e0da2a69",
+  "data_submodule_commit": "b81d03fc0b84ec88be838f9460127f4c3671052c",
   "runtime_versions": {
     "pipeline_version": "pipeline_v1",
     "pdf_extraction_version": "extract_pdf_v1",

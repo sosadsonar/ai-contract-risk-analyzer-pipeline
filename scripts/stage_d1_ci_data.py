@@ -11,7 +11,7 @@ from collections import Counter
 from itertools import islice
 from pathlib import Path
 
-D1_PIN = "34dea228500229f6f2b1c1d536cfd140e0da2a69"
+D1_PIN = "b81d03fc0b84ec88be838f9460127f4c3671052c"
 D1_IDS = tuple(f"HDLD{i:03}" for i in range(1, 5))
 D1_ROWS = 183
 RELEASE_MANIFEST = "data/releases/v06-rc1/manifest.json"
