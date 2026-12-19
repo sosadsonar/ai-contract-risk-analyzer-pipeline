@@ -62,6 +62,12 @@ def _contradicted_single_ppe_charge(clause: str, explanation: str) -> bool:
     free = _FREE_PPE.search(source)
     if free is None or _PPE_CHARGE_CLAIM.fullmatch(allegation) is None:
         return False
+    # Match the verified affirmative sentence, allowing its section heading.
+    prefix = source[:free.start()].strip()
+    if not re.fullmatch(r"(?:điều \d+[.:] an toàn lao động )?(?:công ty|người sử dụng lao động)", prefix):
+        return False
+    if source[free.end():].strip() and not source[free.end():].lstrip().startswith("."):
+        return False
     remainder = source[:free.start()] + " " + source[free.end():]
     # An additional PPE/cost fact may support the warning. Preserve it rather
     # than infer that free initial provision resolves every later obligation.
@@ -390,23 +396,6 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             contradicted += 1
             continue
         if (
-            ppe_clause
-            and it.risk_labels == ["OSH_OBLIGATION"]
-            and it.basis_type == "LEGAL_VIOLATION"
-            and it.evidence_status == "SUPPORTED"
-            and it.citation_ids == [_PPE_CITATION]
-            and _contradicted_single_ppe_charge(ppe_clause, it.explanation)
-        ):
-            # Preserve the item for review because the same clause can contain other obligations.
-            result.append(replace(
-                it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
-                explanation=_OUT_OF_SCOPE_FALLBACK,
-                sanitized=True, need_review=True,
-            ))
-            ppe_downgraded += 1
-            downgraded += 1
-            continue
-        if (
             clause
             and it.risk_labels == ["CONTRACT_TERM_TYPE"]
             and it.basis_type == "UNFAVORABLE"
@@ -437,6 +426,23 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                 continue
             if cid not in valid:
                 valid.append(cid)
+        if (
+            ppe_clause
+            and it.risk_labels == ["OSH_OBLIGATION"]
+            and it.basis_type == "LEGAL_VIOLATION"
+            and it.evidence_status == "SUPPORTED"
+            and it.citation_ids == [_PPE_CITATION]
+            and (not valid or _contradicted_single_ppe_charge(ppe_clause, it.explanation))
+        ):
+            # Only attribute the downgrade to the source if the citation survived filtering.
+            result.append(replace(
+                it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
+                explanation=_OUT_OF_SCOPE_FALLBACK,
+                sanitized=True, need_review=True,
+            ))
+            ppe_downgraded += int(bool(valid))
+            downgraded += 1
+            continue
         if local_scope and ppe_clause:
             checked = _local_scope(it, ppe_clause, valid, effective, role)
             if checked is None:
