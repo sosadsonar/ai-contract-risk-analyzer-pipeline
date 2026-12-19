@@ -1,0 +1,50 @@
+{
+  "scope": "LOCAL_TECHNICAL_REVIEW_NOT_HUMAN_LEGAL_OR_RUNTIME_RELEASE_APPROVAL",
+  "patches": [
+    {
+      "patch": "Dev191 derived corpus + LF provenance",
+      "decision": "DUYET_KY_THUAT_LOCAL",
+      "remaining": "X25 independent source/legal approval pending; ND293 stays excluded"
+    },
+    {
+      "patch": "masked source + single PPE allegation guard",
+      "decision": "DUYET_KY_THUAT_LOCAL",
+      "remaining": "No model acceptance on this candidate; retain 2 ATVSLD HOLD_REPRODUCIBILITY"
+    },
+    {
+      "patch": "retained Graph/GUIDES/Dev/prompt + Nhat parser/eligibility",
+      "decision": "DUYET_KY_THUAT_LOCAL",
+      "remaining": "No new model score; M7 0.6553485 belongs to old saved inputs"
+    },
+    {
+      "patch": "exact path allowlist / byte policy / common guideline pin",
+      "decision": "DUYET_KY_THUAT_LOCAL",
+      "remaining": "Final archive boundary checks in external package receipt; no release/publish authorized"
+    },
+    {
+      "patch": "BR-011 conditional Art29 mapping",
+      "decision": "HOLD",
+      "remaining": "Need transfer type and claim-specific facts; delta not installed"
+    },
+    {
+      "patch": "BR-015 citation scope",
+      "decision": "HOLD",
+      "remaining": "No justified particular Art36.1 point from generic case text"
+    },
+    {
+      "patch": "C5 full first-attempt measurement",
+      "decision": "HOLD",
+      "remaining": "40 original raw items unavailable; 2-request subset proposal not executed"
+    },
+    {
+      "patch": "C6 common revision freeze",
+      "decision": "HOLD",
+      "remaining": "N1/N2/N3 confirmations of this common pin not recorded; independent of C5"
+    }
+  ],
+  "CAN_SUA_remaining_in_technical_scope": [],
+  "HOLD_RUNTIME": 16,
+  "recommendation": "Review/select technical patches; no blanket legal or runtime merge recommendation",
+  "local_CI": "NOT_RUN_NOT_PUSHED",
+  "model_calls": 0
+}

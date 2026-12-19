@@ -1,0 +1,14 @@
+{
+  "current_head": "b11a865b6e99e29cc256befbfae9c7f7083b2c33",
+  "source_context_parent": "58d767adc5800894535251b2ce2451c207e78d26",
+  "delta_content_hashes_still_match_current_dev191": 10,
+  "primary_source_hash_matches": true,
+  "new_source_audit_or_legal_signoff_claimed": false,
+  "source_review_file_sha256": "8f52980958bd4d4a7334605eae4acada32b180e515beec9da8abe7afe91df3c5",
+  "C5_source": "N2_C5_SUBSET_SUMMARY_20261209.json",
+  "full_D1_C5": "INCOMPLETE",
+  "C6": "OPEN",
+  "X25": "INDEPENDENT_SIGNOFF_PENDING",
+  "HOLD_RUNTIME": 16,
+  "ATVSLD": "2 HOLD_REPRODUCIBILITY; no rerun"
+}
