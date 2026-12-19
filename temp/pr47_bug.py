@@ -1,6 +1,3 @@
-import sys
-sys.path.insert(0, "backend")
-
 ##################
 #     TEST 1     #
 ##################
@@ -10,6 +7,7 @@ from app.clause.eligibility import (
     source_position_metadata,
 )
 from app.clause.segmenter import segment
+from app.clause.structure_parser import parse_structure
 
 text = (
     "Điều 1. Công việc\nThực hiện kiểm toán.\n"
@@ -43,8 +41,6 @@ print()
 ##################
 #     TEST 2     #
 ##################
-
-from app.clause.structure_parser import parse_structure
 
 text_heads = (
     "Điều 3. Nội dung\n"

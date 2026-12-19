@@ -5,7 +5,7 @@
   "scope": "DRAFT_DEV_ONLY_PENDING_X25_INDEPENDENT_REVIEW",
   "corpus_nodes": 192,
   "corpus_edges": 71,
-  "manifest_sha256": "eadec3cd856c03324445a9107aa8cc40e32f6ad66879d8b759f8cd49b06f06e4",
+  "manifest_sha256": "f572ff8d14495e2eb1a9fae1d04772af28021d931f4af5b3713441140d2fbeca",
   "x24_changes": [
     "BLLD2019:art130 reduced to heading-only and removed from label_map.yaml (clauses kept at art130:cl1, art130:cl2)",
     "BLLD2019:art124 reduced to heading-only and split into art124:cl1..cl4 (weight 0.98 under EMPLOYEE_OBLIGATIONS_DISCIPLINE)",
