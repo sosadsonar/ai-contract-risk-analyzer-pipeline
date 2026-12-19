@@ -38,3 +38,12 @@ def test_hand_over_is_not_necessarily_retention():
         "Giao bản chính văn bằng cho công ty, người lao động giữ bản sao.",
     ):
         assert _document_query_labels(text, labels) == labels
+
+
+def test_document_topic_respects_classifier_limits():
+    from app.clause.taxonomy import validate_labels
+
+    for text in ["Công ty giữ bản chính văn bằng.", "Nhân viên giao bản gốc chứng chỉ cho doanh nghiệp giữ."]:
+        for labels in [["OTHER"], ["JOB_INFO", "TERMINATION", "WORKING_TIME"]]:
+            before = labels.copy()
+            assert validate_labels(_document_query_labels(text, labels)) == before == labels
