@@ -127,3 +127,177 @@ def test_cap_with_duration_provision_retained():
     refs = ["art20:cl1:ptb", "art20:cl2:ptb"]
     result = check("Hợp đồng 42 tháng.", "CONTRACT_TERM_TYPE", refs, "Thời hạn tối đa là 36 tháng.")
     assert result.evidence_status == "SUPPORTED"
+
+
+@pytest.mark.parametrize("refs,claim,ok", [
+    (["art35:cl2:ptb", "art97:cl4"], "Quyền nghỉ việc khi nợ lương có ngoại lệ bất khả kháng.", True),
+    (["art35:cl2:ptb"], "Điều 35 đặt trần chậm trả lương là 30 ngày.", False),
+    (["art97:cl4"], "Khi bị nợ lương được nghỉ việc không báo trước.", False),
+    (["art35:cl2:ptb", "art41:cl1", "art97:cl4"], "Điều 41 cho phép nợ lương khi bất khả kháng.", False),
+    (["art35:cl2:ptb", "art97:cl4"], "Điều 35 cho phép chậm trả lương 30 ngày.", False),
+    (["art35:cl2:ptb", "art97:cl4"], "Có thể chậm trả lương 50 ngày do bất khả kháng.", False),
+    (["art35:cl2:ptb", "art97:cl4"], "Khi đủ điều kiện, Điều 97 giới hạn chậm trả lương 30 ngày.", True),
+])
+def test_pay_exit_false_support(refs, claim, ok):
+    row = check("Người lao động không được nghỉ việc khi công ty nợ lương dù có bất khả kháng.",
+                "TERMINATION_GROUNDS_NOTICE", refs, claim)
+    assert (row.evidence_status == "SUPPORTED") == ok
+    if not ok:
+        assert row.need_review and not row.citation_ids
+
+
+@pytest.mark.parametrize("claim,refs,ok", [
+    ("Điều khoản số 2 của hợp đồng hạn chế quyền nghỉ việc khi chậm trả lương.", ["art35:cl2:ptb"], True),
+    ("Điều khoản số 2 của hợp đồng hạn chế quyền nghỉ việc.", ["art97:cl4"], False),
+    ("Có thể nghỉ ngay cả khi chậm trả lương do bất khả kháng.", ["art35:cl2:ptb", "art97:cl4"], False),
+    ("Người lao động được nghỉ ngay, trừ trường hợp bất khả kháng.", ["art35:cl2:ptb", "art97:cl4"], False),
+    ("Điều 41 cho phép nghỉ việc không báo trước.", ["art35:cl2:ptb"], False),
+    ("Nghị định 145/2020/NĐ-CP cho phép nghỉ việc.", ["art35:cl2:ptb"], False),
+    ("Điều 35 giới hạn chậm trả lương 30 ngày.", ["art35:cl2:ptb", "art97:cl4"], False),
+])
+def test_pay_exit_grounding(claim, refs, ok):
+    row = check("Công ty cấm nhân viên nghỉ việc khi nợ lương dù không do bất khả kháng.",
+                "TERMINATION_GROUNDS_NOTICE", refs, claim)
+    assert (row.evidence_status == "SUPPORTED") == ok
+    if ok:
+        assert row.sanitized and row.explanation == "Điều khoản hạn chế quyền nghỉ việc khi chậm trả lương."
+    else:
+        assert row.need_review and not row.citation_ids
+
+
+def test_invoked_exception_needs_source():
+    row = check("Công ty viện dẫn bất khả kháng để nợ lương vô thời hạn và cấm nhân viên nghỉ việc.",
+                "TERMINATION_GROUNDS_NOTICE", ["art35:cl2:ptb"], "Điều 35 cho phép nghỉ việc ngay.")
+    assert row.need_review and not row.citation_ids
+
+
+@pytest.mark.parametrize("ending,ok", [
+    ("trừ trường hợp ngoại lệ theo pháp luật.", False),
+    ("trừ trường hợp ngoại lệ và phải được công ty đồng ý.", True),
+])
+def test_no_inferred_restriction_from_exception(ending, ok):
+    row = check("Nhân viên có quyền nghỉ việc không báo trước khi bị nợ lương, " + ending,
+                "TERMINATION_GROUNDS_NOTICE", ["art35:cl2:ptb"],
+                "Điều này làm hạn chế quyền đơn phương chấm dứt hợp đồng.")
+    assert (row.evidence_status == "SUPPORTED") == ok
+
+
+def test_delay_guidance_separates_notice_and_roles():
+    from app.ai.risk_adapter import _delay_guidance
+
+    text = "Công ty cho phép chậm trả lương 37 ngày do bất khả kháng và cấm nhân viên nghỉ việc."
+    emp = _delay_guidance(text, "EMPLOYEE")
+    org = _delay_guidance(text, "EMPLOYER")
+    assert "37 ngày" in emp and "37 ngày" in org and "nhận lương" in emp and "nghĩa vụ" in org
+    assert "45 ngày" not in _delay_guidance(text + " Báo trước 45 ngày.", "EMPLOYEE")
+    assert not _delay_guidance("Nhân viên phải báo trước 45 ngày khi nghỉ việc vì nợ lương.", "EMPLOYEE")
+    assert not _delay_guidance("Chậm trả 15 ngày trở lên thì phải đền bù.", "EMPLOYER")
+
+
+PAY_REF = "BLLD2019:art97:cl4"
+PAY_TEXT = "Do bất khả kháng, công ty có thể chậm trả lương 39 ngày và cấm nhân viên nghỉ việc ngay."
+PAY_CLAIM = "Chậm trả lương 39 ngày vượt giới hạn tối đa 30 ngày."
+LAW = ("Vì lý do bất khả kháng đã tìm mọi biện pháp khắc phục nhưng không thể trả lương đúng hạn "
+       "thì không được chậm quá 30 ngày;")
+
+
+def pay_item(role, text=PAY_TEXT, claim=PAY_CLAIM, content=LAW, refs=(PAY_REF,), scope=True):
+    from types import SimpleNamespace
+
+    row = RiskItemOut("c", "LEGAL_VIOLATION", ["PAYMENT_TIMING_METHOD"], list(refs), "SUPPORTED", claim)
+    rows, _ = validate_citations(
+        [row], {"c": [PAY_REF]}, {PAY_REF: SimpleNamespace(content=content)},
+        masked_clause_texts={"c": text}, local_scope=scope, role=role,
+    )
+    return rows[0]
+
+
+def test_verified_delay_keeps_same_law_and_explains_distinct_impacts():
+    worker, firm = [pay_item(r) for r in ("EMPLOYEE", "EMPLOYER")]
+    for row in (worker, firm):
+        assert row.evidence_status == "SUPPORTED" and row.citation_ids == [PAY_REF]
+        assert row.sanitized and "39 ngày" in row.explanation and "30 ngày" in row.explanation
+        assert "báo trước" not in row.explanation
+    assert "nhận lương" in worker.explanation and "nghĩa vụ" in firm.explanation
+    assert pay_item("EMPLOYEE", scope=False).explanation == PAY_CLAIM
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"text": PAY_TEXT.replace("có thể", "không được")},
+    {"text": PAY_TEXT.replace("39", "30")},
+    {"text": PAY_TEXT.replace("39", "15")},
+    {"text": PAY_TEXT.replace("39 ngày", "và báo trước 39 ngày")},
+    {"claim": "Thời hạn báo trước 39 ngày vượt tối đa 30 ngày."},
+    {"claim": PAY_CLAIM.replace("39", "45")},
+    {"claim": PAY_CLAIM.replace("30", "15")},
+    {"refs": ("BLLD2019:art35:cl2:ptb",)},
+    {"content": LAW.replace("30", "40")},
+    {"content": ""},
+])
+def test_unverified_delay_not_supported(kwargs):
+    row = pay_item("EMPLOYER", **kwargs)
+    assert row.evidence_status != "SUPPORTED" and not row.citation_ids
+
+
+def test_compensation_threshold_is_not_a_second_delay_cap():
+    text = "Do bất khả kháng, công ty được nợ lương vô thời hạn và nhân viên không được nghỉ việc ngay."
+    claim = "Nợ lương vô thời hạn trái với mức tối đa 30 ngày và nghĩa vụ đền bù khi chậm trả từ 15 ngày trở lên."
+    law = LAW + " nếu trả lương chậm từ 15 ngày trở lên thì người sử dụng lao động phải đền bù"
+    result = pay_item("EMPLOYER", text=text, claim=claim, content=law)
+    assert result.sanitized and result.evidence_status == "SUPPORTED" and "15 ngày" not in result.explanation
+    assert pay_item("EMPLOYER", text=text, claim=claim, content=LAW).need_review
+    assert pay_item("EMPLOYER", text=text, claim=claim.replace("từ", "quá"), content=law).need_review
+
+
+@pytest.mark.parametrize("denial", ["không được", "không cho phép", "cấm"])
+def test_delay_guidance_respects_prohibition(denial):
+    from app.ai.risk_adapter import _delay_guidance
+
+    text = f"Công ty {denial} chậm trả lương 42 ngày dù bất khả kháng. Nhân viên được nghỉ việc."
+    note = _delay_guidance(text, "EMPLOYEE")
+    assert "phủ định" in note and "Thời gian chậm lương trong hợp đồng là" not in note
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+@pytest.mark.parametrize("denial", ["không bao giờ được", "không hề được", "chưa từng được", "không được phép"])
+def test_negated_delay_is_not_permission(role, denial):
+    from app.ai.risk_adapter import _delay_guidance
+
+    text = PAY_TEXT.replace("có thể", denial)
+    row = pay_item(role, text=text)
+    assert row.evidence_status == "INSUFFICIENT_EVIDENCE" and row.need_review
+    assert not row.citation_ids
+    assert "phủ định" in _delay_guidance(text, role)
+    assert pay_item(role, text=text, scope=False).explanation == PAY_CLAIM
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+def test_prohibition_with_multiple_labels(role):
+    from types import SimpleNamespace
+
+    labels = ["WAGE_AMOUNT_COMPONENTS", "PAYMENT_TIMING_METHOD"]
+    item = RiskItemOut("c", "LEGAL_VIOLATION", labels, [PAY_REF], "SUPPORTED",
+                       "Cấm chậm trả lương 39 ngày vi phạm quy định tối đa 30 ngày của Điều 97.")
+    rows, _ = validate_citations(
+        [item], {"c": [PAY_REF]}, {PAY_REF: SimpleNamespace(content=LAW)},
+        masked_clause_texts={"c": PAY_TEXT.replace("có thể", "không bao giờ được")},
+        local_scope=True, role=role,
+    )
+    assert rows[0].need_review and not rows[0].citation_ids
+    assert rows[0].evidence_status == "INSUFFICIENT_EVIDENCE"
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+@pytest.mark.parametrize("claim", [PAY_CLAIM.replace("30", "15"), PAY_CLAIM.replace("39", "45"), PAY_CLAIM])
+def test_delay_does_not_certify_second_label(role, claim):
+    from types import SimpleNamespace
+
+    labels = ["WAGE_AMOUNT_COMPONENTS", "PAYMENT_TIMING_METHOD"]
+    item = RiskItemOut("c", "LEGAL_VIOLATION", labels, [PAY_REF], "SUPPORTED", claim)
+    rows, _ = validate_citations(
+        [item], {"c": [PAY_REF]}, {PAY_REF: SimpleNamespace(content=LAW)},
+        masked_clause_texts={"c": PAY_TEXT}, local_scope=True, role=role,
+    )
+    assert rows[0].evidence_status == "INSUFFICIENT_EVIDENCE"
+    assert rows[0].need_review and not rows[0].citation_ids
+    assert pay_item(role).evidence_status == "SUPPORTED"

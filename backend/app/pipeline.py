@@ -109,6 +109,19 @@ def _cancel_point(check_cancel: Optional[Callable[[], bool]]) -> None:
         raise StageCancelled()
 
 
+def _pay_point_text(candidate, effective, text):
+    """Restore the active clause governing a point, without creating another citation."""
+    from app.legal.data_graph import _dev_wage_exit_query
+
+    key = candidate.citation_id
+    if not key.startswith("BLLD2019:art35:cl2:pt") or _dev_wage_exit_query(text) == text:
+        return candidate.content
+    stem = effective.get(key.rsplit(":", 1)[0])
+    if stem is None or stem.version != candidate.version or len(stem.content) > 300:
+        return candidate.content
+    return stem.content + "\n" + candidate.content
+
+
 def _document_query_labels(text: str, labels: list[str]) -> list[str]:
     """Dev retrieval only. Keep original classification and use the corpus label map."""
     import re
@@ -223,6 +236,8 @@ async def analyze(
         return art
 
     enter(Stage.LEGAL_RETRIEVAL)
+    effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
+    local_dev = getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"
     catalog: dict[str, LegalCandidate] = {}
     provision_clause: dict[str, Optional[str]] = {}
     for c in analyzed:
@@ -236,8 +251,12 @@ async def analyze(
             art.graph_fallbacks += int(fallback)
             for cand in pool:
                 ids.append(cand.citation_id)
-                catalog.setdefault(cand.citation_id, LegalCandidate(
-                    cand.citation_id, cand.content, cand.document_name, cand.article))
+                expanded = _pay_point_text(cand, effective, masked_by_id[c.clause_id]) if local_dev else cand.content
+                if cand.citation_id not in catalog or expanded != cand.content:
+                    catalog[cand.citation_id] = LegalCandidate(
+                        cand.citation_id, cand.content, cand.document_name, cand.article,
+                        scoped_content=expanded if expanded != cand.content else "",
+                    )
         art.candidates[c.clause_id] = ids
     if deps.corpus is not None:
         provision_clause = {p.citation_id: p.clause for p in deps.corpus.provisions}
@@ -260,11 +279,10 @@ async def analyze(
         return art
 
     enter(Stage.CITATION_VALIDATION)
-    effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
     validated, art.citation_stats = validate_citations(
         art.risk_output.items, art.candidates, effective,
         clause_texts=masked_by_id if synthetic_demo else None,
-        masked_clause_texts=masked_by_id,
+        masked_clause_texts=masked_by_id, role=role.value,
         local_scope=(getattr(cfg, "APP_ENV", None) == "dev"
                      and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"),
     )
