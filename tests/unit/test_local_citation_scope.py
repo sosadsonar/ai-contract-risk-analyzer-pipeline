@@ -51,3 +51,55 @@ def test_valid_duration():
     result = check("Công việc yêu cầu cao đẳng. Thử việc 90 ngày.", "PROBATION",
                    ["art25:cl2"], "Thử việc vượt 60 ngày.")
     assert result.evidence_status == "SUPPORTED"
+
+
+@pytest.mark.parametrize("limit", [6, 30, 36, 60, 90, 180])
+def test_cited_college_limit(limit):
+    row = check("Công việc yêu cầu cao đẳng. Thử việc 90 ngày.", "PROBATION",
+                ["art25:cl2"], f"Thử việc vượt {limit} ngày.")
+    assert (row.evidence_status == "SUPPORTED") == (limit == 60)
+    if limit != 60:
+        assert row.need_review and not row.citation_ids
+
+
+@pytest.mark.parametrize("text,refs,claim,ok", [
+    ("Yêu cầu trung cấp. Thử việc 42 ngày.", ["art25:cl3"], "42 ngày vượt mức tối đa 30 ngày.", True),
+    ("Yêu cầu cao đẳng. Thử việc 90 ngày.", ["art25:cl3"], "Thử việc vượt 30 ngày.", False),
+    ("Yêu cầu cao đẳng. Thử việc 90 ngày.", ["art25:cl2", "art25:cl3"], "Vượt 30 ngày.", False),
+    ("Yêu cầu cao đẳng. Thử việc 60 ngày.", ["art25:cl2"], "Thử việc vượt 60 ngày.", False),
+    ("Yêu cầu cao đẳng. Thử việc 90 ngày.", ["art25:cl2"], "90 ngày vượt 60 ngày.", True),
+    ("Yêu cầu cao đẳng. Thử việc 90 ngày.", ["art25:cl2"], "90 ngày vượt 60 ngày làm việc.", False),
+    ("Yêu cầu cao đẳng. Thử việc 90 ngày.", ["art25:cl2"], "Thử việc vượt 3 tháng.", False),
+    ("Yêu cầu cao đẳng. Thử việc 90 ngày.", ["art25:cl2"], "Thử việc 60 ngày vượt ngưỡng 90 ngày.", False),
+    ("Người quản lý doanh nghiệp thử việc 200 ngày.", ["art25:cl1"], "Vượt 180 ngày.", True),
+])
+def test_duration_claim_scope(text, refs, claim, ok):
+    assert (check(text, "PROBATION", refs, claim).evidence_status == "SUPPORTED") == ok
+
+
+def test_duration_reads_current_provision():
+    from types import SimpleNamespace
+
+    ref = "BLLD2019:art25:cl2"
+    item = RiskItemOut("c", "LEGAL_VIOLATION", ["PROBATION"], [ref], "SUPPORTED", "Vượt 60 ngày.")
+    for provision, expected in [("2. Không quá 60 ngày đối với công việc...", True),
+                                 ("2. Không quá 50 ngày đối với công việc...", False),
+                                 ("Không có ngưỡng.", False)]:
+        rows, _ = validate_citations(
+            [item], {"c": [ref]}, {ref: SimpleNamespace(content=provision)},
+            masked_clause_texts={"c": "Công việc yêu cầu cao đẳng. Thử việc 90 ngày."}, local_scope=True,
+        )
+        assert (rows[0].evidence_status == "SUPPORTED") == expected
+
+
+@pytest.mark.parametrize("source,claim", [
+    ("Thử việc theo thỏa thuận. Sau đó làm việc 90 ngày.", "Thử việc vượt 60 ngày."),
+    ("Thử việc 90 ngày.", "Thử việc 60 ngày vượt 90 ngày."),
+    ("Thử việc 90 ngày.", "Thử việc vượt ba mươi ngày."),
+    ("Thử việc 90 ngày.", "Thời gian thử việc tối đa 90 ngày, cao hơn 60 ngày."),
+    ("Thử việc 90 ngày.", "Thử việc 90 ngày, vượt giới hạn 30 ngày thay vì 60 ngày."),
+    ("Thử việc 90 ngày.", "Thử việc vượt 60 ngày theo khoản 3 Điều 25."),
+])
+def test_duration_conflicts(source, claim):
+    row = check("Yêu cầu cao đẳng. " + source, "PROBATION", ["art25:cl2"], claim)
+    assert row.need_review and not row.citation_ids
