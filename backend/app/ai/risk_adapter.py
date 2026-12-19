@@ -43,6 +43,7 @@ from app.clause.context_resolver import ContextResolutionTrace, resolve_context
 from app.clause.graph_builder import ClauseGraph
 from app.core.enums import Role
 from app.domain.errors import AiOutputInvalid, StageCancelled
+from app.risk.closed_clause_controls import denies_pay_delay
 from app.risk.lint import lint_explanation, sanitize_explanation
 from app.risk.taxonomy import (
     MAX_RISK_LABELS_PER_CLAUSE,
@@ -371,7 +372,7 @@ def _delay_guidance(text: str, role: str) -> str:
     )
     if not delay or not _invokes_force_majeure(clause):
         return ""
-    if re.search(r"(?:không (?:được|cho phép)|cấm) $", clause[:delay.start()]):
+    if denies_pay_delay(clause):
         return (
             "\nChú ý phủ định trước thời gian chậm trả. Cấm chậm trả không phải cho phép chậm trả. "
             "Nếu điều khoản chỉ nêu điều cấm này và nhắc lại quyền theo luật thì trả items rỗng."
@@ -555,6 +556,6 @@ async def analyze_risks(
     return RiskOutput(
         items=merged,
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin() + ("+local-pay-delay-v2" if pay_prompt_used else ""),
+        prompt_version=prompt_pin() + ("+local-pay-delay-v3" if pay_prompt_used else ""),
         citations_outside_candidate=outside,
     )

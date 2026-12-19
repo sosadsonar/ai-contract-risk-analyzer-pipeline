@@ -256,3 +256,32 @@ def test_delay_guidance_respects_prohibition(denial):
     text = f"Công ty {denial} chậm trả lương 42 ngày dù bất khả kháng. Nhân viên được nghỉ việc."
     note = _delay_guidance(text, "EMPLOYEE")
     assert "phủ định" in note and "Thời gian chậm lương trong hợp đồng là" not in note
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+@pytest.mark.parametrize("denial", ["không bao giờ được", "không hề được", "chưa từng được", "không được phép"])
+def test_negated_delay_is_not_permission(role, denial):
+    from app.ai.risk_adapter import _delay_guidance
+
+    text = PAY_TEXT.replace("có thể", denial)
+    row = pay_item(role, text=text)
+    assert row.evidence_status == "INSUFFICIENT_EVIDENCE" and row.need_review
+    assert not row.citation_ids
+    assert "phủ định" in _delay_guidance(text, role)
+    assert pay_item(role, text=text, scope=False).explanation == PAY_CLAIM
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+def test_prohibition_with_multiple_labels(role):
+    from types import SimpleNamespace
+
+    labels = ["WAGE_AMOUNT_COMPONENTS", "PAYMENT_TIMING_METHOD"]
+    item = RiskItemOut("c", "LEGAL_VIOLATION", labels, [PAY_REF], "SUPPORTED",
+                       "Cấm chậm trả lương 39 ngày vi phạm quy định tối đa 30 ngày của Điều 97.")
+    rows, _ = validate_citations(
+        [item], {"c": [PAY_REF]}, {PAY_REF: SimpleNamespace(content=LAW)},
+        masked_clause_texts={"c": PAY_TEXT.replace("có thể", "không bao giờ được")},
+        local_scope=True, role=role,
+    )
+    assert rows[0].need_review and not rows[0].citation_ids
+    assert rows[0].evidence_status == "INSUFFICIENT_EVIDENCE"

@@ -26,6 +26,17 @@ _DISCIPLINARY_FINE = re.compile(
 )
 
 
+def denies_pay_delay(text: str) -> bool:
+    """Match a prohibition on late payment, not a separate ban on resignation."""
+    clause = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    return bool(re.search(
+        r"\b(?:(?:không|chưa|chẳng)(?: bao giờ| hề| từng)? "
+        r"(?:được(?: phép)?|có thể|cho phép|có quyền)|cấm(?: được| cho phép)?) "
+        r"(?:chậm trả|trả (?:tiền )?lương (?:chậm|trễ)|nợ (?:tiền )?lương)\b",
+        clause,
+    ))
+
+
 def _clause_body(clause: str) -> str:
     text = unicodedata.normalize("NFC", clause).casefold().strip()
     return " ".join(_HEADING.sub("", text, count=1).split())

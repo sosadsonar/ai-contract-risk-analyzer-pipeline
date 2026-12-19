@@ -21,6 +21,7 @@ from typing import Iterable, Mapping
 from app.legal.corpus_loader import LegalCorpus, LegalProvision
 from app.risk.closed_clause_controls import (
     contradicts_warning,
+    denies_pay_delay,
     is_demo_diploma_retention_only,
     is_demo_job_description_only,
     is_isolated_task_at_site,
@@ -264,8 +265,7 @@ def _delay_scope(item, text, claim, valid, effective, role):
         r"(?:chậm trả(?: (?:tiền )?lương)?|trả (?:tiền )?lương (?:chậm|trễ)|nợ (?:tiền )?lương) "
         r"([1-9]\d{0,2} ngày|vô thời hạn|không giới hạn thời gian)\b", text,
     )
-    if len(matches) != 1 or re.search(
-        r"(?:không|chưa|chẳng|cấm) (?:được|có thể|cho phép|có quyền) (?:chậm|trả|nợ)|"
+    if len(matches) != 1 or denies_pay_delay(text) or re.search(
         r"không (?:phải|có) bất khả kháng|ví dụ|giả sử|không áp dụng|bị cấm|\?", text
     ):
         return None
@@ -298,6 +298,10 @@ def _local_scope(item, source, valid, effective, role):
     labels = set(item.risk_labels)
     from app.legal.data_graph import _invokes_force_majeure
 
+    # A second label must not bypass the prohibition check on a payment claim.
+    if (item.evidence_status == "SUPPORTED" and "PAYMENT_TIMING_METHOD" in labels
+            and "BLLD2019:art97:cl4" in valid and denies_pay_delay(text)):
+        return None
     if (role in {"EMPLOYEE", "EMPLOYER"} and item.evidence_status == "SUPPORTED"
             and not item.related_clause_ids and labels == {"PAYMENT_TIMING_METHOD"}
             and _invokes_force_majeure(text) and re.search(r"nghỉ việc|thôi việc|chấm dứt", text)
