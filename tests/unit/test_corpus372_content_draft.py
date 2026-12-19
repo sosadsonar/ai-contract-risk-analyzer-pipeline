@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from app.domain.errors import LegalCorpusConflict
 from app.legal.corpus_loader import load_corpus
 
