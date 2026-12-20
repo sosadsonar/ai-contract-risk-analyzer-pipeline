@@ -99,7 +99,7 @@ async def run():
     output = {}
     for name, engine in [
         ("baseline", a.BaselineRetriever(corpus)),
-        ("candidate_fast", Experiment(corpus, GRID["candidate_fast"], d.other(corpus)[1])),
+        ("candidate_fast", Experiment(corpus, GRID["candidate_fast"], a.BaselineRetriever(corpus, other_parent_bm25=True))),
     ]:
         cfg = Settings(
             _env_file=None,

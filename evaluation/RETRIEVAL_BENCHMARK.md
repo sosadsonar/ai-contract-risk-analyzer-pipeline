@@ -18,7 +18,7 @@ CRA_M8_DEV_PACKAGE=hand-off
 
 Các runner bên dưới tự đọc `.env` mỗi lần khởi động. Đường dẫn tương đối tính từ gốc repo.
 `PYTHONPATH` trỏ tới thư mục chứa `app/`. Runner tự thêm gốc repo vào đường dẫn import.
-`CRA_M8_DEV_PACKAGE` trỏ tới thư mục chứa trực tiếp `data/` và `other_backend/`.
+`CRA_M8_DEV_PACKAGE` trỏ tới thư mục chứa trực tiếp `data/`.
 Nếu di chuyển gói, đổi dòng này trong `.env`. Một giá trị `CRA_M8_DEV_PACKAGE` có sẵn
 trong môi trường tiến trình được ưu tiên hơn `.env`.
 
@@ -172,14 +172,13 @@ Nhận thư mục `hand-off/` qua kênh nội bộ và đặt cạnh `.env`. C�
 
 ```text
 hand-off/
-├── data/
-│   ├── intake/restricted/        (30 file D1 và D2)
-│   └── processed/clauses_v06.csv
-└── other_backend/app/legal/baseline_retriever.py
+└── data/
+    ├── intake/restricted/        (30 file D1 và D2)
+    └── processed/clauses_v06.csv
 ```
 
 Trong PowerShell 7 (`pwsh -NoProfile`), kích hoạt môi trường rồi xem danh sách đầy đủ
-32 file cần bàn giao. Lệnh liệt kê chạy được cả khi chưa nhận gói.
+31 file cần bàn giao. Lệnh liệt kê chạy được cả khi chưa nhận gói.
 
 ```powershell
 (& conda shell.powershell hook) | Out-String | Invoke-Expression

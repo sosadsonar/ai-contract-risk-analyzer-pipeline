@@ -4,7 +4,7 @@
 ## Kết quả chuyển đổi
 
 **Chọn `candidate_fast` cho Dev ngoại tuyến.** Lần kiểm tra trên Windows với Python trong
-`legal_ai` dùng gói đã đổi tên, chỉ có 32 file, và bắt đầu với thư mục báo cáo chưa tồn tại.
+`legal_ai` đã đối chiếu kết quả trước và sau khi đưa N2 vào repo. Gói hiện tại chỉ có 31 file dữ liệu.
 Cả 2.096 danh sách (4 cấu hình × 262 đầu vào × 2 chế độ Graph) khớp đợt đối chiếu trước
 về ID, thứ tự, hạng và fallback. 44 dòng A07 cũng khớp bản gốc. Độ trễ phụ thuộc máy.
 Chưa chạy trên Linux thực.
@@ -14,8 +14,8 @@ Kết quả xác minh ngày 20/12/2026 trên Windows
 - Lệnh kiểm tra trả về `A10 OK`. SHA-256 sau chuyển đổi là
   `a507b406cbe979dd15c8eff9576f76732a794a0225edee3d33e60d9adb7290f7`.
   Khi đổi phiên bản, dùng giá trị trong file khóa đi kèm commit.
-- Đã chạy A10, bốn cấu hình và B09 với cấu hình từ `.env`. Cả 32 file trong `hand-off/` khớp từng byte với gói nguồn và được Git bỏ qua.
-- 73 test liên quan đã qua. Ruff không báo lỗi trên các file Python đã sửa.
+- Đã chạy A10, bốn cấu hình và B09 với cấu hình từ `.env`. Cả 31 file trong `hand-off/` khớp từng byte với gói nguồn và được Git bỏ qua.
+- 84 test liên quan đã qua. Ruff không báo lỗi trên các file Python đã sửa.
 - Không thấy file gói riêng, báo cáo cục bộ hoặc .env trong các đường dẫn index kiểm tra bên dưới.
   Phải kiểm tra lại sau khi stage thay đổi cuối cùng.
 
@@ -46,16 +46,16 @@ cập nhật đường dẫn của nó ở đó. Sửa nội dung code hoặc t�
 | V2 và đối chứng | Giữ phiên bản kho, ngày, cấu hình baseline, thứ tự Graph, các ngưỡng và số trúng kỳ vọng. |
 | Dev50, X25 | Kiểm khóa Dev50, nhãn Qwen, truy vấn, đích X25. Bốn hash đối chứng dùng mã ca, danh sách ID theo thứ tự và hạng đích OFF/ON, bỏ thời gian và ID lượt chạy. |
 
-Module N2 từ gói ngoài được [kiểm riêng trước khi nạp](../scripts/a07_dev.py).
-Đây là mã thực thi bên ngoài repo. Nếu gặp `N2_DRIFT`, lấy lại bản N2 đã được rà soát.
-Các file README, script chạy và bản sao kho luật trong gói không tham gia khóa A10.
+B01 và N2 cùng dùng [BaselineRetriever](../backend/app/legal/baseline_retriever.py).
+N2 bật tùy chọn other_parent_bm25 cho nhãn OTHER. Gói ZIP chỉ chứa 31 file dữ liệu.
+Giải nén ZIP ở gốc repo để có đúng một cấp thư mục hand-off/.
 
 ## Kiểm tra sau khi clone
 
 1. Lấy submodule đúng commit theo [CONTRIBUTING.md](../CONTRIBUTING.md) bằng
    `git submodule update --init --recursive`. Giữ commit đã ghim.
 2. Nhận thư mục `hand-off/` riêng và đặt ở gốc repo. Giữ nguyên `data/intake/restricted/`
-   (30 file D1/D2), `data/processed/clauses_v06.csv` và `other_backend/app/legal/baseline_retriever.py`.
+   (30 file D1/D2), `data/processed/clauses_v06.csv`.
    Không cần kèm báo cáo cũ hoặc thư mục `temp/`.
 3. Tại gốc repo, nếu chưa có `.env` thì chạy `Copy-Item .env.example .env`. Nếu đã có,
    giữ nguyên các giá trị khác. Cập nhật hai dòng này theo [`.env.example`](../.env.example).
@@ -67,7 +67,7 @@ CRA_M8_DEV_PACKAGE=hand-off
 
 Cấu hình một lần. Các runner tự thêm gốc repo vào đường dẫn import và đọc `.env` khi chạy.
 Nếu lưu gói ở nơi khác, đặt `CRA_M8_DEV_PACKAGE` thành đường dẫn tương đối từ gốc repo
-hoặc đường dẫn tuyệt đối đến thư mục chứa `data/` và `other_backend/`. Nếu tiến trình đã có
+hoặc đường dẫn tuyệt đối đến thư mục chứa `data/`. Nếu tiến trình đã có
 biến cùng tên, giá trị đó được ưu tiên.
 
 Từ gốc repo, mở PowerShell 7 bằng `pwsh -NoProfile` rồi chạy
@@ -90,7 +90,7 @@ Bản clone thiếu gói nội bộ vẫn có thể kiểm tra riêng cặp file
 | Dấu hiệu | Việc cần làm |
 |---|---|
 | `A10_DRIFT` | Đối chiếu `lock.json`, `lock.sha256` và `.gitattributes` với cùng commit. Kiểm tra LF bằng `git ls-files --eol evaluation/milestone_a_v1`. |
-| Thiếu file, `PACKAGE_DRIFT` | Kiểm tra CRA_M8_DEV_PACKAGE trong .env và đủ 32 đường dẫn bằng `--list-inputs`. Giữ nguyên byte dữ liệu đã bàn giao. |
+| Thiếu file, `PACKAGE_DRIFT` | Kiểm tra CRA_M8_DEV_PACKAGE trong .env và đủ 31 đường dẫn bằng `--list-inputs`. Giữ nguyên byte dữ liệu đã bàn giao. |
 | `A10_DATA_DRIFT`, `DEV50_DRIFT`, `INPUT_DRIFT`, `X25_DRIFT` | Đọc tên trường thay đổi, kiểm tra phiên bản nguồn, nhãn và đáp án tương ứng. |
 | `A07_RECEIPT_DRIFT`, `POOL_DRIFT`, `A10_COUNTS` | Kiểm tra thay đổi phân đoạn, nhãn, thứ tự ID và hạng đối chứng. Không lấy kết quả mới thay kỳ vọng chỉ để test qua. |
 

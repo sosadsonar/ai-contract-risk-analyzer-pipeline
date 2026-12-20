@@ -67,7 +67,7 @@ def main():
     mode.add_argument("--write", action="store_true", help="Write verified hashes after review")
     args = parser.parse_args()
     if args.list_inputs:
-        for path in [*d.m.input_paths(Path(".")), d.N2]:
+        for path in d.m.input_paths(Path(".")):
             print(path.as_posix())
         return
     original = json.loads((a10.ROOT / "lock.json").read_bytes())

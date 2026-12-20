@@ -88,7 +88,7 @@ Chốt phiên bản thử nghiệm B v1 là candidate_fast. 28 cấu hình ban �
 
 - [A10](milestone_a_v1/lock.json) · V2, 192 mục, 71 cạnh. D1/D2 ngày 12/11/2026, Dev50 và X-25 ngày 08/12/2026. D1 học TF-IDF từ 183 nhãn. 30 lỗi D2 theo 8/8/7/7, mỗi injection chỉ tính một lần. Gold ở D2 chỉ ranh giới và đích, không có oracle nhãn. Không đọc bảng đề xuất. Dev50 gồm 50 ca, 38 nhóm, không tính CI độc lập. OTHER ép toàn bộ là phép thử độ nhạy.
 - CPU DEV01, một lượt làm nóng rồi ba lượt đo từng ca và chế độ, p50 và p95 nội suy từ tất cả mẫu trong nhóm. Không tính nạp kho, dựng Clause Graph, phân loại hoặc truy vết. Ngân sách p95 20 ms. Không gọi LLM, không mất phí API. Dùng lại nhãn [Qwen](milestone_a_v1/qwen_dev50.json). Không đánh giá Test.
-- B01 và N2 dùng đúng module cũ, dựng BM25 mỗi truy vấn. Các biến thể tự xây dựng dùng lại chỉ mục V2 theo ngày trong RAM sau warmup, trừ truy vấn chuyển cho N2. Dòng cached giữ 70/30 và đối chiếu ID với B01 để tách hiệu ứng cache. Không gán toàn bộ chênh lệch thời gian cho RRF.
+- B01 và N2 cùng dùng BaselineRetriever trong repo, dựng BM25 mỗi truy vấn. Các biến thể tự xây dựng dùng lại chỉ mục V2 theo ngày trong RAM sau warmup, trừ truy vấn chuyển cho N2. Dòng cached giữ 70/30 và đối chiếu ID với B01 để tách hiệu ứng cache. Không gán toàn bộ chênh lệch thời gian cho RRF.
 - [Hướng dẫn tái lập và 28 cấu hình](RETRIEVAL_BENCHMARK.md#milestone-b--tái-lập-so-sánh-trên-dev-ngoại-tuyến) · [Kiểm tra A10 và bàn giao](A10_HANDOFF.md). Runner dựng A07 trong bộ nhớ và so hash của bốn nhóm X25, Dev50. Chỉ cần gói Dev nội bộ và checkout đúng phiên bản. Sau khi thiết lập môi trường, chạy bốn cấu hình bằng lệnh sau.
 
 ```powershell

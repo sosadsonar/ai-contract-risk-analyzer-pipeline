@@ -275,7 +275,7 @@ def run():
     folder = pins.REPORTS / datetime.now().strftime(f"B_so_sanh_{len(set(args.names or GRID)) + 2}_cau_hinh_%Y%m%d_%H%M%S_%f")
     folder.mkdir(parents=True)
     print(folder.name, flush=True)
-    n2 = d.other(corpus)[1]
+    n2 = a.BaselineRetriever(corpus, other_parent_bm25=True)
     engines = {"baseline": a.BaselineRetriever(corpus), "n2": n2}
     for name in args.names or GRID:
         engines[name] = Experiment(corpus, GRID[name], n2)

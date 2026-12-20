@@ -3,10 +3,8 @@
 import csv
 import json
 import os
-import sys
 import unicodedata
 from datetime import date
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from uuid import uuid4
 
@@ -38,14 +36,13 @@ def find_package():
 
 
 PACKAGE = find_package()
-N2 = Path("other_backend/app/legal/baseline_retriever.py")
 DAY = date(2026, 11, 12)
 V2 = pins.ROOT / "data/legal_corpus_v2_draft"
 
 
 def package_hash():
     if PACKAGE is None or not PACKAGE.is_dir():
-        raise FileNotFoundError("Set CRA_M8_DEV_PACKAGE in .env to the directory containing data/ and other_backend/")
+        raise FileNotFoundError("Set CRA_M8_DEV_PACKAGE in .env to the directory containing data/")
     files = {p.relative_to(PACKAGE).as_posix(): pins.digest(p.read_bytes()) for p in m.input_paths(PACKAGE)}
     return pins.digest(json.dumps(files, sort_keys=True, separators=(",", ":")).encode())
 
@@ -58,17 +55,6 @@ def verify():
 
 def receipt_bytes(data):
     return (json.dumps(data, indent=2) + "\n").encode()
-
-
-def other(corpus):
-    # Only the reviewed retrieval module, never run the archive entry points.
-    path = PACKAGE / N2
-    require(pins.digest(path.read_bytes()) == "33165ee04615d493c1c2cfbc5ad29406bff028cd0a91f5a21c49c72884dd6795", "N2_DRIFT")
-    spec = spec_from_file_location("n2_dev_other", path)
-    mod = module_from_spec(spec)
-    sys.modules[spec.name] = mod
-    spec.loader.exec_module(mod)
-    return mod.BaselineRetriever(corpus), mod.BaselineRetriever(corpus, other_parent_bm25=True)
 
 
 def ranks(engine, graph, text, labels, target, active):
@@ -103,7 +89,9 @@ def measure(package):
     root = PACKAGE / "data/intake/restricted"
     corpus = m.load_corpus(V2)
     active = pins.corpus_pin(DAY).active
-    engine, (neutral, alt), graph = m.BaselineRetriever(corpus), other(corpus), m.DataGraph(corpus)
+    engine = m.BaselineRetriever(corpus)
+    alt = m.BaselineRetriever(corpus, other_parent_bm25=True)
+    graph = m.DataGraph(corpus)
     docs = [f"HDLD00{i}" for i in range(1, 5)]
     with (PACKAGE / "data/processed/clauses_v06.csv").open(encoding="utf-8-sig", newline="") as stream:
         training = {x["clause_id"]: x["clause_text"] for x in csv.DictReader(stream)}
@@ -157,7 +145,6 @@ def measure(package):
                 labels = h["predicted_clause_labels"]
                 tf, pool_hash = ranks(engine, graph, text, labels, target, active)
                 require(tf == [h["primary_off_rank"], h["primary_on_rank"]], "REPLAY")
-                require((tf, pool_hash) == ranks(neutral, graph, text, labels, target, active), "N2_CONTROL")
                 match = align(clauses, lo, hi)
                 actual = [None, None]
                 runtime_hash = None
