@@ -53,7 +53,11 @@ class Settings(BaseSettings):
     LLM_PRICE_OUTPUT_USD_PER_MTOK: float | None = Field(default=None, ge=0)
     LLM_PRICE_SOURCE: str | None = None
     WEB_CONCURRENCY: int = Field(default=1, ge=1)
-    LEGAL_CORPUS_DIR: str = "data/legal_corpus"
+    LEGAL_CORPUS_DIR: str | None = None  # Explicit overrides win over provider defaults.
+    EMBEDDING_DEVICE: Literal["auto", "cpu", "cuda"] = "auto"
+    EMBEDDING_BATCH_SIZE: int = Field(default=4, ge=1, le=150)
+    EMBEDDING_CACHE_PATH: str = "runtime/legal_embeddings_v3.sqlite3"
+    EMBEDDING_MODEL_DIR: str | None = None
     # EV-07: SHA 40 ký tự; trống ⇒ `resolve_app_commit` đọc `git rev-parse HEAD` (không có .git ⇒ "dev-unpinned").
     APP_COMMIT: str | None = None
 
