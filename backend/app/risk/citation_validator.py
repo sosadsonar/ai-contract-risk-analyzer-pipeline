@@ -18,12 +18,12 @@ from typing import Iterable, Mapping
 from app.legal.corpus_loader import LegalCorpus, LegalProvision
 from app.risk.closed_clause_controls import (
     contradicts_warning,
+    grounded_probation_compliance,
+    grounded_probation_pay_comparison,
     is_demo_diploma_retention_only,
     is_demo_job_description_only,
     isolated_disciplinary_fine,
     isolated_probation_pay,
-    grounded_probation_compliance,
-    grounded_probation_pay_comparison,
     probation_duration_citation_id,
 )
 
