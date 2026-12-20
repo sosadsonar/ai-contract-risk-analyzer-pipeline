@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from ai_pipeline.evaluation.metrics import contradiction as scorer_module
 from ai_pipeline.evaluation.metrics.contradiction import (
     ClausePair,
     RiskLink,
@@ -18,6 +19,14 @@ DEFAULT_D3_DIR = REPO_ROOT / "ai_pipeline/data/data/evaluation/d3_synthetic_dev_
 EXPECTED_LOCKED_SCORER_SHA256 = (
     "09998c3ffc5b470c11ad2cdee10a25215ba86593282deb0b600d368cc44af26b"
 )
+
+
+def runtime_sources() -> dict[str, str]:
+    """Hash current source files separately from the historical dataset reference."""
+    return {
+        "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "scorer_sha256": hashlib.sha256(Path(scorer_module.__file__).read_bytes()).hexdigest(),
+    }
 
 
 def _index(rows, key):
@@ -181,6 +190,7 @@ def run_m10_d3_evaluation(
 
     return {
         "schema_version": "d3_m10_ms3_report_v1",
+        "runtime_sources": runtime_sources(),
         "scope": manifest.get("scope", "D3_DEV" if independent else "D3_SYNTHETIC_DEV_GITHUB_HANDOFF"),
         "held_out_opened": False,
         "documents_count": len(docs),
