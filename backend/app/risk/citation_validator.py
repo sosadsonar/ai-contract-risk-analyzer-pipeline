@@ -39,6 +39,8 @@ _PROBATION_PAY = re.compile(r"lương (?:trong thời gian thử việc|thử vi
 _WAGE_ASSERTION = re.compile(
     r"\b(?:lương|mức trả)\b"
     r"(?:(?!\b(?:và|nhưng|còn|hiệu suất|năng suất|doanh số|thưởng|kpi|giữ nguyên)\b)[^.!?;,\n]){0,64}"
+    # Allow a quantified continuation after a comma without crossing into a new subject.
+    r"(?:,\s*(?:chỉ\s+)?(?:(?:bằng|đạt|là|ở mức|tương ứng(?: với)?)\s+)?)?"
     r"(?:\d+(?:[.,]\d+)?\s*%|\b(?:thấp hơn|dưới mức|không đủ|vi phạm)\b)"
     r"|\b\d+(?:[.,]\d+)?\s*%\s+(?:mức |tiền )?lương\b"
 )

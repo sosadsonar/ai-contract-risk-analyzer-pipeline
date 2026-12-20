@@ -89,6 +89,29 @@ def test_short_pay_assertions_require_active_wage_evidence():
                 assert not row.citation_ids and row.explanation != claim
 
 
+def test_wage_percentage_after_comma_is_not_a_new_subject():
+    source = {"c": "Công việc yêu cầu cao đẳng. Thử việc 90 ngày và trả lương thử việc 70%."}
+    ref = "BLLD2019:art25:cl2"
+    for ending, supported in [
+        ("Lương thử việc thấp, chỉ bằng 70%.", False),
+        ("Lương thử việc thấp, chỉ đạt 70%.", False),
+        ("Lương thấp, chỉ 70%.", False),
+        ("Lương thử việc, tương ứng với 70,5 %.", False),
+        ("Lương thử việc, hiệu suất đạt 70%.", True),
+        ("Lương giữ nguyên, hiệu suất đạt 70%.", True),
+        ("Lương giữ nguyên, thưởng chỉ bằng 70%.", True),
+    ]:
+        claim = "Thời gian thử việc 90 ngày vượt giới hạn 60 ngày. " + ending
+        item = RiskItemOut("c", "LEGAL_VIOLATION", ["PROBATION"], [ref], "SUPPORTED", claim)
+        for local in (False, True):
+            rows, _ = validate_citations(
+                [item], {"c": [ref]}, {ref: None}, masked_clause_texts=source, local_scope=local,
+            )
+            assert (rows[0].evidence_status == "SUPPORTED") == supported
+            if not supported:
+                assert rows[0].need_review and not rows[0].citation_ids
+
+
 def test_short_pay_statement_with_both_sources_and_unrelated_numbers():
     text = "Thử việc 90 ngày, nhận lương thử việc 70%."
     claim = "Thời gian thử việc 90 ngày vượt 60 ngày và lương chỉ 70%."
