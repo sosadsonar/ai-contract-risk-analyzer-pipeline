@@ -45,7 +45,7 @@ from app.risk.taxonomy import (  # noqa: E402
     SEVERITY_RUBRIC_VERSION,
 )
 
-DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_version_pins_2026-12-17.json"
+DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_version_pins_2026-12-20.json"
 PINNED_DATA_SUBMODULE_COMMIT = "34dea228500229f6f2b1c1d536cfd140e0da2a69"
 
 
