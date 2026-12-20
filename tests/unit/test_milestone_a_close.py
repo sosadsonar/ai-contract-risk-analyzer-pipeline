@@ -15,7 +15,7 @@ def test_overlap_guard():
     assert a.align([first, last], 9, 11) is None
 
 
-def test_qwen_frozen_without_model():
+def test_qwen_frozen_without_model(dev50_locked_mask):
     folder = pins.ROOT / "evaluation/milestone_a_v1"
     plan = json.loads((folder / "lock.json").read_bytes())["dev50"]
     raw = (folder / "qwen_dev50.json").read_bytes().replace(b"\r\n", b"\n")

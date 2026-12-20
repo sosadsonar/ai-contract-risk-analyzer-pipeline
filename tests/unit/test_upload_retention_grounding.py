@@ -5,6 +5,21 @@ from app.ai.risk_adapter import RiskItemOut
 from app.risk.citation_validator import validate_citations
 
 
+@pytest.mark.parametrize("refs,expected", [
+    (["BLLD2019:art17:cl3", "BLLD2019:art17:cl1"], ["BLLD2019:art17:cl1"]),
+    (["BLLD2019:art17:cl3"], []),
+])
+def test_fake_retention_uses_present_retention_source_without_inventing_it(refs, expected):
+    from app.ai.dev_fake_client import DevFakeClient
+
+    request = {"items": [{"clause_id": "c", "masked_text":
+                         "Công ty giữ bản chính văn bằng tốt nghiệp của người lao động.",
+                         "candidate_ids": refs}]}
+    row, = DevFakeClient._risk(request)["items"]
+    assert row["citation_ids"] == expected
+    assert row["evidence_status"] == ("SUPPORTED" if expected else "INSUFFICIENT_EVIDENCE")
+
+
 @pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
 @pytest.mark.parametrize("refs", [["BLLD2019:art17:cl3"], ["BLLD2019:art17:cl1"],
                                   ["BLLD2019:art17:cl3", "BLLD2019:art17:cl1"]])
