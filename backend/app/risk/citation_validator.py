@@ -98,11 +98,21 @@ class CitationStats:
     ppe_downgraded_by_clause: int = 0  # Retained items, subset of downgraded_to_insufficient.
 
 
+def _single_document_retention(text: str):
+    return re.fullmatch(
+        r"(?:điều [0-9]+[.:] [^.?!]{1,60} )?"
+        r"(?:công ty|người sử dụng lao động) giữ bản chính (?:văn )?bằng tốt nghiệp"
+        r" của người lao động(?: trong thời gian làm việc| trong (?:suốt )?thời hạn hợp đồng(?: lao động)?)?[.]?", text
+    )
+
+
 def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
     """Return the BLLD provision scopes applicable to the recognized claim."""
     text = unicodedata.normalize("NFC", clause).casefold()
     labels = set(item.risk_labels)
     explanation = unicodedata.normalize("NFC", item.explanation).casefold()
+    if labels == {"DEPOSIT_DOCUMENT_HELD"} and _single_document_retention(" ".join(text.split())):
+        return ("art17:cl1",)
     if _NOTICE.search(text):
         if "TERMINATION_GROUNDS_NOTICE" in labels:
             return ("art35", "art36", "art37", "art38", "art39", "art40", "art41")
@@ -380,11 +390,7 @@ def _local_scope(item, source, valid, effective, role):
     debt = "BLLD2019:art17:cl3"
     if labels == {"DEPOSIT_DOCUMENT_HELD"} and re.search(r"bản chính|bản gốc", text):
         # Only render a bounded fact on a single affirmative retention clause.
-        single = re.fullmatch(
-            r"(?:điều [0-9]+[.:] [^.?!]{1,60} )?"
-            r"(?:công ty|người sử dụng lao động) giữ bản chính (?:văn )?bằng tốt nghiệp"
-            r" của người lao động(?: trong thời gian làm việc| trong (?:suốt )?thời hạn hợp đồng(?: lao động)?)?[.]?", text
-        )
+        single = _single_document_retention(text)
         if (single and held in valid and item.evidence_status == "SUPPORTED"
                 and item.basis_type == "LEGAL_VIOLATION" and not item.related_clause_ids
                 and not item.need_review):
@@ -483,6 +489,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         labels = set(it.risk_labels)
         recognized_issue = (
             ("PROBATION" in labels and labels <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"})
+            or labels == {"DEPOSIT_DOCUMENT_HELD"}
             or labels == {"TERMINATION_GROUNDS_NOTICE"}
             or ("PENALTY_DEDUCTION_DAMAGES" in labels
                 and labels <= {"PENALTY_DEDUCTION_DAMAGES", "DISCIPLINE_OBLIGATION"})

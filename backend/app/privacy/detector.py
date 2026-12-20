@@ -108,7 +108,7 @@ _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
     (
         PiiType.BANK_ACCOUNT,
         re.compile(
-            r"(?i:stk|số[ \t]+tài[ \t]+khoản|số[ \t]+tk|(?:tài[ \t]+khoản|\btk)(?:[ \t]+ngân[ \t]+hàng)?)"
+            r"(?i:stk|số[ \t]+tài[ \t]+khoản|số[ \t]+tk|(?:tài[ \t]+khoản|\btk)(?:[ \t]+(?:ngân[ \t]+hàng|nhận[ \t]+lương))?(?:[ \t]+số)?)"
             r"(?:[ \t]*\([^)\n]{0,20}\))?[ \t]*[:：]?[ \t]*(?P<v>\d(?:[ .-]?\d){7,18})(?!\d)"
         ),
     ),
@@ -296,6 +296,10 @@ _ADDRESS_ANCHOR = re.compile(
     + _SEP
     + r"(?P<v>[^\r\n]+)"
 )
+_STATED_ADDRESS = re.compile(
+    r"(?i)(?P<anchor>trụ[ \t]+sở|nơi[ \t]+cư[ \t]+trú)[ \t]+tại[ \t]+"
+    r"(?P<v>[^\r\n;]+?)(?=\.(?:\s|$)|[\r\n;]|$)"
+)
 _PROVINCE_PREFIX = re.compile(r"(?i)^(?:tỉnh|thành[ \t]+phố|tp\.?)[ \t]*")
 _ADDRESS_DETAIL = re.compile(r"(?i)(?<!\w)(?:đường|phố|phường|xã|quận|huyện|thôn|ngõ|số|tòa)(?!\w)")
 _BUSINESS_HEADER = re.compile(r"(?i)(?<!\w)(?:bên[ \t]+a|người[ \t]+sử[ \t]+dụng[ \t]+lao[ \t]+động|nsdlđ)(?!\w)")
@@ -324,7 +328,7 @@ def _address_type(anchor: str, text: str, pos: int) -> PiiType:
 
 def _address_candidates(text: str) -> list[tuple[PiiSpan, bool]]:
     out: list[tuple[PiiSpan, bool]] = []
-    for m in _ADDRESS_ANCHOR.finditer(text):
+    for m in (*_ADDRESS_ANCHOR.finditer(text), *_STATED_ADDRESS.finditer(text)):
         start, end = m.span("v")
         value = text[start:end].rstrip()
         if not value or _is_preserved(value) or not _ADDRESS_HINT.search(value):
@@ -428,4 +432,13 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
                     continue
                 found.append((PiiSpan(pii_type, start, start + len(value)), high))
 
+    # Repeat only identities already established by a person-name anchor.
+    # This also covers account-holder mentions and adjacent signature columns.
+    names = {canonical_text[span.start:span.end] for span, _ in found
+             if span.type is PiiType.PERSON_NAME
+             and len(canonical_text[span.start:span.end].split()) >= 2}
+    for name in names:
+        pattern = r"(?<!\w)" + r"[ \t]+".join(re.escape(word) for word in name.split()) + r"(?!\w)"
+        for match in re.finditer(pattern, canonical_text):
+            found.append((PiiSpan(PiiType.PERSON_NAME, match.start(), match.end()), False))
     return _resolve_overlaps(found)
