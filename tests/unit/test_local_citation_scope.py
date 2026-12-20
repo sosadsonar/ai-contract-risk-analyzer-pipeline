@@ -257,6 +257,20 @@ def test_unverified_delay_not_supported(kwargs):
     assert row.evidence_status != "SUPPORTED" and not row.citation_ids
 
 
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+@pytest.mark.parametrize("ending", [" và cấm nghỉ ngang", " và cấm nghỉ việc ngay", ""])
+def test_pay_cap_is_checked_without_expanding_the_query(role, ending):
+    source = f"Do bất khả kháng, công ty có thể chậm trả lương 39 ngày{ending}."
+    row = pay_item(role, text=source, claim=PAY_CLAIM.replace("30", "15"))
+    assert row.evidence_status == "INSUFFICIENT_EVIDENCE" and row.need_review
+    assert not row.citation_ids and "tối đa 15 ngày" not in row.explanation
+    assert pay_item(role, text=source).evidence_status == "SUPPORTED"
+    for wrong in ("Chậm 39 ngày vượt trần 15 ngày.", "Chậm trả lương 39 ngày vượt giới hạn 20 ngày."):
+        assert pay_item(role, text=source, claim=wrong).evidence_status == "INSUFFICIENT_EVIDENCE"
+    valid = "Chậm trả lương tối đa 39 ngày vượt giới hạn tối đa 30 ngày."
+    assert pay_item(role, text=source, claim=valid).evidence_status == "SUPPORTED"
+
+
 def test_compensation_threshold_is_not_a_second_delay_cap():
     text = "Do bất khả kháng, công ty được nợ lương vô thời hạn và nhân viên không được nghỉ việc ngay."
     claim = "Nợ lương vô thời hạn trái với mức tối đa 30 ngày và nghĩa vụ đền bù khi chậm trả từ 15 ngày trở lên."

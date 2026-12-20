@@ -260,7 +260,15 @@ def _conflicting_delay_days(text: str, claim: str) -> bool:
     period = r"\b(?:chậm trả(?: (?:tiền )?lương)?|trả (?:tiền )?lương (?:chậm|trễ)|nợ (?:tiền )?lương|chậm|trễ)"
     days = period + r"(?: (?:trong|đến|tới|lên tới|là|tối đa)){0,2} (\d+) ngày\b"
     source = set(re.findall(days, text))
-    return bool(source and set(re.findall(days, claim)) - source - {"30"})
+    if not source:
+        return False
+    # Check the claimed cap separately from the period attributed to the contract.
+    caps = re.findall(
+        period +
+        r"[^.!?;]{0,50}?\b(?:vượt(?: quá)?|cao hơn|quá) (?:mức )?"
+        r"(?:giới hạn(?: tối đa)?|tối đa|trần)(?: là)? (\d+) ngày\b", claim,
+    )
+    return bool(set(caps) - {"30"} or set(re.findall(days, claim)) - source - {"30"})
 
 
 def _delay_scope(item, text, claim, valid, effective, role):
