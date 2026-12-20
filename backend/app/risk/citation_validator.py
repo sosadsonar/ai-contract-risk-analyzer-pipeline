@@ -317,10 +317,10 @@ def _local_scope(item, source, valid, effective, role):
             and "BLLD2019:art97:cl4" in valid and denies_pay_delay(text)):
         return None
     if (role in {"EMPLOYEE", "EMPLOYER"} and item.evidence_status == "SUPPORTED"
-            and not item.related_clause_ids and "PAYMENT_TIMING_METHOD" in labels
+            and "PAYMENT_TIMING_METHOD" in labels
             and _invokes_force_majeure(text) and re.search(r"nghỉ việc|thôi việc|chấm dứt", text)
             and re.search(r"(?:chậm|trễ|nợ lương).{0,30}(?:\d+ ngày|vô thời hạn|không giới hạn)", text)):
-        # The delay provision alone cannot establish another risk label.
+        # A graph link supplies context, never proof of another label or a different delay.
         if len(labels) != 1:
             return None
         return _delay_scope(item, text, claim, valid, effective, role)

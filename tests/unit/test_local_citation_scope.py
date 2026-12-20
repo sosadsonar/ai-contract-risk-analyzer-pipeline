@@ -322,3 +322,32 @@ def test_contract_ordinal_is_not_internal_segment_index(heading, number, expecte
     claim = f"Điều khoản số {number} của hợp đồng nêu Điều 107."
     row = check(heading, "WORKING_HOURS_OVERTIME", ["art107:cl2:pta"], claim)
     assert row.explanation == expected + " nêu Điều 107."
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+@pytest.mark.parametrize("second_label,claim,supported", [
+    (True, PAY_CLAIM.replace("39", "45"), False),
+    (True, PAY_CLAIM, False),
+    (False, PAY_CLAIM.replace("39", "45"), False),
+    (False, PAY_CLAIM, True),
+])
+def test_related_job_clause_cannot_supply_pay_evidence(role, second_label, claim, supported):
+    from types import SimpleNamespace
+
+    labels = ["PAYMENT_TIMING_METHOD"]
+    if second_label:
+        labels.insert(0, "WAGE_AMOUNT_COMPONENTS")
+    item = RiskItemOut("cl_0002", "LEGAL_VIOLATION", labels, [PAY_REF], "SUPPORTED", claim,
+                       related_clause_ids=["cl_0001"])
+    rows, _ = validate_citations(
+        [item], {"cl_0002": [PAY_REF]}, {PAY_REF: SimpleNamespace(content=LAW)},
+        masked_clause_texts={"cl_0002": PAY_TEXT, "cl_0001": "Điều 1. Vị trí công việc."},
+        local_scope=True, role=role,
+    )
+    row = rows[0]
+    if supported:
+        assert row.evidence_status == "SUPPORTED" and row.citation_ids == [PAY_REF]
+        assert row.explanation == pay_item(role).explanation
+    else:
+        assert row.evidence_status == "INSUFFICIENT_EVIDENCE" and row.need_review
+        assert not row.citation_ids and "45 ngày" not in row.explanation
