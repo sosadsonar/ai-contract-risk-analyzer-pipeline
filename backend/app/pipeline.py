@@ -156,18 +156,24 @@ def _weekday_pay_focus(text: str) -> bool:
 
 
 def _daytime_only(text: str) -> bool:
+    import re
+
     q = " ".join(text.casefold().split())
+    # Clock times or a negated rate make the scope uncertain. Keep night candidates.
+    if re.search(r"\b\d{1,2}\s*(?:giờ|h|:)|\b(?:không|chưa|trừ|ngoại trừ)\b[^.!?;]*ban ngày", q):
+        return False
     return "ban ngày" in q and _weekday_pay_focus(q)
 
 
-def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[str]]:
+def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[str], bool]:
     """Expand the masked search query only. Preserve classifier output and label budget."""
     import unicodedata
 
     if (getattr(cfg, "APP_ENV", None) != "dev"
             or getattr(cfg, "DEV_LLM_PROVIDER", None) not in ("local", "gemini")
             or not can_extend_query_labels(labels)):
-        return text, labels
+        return text, labels, False
+    focus_weekday_pay = False
     expanded = _document_query_labels(text, labels)
     q = " ".join(unicodedata.normalize("NFC", text).casefold().split())
     hints = []
@@ -179,6 +185,7 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
         if any(term in q for term in ("lương", "đơn giá", "trả công")):
             hints.append("COMPENSATION_BENEFITS")
             if _weekday_pay_focus(q):
+                focus_weekday_pay = True
                 text += " " + _WEEKDAY_PAY_QUERY
         if any(term in q for term in ("đồng ý", "bắt buộc", "ép buộc", "cưỡng ép")):
             hints.append("WORKING_TIME")
@@ -186,14 +193,14 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
     for label in hints:
         if label not in expanded and can_extend_query_labels(expanded):
             expanded = [*expanded, label]
-    return text, expanded
+    return text, expanded, focus_weekday_pay
 
 
 def _retrieve_clause(retriever, graph, text, labels, analysis_date, cfg):
-    query_text, query_labels = _dev_retrieval_query(cfg, text, labels)
+    query_text, query_labels, focus_weekday_pay = _dev_retrieval_query(cfg, text, labels)
     pool, fallback = get_candidates(retriever, graph, query_text,
                                     query_labels, analysis_date, cfg)
-    if pool and query_text.endswith(" " + _WEEKDAY_PAY_QUERY) and query_text != text:
+    if pool and focus_weekday_pay:
         # Short point text is crowded out by longer night-pay provisions.
         focused = retriever.retrieve(_WEEKDAY_PAY_QUERY, query_labels, as_of=analysis_date)
         first = next((p for p in focused.baseline_pool if p.citation_id == "BLLD2019:art98:cl1:pta"), None)
@@ -340,7 +347,9 @@ async def analyze(
     validated, art.citation_stats = validate_citations(
         art.risk_output.items, art.candidates, effective,
         clause_texts=masked_by_id if synthetic_demo else None,
-        masked_clause_texts=masked_by_id,
+        masked_clause_texts=masked_by_id, role=role.value,
+        local_scope=(getattr(cfg, "APP_ENV", None) == "dev"
+                     and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"),
     )
     cleaned = []
     for it in validated:
