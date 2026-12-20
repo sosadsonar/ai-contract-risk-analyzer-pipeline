@@ -30,3 +30,9 @@ scripts/x10/_local/
 
 AGENTS.md
 CLAUDE.md
+
+# Local verification output (never part of the review payload).
+/*_n2.log
+/red_*.log
+/green_*.log
+/n2_*.log

@@ -1,0 +1,42 @@
+[
+  {
+    "review_id": "BR-011",
+    "document_id": "HDLD002",
+    "source_revision": "40e59ffc8a5267e0448a978e519c0f19bfe915ed",
+    "lookup_file_sha256": "b142b05595ff5ad6e9cba639a7d6a6f534f733f28e9680404e8140161553217a",
+    "pinned_case_hash_verified": true,
+    "gold_span_sha256": "1d8fd369e6014cc2bc36b74b0b3dc3f47f655ef3231d3e12280806fff57984c4",
+    "historical_span": [
+      4458,
+      4545
+    ],
+    "current_canonical_sha256": "b43a8e46839ee35125e709301c2558044f863304c6f9714d43386e33bac2758d",
+    "historical_offset_hash_matches_current": false,
+    "exact_case_occurrences": 1,
+    "proposed_current_span": [
+      4013,
+      4100
+    ],
+    "decision": "SIDECAR_REVIEW_ONLY_GOLD_UNCHANGED"
+  },
+  {
+    "review_id": "BR-015",
+    "document_id": "HDLD003",
+    "source_revision": "40e59ffc8a5267e0448a978e519c0f19bfe915ed",
+    "lookup_file_sha256": "b142b05595ff5ad6e9cba639a7d6a6f534f733f28e9680404e8140161553217a",
+    "pinned_case_hash_verified": true,
+    "gold_span_sha256": "42bfbb975371ee105356141521258d82a506d1955431db6319ed2d68d86ae2b3",
+    "historical_span": [
+      7633,
+      7678
+    ],
+    "current_canonical_sha256": "f76195cc5da1c65aad45debe3ca44c7dd4df5c077f29b1660555b604197e60f7",
+    "historical_offset_hash_matches_current": false,
+    "exact_case_occurrences": 1,
+    "proposed_current_span": [
+      7168,
+      7213
+    ],
+    "decision": "SIDECAR_REVIEW_ONLY_GOLD_UNCHANGED"
+  }
+]

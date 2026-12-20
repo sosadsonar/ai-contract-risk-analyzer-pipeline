@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "parent_commit": "58d767adc5800894535251b2ce2451c207e78d26",
+  "scope": "NEW_C5_SUBSET_LOGGING_ONLY",
+  "real_requests": 1,
+  "retry_requests": 0,
+  "raw_first_attempt_items": 20,
+  "mixed_OTHER": 0,
+  "subset_rate": 0.0,
+  "output_tokens": 667,
+  "request_sha256": "73b88c70612438a6cac07c4d4d013272bfbaa3a124792377f91e3f7b82fa6b84",
+  "response_sha256": "59f0a1f8e1f505ea7fb92ee58c6adf5c12775cabb3e50aeddee331a11b41310f",
+  "schema_validated": true,
+  "full_D1_C5": "INCOMPLETE_UNCHANGED",
+  "historical_C5": "NOT_MEASURED_UNCHANGED",
+  "C6": "OPEN",
+  "M7_rescored": false,
+  "interpretation": "Logging verified on this selected subset. No claim about full-D1 C5 or general quality.",
+  "raw_responses_in_shareable_payload": false
+}
