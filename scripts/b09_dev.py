@@ -8,6 +8,13 @@ from time import perf_counter
 from unittest.mock import patch
 from uuid import uuid4
 
+if __name__ == "__main__":
+    if __package__:
+        from scripts.retrieval_env import bootstrap
+    else:
+        from retrieval_env import bootstrap
+    bootstrap()
+
 from app import pipeline
 from app.ai.provider import InMemoryLedger, LLMResponse
 from app.ai.source_grounded_dev_provider import SourceGroundedDevProvider
@@ -83,7 +90,7 @@ def score_session(art, role, cases, active):
 
 
 async def run():
-    _, _, _, expected, _ = prepare()
+    _, _, _, expected, _, provenance = prepare()
     corpus = a.load_corpus(a.V2)
     graph = a.DataGraph(corpus)
     active = pins.corpus_pin(d.DAY).active
@@ -137,13 +144,14 @@ async def run():
             output[name][role] = row
             print(name, role, totals, round(row["p50_ms"], 2), round(row["p95_ms"], 2), flush=True)
     folder = pins.REPORTS / datetime.now().strftime("B09_hai_vai_D2_%Y%m%d_%H%M%S")
-    folder.mkdir()
+    folder.mkdir(parents=True)
     import psutil
 
     memory = psutil.Process().memory_info()
     save_json(
         folder / "summary.json",
         dict(
+            **provenance,
             run_id=folder.name,
             mode="D2_CANONICAL_DEV_RULES_GRAPH_ON",
             api_cost=0,

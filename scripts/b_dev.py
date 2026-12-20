@@ -7,17 +7,21 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass
 from datetime import datetime
 
+if __name__ == "__main__":
+    if __package__:
+        from scripts.retrieval_env import bootstrap
+    else:
+        from retrieval_env import bootstrap
+    bootstrap()
+
 from app.clause.graph_builder import build_clause_graph
 
-from ai_pipeline.evaluation.retrieval_benchmark import dev50, pins, report
+from ai_pipeline.evaluation.retrieval_benchmark import a10, dev50, pins, report
 from ai_pipeline.evaluation.retrieval_benchmark import milestone_a as a
-from ai_pipeline.evaluation.retrieval_benchmark.metrics import MODES, percentile
+from ai_pipeline.evaluation.retrieval_benchmark.metrics import percentile
 from ai_pipeline.evaluation.retrieval_benchmark.report import require
 from ai_pipeline.evaluation.retrieval_benchmark.variants import GRID, Experiment, expand
 from scripts import a07_dev as d
-
-LOCK = pins.ROOT / "evaluation/milestone_a_v1"
-SHA = "83fd3cad72fee30ef4d73effb8fa9d086873a7b6db29d5275339da670d3556ec"
 
 
 @dataclass(frozen=True, repr=False)
@@ -28,10 +32,9 @@ class Input:
 
 
 def restricted(lock, inputs, targets):
-    d.verify()
-    receipt = (pins.REPORTS / lock["local_receipt"]).read_bytes()
-    require(pins.digest(receipt) == lock["receipt_sha256"])
-    rows = json.loads(receipt)["rows"]
+    receipt = d.run()
+    require(pins.digest(d.receipt_bytes(receipt)) == lock["receipt_sha256"], "A07_RECEIPT_DRIFT")
+    rows = receipt["rows"]
     require(len(rows) == 44 and len({r["locator"] for r in rows if r["dataset"] == "D2"}) == 30)
     root = d.PACKAGE / "data/intake/restricted"
     docs = [f"HDLD00{i}" for i in range(1, 5)]
@@ -93,17 +96,15 @@ def restricted(lock, inputs, targets):
 
 
 def prepare():
-    raw = (LOCK / "lock.json").read_bytes()
-    require(pins.digest(raw) == SHA and pins.source_hash() == json.loads(raw)["source_sha256"], "A10_DRIFT")
-    lock = json.loads(raw)
-    for path, h in lock["files"].items():
-        require(pins.digest((pins.ROOT / path).read_bytes()) == h, "FILE_DRIFT")
-    require(pins.baseline() == lock["algorithm"] and pins.corpus_pin(d.DAY).metadata == lock["corpus"])
-    require(d.DAY.isoformat() == lock["restricted"]["day"] and a.DAY.isoformat() == lock["dev50"]["day"])
+    lock = a10.load()
+    require(pins.baseline() == lock["algorithm"], "A10_BASELINE_DRIFT")
+    require(pins.corpus_pin(d.DAY).metadata == lock["corpus"], "A10_CORPUS_DRIFT")
+    require(d.DAY.isoformat() == lock["restricted"]["day"] and a.DAY.isoformat() == lock["dev50"]["day"] == lock["x25"]["day"])
+    require(dev50.LOCK_SHA == lock["dev50"]["lock_sha256"], "DEV50_DRIFT")
     inputs, targets = defaultdict(dict), defaultdict(dict)
     expected = restricted(lock["restricted"], inputs, targets)
     spec, queries, _ = dev50.inputs()
-    qwen = json.loads(dev50.checked(LOCK / "qwen_dev50.json", lock["dev50"]["labels_sha256"]))
+    qwen = json.loads(dev50.checked(a10.ROOT / "qwen_dev50.json", lock["dev50"]["labels_sha256"]))
     require(qwen["query_sha256"] == spec["query_sha256"])
     for mode in (*dev50.LABELS, "QWEN_LOCAL"):
         roster, texts = a.roster(queries, mode)
@@ -113,10 +114,14 @@ def prepare():
             inputs[mode][key] = Input(texts[key], tuple(labels))
     for mode in ("PROVIDED", "OTHER"):
         plan, texts = a.prepare("X25", mode)
+        require(all(plan.dataset[key] == lock["x25"][key] for key in ("query_sha256", "reference_sha256")), "X25_DRIFT")
         name = "X25_" + mode
         inputs[name] = {q.case_id: Input(texts[q.case_id], q.labels) for q in plan.queries}
         targets[name] = plan.targets
-    return lock, inputs, targets, expected, spec
+    # Keep the code revision for diagnosis, never as a condition of comparison with A10.
+    provenance = {key: plan.run[key] for key in ("git_commit", "working_tree_dirty", "source_sha256")}
+    provenance["a10"] = a10.checksum()
+    return lock, inputs, targets, expected, spec, provenance
 
 
 def measure(engine, graph, inputs, backups=0):
@@ -199,12 +204,8 @@ def check(out, expected, lock, n2):
         return
     require({k: [x["rank"] for x in p] for k, p in out["QWEN_LOCAL"].items()} == lock["dev50"]["qwen_ranks"])
     for name in (*dev50.LABELS, "X25_PROVIDED", "X25_OTHER"):
-        path = "2026-12-20_00-49-07_ICT_A/A_" + name if name.startswith("X25") else "2026-12-20_07-55-32_ICT_Dev50/A_dev50_v1_" + name
-        hist = report.read(pins.REPORTS / path / "benchmark.json")["cases"]
-        require(len(hist) == len(out[name]))
-        for row in hist:
-            for mode, x in zip(MODES, out[name][row["case_id"]], strict=True):
-                require(list(x["ids"]) == row[mode]["ranked_citation_ids"] and x["rank"] == row[mode]["reference_rank"], "POOL_DRIFT")
+        pools = {key: [(x["ids"], x["rank"]) for x in pair] for key, pair in out[name].items()}
+        require(a10.pool_hash(pools) == lock["control_sha256"][name], f"POOL_DRIFT: {name}")
 
 
 def inspect_edges(engine, graph, item, day, pair, cfg):
@@ -268,21 +269,25 @@ def run():
     parser.add_argument("names", nargs="*", help="Optional variants. The two controls always run first.")
     args = parser.parse_args()
     require(set(args.names) <= GRID.keys(), "UNKNOWN_VARIANT")
-    lock, inputs, targets, expected, spec = prepare()
+    lock, inputs, targets, expected, spec, provenance = prepare()
     corpus = a.load_corpus(a.V2)
     graph = a.DataGraph(corpus)
     folder = pins.REPORTS / datetime.now().strftime(f"B_so_sanh_{len(set(args.names or GRID)) + 2}_cau_hinh_%Y%m%d_%H%M%S_%f")
-    folder.mkdir()
+    folder.mkdir(parents=True)
     print(folder.name, flush=True)
     n2 = d.other(corpus)[1]
     engines = {"baseline": a.BaselineRetriever(corpus), "n2": n2}
     for name in args.names or GRID:
         engines[name] = Experiment(corpus, GRID[name], n2)
-    files = ["scripts/b_dev.py", "ai_pipeline/evaluation/retrieval_benchmark/variants.py", "backend/app/clause/graph_builder.py"]
-    save_json(
-        folder / "manifest.json",
-        dict(a10=SHA, environment=a.environment(), variants=list(engines), sources={k: pins.digest((pins.ROOT / k).read_bytes()) for k in files}),
-    )
+    files = [
+        "scripts/a07_dev.py",
+        "scripts/b_dev.py",
+        "scripts/b_report.py",
+        "ai_pipeline/evaluation/retrieval_benchmark/variants.py",
+        "backend/app/clause/graph_builder.py",
+    ]
+    sources = {k: pins.digest((pins.ROOT / k).read_bytes()) for k in files}
+    save_json(folder / "manifest.json", dict(**provenance, environment=a.environment(), variants=list(engines), sources=sources))
     base = None
     for name, engine in engines.items():
         variant = GRID.get(name)

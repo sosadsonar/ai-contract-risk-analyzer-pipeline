@@ -2,37 +2,67 @@
 
 import csv
 import json
+import os
 import sys
 import unicodedata
 from datetime import date
 from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
 from uuid import uuid4
+
+if __name__ == "__main__":
+    if __package__:
+        from scripts.retrieval_env import bootstrap
+    else:
+        from retrieval_env import bootstrap
+    bootstrap()
 
 from app.ai.clause_adapter import masked_items_from_segmentation
 from app.clause.segmenter import segment
 
-from ai_pipeline.evaluation.retrieval_benchmark import pins
+from ai_pipeline.evaluation.retrieval_benchmark import a10, pins
 from ai_pipeline.evaluation.retrieval_benchmark.milestone_a import configure
 from ai_pipeline.evaluation.retrieval_benchmark.report import require
 from scripts import measure_m8_dev as m
+from scripts.retrieval_env import setting
 
-PACKAGE = pins.ROOT / "temp/Tu_M8_Dev_20261220"
+
+def find_package():
+    override = os.environ.get("CRA_M8_DEV_PACKAGE") or setting(pins.ROOT, "CRA_M8_DEV_PACKAGE")
+    if override:
+        return pins.ROOT / Path(override).expanduser()
+    if (pins.ROOT / "hand-off").is_dir():
+        return pins.ROOT / "hand-off"
+    packages = [p.parents[2] for p in (pins.ROOT / "temp").glob("*/data/processed/clauses_v06.csv")]
+    return packages[0] if len(packages) == 1 else None
+
+
+PACKAGE = find_package()
+N2 = Path("other_backend/app/legal/baseline_retriever.py")
 DAY = date(2026, 11, 12)
 V2 = pins.ROOT / "data/legal_corpus_v2_draft"
-PIN = "eb430a4745f2063eeb4af2008b7e5b2e9047608fa4d7d02be1e988b097b83fc9"
+
+
+def package_hash():
+    if PACKAGE is None or not PACKAGE.is_dir():
+        raise FileNotFoundError("Set CRA_M8_DEV_PACKAGE in .env to the directory containing data/ and other_backend/")
+    files = {p.relative_to(PACKAGE).as_posix(): pins.digest(p.read_bytes()) for p in m.input_paths(PACKAGE)}
+    return pins.digest(json.dumps(files, sort_keys=True, separators=(",", ":")).encode())
 
 
 def verify():
-    raw = (PACKAGE / "SHA256SUMS.txt").read_bytes()
-    require(pins.digest(raw) == PIN, "PACKAGE_DRIFT")
-    for line in raw.decode().splitlines():
-        expected, path = line.split("  ", 1)
-        require(pins.digest((PACKAGE / path).read_bytes()) == expected, "FILE_DRIFT")
+    expected = a10.load()["restricted"]["package_sha256"]
+    require(package_hash() == expected, "PACKAGE_DRIFT")
+    return expected
+
+
+def receipt_bytes(data):
+    return (json.dumps(data, indent=2) + "\n").encode()
 
 
 def other(corpus):
     # Only the reviewed retrieval module, never run the archive entry points.
-    path = PACKAGE / "other_backend/app/legal/baseline_retriever.py"
+    path = PACKAGE / N2
     require(pins.digest(path.read_bytes()) == "33165ee04615d493c1c2cfbc5ad29406bff028cd0a91f5a21c49c72884dd6795", "N2_DRIFT")
     spec = spec_from_file_location("n2_dev_other", path)
     mod = module_from_spec(spec)
@@ -62,7 +92,10 @@ def align(clauses, start, end):
 
 
 def run():
-    verify()
+    return measure(verify())
+
+
+def measure(package):
     historical = m.evaluate(PACKAGE, V2)
     require(historical["graph_fallback_count"] == 0 and not historical["held_out_used"])
     details = {row["case_id"]: row for row in historical["dev_case_details"]}
@@ -158,7 +191,7 @@ def run():
     require(len(seen) == 30 and len(rows) == 44 and sum(v[0] for k, v in counts.items() if k.startswith("D2")) == 250)
     return dict(
         historical_hits=[historical[k]["hits"] for k in ("graph_off", "graph_on")],
-        package=PIN,
+        package=package,
         corpus=pins.corpus_pin(DAY).metadata,
         segments=counts,
         rows=rows,
@@ -169,6 +202,6 @@ if __name__ == "__main__":
     data = run()
     dest = pins.REPORTS / f"A07_{uuid4().hex}.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with dest.open("x", encoding="utf8") as stream:
-        json.dump(data, stream, indent=2)
+    with dest.open("xb") as stream:
+        stream.write(receipt_bytes(data))
     print(dest.name)

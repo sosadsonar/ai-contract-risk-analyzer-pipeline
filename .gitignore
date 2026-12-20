@@ -43,3 +43,7 @@ temp/Tu_M8_Dev_20261220
 # Private M8 inputs may be handed over under a different folder name.
 /temp/*/data/
 /temp/*/other_backend/
+
+# Private retrieval benchmark hand-off and local archives
+/hand-off/
+/hand-off.*

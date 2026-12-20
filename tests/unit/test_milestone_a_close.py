@@ -40,11 +40,12 @@ def test_qwen_frozen_without_model():
         assert [ids.index(t) + 1 if t in ids else None for ids, _ in pools[k]] == plan["qwen_ranks"][k]
 
 
-@pytest.mark.skipif(not a.PACKAGE.is_dir(), reason="internal N2 Dev package absent")
+@pytest.mark.skipif(a.PACKAGE is None or not a.PACKAGE.is_dir(), reason="internal N2 Dev package absent")
 def test_a07_paired():
     data = a.run()
     lock = json.loads((pins.ROOT / "evaluation/milestone_a_v1/lock.json").read_bytes())["restricted"]
     assert data["package"] == lock["package_sha256"]
+    assert pins.digest(a.receipt_bytes(data)) == lock["receipt_sha256"]
     assert data["historical_hits"] == [14, 15]
     for ds, expected in lock["metrics"].items():
         rows = [x for x in data["rows"] if x["dataset"] == ds]

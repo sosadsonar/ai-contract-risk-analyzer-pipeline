@@ -58,9 +58,8 @@
   },
   "restricted": {
     "day": "2026-11-12",
-    "package_sha256": "eb430a4745f2063eeb4af2008b7e5b2e9047608fa4d7d02be1e988b097b83fc9",
-    "local_receipt": "A07_fc80e8f8ced34effbf660f6fdb5f3fd2.json",
-    "receipt_sha256": "3c4317216a980410a4756cf85012c6549a7b158958d59fd5b01a3f5a2138fd46",
+    "package_sha256": "dbe26ffd80c3ea2d26ad7600b5379f5f71ad38efed916581784a46f3ca96c5e8",
+    "receipt_sha256": "d4fbd0fe6c383ff14e0873b95a576e99dfce34b1887487e301506ee29811b86a",
     "groups": 4,
     "d1": 14,
     "d2": 30,
@@ -159,12 +158,7 @@
       "OTHER",
       "QWEN_LOCAL"
     ],
-    "local_receipt": "A08_0a82946fa0854be0aa8e36ba8f16c512.json",
-    "receipt_sha256": "05ebac596579b68f3de71fc4e4bd94f4411281fc00a2d824060b44706527f875",
     "labels_sha256": "f0a94cd269d09cef3180919e8ddaa62c6635ec39b0e605e7ebe84f166c3c517d",
-    "system_prompt_sha256": "fb57629b5f85e7683f0563cd018be8145599b554601d753564e8c570ea04f4b2",
-    "model": "qwen2.5:7b-instruct",
-    "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
     "qwen_hits": [
       [
         29,
@@ -383,20 +377,6 @@
     "reference_sha256": "d9c82755fb8bb580689de890240d9118718c67930ed6e0be90bb08b1ed9aa9a9",
     "day": "2026-12-08"
   },
-  "source_sha256": "65e399e958040710ae17694d4a2b9b8befa40923a39d07e330823517068893bf",
-  "files": {
-    "scripts/a07_dev.py": "05c603b9867c2bbcb496bbec53153ff82e3d4fb6c0a958390e990a99f97a52d9",
-    "scripts/a08_dev50.py": "cef5a483430a20002acccec4a46adfab28b54fa4b597717d2367befb061179cc",
-    "scripts/measure_m8_dev.py": "bb0d3daf7ca6d7c78ddf030800953f67f4ec4efc73a9f39baf16bce2803d2061",
-    "backend/app/clause/segmenter.py": "1f8386ecde681287eb2de470b9a11d979b661a1c8e6372e5cdc622e39e843905",
-    "backend/app/clause/eligibility.py": "5a0af9fc2660a3307609f43c5c9181c6f06d6e4148399414da5699629c0df471",
-    "backend/app/ai/clause_adapter.py": "d43c2abbbf0b5db5a448dcf634e3cb2c716006dfb65c0b55e876f4778bd1278e",
-    "backend/app/ai/prompts/clause_v1.py": "0f6a7916eaf407d3dcc016c8f72477d0a304986475b09ca09f8675d85dd0eec4",
-    "backend/app/ai/dev_local_client.py": "2e13210553101dd3418e5f856fe399830dc17ab5d1d59aeb9932895edbf39b26",
-    "backend/app/clause/dev_tfidf_baseline.py": "703aecf3d0ff9ff5f323e52b89ebae2fe3fde8ce014e14f113fe76570ede2df0",
-    "backend/app/legal/baseline_retriever.py": "1d06f10db250b0d39412b499a7816bd0b3478358d97111918520ff030e14c9f6",
-    "backend/app/legal/data_graph.py": "1e63a8882f363b7595f165511a6bbb270158914c0a6ccd0ad349b8a0af0c4ded"
-  },
   "priorities": [
     "D2_OTHER",
     "D2_ZERO_LABEL_WEIGHT",
@@ -404,5 +384,11 @@
     "P004_BASE_RANK",
     "EXACT5_R1_R2_POSTPROCESS",
     "EXACT5_R3_COVERAGE"
-  ]
+  ],
+  "control_sha256": {
+    "X25_PROVIDED": "cf7f96e65795f2bdf1def5db04d02a58739a329d926b8a6494c3cbab120fe793",
+    "X25_OTHER": "f1f92e1b707c54d573699ca26bd0f514430ee98cf75895276a45cf506cd65dc6",
+    "AI_ASSIGNED": "fb0c0b68481a2f8fda511f7863c554220adc66d2b2ab7acfe353e856dc3ae697",
+    "OTHER": "99b4bbfeab616a6eeed2ac97cdc6f645d63a080eb4e142f1693e7c8baaca7833"
+  }
 }
