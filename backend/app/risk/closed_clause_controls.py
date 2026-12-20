@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from decimal import Decimal
 
 _HEADING = re.compile(r"^điều\s+\d+[a-zđ]?\s*[.:][^\n]*\n")
 _EMPLOYEE_NOTICE = re.compile(
@@ -29,6 +30,76 @@ _DISCIPLINARY_FINE = re.compile(
 def _clause_body(clause: str) -> str:
     text = unicodedata.normalize("NFC", clause).casefold().strip()
     return " ".join(_HEADING.sub("", text, count=1).split())
+
+
+_PAY_FACT = re.compile(
+    r"(?:(?:tiền )?lương thử việc (?:được (?:thanh toán|trả) )?bằng |"
+    r"trong (?:giai đoạn|thời gian) thử việc (?:nhân viên|người lao động) (?:chỉ )?nhận )"
+    r"(?P<value>\d{1,3}(?:[,.]\d{1,2})?)\s*% mức lương của (?:chính )?công việc"
+    r"(?: đã thỏa thuận| đó| này)?\.?"
+)
+_DURATION_FACT = re.compile(
+    r"(?:(?:chuyên viên|nhân viên|người lao động) có )?công việc yêu cầu trình độ "
+    r"(?P<qualification>đại học|cao đẳng(?: trở lên)?|trung cấp)(?: được|,)? thử việc "
+    r"(?:một|1|01) lần trong (?P<value>\d{1,3}) ngày\.?"
+)
+
+
+def _grounded_body(clause):
+    text = unicodedata.normalize("NFC", clause).casefold().strip()
+    heading = _HEADING.match(text)
+    if heading:
+        title = re.sub(r"^điều\s+\d+[a-zđ]?\s*[.:]\s*", "", heading[0]).strip()
+        neutral = {"điều khoản thỏa thuận", "nội dung", "thử việc", "lương thử việc",
+                   "tiền lương thử việc", "thời gian thử việc", "mức lương"}
+        if title not in neutral:
+            return ""
+        text = text[heading.end():]
+    return " ".join(text.split())
+
+
+def probation_duration_citation_id(clause):
+    duration = _DURATION_FACT.fullmatch(_grounded_body(clause))
+    if duration is None:
+        return None
+    return "BLLD2019:art25:cl3" if duration["qualification"] == "trung cấp" else "BLLD2019:art25:cl2"
+
+
+def grounded_probation_pay_comparison(clause, allowed, effective):
+    match = _PAY_FACT.fullmatch(_grounded_body(clause))
+    cid = "BLLD2019:art26"
+    if not match or cid not in allowed or cid not in effective:
+        return None
+    content = unicodedata.normalize("NFC", getattr(effective[cid], "content", "")).casefold()
+    content = " ".join(content.split())
+    floor = re.search(r"ít nhất[^.!?]{0,60}?(\d+(?:[,.]\d+)?)\s*%", content)
+    if not floor or "mức lương của" not in content or "công việc" not in content:
+        return None
+    value = Decimal(match["value"].replace(",", "."))
+    return (value, Decimal(floor[1].replace(",", "."))) if 0 < value <= 999 else None
+
+
+def grounded_probation_compliance(clause, labels, allowed, effective, claim_ids):
+    """Prove only a closed factual clause against a supplied, effective provision."""
+    if not labels or "PROBATION" not in labels or not set(labels) <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"}:
+        return False
+    text = _grounded_body(clause)
+    pay = grounded_probation_pay_comparison(clause, allowed, effective)
+    duration = _DURATION_FACT.fullmatch(text)
+    if pay is not None:
+        return claim_ids == ["BLLD2019:art26"] and pay[0] >= pay[1]
+    if duration:
+        cid = probation_duration_citation_id(clause)
+        value = Decimal(duration["value"])
+    else:
+        return False
+    if claim_ids != [cid] or cid not in allowed or cid not in effective or not (0 < value <= 999):
+        return False
+    content = unicodedata.normalize("NFC", getattr(effective[cid], "content", "")).casefold()
+    content = " ".join(content.split())
+    qualifier = "trung cấp" if cid.endswith("cl3") else "cao đẳng"
+    ceiling = re.search(r"không quá (\d+) ngày", content)
+    return bool(ceiling and qualifier in content and value <= Decimal(ceiling[1]))
 
 
 def is_demo_job_description_only(clause: str) -> bool:
