@@ -284,6 +284,7 @@ def run():
         "scripts/b_dev.py",
         "scripts/b_report.py",
         "ai_pipeline/evaluation/retrieval_benchmark/variants.py",
+        "backend/app/legal/ranking.py",
         "backend/app/clause/graph_builder.py",
     ]
     sources = {k: pins.digest((pins.ROOT / k).read_bytes()) for k in files}

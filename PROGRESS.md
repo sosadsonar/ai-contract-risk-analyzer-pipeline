@@ -4,6 +4,8 @@
 > Đọc kèm: `AI_CONTEXT.md` (invariant, quy tắc), `SKELETON.md` (hàm/API; §2 ánh xạ file cũ→mới; §9 test INV), `ARCHITECTURE.md`.
 > Tick `[x]` khi xong, ghi PR/commit sau mục. Đổi kế hoạch → ghi lý do ở §9 Nhật ký.
 
+- [x] Milestone C — [Hướng dẫn chạy E2E Gemini với V3 trên CPU](README.md#chạy-gemini-với-v3-và-b--top-đầu), gồm tải model và dùng lại hoặc tạo cache SQLite.
+
 ## 0. Đọc trước — giới hạn của bản kế hoạch này
 
 1. **Phân công Người 1–5 là [Đề xuất]**. BRD §9.6 chỉ gán 5 mảng (Clause AI, Dữ liệu, Risk AI, Hệ thống, Giao diện) và để **chưa có chủ**: risk taxonomy (OI-01), PII masking (FR-10), dựng Data Graph + Clause Graph, harness đánh giá, pháp lý dữ liệu cá nhân (OI-03). Bản này gán các mảng đó cụ thể để cân tải; đề xuất nhóm chốt ở OI-04 ngay trong tuần 1.

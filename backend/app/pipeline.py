@@ -19,6 +19,7 @@ severity do bảng taxonomy (INV-06); artifact chỉ nằm trong RAM của lời
 from __future__ import annotations
 
 import asyncio
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date
 from hashlib import sha256
@@ -39,6 +40,7 @@ from app.integrations.risk_assembler import AssemblerContext, assemble_risk_outp
 from app.legal.baseline_retriever import BaselineRetriever
 from app.legal.corpus_loader import LegalCorpus
 from app.legal.data_graph import DataGraph, can_extend_query_labels, get_candidates
+from app.legal.protected_retriever import ProtectedRetriever
 from app.privacy.masker import mask
 from app.privacy.pii_types import MaskResult
 from app.result.notices import DATA_NOTICE, DISCLAIMER
@@ -60,7 +62,7 @@ class PipelineDeps:
     provider: LLMProvider
     ledger: CallLedger
     corpus: Optional[LegalCorpus] = None
-    retriever: Optional[BaselineRetriever] = None
+    retriever: BaselineRetriever | ProtectedRetriever | None = None
     data_graph: Optional[DataGraph] = None
     app_commit: str = "unknown"
     synthetic_fixture_hashes: frozenset[str] | None = None
@@ -197,13 +199,30 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
     return text, expanded, focus_weekday_pay
 
 
-def _retrieve_clause(retriever, graph, text, labels, analysis_date, cfg):
-    query_text, query_labels, focus_weekday_pay = _dev_retrieval_query(cfg, text, labels)
+async def _prepare_retrieval(retriever, texts, day, check_cancel):
+    """Keep per-clause rankers in this analysis only, with cancellation between batches."""
+    prepared = []
+    counts = Counter()
+    for start in range(0, len(texts), retriever.batch_size):
+        _cancel_point(check_cancel)
+        batch = texts[start:start + retriever.batch_size]
+        rankers, errors = await asyncio.to_thread(retriever.prepare, batch, day)
+        prepared.extend(rankers)
+        counts.update(errors)
+    _cancel_point(check_cancel)
+    return prepared, dict(counts)
+
+
+def _retrieve_clause(retriever, graph, text, query, analysis_date, cfg, focus=None):
+    if focus is None:
+        focus = retriever
+        query = _dev_retrieval_query(cfg, text, query)
+    query_text, query_labels, focus_weekday_pay = query
     pool, fallback = get_candidates(retriever, graph, query_text,
                                     query_labels, analysis_date, cfg)
     if pool and focus_weekday_pay:
         # Short point text is crowded out by longer night-pay provisions.
-        focused = retriever.retrieve(_WEEKDAY_PAY_QUERY, query_labels, as_of=analysis_date)
+        focused = focus.retrieve(_WEEKDAY_PAY_QUERY, query_labels, as_of=analysis_date)
         first = next((p for p in focused.baseline_pool if p.citation_id == "BLLD2019:art98:cl1:pta"), None)
         if first is not None:
             pool = (first, *(p for p in pool if p.citation_id != first.citation_id))[:len(pool)]
@@ -307,12 +326,25 @@ async def analyze(
     local_dev = getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"
     catalog: dict[str, LegalCandidate] = {}
     provision_clause: dict[str, Optional[str]] = {}
-    for c in analyzed:
+    retrieval_cfg = cfg
+    queries = [_dev_retrieval_query(cfg, masked_by_id[c.clause_id], labels_by_id[c.clause_id]) for c in analyzed]
+    rankers = [deps.retriever] * len(analyzed)
+    focus = deps.retriever
+    embedding_fallbacks = {}
+    if isinstance(deps.retriever, ProtectedRetriever):
+        retrieval_cfg = cfg.model_copy(update={"GRAPH_MIN_BASELINE_BACKUPS": 2})
+        texts = [query for query, _, _ in queries]
+        needs_focus = any(flag for _, _, flag in queries)
+        if needs_focus:
+            texts.append(_WEEKDAY_PAY_QUERY)
+        rankers, embedding_fallbacks = await _prepare_retrieval(deps.retriever, texts, analysis_date, check_cancel)
+        if needs_focus:
+            focus = rankers.pop()
+    for c, query, ranker in zip(analyzed, queries, rankers, strict=True):
         ids: list[str] = []
-        if deps.retriever is not None:
+        if ranker is not None:
             pool, fallback = _retrieve_clause(
-                deps.retriever, deps.data_graph, masked_by_id[c.clause_id],
-                labels_by_id[c.clause_id], analysis_date, cfg,
+                ranker, deps.data_graph, masked_by_id[c.clause_id], query, analysis_date, retrieval_cfg, focus,
             )
             art.graph_fallbacks += int(fallback)
             for cand in pool:
@@ -392,6 +424,7 @@ async def analyze(
                        "citations_outside_candidate": art.risk_output.citations_outside_candidate,
                        "citation_stats": art.citation_stats.__dict__,
                        "graph_fallbacks": art.graph_fallbacks,
+                       "embedding_fallbacks": embedding_fallbacks,
                        "sanitized": sum(i.sanitized for i in cleaned)}
     art.diagnostics["ineligible_clauses"] = len(clauses) - len(analyzed)
     art.final_result = _final_result(art, assembled.merged, role, session_id, analysis_date, deps, result_labels)
