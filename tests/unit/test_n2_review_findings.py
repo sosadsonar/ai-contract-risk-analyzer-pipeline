@@ -6,6 +6,7 @@ from datetime import date
 
 import pytest
 import yaml
+from app.ai.prompts.risk_v1 import prompt_pin as risk_prompt_pin
 from app.legal.corpus_loader import load_corpus
 from app.risk.citation_validator import effective_provisions, validate_citations
 
@@ -59,6 +60,9 @@ def test_packaging_canonicalizes_source_but_preserves_receipt_bytes():
 @pytest.fixture
 def portable_copy(tmp_path):
     pin = json.loads((ROOT / "INTEGRATION_PIN.json").read_bytes())
+    # This temporary copy hashes the checked-out sources, so use the prompt
+    # from those same sources. Never rewrite the archived execution receipt.
+    pin["risk_prompt"] = risk_prompt_pin()
     for name in pin["files"]:
         dest = tmp_path / name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -111,7 +115,9 @@ def test_common_pin_includes_the_annotation_guideline():
 
 
 def test_verifier_does_not_pin_progress_report(portable_copy):
-    root, _ = portable_copy
+    root, pin = portable_copy
+    assert "PROGRESS.md" not in pin["files"]
+    assert verify_n2_review.verify(root)["integrity"] == "PASS"
     (root / "PROGRESS.md").write_text("Updated team progress, no execution change.\n", encoding="utf8")
     assert verify_n2_review.verify(root)["integrity"] == "PASS"
 

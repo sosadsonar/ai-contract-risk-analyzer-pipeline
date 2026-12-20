@@ -79,12 +79,23 @@ def evaluate_contradiction(
     random_seed: int = 0,
 ) -> ContradictionResult:
     pairs = tuple(pairs)
-    ids = [p.pair_id for p in pairs]
-    if len(ids) != len(set(ids)):
-        raise ValueError("pair_id must be unique")
+    ids = set()
+    seen_pairs = set()
     for p in pairs:
-        if not p.document_id or p.clause_a == p.clause_b:
+        keys = (p.pair_id, p.document_id, p.clause_a, p.clause_b)
+        if any(not isinstance(key, str) or not key.strip() or key != key.strip() for key in keys):
+            raise ValueError("pair and clause identifiers must be nonblank with no outer whitespace")
+        if p.pair_id in ids:
+            raise ValueError("pair_id must be unique")
+        ids.add(p.pair_id)
+        if not isinstance(p.contradictory, bool):
+            raise ValueError("contradictory must be a boolean")
+        if p.clause_a == p.clause_b:
             raise ValueError("pair needs a document_id and two distinct clauses")
+        key = (p.document_id, *sorted((p.clause_a, p.clause_b)))
+        if key in seen_pairs:
+            raise ValueError("duplicate or conflicting unordered clause pair in document")
+        seen_pairs.add(key)
     links = _links(risks, require_ambiguous)
     flags = {p.pair_id: _flagged(p, links) for p in pairs}
     pos = [p for p in pairs if p.contradictory]

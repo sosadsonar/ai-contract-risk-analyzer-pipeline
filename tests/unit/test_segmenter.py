@@ -33,7 +33,7 @@ def test_blank_line_tail_splits_complete_paragraph_but_not_single_newline():
     result = segment(text, masked.masked_text, masked.pii_spans,
                      enable_blank_line_paragraphs=True)
     check_partition(text, result)
-    assert result.segmentation_version == "rules_v1.3"
+    assert result.segmentation_version == "rules_v1.5"
     assert result.clauses[-1].original_text == second
     assert any("Một dòng tiếp nối" in c.original_text for c in result.clauses[:-1])
 
@@ -323,7 +323,7 @@ def test_list_resets_rules_v14_splits_multi_run_article_and_keeps_partition():
     )
     check_partition(text, v13)
     check_partition(text, v14)
-    assert v13.segmentation_version == "rules_v1.3"
+    assert v13.segmentation_version == "rules_v1.5"
     assert len(v13.clauses) == 1
     assert v14.segmentation_version == "rules_v1.4"
     assert len(v14.clauses) == 5

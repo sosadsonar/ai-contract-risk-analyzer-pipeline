@@ -22,14 +22,17 @@ from app.legal.corpus_loader import LegalCorpus, LegalProvision
 from app.risk.closed_clause_controls import (
     contradicts_warning,
     denies_pay_delay,
+    grounded_probation_compliance,
+    grounded_probation_pay_comparison,
     is_demo_diploma_retention_only,
     is_demo_job_description_only,
     is_isolated_task_at_site,
     isolated_disciplinary_fine,
     isolated_probation_pay,
+    probation_duration_citation_id,
 )
 
-CITATION_VALIDATOR_VERSION = "citation_validator_v1"
+CITATION_VALIDATOR_VERSION = "citation_validator_v2"
 
 _NOTICE = re.compile(r"báo trước|thời hạn báo trước")
 _PROBATION = re.compile(r"thử việc")
@@ -427,10 +430,28 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
     """
     outside = not_eff = downgraded = out_of_scope = contradicted = ppe_downgraded = 0
     result = []
+    context_compatible = True
+    for source in (masked_clause_texts or {}).values():
+        normalized = " ".join(unicodedata.normalize("NFC", source).casefold().split())
+        if re.search(r"\b(?:hợp đồng|hđlđ)[^.!?]{0,100}(?:\d+\s*ngày|"
+                     r"(?:dưới|ít hơn|không đủ)\s*(?:0?1|một)\s*tháng)", normalized):
+            context_compatible = False
+            break
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
         ppe_clause = masked_clause_texts.get(it.clause_id) if masked_clause_texts is not None else clause
+        upload_text = masked_clause_texts.get(it.clause_id) if masked_clause_texts else None
+        if (not clause and upload_text and context_compatible and it.basis_type == "LEGAL_VIOLATION"
+                and not it.related_clause_ids
+                and grounded_probation_compliance(upload_text, it.risk_labels, allowed, effective, it.citation_ids)):
+            for cid in it.citation_ids:
+                if cid not in allowed:
+                    outside += 1
+                elif cid not in effective:
+                    not_eff += 1
+            contradicted += 1
+            continue
         if (local_scope and ppe_clause and not it.related_clause_ids and not it.labels_dropped
                 and not it.need_review and it.risk_labels == ["CONTRACT_TERM_TYPE"] and it.basis_type == "UNFAVORABLE"
                 and is_isolated_task_at_site(ppe_clause)):
@@ -457,6 +478,20 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         if not clause and ppe_clause and "PROBATION" in it.risk_labels:
             if _citation_scope(it, ppe_clause) == _MIXED_PROBATION:
                 scope = _MIXED_PROBATION
+        # Uploads receive masked text, without enabling fixture suppression or rewrites.
+        upload_scope = None
+        labels = set(it.risk_labels)
+        recognized_issue = (
+            ("PROBATION" in labels and labels <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"})
+            or labels == {"TERMINATION_GROUNDS_NOTICE"}
+            or ("PENALTY_DEDUCTION_DAMAGES" in labels
+                and labels <= {"PENALTY_DEDUCTION_DAMAGES", "DISCIPLINE_OBLIGATION"})
+        )
+        if not clause and upload_text and recognized_issue:
+            upload_scope = _citation_scope(it, upload_text)
+        duration_id = None
+        if upload_scope is not None and "PROBATION" in labels and not it.related_clause_ids:
+            duration_id = probation_duration_citation_id(upload_text)
         relevant_rejected = False
         valid: list[str] = []
         for cid in it.citation_ids:
@@ -466,10 +501,16 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             if cid not in effective:
                 not_eff += 1
                 continue
-            direct_scope = scope is None or any(
-                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in scope or ()
-            )
-            if not direct_scope:
+            if duration_id and cid.startswith("BLLD2019:art25:cl") and cid != duration_id:
+                out_of_scope += 1
+                relevant_rejected = True
+                continue
+            applicable_scope = scope
+            if applicable_scope is None and upload_scope is not None and cid.startswith("BLLD2019:"):
+                applicable_scope = upload_scope
+            if applicable_scope is not None and not any(
+                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in applicable_scope
+            ):
                 out_of_scope += 1
                 relevant_rejected = True
                 continue
@@ -523,5 +564,12 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         if relevant_rejected and not valid:
             it = replace(it, explanation=_OUT_OF_SCOPE_FALLBACK, sanitized=True, need_review=True)
         it = replace(it, citation_ids=valid, evidence_status=status)
+        if (not clause and upload_text and context_compatible and it.basis_type == "LEGAL_VIOLATION" and not it.need_review
+                and not it.related_clause_ids and set(it.risk_labels) == {"PROBATION", "WAGE_AMOUNT_COMPONENTS"}
+                and it.citation_ids == ["BLLD2019:art26"]):
+            pay = grounded_probation_pay_comparison(upload_text, allowed, effective)
+            if pay is not None and pay[0] < pay[1]:
+                dropped = list(dict.fromkeys([*it.labels_dropped, "WAGE_AMOUNT_COMPONENTS"]))
+                it = replace(it, risk_labels=["PROBATION"], labels_dropped=dropped)
         result.append(_normalize_single_supported_issue(it, clause) if clause else it)
     return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted, ppe_downgraded)

@@ -17,7 +17,8 @@ def test_ms3_version_pins_match_committed_manifest() -> None:
     saved = json.loads(DEFAULT_OUTPUT.read_text(encoding="utf-8"))
     assert saved == fresh
     assert fresh["runtime_versions"]["scope_rule_version"] == "scope_rules_v3"
-    assert fresh["runtime_versions"]["segmentation_runtime_version"] == "rules_v1.3"
+    assert fresh["runtime_versions"]["segmentation_runtime_version"] == "rules_v1.5"
+    assert fresh["runtime_versions"]["citation_validator_version"] == "citation_validator_v2"
     assert fresh["runtime_versions"]["segmentation_opt_in_list_reset_version"] == "rules_v1.4"
     assert fresh["corpora"]["runtime_v1_approved"]["release_status"] == "APPROVED"
     candidate = fresh["corpora"]["candidate_v2_draft"]
