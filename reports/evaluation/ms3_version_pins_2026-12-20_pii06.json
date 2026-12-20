@@ -21,7 +21,7 @@
     "risk_taxonomy_version": "risk_taxonomy_v01",
     "severity_rubric_version": "severity_v01",
     "risk_prompt_base_version": "risk_prompt_v2",
-    "risk_prompt_pin": "risk_prompt_v2+risk_taxonomy_v01+595827b6"
+    "risk_prompt_pin": "risk_prompt_v2+risk_taxonomy_v01+c0917e01"
   },
   "corpora": {
     "runtime_v1_approved": {

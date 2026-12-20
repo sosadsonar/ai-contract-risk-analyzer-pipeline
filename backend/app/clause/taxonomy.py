@@ -101,6 +101,8 @@ def validate_labels(labels: list[str]) -> list[str]:
             f"clause_labels phải có {MIN_LABELS_PER_CLAUSE}..{MAX_LABELS_PER_CLAUSE} nhãn, "
             f"nhận {len(labels)}"
         )
+    if any(not isinstance(x, str) for x in labels):
+        raise ValueError("clause_labels phải gồm các chuỗi")
     unknown = [x for x in labels if x not in CLAUSE_LABEL_SET]
     if unknown:
         raise ValueError(f"Nhãn ngoài taxonomy: {unknown}")

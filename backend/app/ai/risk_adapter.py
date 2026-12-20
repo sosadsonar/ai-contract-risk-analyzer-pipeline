@@ -330,18 +330,18 @@ def validate_batch_response(data: dict, batch: list[RiskItemIn]) -> list[RiskIte
             raise ValueError(f"clause_id không có trong yêu cầu: {cid}")
         if cid in out:
             raise ValueError(f"clause_id trùng: {cid}")
-        if it["basis_type"] not in BASIS_TYPE_DEFINITIONS:
+        if not isinstance(it["basis_type"], str) or it["basis_type"] not in BASIS_TYPE_DEFINITIONS:
             raise ValueError(f"basis_type ngoài enum ở {cid}")
         labels = it["risk_labels"]
         if not isinstance(labels, list) or not 1 <= len(labels) <= MAX_RISK_LABELS_PER_CLAUSE:
             raise ValueError(f"risk_labels phải có 1..{MAX_RISK_LABELS_PER_CLAUSE} nhãn ở {cid}")
-        if len(set(labels)) != len(labels) or any(not isinstance(x, str) or x not in RISK_LABEL_SET for x in labels):
+        if any(not isinstance(x, str) or x not in RISK_LABEL_SET for x in labels) or len(set(labels)) != len(labels):
             raise ValueError(f"risk_labels trùng hoặc ngoài taxonomy ở {cid}")
         cites = it["citation_ids"]
         if not isinstance(cites, list) or any(not isinstance(c, str) or not c for c in cites) or len(set(cites)) != len(cites):  # noqa: E501
             raise ValueError(f"citation_ids phải là mảng chuỗi không rỗng, không trùng ở {cid}")
         status = it["evidence_status"]
-        if status not in _EVIDENCE:
+        if not isinstance(status, str) or status not in _EVIDENCE:
             raise ValueError(f"evidence_status ngoài enum ở {cid}")
         if status == "SUPPORTED" and not cites:
             raise ValueError(f"SUPPORTED cần citation_ids không rỗng ở {cid}")
@@ -499,8 +499,6 @@ async def analyze_risks(
     resp_model: dict[int, str] = {}
     outside = 0
 
-    retries = min(max(int(cfg.LLM_AUTO_RETRY), 0), 1)
-
     pay_prompt_used = False
 
     def messages_for(batch):
@@ -529,18 +527,15 @@ async def analyze_risks(
 
     async def run(idx: int, batch: list[RiskItemIn]) -> None:
         nonlocal outside
-        attempts = {"n": 0}
 
-        def validate(data: dict, b: list[RiskItemIn] = batch) -> list[RiskItemOut]:
+        def validate(data: dict, strict: bool = True) -> list[RiskItemOut]:
             if bounded_local:
                 _validate_local_explanation(data)
-            strict = attempts["n"] < retries  # còn lượt retry ⇒ vi phạm ngữ nghĩa thì xin model sửa
-            attempts["n"] += 1
-            parsed_items = validate_batch_response(data, b)
-            problems = semantic_problems(role, parsed_items, b)
+            parsed_items = validate_batch_response(data, batch)
+            problems = semantic_problems(role, parsed_items, batch)
             if problems and strict:
                 raise ValueError("; ".join(problems))
-            return finalize_items(role, parsed_items, b)
+            return finalize_items(role, parsed_items, batch)
 
         async with sem:
             if cancel is not None and cancel():
@@ -557,6 +552,7 @@ async def analyze_risks(
                 ),
                 timeout_s=cfg.LLM_TIMEOUT_SECONDS,
                 validate=validate,
+                validate_final=lambda data: validate(data, strict=False),
                 max_retries=cfg.LLM_AUTO_RETRY,
             )
             if cancel is not None and cancel():  # callback muộn sau End bị bỏ
