@@ -8,9 +8,9 @@ from app.risk.citation_validator import validate_citations
 
 @pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
 @pytest.mark.parametrize("reported", [39, 45])
-@pytest.mark.parametrize("exit_phrase", ["nghỉ ngang", "nghỉ   ngang"])
+@pytest.mark.parametrize("exit_phrase", [" và cấm nhân viên nghỉ ngang", " và cấm nhân viên nghỉ   ngang", " và cấm nghỉ ngang", ""])
 def test_exit_delay_must_match_source(role, reported, exit_phrase):
-    source = f"Do bất khả kháng, công ty có thể chậm trả lương 39 ngày và cấm nhân viên {exit_phrase}."
+    source = f"Do bất khả kháng, công ty có thể chậm trả lương 39 ngày{exit_phrase}."
     ref = "BLLD2019:art97:cl4"
     law = ("Vì lý do bất khả kháng đã tìm mọi biện pháp khắc phục nhưng không thể trả lương đúng hạn "
            "thì không được chậm quá 30 ngày;")

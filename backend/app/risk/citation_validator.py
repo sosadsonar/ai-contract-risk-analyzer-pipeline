@@ -255,6 +255,14 @@ def _wage_exit_support(text, claim, valid):
     return True
 
 
+def _conflicting_delay_days(text: str, claim: str) -> bool:
+    # Compare reported payment periods only, not notice periods or article numbers.
+    period = r"\b(?:chậm trả(?: (?:tiền )?lương)?|trả (?:tiền )?lương (?:chậm|trễ)|nợ (?:tiền )?lương|chậm|trễ)"
+    days = period + r"(?: (?:trong|đến|tới|lên tới|là|tối đa)){0,2} (\d+) ngày\b"
+    source = set(re.findall(days, text))
+    return bool(source and set(re.findall(days, claim)) - source - {"30"})
+
+
 def _delay_scope(item, text, claim, valid, effective, role):
     """Keep only the verified pay issue. Never infer a new risk or supply a missing source."""
     pay = "BLLD2019:art97:cl4"
@@ -310,6 +318,10 @@ def _local_scope(item, source, valid, effective, role):
     # A second label must not bypass the prohibition check on a payment claim.
     if (item.evidence_status == "SUPPORTED" and "PAYMENT_TIMING_METHOD" in labels
             and "BLLD2019:art97:cl4" in valid and denies_pay_delay(text)):
+        return None
+    # Validate a conflicting numeric claim even without exit language or query expansion.
+    if (item.evidence_status == "SUPPORTED" and "PAYMENT_TIMING_METHOD" in labels
+            and _invokes_force_majeure(text) and _conflicting_delay_days(text, claim)):
         return None
     if (role in {"EMPLOYEE", "EMPLOYER"} and item.evidence_status == "SUPPORTED"
             and "PAYMENT_TIMING_METHOD" in labels
