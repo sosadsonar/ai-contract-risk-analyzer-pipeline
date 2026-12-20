@@ -6,3 +6,5 @@ data/legal_corpus_v2_draft/*.yaml text eol=lf
 data/legal_corpus_v2_draft/*.json text eol=lf
 backend/app/risk/dev_injection_candidate.py text eol=lf
 reports/evaluation/ms3_*_2026-12-17.json text eol=lf
+
+evaluation/ground_truth_v1/dev50_v1/*.json text eol=lf

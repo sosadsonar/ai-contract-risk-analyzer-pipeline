@@ -1,0 +1,489 @@
+{
+  "dataset": "dev50_v1",
+  "lock_sha256": "62e4cda33afcafb0e51f2fae2d2d5c09f3968d012eb315644aca4c82e173d222",
+  "reference_type": "PROVISIONAL_DEV",
+  "analysis_date": "2026-12-08",
+  "acceptance_eligible": false,
+  "source_sha256": "65e399e958040710ae17694d4a2b9b8befa40923a39d07e330823517068893bf",
+  "config_sha256": "e34a9ec187258005feab57888ee24976e941f5741fccd6d89a02508325205e17",
+  "git_commit": "7be3da10c0afc5e8f4222a16da5941ea1cc72e6a",
+  "working_tree_dirty": true,
+  "environment": {
+    "machine_id": "DEV01",
+    "os": "Windows",
+    "python_version": "3.14.7",
+    "dependencies_sha256": "3baa4d292acdb084cf75ee01fd4cbb39eeb37d9d317f3cd592659d945f43dcf0",
+    "device": "CPU",
+    "warmup_iterations": 1,
+    "measured_iterations": 3,
+    "timing_scope": "RETRIEVAL"
+  },
+  "rank_order": [
+    "graph_off",
+    "graph_on"
+  ],
+  "runs": {
+    "AI_ASSIGNED": {
+      "run_id": "561bc974-7e44-40e5-9a47-bd20b7cb6584",
+      "timestamp_utc": "2026-12-20T00:55:31.530699Z",
+      "validation": "PASS",
+      "metrics": {
+        "graph_off": {
+          "scored_cases": 50,
+          "hits_at_5": 37,
+          "hits_at_8": 39,
+          "recall_at_5": 0.74,
+          "recall_at_8": 0.78,
+          "mrr_at_8": 0.6420238095238094,
+          "fallback_count": 0,
+          "error_count": 0,
+          "latency_p95_ms": 5.597059999999999
+        },
+        "graph_on": {
+          "scored_cases": 50,
+          "hits_at_5": 36,
+          "hits_at_8": 37,
+          "recall_at_5": 0.72,
+          "recall_at_8": 0.74,
+          "mrr_at_8": 0.6341666666666667,
+          "fallback_count": 0,
+          "error_count": 0,
+          "latency_p95_ms": 5.660625
+        }
+      },
+      "ranks": {
+        "D001": [
+          1,
+          1
+        ],
+        "D002": [
+          null,
+          null
+        ],
+        "D003": [
+          null,
+          null
+        ],
+        "D004": [
+          null,
+          null
+        ],
+        "D005": [
+          null,
+          null
+        ],
+        "D006": [
+          2,
+          2
+        ],
+        "D007": [
+          1,
+          1
+        ],
+        "D008": [
+          1,
+          1
+        ],
+        "D009": [
+          1,
+          1
+        ],
+        "D010": [
+          1,
+          1
+        ],
+        "D011": [
+          4,
+          4
+        ],
+        "D012": [
+          1,
+          1
+        ],
+        "D013": [
+          3,
+          3
+        ],
+        "D014": [
+          null,
+          null
+        ],
+        "D015": [
+          8,
+          null
+        ],
+        "D016": [
+          1,
+          1
+        ],
+        "D017": [
+          1,
+          1
+        ],
+        "D018": [
+          null,
+          null
+        ],
+        "D019": [
+          1,
+          1
+        ],
+        "D020": [
+          1,
+          1
+        ],
+        "D021": [
+          1,
+          1
+        ],
+        "D022": [
+          1,
+          1
+        ],
+        "D023": [
+          1,
+          1
+        ],
+        "D024": [
+          1,
+          1
+        ],
+        "D025": [
+          7,
+          null
+        ],
+        "D026": [
+          null,
+          null
+        ],
+        "D027": [
+          1,
+          1
+        ],
+        "D028": [
+          1,
+          1
+        ],
+        "D029": [
+          1,
+          1
+        ],
+        "D030": [
+          1,
+          1
+        ],
+        "D031": [
+          null,
+          null
+        ],
+        "D032": [
+          1,
+          1
+        ],
+        "D033": [
+          1,
+          1
+        ],
+        "D034": [
+          null,
+          null
+        ],
+        "D035": [
+          1,
+          1
+        ],
+        "D036": [
+          3,
+          3
+        ],
+        "D037": [
+          2,
+          2
+        ],
+        "D038": [
+          1,
+          1
+        ],
+        "D039": [
+          4,
+          8
+        ],
+        "D040": [
+          null,
+          null
+        ],
+        "P001": [
+          1,
+          1
+        ],
+        "P002": [
+          1,
+          1
+        ],
+        "P003": [
+          1,
+          1
+        ],
+        "P004": [
+          null,
+          null
+        ],
+        "G001": [
+          1,
+          1
+        ],
+        "G002": [
+          3,
+          3
+        ],
+        "G003": [
+          1,
+          1
+        ],
+        "G004": [
+          3,
+          3
+        ],
+        "G005": [
+          1,
+          1
+        ],
+        "G006": [
+          1,
+          1
+        ]
+      }
+    },
+    "OTHER": {
+      "run_id": "97401422-3672-4a61-9ce7-a08c09fa9a29",
+      "timestamp_utc": "2026-12-20T00:55:32.165843Z",
+      "validation": "PASS",
+      "metrics": {
+        "graph_off": {
+          "scored_cases": 50,
+          "hits_at_5": 3,
+          "hits_at_8": 3,
+          "recall_at_5": 0.06,
+          "recall_at_8": 0.06,
+          "mrr_at_8": 0.06,
+          "fallback_count": 0,
+          "error_count": 0,
+          "latency_p95_ms": 5.575614999999999
+        },
+        "graph_on": {
+          "scored_cases": 50,
+          "hits_at_5": 3,
+          "hits_at_8": 3,
+          "recall_at_5": 0.06,
+          "recall_at_8": 0.06,
+          "mrr_at_8": 0.06,
+          "fallback_count": 0,
+          "error_count": 0,
+          "latency_p95_ms": 5.547429999999999
+        }
+      },
+      "ranks": {
+        "D001": [
+          null,
+          null
+        ],
+        "D002": [
+          null,
+          null
+        ],
+        "D003": [
+          null,
+          null
+        ],
+        "D004": [
+          null,
+          null
+        ],
+        "D005": [
+          null,
+          null
+        ],
+        "D006": [
+          null,
+          null
+        ],
+        "D007": [
+          null,
+          null
+        ],
+        "D008": [
+          null,
+          null
+        ],
+        "D009": [
+          null,
+          null
+        ],
+        "D010": [
+          null,
+          null
+        ],
+        "D011": [
+          null,
+          null
+        ],
+        "D012": [
+          null,
+          null
+        ],
+        "D013": [
+          null,
+          null
+        ],
+        "D014": [
+          null,
+          null
+        ],
+        "D015": [
+          null,
+          null
+        ],
+        "D016": [
+          null,
+          null
+        ],
+        "D017": [
+          null,
+          null
+        ],
+        "D018": [
+          null,
+          null
+        ],
+        "D019": [
+          null,
+          null
+        ],
+        "D020": [
+          null,
+          null
+        ],
+        "D021": [
+          null,
+          null
+        ],
+        "D022": [
+          null,
+          null
+        ],
+        "D023": [
+          null,
+          null
+        ],
+        "D024": [
+          null,
+          null
+        ],
+        "D025": [
+          null,
+          null
+        ],
+        "D026": [
+          null,
+          null
+        ],
+        "D027": [
+          null,
+          null
+        ],
+        "D028": [
+          null,
+          null
+        ],
+        "D029": [
+          null,
+          null
+        ],
+        "D030": [
+          null,
+          null
+        ],
+        "D031": [
+          1,
+          1
+        ],
+        "D032": [
+          null,
+          null
+        ],
+        "D033": [
+          null,
+          null
+        ],
+        "D034": [
+          null,
+          null
+        ],
+        "D035": [
+          null,
+          null
+        ],
+        "D036": [
+          null,
+          null
+        ],
+        "D037": [
+          null,
+          null
+        ],
+        "D038": [
+          null,
+          null
+        ],
+        "D039": [
+          null,
+          null
+        ],
+        "D040": [
+          null,
+          null
+        ],
+        "P001": [
+          null,
+          null
+        ],
+        "P002": [
+          null,
+          null
+        ],
+        "P003": [
+          null,
+          null
+        ],
+        "P004": [
+          null,
+          null
+        ],
+        "G001": [
+          null,
+          null
+        ],
+        "G002": [
+          null,
+          null
+        ],
+        "G003": [
+          null,
+          null
+        ],
+        "G004": [
+          null,
+          null
+        ],
+        "G005": [
+          1,
+          1
+        ],
+        "G006": [
+          1,
+          1
+        ]
+      }
+    }
+  }
+}

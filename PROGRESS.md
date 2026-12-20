@@ -377,5 +377,10 @@ See `reports/evaluation/t1_t2_equivalent_gate_eval_2026-11-06/acceptance_readout
 
 ## 2026-12-20 · Milestone A · Retrieval benchmark
 
-- [x] A00.1–A00.5 (C-12b, C-13, M8) · [Hợp đồng benchmark v1 và hướng dẫn](evaluation/RETRIEVAL_BENCHMARK.md), mẫu có và không có đích, tính điểm, kiểm tra Internal và xuất N2 cục bộ. V2 mặc định, v3 đối chứng Dev. Chưa chạy A01. Thay đổi cục bộ, chưa commit.
+- [x] A00.1–A00.5 (C-12b, C-13, M8) · [Hợp đồng benchmark v1 và hướng dẫn](evaluation/RETRIEVAL_BENCHMARK.md), mẫu có và không có đích, tính điểm, kiểm tra Internal và xuất N2 cục bộ. V2 mặc định, v3 đối chứng Dev. Mốc khởi tạo trước A01.
 - 51 test liên quan và Ruff đạt. Toàn bộ pytest còn lỗi ghim MS-3 vì gitlink hiện tại b81d03f khác 34dea22 đã duyệt. Không đổi pin phát hành trong A00.
+
+- [x] A01–A05 · X-25, Dev40, trace và kiểm kê V2. [Kết quả và mốc Dev50](evaluation/MILESTONE_A_BASELINE.md).
+- [x] A06 ở mức Dev · GT01, GT03–04, hai lượt AI cho GT05, [khóa GT06–07 Dev50](evaluation/ground_truth_v1/dev50_v1/lock.json). 50 ca PROVISIONAL_DEV, 38 nhóm, 8 đối chứng ngoài mẫu số. Chưa có Gold mới.
+- [x] Graph OFF → ON với nhãn AI · Recall@5 37/50 → 36/50, Recall@8 39/50 → 37/50. Mất D039 ở Top 5, không cứu ca nào. OTHER riêng 3/50 ở cả hai K và cả hai chế độ. Giữ mặc định.
+- [x] [A07–A10 · Khóa Dev ngoại tuyến cho B01](evaluation/milestone_a_v1/README.md) · 20/12/2026. Đủ 30 tệp D1/D2. TF-IDF D2 Top 5 OFF → ON 5 → 5/30, N2 OTHER 8 → 8/30. Qwen Dev50 29 → 29/50. 250 nhãn cục bộ chỉ là đề xuất. Chưa có oracle D2, Gemini hay xác nhận B08.

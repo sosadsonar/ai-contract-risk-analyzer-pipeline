@@ -1,11 +1,30 @@
 **HƯỚNG DẪN CHẠY LẠI RETRIEVAL SAU MILESTONE A STEP A00-A05**
 
-# Benchmark retrieval v1.0.0 · A00–A05
+# Benchmark retrieval v1.0.0 · Milestone A
 
 Thư viện Dev/Eval nằm tại [retrieval_benchmark](../ai_pipeline/evaluation/retrieval_benchmark/).
 Chỉ dùng offline với môi trường dev và thêm `backend` vào PYTHONPATH như cấu hình pytest.
 A00 không chạy retrieval trên bộ dữ liệu thật. Hai cặp [mẫu giả lập](fixtures/retrieval_benchmark_v1/)
 dùng thời gian và mã băm minh họa. Không dùng số liệu này để đánh giá thuật toán.
+
+## Chạy lại GT06–GT07 và A06 trên Dev50
+
+Từ gốc repo trong PowerShell 7 NoProfile đã khởi tạo hook Conda.
+
+```powershell
+conda activate legal_ai
+$env:PYTHONPATH = 'backend'
+python -m ai_pipeline.evaluation.retrieval_benchmark.dev50
+python -m pytest tests/unit/test_dev50.py
+```
+
+[Runner Dev50](../ai_pipeline/evaluation/retrieval_benchmark/dev50.py) chỉ nhận ba file Dev trong [biên bản khóa](ground_truth_v1/dev50_v1/lock.json).
+Giữ nguyên thứ tự D, P, G. Với P003 và P004, ghép context, một LF và query trước masking. Kiểm NFC và số code point.
+Mỗi file nguồn ghi cả hash byte lúc khóa và hash sau chuẩn hóa CRLF thành LF để dùng trên Windows. Hash query trong báo cáo tính trên JSON UTF-8 gồm analysis_date, split, cases với case, source_document_id, label, query đã che. Sắp xếp khóa, giữ Unicode, không khoảng trắng giữa các phần tử. OTHER ép nhãn trong RAM sau khi xác nhận đầu vào.
+
+Chỉ sau khi thu đủ OFF/ON ở cả hai nguồn nhãn mới đọc references.json đã ghim. Không cần hồ sơ riêng, N2, Ollama hoặc API key.
+Mỗi lượt tạo thư mục riêng dưới reports/evaluation/retrieval với đuôi _ICT_Dev50. Không ghi vào lịch sử Dev40 hoặc xuất N2.
+Test đối chiếu hạng với [snapshot Dev50](ground_truth_v1/dev50_v1/baseline.json) và mốc Dev40. Nếu đổi nguồn, đáp án, cách dựng query hoặc kho, tạo phiên bản khác và ghi phần thay đổi.
 
 ## Chạy lại A01–A05
 
@@ -100,11 +119,11 @@ Dùng `verify_n2_experiment((internal_a, public_a), plan_a, (internal_b, public_
 ## Quy tắc băm v1
 
 - SHA-256 trên byte gốc cho từng file dữ liệu và bốn file corpus.
-- Source v2 bắt đầu bằng chuỗi byte ASCII `cra-source-v2` và một byte 0.
+- Source v3 bắt đầu bằng chuỗi byte ASCII `cra-source-v3` và một byte 0.
   Duyệt danh sách SOURCES trong [pins.py](../ai_pipeline/evaluation/retrieval_benchmark/pins.py)
   theo thứ tự tăng dần của đường dẫn tương đối dùng dấu /. Với mỗi file nối đường dẫn UTF-8,
   một byte 0 và 32 byte SHA-256 của nội dung thực trên đĩa. Băm SHA-256 toàn chuỗi.
-  Danh mục gồm cả chín file N2, kể cả thay đổi chưa commit. V2 bổ sung runner Milestone A, taxonomy và mã replay X-25.
+  Danh mục gồm cả chín file N2, kể cả thay đổi chưa commit. Mốc Dev40 cũ dùng cra-source-v2. Bản v3 bổ sung runner Dev50 và ba mô-đun che PII.
 - Config v1 dùng SHA-256 của JSON UTF-8 do `config_hash` sinh với sort_keys=True,
   ensure_ascii=True, dấu phân cách phẩy và hai chấm, không khoảng trắng. Dữ liệu gồm
   Algorithm trừ config_sha256, version, quy tắc phá hòa, thứ tự ưu tiên hàng xóm,

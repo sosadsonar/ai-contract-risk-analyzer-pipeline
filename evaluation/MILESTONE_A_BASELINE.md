@@ -1,3 +1,32 @@
+# Milestone A · Dev50 v1 · 20/12/2026
+
+> [A07–A10 · Khóa Dev ngoại tuyến cho B01](../evaluation/milestone_a_v1/README.md) · 20/12/2026. Đủ 30 tệp D1/D2. TF-IDF D2 Top 5 OFF → ON 5 → 5/30, N2 OTHER 8 → 8/30. Qwen Dev50 29 → 29/50. 250 nhãn cục bộ chỉ là đề xuất. Chưa có oracle D2, Gemini hay xác nhận B08.
+
+**Graph giảm Recall@5 từ 74% xuống 72% trên 50 ca.** D039 từ hạng 4 xuống 8. D015 và D025 rời Top 8. Không có ca nào được cứu. Giữ cấu hình sản phẩm hiện tại.
+
+[Khóa GT06–07](ground_truth_v1/dev50_v1/lock.json) · [Hạng từng ca](ground_truth_v1/dev50_v1/baseline.json) · [Chạy lại](RETRIEVAL_BENCHMARK.md) · [Báo cáo và trace cục bộ](../reports/evaluation/retrieval/2026-12-20_07-55-32_ICT_Dev50/README.md)
+
+Ngày phân tích 08/12/2026, kho V2 APPROVED, 192 mục, 71 cạnh. Dùng cùng cấu hình A01 bên dưới. Mỗi cặp ghi OFF → ON. Cả hai lượt PASS, đủ 50 cặp mỗi lượt, không lỗi hoặc fallback. Hai lần chạy khớp 200/200 danh sách ID theo thứ tự. Số đo thời gian lấy từ lượt 07:55:32 ICT, một lần làm nóng và ba lần đo mỗi ca mỗi chế độ.
+
+| Nhãn | Top 5 | Recall@5 | Top 8 | Recall@8 | MRR@8 | ID thêm | p95 ms |
+|---|---|---|---|---|---|---|---|
+| AI_ASSIGNED | 37 → 36 | 74% → 72% | 39 → 37 | 78% → 74% | 0,6420 → 0,6342 | 77 | 5,597 → 5,661 |
+| OTHER ép toàn bộ | 3 → 3 | 6% → 6% | 3 → 3 | 6% → 6% | 0,0600 → 0,0600 | 23 | 5,576 → 5,547 |
+
+### Thay đổi mẫu số
+
+| Phần Dev với nhãn AI | Ca | Top 5 | Top 8 |
+|---|---:|---|---|
+| D001–D040 | 40 | 28 → 27 | 30 → 28 |
+| P001–P004 | 4 | 3 → 3 | 3 → 3 |
+| G001–G006 | 6 | 6 → 6 | 6 → 6 |
+
+40 ca cũ giữ nguyên từng hạng ở cả bốn tổ hợp. Mức tăng so với Dev40 đến từ 9/10 ca mới trúng Top 5. P004 có điểm nhãn 0,90, BM25 hạng 28, hạng nền 18. Graph đưa khoản cha BLLD2019:art98:cl1 vào danh sách nhưng không có điểm a. Theo exact ID cả hai chế độ đều trượt. P003 và P004 có ngữ cảnh đi kèm. G005, G006 vốn có nhãn OTHER.
+
+50 ca thuộc 38 nhóm cùng họ AI, 38 ID đích. Không tính CI khi chưa xác nhận độc lập. Đây là PROVISIONAL_DEV, chưa dùng nhãn dự đoán hay đo toàn pipeline. Không dùng cho B08 hoặc nghiệm thu. Tám đối chứng không có đích và không chạy trong lượt này.
+
+---
+
 # Milestone A · Đường cơ sở 00:30 ngày 20/12/2026
 
 Graph giữ nguyên M8 trên X-25. Trên Dev với nhãn có sẵn, Graph làm mất một ca Top 5 (D039 từ 4 xuống 8), không cứu ca nào. D015 và D025 rời Top 8. Chưa có bằng chứng để đổi cấu hình sản phẩm. Ép OTHER đo độ nhạy với nhãn, không ước lượng lỗi của classifier.

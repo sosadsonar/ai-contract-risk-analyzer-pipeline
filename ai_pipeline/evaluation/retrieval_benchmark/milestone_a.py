@@ -191,11 +191,12 @@ def prepare(name, mode):
     require(
         len(targets) == len(ref["annotations"]) and targets.keys() == texts.keys(), "BAD_REFERENCE"
     )
-    groups = {q.source_group_id for q in queries}
-    review = ref.get("review_status", "PROVISIONAL_DEV")
-    experiment = f"A_{name}_{mode}"
+    return build_plan(name, mode, queries, targets, qb, rb, ref, environment()), texts
+
+
+def environment():
     deps = sorted(f"{d.name}=={d.version}" for d in distributions() if d.name)
-    env = dict(
+    return dict(
         machine_id="DEV01",
         os=platform.system(),
         python_version=platform.python_version(),
@@ -205,6 +206,12 @@ def prepare(name, mode):
         measured_iterations=3,
         timing_scope="RETRIEVAL",
     )
+
+
+def build_plan(name, mode, queries, targets, qb, rb, ref, env):
+    groups = {q.source_group_id for q in queries}
+    review = ref.get("review_status", "PROVISIONAL_DEV")
+    experiment = f"A_{name}_{mode}"
     allowed = {
         experiment,
         name,
@@ -218,7 +225,7 @@ def prepare(name, mode):
         env["os"],
         env["python_version"],
         "CPU",
-        *texts,
+        *(q.case_id for q in queries),
         *LABEL_DEFINITIONS,
         "legal_corpus_2026-12-08_n2_v2_rc1_draft",
         "data_graph_2026-12-08_n2_v2_rc1",
@@ -254,7 +261,7 @@ def prepare(name, mode):
     )
     require(plan.corpus.metadata["manifest_sha256"] == MANIFEST, "V2_DRIFT")
     report.metadata(plan)
-    return plan, texts
+    return plan
 
 
 def inventory(corpus):

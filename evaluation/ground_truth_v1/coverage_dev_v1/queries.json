@@ -1,0 +1,46 @@
+{
+  "dataset": "coverage_dev_v1",
+  "split": "dev",
+  "analysis_date": "2026-12-08",
+  "origin": "AI_SYNTHETIC",
+  "acceptance_eligible": false,
+  "label_source": "AI_ASSIGNED",
+  "cases": [
+    {
+      "case": "G001",
+      "source_document_id": "SYN-G001",
+      "label": "LEAVE",
+      "query": "Hai bên thỏa thuận áp dụng lịch nghỉ giữa ca và nghỉ hằng tuần theo nội quy lao động của nhà máy."
+    },
+    {
+      "case": "G002",
+      "source_document_id": "SYN-G002",
+      "label": "LEAVE",
+      "query": "Nhân viên xin nghỉ 5 ngày làm việc từ quỹ phép năm. Trước kỳ nghỉ, công ty chỉ cho tạm ứng tối đa tiền lương của hai ngày."
+    },
+    {
+      "case": "G003",
+      "source_document_id": "SYN-G003",
+      "label": "TRAINING",
+      "query": "Công ty cử kỹ thuật viên học nâng bậc. Hợp đồng để trống phần bố trí thời gian học và bên chịu kinh phí."
+    },
+    {
+      "case": "G004",
+      "source_document_id": "SYN-G004",
+      "label": "TRAINING",
+      "query": "Nếu người lao động đơn phương chấm dứt hợp đồng trái pháp luật, họ phải hoàn trả cho công ty chi phí đào tạo theo hợp đồng đào tạo nghề."
+    },
+    {
+      "case": "G005",
+      "source_document_id": "SYN-G005",
+      "label": "OTHER",
+      "query": "Với ứng viên không được tuyển, công ty giữ lại toàn bộ hồ sơ cá nhân để dùng cho lần tuyển sau dù hai bên không có thỏa thuận lưu hồ sơ."
+    },
+    {
+      "case": "G006",
+      "source_document_id": "SYN-G006",
+      "label": "OTHER",
+      "query": "Doanh nghiệp dùng ứng dụng trên điện thoại để thu thập vị trí của nhân viên trong ca làm việc mà không cho họ biết về biện pháp này."
+    }
+  ]
+}

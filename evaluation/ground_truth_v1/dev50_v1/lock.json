@@ -1,0 +1,88 @@
+{
+  "dataset": "dev50_v1",
+  "locked_at": "2026-12-20T07:52:59.692191+07:00",
+  "status": "LOCKED_DEV",
+  "split": "dev",
+  "reference_type": "PROVISIONAL_DEV",
+  "scope": "OFFLINE_DEVELOPMENT_ONLY",
+  "acceptance_eligible": false,
+  "gold_eligible": false,
+  "independent": false,
+  "author_family": "AI_SHARED",
+  "review": {
+    "status": "AI_CONSENSUS_ONLY",
+    "agents": 2,
+    "human_reviews": 0,
+    "approved_for_dev_by": "PROJECT_OWNER",
+    "receipt_sha256": "9ec74af5abc732fb7e92f5bcbf62c167cbd6aff77eb6b9767c6f809adb05059c",
+    "decision_hashes": {
+      "A.csv": "c51ccab24cdfd313eab9e283d05eb08e4f587d0edade8be75a303f302d272f48",
+      "B.csv": "cbf9b922a8fbccc0e553492c7f2e2e99371ad6d337c5d50203417874c21512f1",
+      "comparison.csv": "2fc8383e5374061d8e339e06f529545e1e18f7f2c832d54d7eb68d23cf2b7efe",
+      "deferred.csv": "abeca40b4ed11b7cd71c744dee8f3a6592d943f4ebf5fab2c98d85cc3507bb84",
+      "provisional_dev.json": "32fdbb9100f4e7892fa2c79983cc59a1b5d5668a670bf1e5c2ef1ea35aee22eb",
+      "README.md": "adeb4f39a58688cca8abb77432b0487f1f8d15128d535c84471a16c0630679cd",
+      "seal.json": "1e49f43a1dd7f9316e5677d66cf4e4ef344cf214c4eb7e4d9fc04cd4b228c6eb",
+      "secondary_differences.csv": "8510bc95f9df21e7c8fef42d927c344610e8f5960de41c6ea4776ecbd937c681"
+    }
+  },
+  "analysis_date": "2026-12-08",
+  "corpus": {
+    "version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
+    "graph_version": "data_graph_2026-12-08_n2_v2_rc1",
+    "release_status": "APPROVED",
+    "provision_count": 192,
+    "active_provision_count": 192,
+    "edge_count": 71,
+    "manifest_sha256": "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",
+    "provisions_sha256": "803c1022da0c991650a1b7fc2770a9302034a040914e00d53e07405d6a4b4694",
+    "label_map_sha256": "4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457",
+    "edges_sha256": "cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e"
+  },
+  "label_source": "AI_ASSIGNED",
+  "sensitivity": "OTHER",
+  "segmentation": "FIXED",
+  "vignette_spans": null,
+  "case_count": 50,
+  "source_group_count": 38,
+  "distinct_targets": 38,
+  "previously_ranked": 40,
+  "context_first_lf": [
+    "P003",
+    "P004"
+  ],
+  "mask_version": "pii_draft_0.5",
+  "excluded": {
+    "C001": "MISSING_FACTS",
+    "C002": "MISSING_FACTS",
+    "C003": "MISSING_FACTS",
+    "C004": "MISSING_FACTS",
+    "C005": "CORPUS_GAP",
+    "C006": "CORPUS_GAP",
+    "C007": "CORPUS_GAP",
+    "C008": "CORPUS_GAP"
+  },
+  "sources": [
+    {
+      "path": "evaluation/fixtures/retrieval_synthetic_v1/dev/queries.json",
+      "sha256": "5cf782ee49c27741ff4904974a5986b902ee405af457228b87e85193c9d19e5a",
+      "lf_sha256": "5cf782ee49c27741ff4904974a5986b902ee405af457228b87e85193c9d19e5a",
+      "count": 40
+    },
+    {
+      "path": "evaluation/ground_truth_v1/queries.json",
+      "sha256": "1b41e680b5a1e14050b6888e5fe85f3ffbaa8cd0df7ca39ad83be5130bc78e93",
+      "lf_sha256": "ffae7266709a7a441bc15804a70846b4c60e13a0960e581085622453d1f73ef9",
+      "count": 4
+    },
+    {
+      "path": "evaluation/ground_truth_v1/coverage_dev_v1/queries.json",
+      "sha256": "ffa75e6a9926f18eb32a48fd7108f3949a7e881e92fd74304deb394da5d9739c",
+      "lf_sha256": "ffa75e6a9926f18eb32a48fd7108f3949a7e881e92fd74304deb394da5d9739c",
+      "count": 6
+    }
+  ],
+  "query_sha256": "eb1f53204f65290fdfa44f144932aeb8e37a55c95da8b43bd917da88a394e63f",
+  "reference_sha256": "32fdbb9100f4e7892fa2c79983cc59a1b5d5668a670bf1e5c2ef1ea35aee22eb",
+  "baseline_config_sha256": "e34a9ec187258005feab57888ee24976e941f5741fccd6d89a02508325205e17"
+}

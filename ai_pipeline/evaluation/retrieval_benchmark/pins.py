@@ -12,6 +12,10 @@ SOURCES = (
     "scripts/x25_retrieval.py",
     "backend/app/clause/taxonomy.py",
     "ai_pipeline/evaluation/retrieval_benchmark/milestone_a.py",
+    "ai_pipeline/evaluation/retrieval_benchmark/dev50.py",
+    "backend/app/privacy/masker.py",
+    "backend/app/privacy/detector.py",
+    "backend/app/privacy/pii_types.py",
     "backend/app/core/config.py",
     "backend/app/legal/baseline_retriever.py",
     "backend/app/legal/data_graph.py",
@@ -37,7 +41,7 @@ def digest(data):
 
 
 def source_hash(root=ROOT):
-    h = sha256(b"cra-source-v2\0")
+    h = sha256(b"cra-source-v3\0")
     for name in sorted(SOURCES):
         h.update(name.encode() + b"\0" + sha256((root / name).read_bytes()).digest())
     return h.hexdigest()

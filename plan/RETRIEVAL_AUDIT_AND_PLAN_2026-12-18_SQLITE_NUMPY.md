@@ -1,5 +1,7 @@
 # Đánh giá và cải thiện truy xuất căn cứ pháp lý — SQLite + NumPy
 
+> [A07–A10 · Khóa Dev ngoại tuyến cho B01](../evaluation/milestone_a_v1/README.md) · 20/12/2026. Đủ 30 tệp D1/D2. TF-IDF D2 Top 5 OFF → ON 5 → 5/30, N2 OTHER 8 → 8/30. Qwen Dev50 29 → 29/50. 250 nhãn cục bộ chỉ là đề xuất. Chưa có oracle D2, Gemini hay xác nhận B08.
+
 > **Kế hoạch chính cho A–C.** Đọc [overview](./RETRIEVAL_OVERVIEW_2026-12-18_SQLITE_NUMPY.md) trước, rồi đọc đúng milestone được giao. Với công việc dữ liệu ở A06, A07 và A10, dùng thêm [kế hoạch Retrieval Ground Truth](./RETRIEVAL_GROUND_TRUTH_2026-12-19.md). Milestone C giữ SQLite + NumPy nếu cần tìm kiếm ngữ nghĩa.
 
 Ngày 18/12/2026 · Nhánh `feat/n2-ms3-corpus-el-wrkgcopy` · Pipeline `bcadfc1` · Data `34dea22`
@@ -236,6 +238,8 @@ Chỉ điền quality khi được phép chia sẻ kết quả tổng hợp và 
 - Dùng mẫu giả lập để kiểm A00. Không điền latency giả vào báo cáo lịch sử. A01 chạy lại để thu số đo thực, giữ các fixture cũ bất biến.
 
 **Dữ liệu sẵn dùng ngày 19/12.** Dùng [Retrieval Synthetic v1](../evaluation/fixtures/retrieval_synthetic_v1/README.md) cho thử nghiệm offline bên cạnh X-25, không cần chờ N2. A01–A04 giữ phép đo X-25 riêng và bổ sung 40 câu Dev theo cùng cấu hình. Mốc Dev với nhãn cung cấp là 28/40 OFF và 27/40 ON ở Top 5. Có 8 ca đối chứng ngoài mẫu số. Không đọc hoặc chạy 30 ca trong thư mục Test khi tuning. Các đáp án là AI đề xuất, không thay D2, T2 hay điều kiện duyệt chính thức.
+
+> **Cập nhật 20/12/2026.** [GT06–GT07 đã khóa Dev50 v1](../evaluation/ground_truth_v1/README.md) theo quyết định dùng PROVISIONAL_DEV. [Baseline A06](../evaluation/MILESTONE_A_BASELINE.md) đạt 37/50 → 36/50 ở Top 5 và 39/50 → 37/50 ở Top 8 với nhãn AI. Hai lượt AI đồng thuận, chưa có Gold mới do người xác minh. A07 đã đo TF-IDF. Chưa đủ điều kiện B08. Giữ retrieval mặc định.
 
 **Giao việc dữ liệu.** Có thể bắt đầu GT01–GT02 trong [kế hoạch Ground Truth](./RETRIEVAL_GROUND_TRUTH_2026-12-19.md) song song với A01–A05. Dùng GT03–GT05 cho phần bổ sung và duyệt ca của A06, GT02 cho đầu vào A07, GT06–GT07 để kiểm và khóa dữ liệu trước khi đo A08–A09. A10 khóa cấu hình so sánh sau khi chẩn đoán. Giữ nguyên điều kiện chạy benchmark ở bảng dưới. Gói 27 ID chỉ dùng hồi quy, 88 tình huống và 96 văn bản chỉ dùng trong phạm vi N2 đã cho phép.
 

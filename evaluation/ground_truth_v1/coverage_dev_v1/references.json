@@ -1,0 +1,53 @@
+{
+  "dataset": "coverage_dev_v1",
+  "split": "dev",
+  "analysis_date": "2026-12-08",
+  "origin": "AI_SYNTHETIC",
+  "acceptance_eligible": false,
+  "review_status": "AI_PROPOSED",
+  "corpus_manifest_sha256": "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",
+  "annotations": [
+    {
+      "case": "G001",
+      "citation_id": "TT10_2020:art3:cl7",
+      "version": "10/2020/TT-BLĐTBXH",
+      "content_sha256": "0a4a6b56cc336d413d89c0039205bf232d6b56bfe167904379a235fc174efc7c",
+      "rationale": "Cách hai bên thỏa thuận về thời giờ nghỉ ngơi trong hợp đồng."
+    },
+    {
+      "case": "G002",
+      "citation_id": "BLLD2019:art101:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "dc88268ff5006e94e9ec67d55ca0fb8288407a8e5e7906fecf36fa51dea206b8",
+      "rationale": "Vấn đề cần tra là mức tạm ứng khi nghỉ hằng năm, không phải số ngày được nghỉ."
+    },
+    {
+      "case": "G003",
+      "citation_id": "TT10_2020:art3:cl10",
+      "version": "10/2020/TT-BLĐTBXH",
+      "content_sha256": "fd216b9e05bd94ad44f77a56c56365190912540b01401c11709e115cb9e10ed2",
+      "rationale": "Nội dung thỏa thuận về thời gian và kinh phí nâng cao kỹ năng nghề."
+    },
+    {
+      "case": "G004",
+      "citation_id": "BLLD2019:art40:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "f57f7cfff219d112ac8ff4b1cdcadaeda9a92bc3951be28f82f9000745bb1a75",
+      "rationale": "Nghĩa vụ hoàn trả phát sinh trong tình huống chấm dứt trái pháp luật. Cần xét điều kiện chi phí theo dẫn chiếu riêng."
+    },
+    {
+      "case": "G005",
+      "citation_id": "BVDLCN2025:art25:cl1",
+      "version": "91/2025/QH15",
+      "content_sha256": "cba077c07fc294d40502433d35d294b6d8ec6b8ca89f04f0a6296738e7b9e481",
+      "rationale": "Xử lý thông tin người dự tuyển khi không tuyển dụng và không có thỏa thuận khác."
+    },
+    {
+      "case": "G006",
+      "citation_id": "BVDLCN2025:art25:cl3",
+      "version": "91/2025/QH15",
+      "content_sha256": "3f147e15661ab21aa7d7093769fe92d52ee789e2ca92ce4c869023879cca5446",
+      "rationale": "Điều kiện để áp dụng biện pháp công nghệ thu thập dữ liệu cá nhân khi quản lý lao động."
+    }
+  ]
+}

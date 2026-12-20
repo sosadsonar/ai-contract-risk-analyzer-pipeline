@@ -1,0 +1,39 @@
+{
+  "analysis_date": "2026-12-08",
+  "split": "dev",
+  "dataset": "supplement_v1",
+  "origin": "AI_SYNTHETIC",
+  "acceptance_eligible": false,
+  "review_status": "AI_PROPOSED",
+  "corpus_manifest_sha256": "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",
+  "annotations": [
+    {
+      "case": "P001",
+      "citation_id": "BLLD2019:art17:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "c245197aa7905924295a4c3cf67fce0f2ba357bf8b475bd5768cd34d38eb59c7",
+      "rationale": "Phân biệt đối chiếu và giữ bản chính."
+    },
+    {
+      "case": "P002",
+      "citation_id": "BLLD2019:art127:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "c32ae0e9ff2588bf3633ebfc6f3d00e0cf00636accd64bac8d95a35c49067a54",
+      "rationale": "Phân biệt cấm áp dụng và áp dụng chế tài."
+    },
+    {
+      "case": "P003",
+      "citation_id": "BLLD2019:art25:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "dfc1307a7176d9dcc234b685494a80c1630f3c7a1d203f0ae25f4d6dc6bed15c",
+      "rationale": "Cần biết trình độ mà vị trí yêu cầu."
+    },
+    {
+      "case": "P004",
+      "citation_id": "BLLD2019:art98:cl1:pta",
+      "version": "45/2019/QH14",
+      "content_sha256": "c26713b8ea86813318ef7fc1aecf7036320938a87f730a634a6ee76ea2c398ba",
+      "rationale": "Cần biết loại ngày và thời điểm làm thêm."
+    }
+  ]
+}

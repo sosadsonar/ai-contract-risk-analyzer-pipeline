@@ -1,0 +1,38 @@
+{
+  "analysis_date": "2026-12-08",
+  "split": "dev",
+  "dataset": "supplement_v1",
+  "origin": "AI_SYNTHETIC",
+  "acceptance_eligible": false,
+  "label_source": "AI_ASSIGNED",
+  "cases": [
+    {
+      "case": "P001",
+      "source_document_id": "SYN-D001",
+      "query": "Bộ phận tiếp nhận đối chiếu hộ chiếu tại quầy rồi trả ngay bản chính cho nhân viên, chỉ lưu bản sao.",
+      "context": "",
+      "label": "WORKING_CONDITIONS"
+    },
+    {
+      "case": "P002",
+      "source_document_id": "SYN-D017",
+      "query": "Nội quy cấm quản lý phạt tiền hoặc trừ lương nhân viên để xử lý việc đi muộn.",
+      "context": "",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    },
+    {
+      "case": "P003",
+      "source_document_id": "SYN-D006",
+      "query": "Hai bên thống nhất thử việc 75 ngày cho vị trí này.",
+      "context": "Phụ lục A. Kỹ thuật viên kiểm định cần bằng cao đẳng chuyên ngành, không đảm nhiệm quản lý doanh nghiệp.",
+      "label": "CONTRACT_TERM"
+    },
+    {
+      "case": "P004",
+      "source_document_id": "SYN-D014",
+      "query": "Giờ làm thêm nêu tại mục 3 được trả bằng 120% tiền lương giờ thực trả của công việc đang làm.",
+      "context": "Mục 3. Ca kéo dài từ 16 giờ đến 18 giờ sau giờ làm bình thường vào ngày làm việc thường, không trùng lễ hoặc ngày nghỉ.",
+      "label": "COMPENSATION_BENEFITS"
+    }
+  ]
+}

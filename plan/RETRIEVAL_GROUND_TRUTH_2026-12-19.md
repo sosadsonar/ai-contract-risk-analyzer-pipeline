@@ -1,8 +1,12 @@
 # Kế hoạch xây dựng Ground Truth cho retrieval
 
+> [A07–A10 · Khóa Dev ngoại tuyến cho B01](../evaluation/milestone_a_v1/README.md) · 20/12/2026. Đủ 30 tệp D1/D2. TF-IDF D2 Top 5 OFF → ON 5 → 5/30, N2 OTHER 8 → 8/30. Qwen Dev50 29 → 29/50. 250 nhãn cục bộ chỉ là đề xuất. Chưa có oracle D2, Gemini hay xác nhận B08.
+
 Ngày 19/12/2026 · Milestone A · Phạm vi Dev · **Đã có dữ liệu AI đề xuất, chưa có Gold mới do người xác minh**
 
-**Khi cần làm ngay, dùng [Retrieval Synthetic v1](../evaluation/fixtures/retrieval_synthetic_v1/README.md).** Đã tạo 40 ca Dev, 30 ca Test tổng hợp chưa chạy xếp hạng và 8 ca đối chứng. Đã ghim 62 ID đích, kiểm tra phiên bản và chạy mốc Dev. Bộ này thay lô thử dự kiến ở §4 cho mục đích phát triển offline. Giao A01–A04 trên Dev và X-25, không đọc thư mục Test để tuning. Có thể so sánh thử nghiệm ngoại tuyến theo §5 của kế hoạch chính. GT01–GT02 tiếp tục riêng khi có gói N2. Chưa đóng A07, B08 hay nghiệm thu bằng dữ liệu tổng hợp.
+> **Cập nhật 20/12/2026.** [GT06–GT07 đã khóa Dev50 v1](../evaluation/ground_truth_v1/README.md) theo quyết định dùng PROVISIONAL_DEV. [Baseline A06](../evaluation/MILESTONE_A_BASELINE.md) đạt 37/50 → 36/50 ở Top 5 và 39/50 → 37/50 ở Top 8 với nhãn AI. Hai lượt AI đồng thuận, chưa có Gold mới do người xác minh. A07 đã đo TF-IDF. Chưa đủ điều kiện B08. Giữ retrieval mặc định.
+
+**Mốc trước khi khóa Dev50.** Đã tạo 40 ca Dev, 30 ca Test tổng hợp chưa chạy xếp hạng và 8 ca đối chứng. Đã ghim 62 ID đích, kiểm tra phiên bản và chạy mốc Dev. Bộ này thay lô thử dự kiến ở §4 cho mục đích phát triển offline. Giao A01–A04 trên Dev và X-25, không đọc thư mục Test để tuning. Có thể so sánh thử nghiệm ngoại tuyến theo §5 của kế hoạch chính. GT01–GT02 tiếp tục riêng khi có gói N2. Chưa đóng A07, B08 hay nghiệm thu bằng dữ liệu tổng hợp.
 
 Đây là quy trình dữ liệu cho A06, A07 và phần khóa tập của A10 trong [kế hoạch kỹ thuật](./RETRIEVAL_AUDIT_AND_PLAN_2026-12-18_SQLITE_NUMPY.md). Khi khôi phục Gold lịch sử, bắt đầu bằng **GT01 và GT02**. Hai việc này chỉ cần kiểm kê và đối chiếu, có thể làm trong khi A01–A05 đo baseline. Mỗi lần giao một phạm vi cụ thể. Không mở T1/T2, chạy LLM, sửa code, cập nhật submodule hay thay corpus trong các việc chuẩn bị dữ liệu.
 

@@ -1,0 +1,408 @@
+{
+  "status": "LOCKED_OFFLINE_DEV_ONLY",
+  "locked_at": "2026-12-20T08:19:39.366573+07:00",
+  "acceptance_eligible": false,
+  "corpus": {
+    "version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
+    "graph_version": "data_graph_2026-12-08_n2_v2_rc1",
+    "release_status": "APPROVED",
+    "provision_count": 192,
+    "active_provision_count": 192,
+    "edge_count": 71,
+    "manifest_sha256": "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",
+    "provisions_sha256": "803c1022da0c991650a1b7fc2770a9302034a040914e00d53e07405d6a4b4694",
+    "label_map_sha256": "4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457",
+    "edges_sha256": "cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e"
+  },
+  "algorithm": {
+    "name": "BASELINE",
+    "version": "v1",
+    "label_weight": 0.7,
+    "bm25_weight": 0.3,
+    "seed_k": 3,
+    "final_k": 8,
+    "query_expansion": false,
+    "expansion_policy_id": null,
+    "graph": {
+      "modes": [
+        "OFF",
+        "ON"
+      ],
+      "hops": 1,
+      "max_neighbors_per_seed": 4,
+      "max_children_per_seed": 2,
+      "min_baseline_backups": 0,
+      "stem_unfold": false,
+      "unfold_guides": false
+    },
+    "rrf": null,
+    "embedding": null,
+    "reranker": null,
+    "config_sha256": "e34a9ec187258005feab57888ee24976e941f5741fccd6d89a02508325205e17"
+  },
+  "graph_order": [
+    "OFF",
+    "ON"
+  ],
+  "metric_order": [
+    5,
+    8
+  ],
+  "comparison_limits": {
+    "warmup": 1,
+    "iterations": 3,
+    "latency_scope": "RETRIEVAL_CPU",
+    "p95_ms_max": 20,
+    "incremental_llm_calls": 0,
+    "incremental_paid_cost": 0
+  },
+  "restricted": {
+    "day": "2026-11-12",
+    "package_sha256": "eb430a4745f2063eeb4af2008b7e5b2e9047608fa4d7d02be1e988b097b83fc9",
+    "local_receipt": "A07_fc80e8f8ced34effbf660f6fdb5f3fd2.json",
+    "receipt_sha256": "3c4317216a980410a4756cf85012c6549a7b158958d59fd5b01a3f5a2138fd46",
+    "groups": 4,
+    "d1": 14,
+    "d2": 30,
+    "unmatched": 0,
+    "training": "D1_183_TFIDF_SOURCE_WORKING_CONDITIONS",
+    "segmentation": [
+      "GOLD",
+      "RUNTIME_UNIQUE_MAX_OVERLAP"
+    ],
+    "d2_clause_oracle": false,
+    "metrics": {
+      "D1": {
+        "tfidf": [
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        "n2": [
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        "runtime": [
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        "oracle": [
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            8
+          ]
+        ]
+      },
+      "D2": {
+        "tfidf": [
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        "n2": [
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            8
+          ]
+        ],
+        "runtime": [
+          [
+            7,
+            6
+          ],
+          [
+            8,
+            7
+          ]
+        ]
+      }
+    }
+  },
+  "dev50": {
+    "day": "2026-12-08",
+    "lock_sha256": "62e4cda33afcafb0e51f2fae2d2d5c09f3968d012eb315644aca4c82e173d222",
+    "groups": 38,
+    "segmentation": "FIXED",
+    "unmatched": 0,
+    "label_modes": [
+      "AI_ASSIGNED",
+      "OTHER",
+      "QWEN_LOCAL"
+    ],
+    "local_receipt": "A08_0a82946fa0854be0aa8e36ba8f16c512.json",
+    "receipt_sha256": "05ebac596579b68f3de71fc4e4bd94f4411281fc00a2d824060b44706527f875",
+    "labels_sha256": "f0a94cd269d09cef3180919e8ddaa62c6635ec39b0e605e7ebe84f166c3c517d",
+    "system_prompt_sha256": "fb57629b5f85e7683f0563cd018be8145599b554601d753564e8c570ea04f4b2",
+    "model": "qwen2.5:7b-instruct",
+    "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "qwen_hits": [
+      [
+        29,
+        29
+      ],
+      [
+        30,
+        30
+      ]
+    ],
+    "qwen_ranks": {
+      "D001": [
+        null,
+        null
+      ],
+      "D002": [
+        null,
+        null
+      ],
+      "D003": [
+        1,
+        1
+      ],
+      "D004": [
+        null,
+        null
+      ],
+      "D005": [
+        3,
+        3
+      ],
+      "D006": [
+        2,
+        2
+      ],
+      "D007": [
+        1,
+        1
+      ],
+      "D008": [
+        1,
+        1
+      ],
+      "D009": [
+        null,
+        null
+      ],
+      "D010": [
+        1,
+        1
+      ],
+      "D011": [
+        null,
+        null
+      ],
+      "D012": [
+        1,
+        1
+      ],
+      "D013": [
+        3,
+        3
+      ],
+      "D014": [
+        null,
+        null
+      ],
+      "D015": [
+        6,
+        5
+      ],
+      "D016": [
+        1,
+        1
+      ],
+      "D017": [
+        1,
+        1
+      ],
+      "D018": [
+        null,
+        null
+      ],
+      "D019": [
+        1,
+        1
+      ],
+      "D020": [
+        1,
+        1
+      ],
+      "D021": [
+        1,
+        1
+      ],
+      "D022": [
+        1,
+        1
+      ],
+      "D023": [
+        1,
+        1
+      ],
+      "D024": [
+        1,
+        1
+      ],
+      "D025": [
+        null,
+        null
+      ],
+      "D026": [
+        null,
+        null
+      ],
+      "D027": [
+        null,
+        null
+      ],
+      "D028": [
+        null,
+        null
+      ],
+      "D029": [
+        1,
+        1
+      ],
+      "D030": [
+        null,
+        null
+      ],
+      "D031": [
+        null,
+        null
+      ],
+      "D032": [
+        1,
+        1
+      ],
+      "D033": [
+        null,
+        null
+      ],
+      "D034": [
+        null,
+        null
+      ],
+      "D035": [
+        3,
+        3
+      ],
+      "D036": [
+        3,
+        3
+      ],
+      "D037": [
+        null,
+        null
+      ],
+      "D038": [
+        1,
+        1
+      ],
+      "D039": [
+        4,
+        8
+      ],
+      "D040": [
+        null,
+        null
+      ],
+      "P001": [
+        1,
+        1
+      ],
+      "P002": [
+        1,
+        1
+      ],
+      "P003": [
+        3,
+        3
+      ],
+      "P004": [
+        null,
+        null
+      ],
+      "G001": [
+        1,
+        1
+      ],
+      "G002": [
+        3,
+        3
+      ],
+      "G003": [
+        1,
+        1
+      ],
+      "G004": [
+        null,
+        null
+      ],
+      "G005": [
+        null,
+        null
+      ],
+      "G006": [
+        2,
+        2
+      ]
+    }
+  },
+  "x25": {
+    "query_sha256": "940c5369a756c938fc362c2511113928fbff3740b21639ae03febfe6405ed1ad",
+    "reference_sha256": "d9c82755fb8bb580689de890240d9118718c67930ed6e0be90bb08b1ed9aa9a9",
+    "day": "2026-12-08"
+  },
+  "source_sha256": "65e399e958040710ae17694d4a2b9b8befa40923a39d07e330823517068893bf",
+  "files": {
+    "scripts/a07_dev.py": "05c603b9867c2bbcb496bbec53153ff82e3d4fb6c0a958390e990a99f97a52d9",
+    "scripts/a08_dev50.py": "cef5a483430a20002acccec4a46adfab28b54fa4b597717d2367befb061179cc",
+    "scripts/measure_m8_dev.py": "bb0d3daf7ca6d7c78ddf030800953f67f4ec4efc73a9f39baf16bce2803d2061",
+    "backend/app/clause/segmenter.py": "1f8386ecde681287eb2de470b9a11d979b661a1c8e6372e5cdc622e39e843905",
+    "backend/app/clause/eligibility.py": "5a0af9fc2660a3307609f43c5c9181c6f06d6e4148399414da5699629c0df471",
+    "backend/app/ai/clause_adapter.py": "d43c2abbbf0b5db5a448dcf634e3cb2c716006dfb65c0b55e876f4778bd1278e",
+    "backend/app/ai/prompts/clause_v1.py": "0f6a7916eaf407d3dcc016c8f72477d0a304986475b09ca09f8675d85dd0eec4",
+    "backend/app/ai/dev_local_client.py": "2e13210553101dd3418e5f856fe399830dc17ab5d1d59aeb9932895edbf39b26",
+    "backend/app/clause/dev_tfidf_baseline.py": "703aecf3d0ff9ff5f323e52b89ebae2fe3fde8ce014e14f113fe76570ede2df0",
+    "backend/app/legal/baseline_retriever.py": "1d06f10db250b0d39412b499a7816bd0b3478358d97111918520ff030e14c9f6",
+    "backend/app/legal/data_graph.py": "1e63a8882f363b7595f165511a6bbb270158914c0a6ccd0ad349b8a0af0c4ded"
+  },
+  "priorities": [
+    "D2_OTHER",
+    "D2_ZERO_LABEL_WEIGHT",
+    "D039_GRAPH_LOSS",
+    "P004_BASE_RANK",
+    "EXACT5_R1_R2_POSTPROCESS",
+    "EXACT5_R3_COVERAGE"
+  ]
+}
