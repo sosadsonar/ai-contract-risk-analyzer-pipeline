@@ -23,6 +23,21 @@ def _tokens(value: str) -> list[str]:
     return re.findall(r"\w+", unicodedata.normalize("NFC", value).casefold(), re.UNICODE)
 
 
+def _index_text(p: LegalProvision, active: dict[str, LegalProvision]) -> str:
+    """Add short headings/stems to the search index only. Preserve the retrieved provision verbatim."""
+    parts = []
+    for level in range(2, len(p.parent_path)):
+        parent = active.get(":".join(p.parent_path[:level]))
+        if (parent is None or parent.document_id != p.document_id or parent.article != p.article
+                or parent.version != p.version or parent.effective_from != p.effective_from
+                or parent.effective_to != p.effective_to):
+            continue
+        stem = parent.content.strip()
+        if len(stem) <= 480 and (stem.startswith("Điều ") or stem.endswith(":")) and stem not in p.content:
+            parts.append(stem)
+    return " ".join([*parts, p.content])
+
+
 @dataclass(frozen=True)
 class BaselineCandidate:
     citation_id: str
@@ -54,7 +69,11 @@ class BaselineRetriever:
         final_k: int = 8,
         seed_k: int = 3,
         allow_draft: bool = False,
+        other_parent_bm25: bool = False,
     ) -> None:
+        if not isinstance(other_parent_bm25, bool):
+            raise TypeError("retriever: other_parent_bm25 must be a boolean")
+        self.other_parent_bm25 = other_parent_bm25
         validate_corpus(corpus)
         if corpus.release_status != "APPROVED" and not allow_draft:
             raise LegalCorpusConflict("retriever: corpus awaits Data/Legal reviewer sign-off")
@@ -95,10 +114,15 @@ class BaselineRetriever:
             return BaselineResult((), ())
 
         query_tokens = _tokens(text)
-        lexical = (
-            BM25Okapi([_tokens(provision.content) or [""] for provision in active]).get_scores(query_tokens)
-            if query_tokens else [0.0] * len(active)
-        )
+        # Opt-in Dev ablation. Never reclassify an OTHER clause or mutate corpus metadata.
+        use_parent = self.other_parent_bm25 and clause_labels[0] == "OTHER" and bool(query_tokens)
+        if use_parent:
+            by_id = {p.citation_id: p for p in active}
+            texts = [_index_text(p, by_id) for p in active]
+        else:
+            texts = [p.content for p in active]
+        lexical = (BM25Okapi([_tokens(value) or [""] for value in texts]).get_scores(query_tokens)
+                   if query_tokens else [0.0] * len(active))
         # rank-bm25 Okapi can yield negative scores for common words; they must
         # not penalize the configured label signal after normalization.
         positive = [max(0.0, float(score)) for score in lexical]
@@ -119,11 +143,17 @@ class BaselineRetriever:
             score = 0.70 * label_weight + 0.30 * lexical_normalized
             ranked.append((score, lexical_normalized, label_weight, provision))
 
-        ranked.sort(key=lambda item: (-item[0], item[3].citation_id))
+        # OTHER is a catch-all. With lexical hits, rank by those and use the label
+        # prior only to break zero-score ties. With no usable match keep the baseline.
+        by_text = use_parent and any(item[1] > 0 for item in ranked)
+        if by_text:
+            ranked.sort(key=lambda item: (-item[1], -item[2] if item[1] == 0 else 0.0, item[3].citation_id))
+        else:
+            ranked.sort(key=lambda item: (-item[0], item[3].citation_id))
         pool = []
         for position, (score, lexical_score, label_weight, provision) in enumerate(ranked[:self.final_k], 1):
             if position <= self.seed_k:
-                origin = "SEED_LABEL" if label_weight > 0 else "SEED_LEXICAL"
+                origin = "SEED_LABEL" if label_weight > 0 and not (by_text and lexical_score > 0) else "SEED_LEXICAL"
             else:
                 origin = "BASELINE_BACKUP"
             pool.append(BaselineCandidate(
@@ -136,7 +166,7 @@ class BaselineRetriever:
                 effective_to=provision.effective_to,
                 origin=origin,
                 rank=position,
-                baseline_score=score,
+                baseline_score=lexical_score if by_text else score,
                 bm25_normalized=lexical_score,
             ))
         return BaselineResult(tuple(pool), tuple(pool[:self.seed_k]))
