@@ -70,3 +70,21 @@ def test_upload_fine_retains_correct_article_without_fixture_rewrite():
     out, _ = run(item, 'Công ty phạt tiền khi nhân viên đi muộn.')
     assert out[0].citation_ids == item.citation_ids
     assert out[0].explanation == item.explanation
+
+
+def test_duration_claim_without_day_count_is_not_supported_by_probation_pay():
+    source = "Thử việc 90 ngày, mức lương bằng 100% lương của công việc."
+    pay, duration = "BLLD2019:art26", "BLLD2019:art25:cl2"
+    for refs in ([pay], [duration], [duration, pay]):
+        item = RiskItemOut("c", "LEGAL_VIOLATION", ["PROBATION"], refs,
+                           "SUPPORTED", "Thử việc kéo dài quá giới hạn cho phép.")
+        rows, _ = run(item, source)
+        assert rows[0].citation_ids == ([duration] if duration in refs else [])
+        assert rows[0].need_review == (duration not in refs)
+
+
+def test_probation_wage_only_claim_keeps_wage_source():
+    item = RiskItemOut("c", "LEGAL_VIOLATION", ["PROBATION"], ["BLLD2019:art26"],
+                       "SUPPORTED", "Mức lương thử việc chỉ bằng 70% lương của công việc.")
+    rows, _ = run(item, "Thử việc 30 ngày, mức lương bằng 70% lương của công việc.")
+    assert rows[0].citation_ids == item.citation_ids

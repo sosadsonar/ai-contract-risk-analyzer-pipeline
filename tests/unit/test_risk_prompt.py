@@ -59,3 +59,9 @@ def test_messages_and_pin():
     assert json.loads(msgs[1]["content"])["role"] == "EMPLOYER"
     assert rv.prompt_pin().startswith(f"{rv.RISK_PROMPT_VERSION}+{RISK_TAXONOMY_VERSION}+")
     assert rv.prompt_pin() == rv.prompt_pin()
+
+
+def test_probation_prompt_separates_duration_from_salary():
+    prompt = rv.build_system_prompt()
+    assert "Hưởng đủ lương không loại trừ rủi ro về thời hạn" in prompt
+    assert "Không dùng căn cứ về tiền lương để chứng minh thời hạn" in prompt

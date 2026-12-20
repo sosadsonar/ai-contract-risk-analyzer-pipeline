@@ -182,6 +182,11 @@ async def call_with_retry(
                 }]
                 continue
             raise AiOutputInvalid(str(e)[:200]) from None
+        except AiOutputInvalid as exc:
+            # The final semantic validator can reject an empty sanitized explanation.
+            record_invalid("output_invalid")
+            ledger.after_call(resp.in_tokens, resp.out_tokens, resp.cost, error_code=exc.code)
+            raise
         except asyncio.CancelledError:
             ledger.after_call(resp.in_tokens, resp.out_tokens, resp.cost, error_code="cancelled")
             raise
