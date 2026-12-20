@@ -374,3 +374,8 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
 ## 2026-11-06 T1/T2 acceptance-threshold readout
 
 See `reports/evaluation/t1_t2_equivalent_gate_eval_2026-11-06/acceptance_readout.md` for the BRD threshold-by-threshold interpretation of the technical result. In brief: M1, M5, M7, and M8 are below threshold; M2, M3b, and M6 have no valid result in this run; M4 passes only for 19 emitted T2 risk outputs and is undefined on T1 because the baseline emitted no risk outputs. M3a's 100% is limited to corpus/effectivity membership of top-1 retrieved candidates. T1 privacy §7.3 point estimates pass; T2 privacy remains derived, not independently adjudicated. These results do not complete MS-4/MS-5 or the full Data Lead objective.
+
+## 2026-12-20 · Milestone A · Retrieval benchmark
+
+- [x] A00.1–A00.5 (C-12b, C-13, M8) · [Hợp đồng benchmark v1 và hướng dẫn](evaluation/RETRIEVAL_BENCHMARK.md), mẫu có và không có đích, tính điểm, kiểm tra Internal và xuất N2 cục bộ. V2 mặc định, v3 đối chứng Dev. Chưa chạy A01. Thay đổi cục bộ, chưa commit.
+- 51 test liên quan và Ruff đạt. Toàn bộ pytest còn lỗi ghim MS-3 vì gitlink hiện tại b81d03f khác 34dea22 đã duyệt. Không đổi pin phát hành trong A00.

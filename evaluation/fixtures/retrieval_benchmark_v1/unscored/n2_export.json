@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "12345678-1234-4234-8234-123456789000",
+  "experiment_id": "MOCK",
+  "analysis_date": "2026-12-08",
+  "git_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_sha256": "ec864fe99b539704b8872ac591067ef22d836a8d942087f2dba274b301ebe6e5",
+  "dataset_name": "MOCK",
+  "query_sha256": "07193df400d460d8dea9e7bcd261e9e48cc82036e86003135c4db6f0e22b48fd",
+  "label_mode": "PROVIDED",
+  "corpus": {
+    "version": "MOCK",
+    "graph_version": "MOCK",
+    "release_status": "DRAFT",
+    "provision_count": 10,
+    "active_provision_count": 9,
+    "edge_count": 0,
+    "manifest_sha256": "05b3abf2579a5eb66403cd78be557fd860633a1fe2103c7642030defe32c657f",
+    "provisions_sha256": "8f1f74adf65864c86d3d471ea8ca9e329d4282489edc156c99604264090774bf",
+    "label_map_sha256": "60be9861750facbfad8758254a2f76c0cfe78d54459a3bc187d49b1401fcd8e8",
+    "edges_sha256": "f394aa7979e5cc5d490493628d72a3847b31a79c38a81db1da7df4ef1cf8be23"
+  },
+  "algorithm": {
+    "name": "BASELINE",
+    "version": "v1",
+    "label_weight": 0.7,
+    "bm25_weight": 0.3,
+    "seed_k": 3,
+    "final_k": 8,
+    "query_expansion": false,
+    "expansion_policy_id": null,
+    "graph": {
+      "modes": [
+        "OFF",
+        "ON"
+      ],
+      "hops": 1,
+      "max_neighbors_per_seed": 4,
+      "max_children_per_seed": 2,
+      "min_baseline_backups": 0,
+      "stem_unfold": false,
+      "unfold_guides": false
+    },
+    "rrf": null,
+    "embedding": null,
+    "reranker": null,
+    "config_sha256": "e34a9ec187258005feab57888ee24976e941f5741fccd6d89a02508325205e17"
+  },
+  "warmup_iterations": 1,
+  "measured_iterations": 2,
+  "comparison_valid": true,
+  "metrics": {
+    "graph_off": {
+      "total_cases": 4,
+      "fallback_count": 0,
+      "fallback_rate": 0.0,
+      "error_count": 0,
+      "latency_mean_ms": 4.5,
+      "latency_p50_ms": 4.5,
+      "latency_p95_ms": 7.6499999999999995,
+      "latency_max_ms": 8,
+      "quality": null
+    },
+    "graph_on": {
+      "total_cases": 4,
+      "fallback_count": 0,
+      "fallback_rate": 0.0,
+      "error_count": 0,
+      "latency_mean_ms": 4.5,
+      "latency_p50_ms": 4.5,
+      "latency_p95_ms": 7.6499999999999995,
+      "latency_max_ms": 8,
+      "quality": null
+    }
+  },
+  "cases": [
+    {
+      "case_id": "Q0",
+      "graph_off": {
+        "graph_enabled": false,
+        "ranked_citation_ids": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_ms": 1.5
+      },
+      "graph_on": {
+        "graph_enabled": true,
+        "ranked_citation_ids": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_ms": 1.5
+      }
+    },
+    {
+      "case_id": "Q1",
+      "graph_off": {
+        "graph_enabled": false,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L0",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_ms": 3.5
+      },
+      "graph_on": {
+        "graph_enabled": true,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L0",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_ms": 3.5
+      }
+    },
+    {
+      "case_id": "Q2",
+      "graph_off": {
+        "graph_enabled": false,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L0"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_ms": 5.5
+      },
+      "graph_on": {
+        "graph_enabled": true,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L0",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_ms": 5.5
+      }
+    },
+    {
+      "case_id": "Q3",
+      "graph_off": {
+        "graph_enabled": false,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L8"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_ms": 7.5
+      },
+      "graph_on": {
+        "graph_enabled": true,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L8"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_ms": 7.5
+      }
+    }
+  ]
+}

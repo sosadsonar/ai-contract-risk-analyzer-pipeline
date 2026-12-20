@@ -68,7 +68,7 @@ Với 7/12 nhãn có ít nhất 8 căn cứ được ánh xạ còn hiệu lực
 
 ## 4. Cách giao việc
 
-**Bắt đầu bằng A01.** Mỗi hàng dưới đây là một nhiệm vụ có thể giao riêng. Đọc từ trên xuống. Cột “Sau” cho biết kết quả phải có trước khi bắt đầu. Khi có nhiều mã, cần đủ các mã đó trừ khi ghi rõ ngoại lệ. Mục 1–3 ghi nhận lần rà soát ban đầu. Các nhiệm vụ dưới đây chưa được đánh dấu hoàn thành.
+**Bắt đầu bằng A00.** Mỗi hàng dưới đây là một nhiệm vụ có thể giao riêng. Đọc từ trên xuống. Cột “Sau” cho biết kết quả phải có trước khi bắt đầu. Khi có nhiều mã, cần đủ các mã đó trừ khi ghi rõ ngoại lệ. Mục 1–3 ghi nhận lần rà soát ban đầu. Các nhiệm vụ dưới đây chưa được đánh dấu hoàn thành.
 
 | Milestone | Câu hỏi cần trả lời | Kết quả bàn giao |
 |---|---|---|
@@ -85,6 +85,155 @@ Với 7/12 nhãn có ít nhất 8 căn cứ được ánh xạ còn hiệu lực
 - Lưu kết quả riêng theo mã nhiệm vụ và phiên bản chạy. Không ghi đè báo cáo đã chốt. Các tên đầu ra dưới đây mô tả nội dung cần giao, chưa yêu cầu tạo sẵn tệp.
 
 ## 5. Milestone A — Đo và chẩn đoán
+
+### A00 — Chốt đầu ra benchmark trước A01
+
+Đặc tả triển khai v1.0.0 cho Dev/Eval từ A01 đến F02. Chưa tạo schema hay thay đổi runtime trong lần cập nhật kế hoạch này.
+
+| Mã | Sau | Việc cần bàn giao |
+|---|---|---|
+| A00.1 | Bắt đầu | Hai JSON Schema Draft 2020-12 theo đặc tả dưới đây, kèm mẫu hợp lệ có và không có đáp án. |
+| A00.2 | A00.1 | Bộ tính metrics chung, dùng lại scorer M8 và bootstrap hiện có, đối chiếu bằng dữ liệu nhỏ tính tay. |
+| A00.3 | A00.2 | Bộ ghi Internal, kiểm schema và tính lại số liệu từ từng ca, kiểm hash và đủ cặp. |
+| A00.4 | A00.3 | Xuất N2 bằng danh sách trường cho phép từ Internal đã kiểm, không chạy lại retrieval, không tự gửi. |
+| A00.5 | A00.4 | Test hợp đồng, lỗi biên, riêng tư và so khớp hai file. Qua hết mới bắt đầu A01. |
+
+**Đơn vị lưu.** Một run cho một thuật toán, một tập/split, một ngày, một phiên bản kho và một chế độ nhãn. Cùng ca chạy OFF và ON trên cùng đầu vào và danh sách nền. Ghép đáp án sau khi xếp hạng. Nhãn cung cấp và ép OTHER dùng hai run riêng có cùng experiment_id. Không gộp các tập, nguồn nhãn hay vai thành mẫu độc lập. Lưu tại `reports/evaluation/retrieval/<experiment_id>/<run_id>/`, không ghi đè. Báo cáo nội bộ và bản xuất chưa duyệt giữ ngoài Git.
+
+#### A00.1 · Schema Internal
+
+`evaluation/schemas/retrieval_benchmark_v1.schema.json` kiểm `benchmark.json`. Khối dưới là ký pháp mô tả kiểu để agent viết schema. Mọi khóa liệt kê đều bắt buộc. Dấu ? cho phép giá trị null, không cho bỏ khóa. Mảng dùng [T]. Đóng mọi object bằng additionalProperties=false hoặc unevaluatedProperties=false. ID là chuỗi mã không rỗng, không chứa văn bản tự do. Hash là SHA-256 hex 64 ký tự. Count là số nguyên ≥ 0, ms là số hữu hạn ≥ 0, rate thuộc [0,1]. Dùng ngày YYYY-MM-DD và timestamp RFC 3339 UTC.
+
+```text
+Benchmark {
+  schema_version: "1.0.0", run: Run, dataset: Dataset, corpus: Corpus,
+  algorithm: Algorithm, environment: Environment, metrics: Metrics,
+  graph_comparison: Comparison, cases: [Case], validation: Validation
+}
+Run {
+  run_id: UUID, timestamp_utc: timestamp, milestone: A|B|C|F,
+  experiment_id: ID, git_commit: hex40, working_tree_dirty: bool,
+  source_sha256: hash, analysis_date: date, baseline_run_id: UUID?,
+  acceptance_eligible: bool
+}
+Dataset {
+  name: ID, split: ID, query_sha256: hash, reference_sha256: hash?,
+  reference_type: NONE|PROVISIONAL_DEV|VERIFIED_DEV|LOCKED_GOLD,
+  review_status: ID, case_count: Count, source_group_count: Count?,
+  label_mode: PROVIDED|AI_ASSIGNED|OTHER|TFIDF|PREDICTED|ORACLE,
+  segmentation_mode: ID, model_id: ID?, prompt_sha256: hash?, role: ID?
+}
+Corpus {
+  version: ID, graph_version: ID, release_status: APPROVED|DRAFT,
+  provision_count: Count, active_provision_count: Count, edge_count: Count,
+  manifest_sha256: hash, provisions_sha256: hash, label_map_sha256: hash, edges_sha256: hash
+}
+Algorithm {
+  name: ID, version: ID, config_sha256: hash, label_weight: rate?, bm25_weight: rate?,
+  seed_k: 3, final_k: 8, query_expansion: bool, expansion_policy_id: ID?,
+  graph: {modes: ["OFF","ON"], hops: 1, max_neighbors_per_seed: Count,
+          max_children_per_seed: Count, min_baseline_backups: Count,
+          stem_unfold: false, unfold_guides: false},
+  rrf: {k: number, branch_k: Count, normalization: ID}?,
+  embedding: {model_id: ID, revision: ID, dimensions: Count, index_sha256: hash, weight: rate?}?,
+  reranker: {model_id: ID, revision: ID, top_n: Count}?
+}
+Environment {
+  machine_id: ID, os: ID, python_version: ID, dependencies_sha256: hash,
+  device: ID, warmup_iterations: Count, measured_iterations: Count, timing_scope: RETRIEVAL
+}
+Case {
+  case_id: ID, source_group_id: ID?, label_source: ID, labels: [ID],
+  reference: {citation_id: ID, in_corpus: bool, is_effective: bool}?,
+  graph_off: Result, graph_on: Result, diagnostics: Diagnostics
+}
+Result {
+  graph_enabled: bool, ranked_citation_ids: [ID], reference_rank: integer?,
+  hit_at_5: bool?, hit_at_8: bool?, fallback: bool, fallback_reason: ID?,
+  error_code: ID?, latency_ms: ms?, latency_samples_ms: [ms]
+}
+Diagnostics {
+  bm25_rank: integer?, baseline_rank: integer?, label_score: number?,
+  bm25_normalized: rate?, seed_ids: [ID], baseline_ids: [ID],
+  graph_before_postprocess_ids: [ID], edges: [{from_id: ID, to_id: ID, type: ID, direction: ID}],
+  failure_stage: ID?, trace_status: COMPLETE|PARTIAL|UNAVAILABLE
+}
+Metrics {
+  graph_off: Summary, graph_on: Summary,
+  by_label: [{label: ID, graph_off: Summary, graph_on: Summary}],
+  resources: {peak_memory_mb: number?, index_size_bytes: Count?, cold_start_ms: ms?,
+              index_build_ms: ms?, embedding_latency_ms: Percentiles?,
+              cosine_latency_ms: Percentiles?, reranking_latency_ms: Percentiles?,
+              end_to_end_ms: Percentiles?, cost_usd: number?}
+}
+Percentiles {p50: ms, p95: ms}
+Summary {
+  total_cases: Count, scored_cases: Count, evaluation_coverage: rate,
+  hits_at_1: Count?, hits_at_3: Count?, hits_at_5: Count?, hits_at_8: Count?,
+  recall_at_1: rate?, recall_at_3: rate?, recall_at_5: rate?, recall_at_8: rate?,
+  mrr_at_8: rate?, recall_at_5_ci95: {low: rate, high: rate, clusters: Count, iterations: Count, seed: Count}?,
+  quality_unavailable_reason: ID?, ci_unavailable_reason: ID?,
+  latency_mean_ms: ms?, latency_p50_ms: ms?, latency_p95_ms: ms?, latency_max_ms: ms?,
+  total_runtime_ms: ms, fallback_count: Count, fallback_rate: rate, error_count: Count
+}
+Comparison {
+  delta_recall_at_5: number?, delta_recall_at_8: number?, delta_mrr_at_8: number?,
+  delta_latency_p95_ms: number?, gained_case_ids: [ID]?, lost_case_ids: [ID]?,
+  improved_rank_case_ids: [ID]?, degraded_rank_case_ids: [ID]?,
+  added_candidate_count: Count, removed_candidate_count: Count, comparison_valid: bool
+}
+Validation {
+  status: PASS|PARTIAL|INVALID, paired_cases: Count, unmatched_case_ids: [ID],
+  duplicate_case_ids: [ID], invalid_case_ids: [ID], reason_codes: [ID], privacy_passed: bool
+}
+```
+
+- Hash mã nguồn tính trên nội dung thực tế kể cả 9 file N2 chưa commit. Ghim danh mục file và thuật toán băm ổn định theo đường dẫn tương đối đã sắp xếp. Hash cấu hình dùng cấu hình hiệu lực đã loại bí mật, gồm quy tắc phá hòa và tham số điểm cạnh. Ghi phiên bản cách tính trong tài liệu triển khai. Không dùng riêng commit để nhận dạng hai lượt có thay đổi cục bộ.
+- Các nhánh không dùng ghi null. Nhánh bật phải đủ tham số, số chiều, giới hạn và số lượt đo dương. Với baseline, trọng số cộng bằng 1. Tài nguyên phải điền khi thí nghiệm yêu cầu đo, đặc biệt B09/C02e, không gán 0 thay cho chưa đo. M5, M3a và chi phí toàn pipeline báo riêng, liên kết bằng run_id.
+- Mỗi case_id duy nhất, có đúng OFF=false và ON=true. Mỗi danh sách kết quả tối đa 8 ID duy nhất, hiệu lực tại ngày phân tích, thứ tự mảng chính là hạng từ 1. Dùng [] cho không có kết quả, phân biệt lỗi bằng error_code. Fallback phải ghi mã lý do và danh sách thực trả. Không lưu exception thô. Diagnostics ghi điểm của đích, hạng BM25 trước cắt, hạng nền trước Graph và seed theo thứ tự. A01 cho phép trace chưa đủ, A03 bắt buộc đủ với X-25. Không suy điểm từ thứ hạng.
+
+#### A00.1 · Schema N2 Export
+
+`evaluation/schemas/retrieval_n2_export_v1.schema.json` kiểm `n2_export.json`. Dùng lại kiểu đã định nghĩa, chỉ sao chép đúng các khóa sau. Mỗi run có một file, mỗi ID một dòng chứa hai chế độ. Không tự động phát hành Test hoặc dữ liệu hạn chế.
+
+```text
+N2Export {
+  schema_version: "1.0.0", run_id: UUID, experiment_id: ID, analysis_date: date,
+  git_commit: hex40, source_sha256: hash, dataset_name: ID, query_sha256: hash,
+  label_mode: Dataset.label_mode, corpus: Corpus, algorithm: Algorithm,
+  warmup_iterations: Count, measured_iterations: Count,
+  cases: [{case_id: ID, graph_off: PublicResult, graph_on: PublicResult}],
+  metrics: {graph_off: PublicSummary, graph_on: PublicSummary},
+  comparison_valid: bool
+}
+PublicResult {
+  graph_enabled: bool, ranked_citation_ids: [ID], fallback: bool,
+  fallback_reason: ID?, error_code: ID?, latency_ms: ms?
+}
+PublicSummary {
+  total_cases: Count, fallback_count: Count, fallback_rate: rate, error_count: Count,
+  latency_mean_ms: ms?, latency_p50_ms: ms?, latency_p95_ms: ms?, latency_max_ms: ms?,
+  quality: {scored_cases: Count, hits_at_5: Count, hits_at_8: Count,
+            recall_at_5: rate, recall_at_8: rate, mrr_at_8: rate}?
+}
+```
+
+Chỉ điền quality khi được phép chia sẻ kết quả tổng hợp và có đáp án đủ điều kiện. Gói N2 27 ID dùng reference_type=NONE, quality=null, không mở rộng query, cố định ngày 08/12/2026, cùng kho và ngân sách. Hai file PROVIDED và OTHER có tổng 27 × 2 × 2 = 108 danh sách. Hai ca DOC giữ ID riêng, cùng nhóm nguồn. Không gộp X-25 thành năm mẫu bổ sung. N2 không nhận đáp án, hạng đích, điểm thành phần, nhãn từng ca, ID nhóm nguồn hay trace.
+
+#### A00.2 · Công thức và điều kiện hợp lệ
+
+1. N là số ID trong danh mục đầu vào đã khóa, N > 0. S là số ca có một ID đích được phép chấm, xác định trước khi chạy. evaluation_coverage = S/N. Không tự loại lỗi, ca thiếu đích trong kho, hết hiệu lực hoặc không ghép được khỏi mẫu số đã khóa. Ca chẩn đoán chưa có đáp án nằm ngoài S. Nếu S = 0, mọi hits, recall, MRR, CI, delta chất lượng và danh sách thay đổi hạng đều null kèm lý do. Không dùng 0 thay chưa đo.
+2. Với từng chế độ, r là vị trí đầu tiên của đúng ID đích trong danh sách cuối, bắt đầu từ 1. Ngoài Top 8 ghi reference_rank=null và hit=false. Nếu không có đáp án, cả hạng và hit đều null. Với ca có đáp án bị lỗi hoặc không ghép được, tính trượt, báo lỗi và vô hiệu so sánh. hits_at_k = tổng chỉ báo r ≤ k trên S. Recall@k = hits_at_k/S với k = 1, 3, 5, 8. **M8 = Recall@5**. MRR@8 = tổng (1/r nếu trúng, 0 nếu trượt) chia S. Báo tỷ lệ [0,1], chỉ làm tròn khi hiển thị.
+3. Theo nhãn, tính lại Summary trên từng nhóm dùng nhãn đầu vào trước mở rộng. Ca đa nhãn được tính một lần trong từng nhóm liên quan, một lần trong toàn tập. CI95 Recall@5 dùng lại bootstrap theo source_group_id của repo, lấy mẫu có hoàn lại theo cụm, 1.000 lượt, seed 0, phân vị 2,5% và 97,5%. Thiếu ID nhóm, dưới hai cụm hoặc chưa xác nhận tính độc lập thì CI=null và ghi lý do. Không coi hai vai hoặc các biến thể là các tài liệu độc lập.
+4. Mọi delta = ON − OFF, theo cùng cặp. Gained/lost là hiệu hai tập ID trúng Top 5 theo hai chiều. Improved/degraded dùng r_ON < hoặc > r_OFF, quy ước trượt = 9 khi so thứ tự. Added = tổng số phần tử ON trừ OFF theo hiệu tập hợp từng ca, removed lấy chiều ngược lại. Không khử trùng ID xuyên ca.
+5. Dùng đồng hồ đơn điệu độ phân giải cao, đo riêng từng lần từ đầu retrieval đến danh sách cuối, gồm xử lý query và Graph nếu bật, loại phân loại LLM, I/O báo cáo, chấm điểm, khởi động và warmup. Ghi cùng số lượt cho mỗi ca và chế độ. latency_ms từng ca = trung vị các mẫu đo. Summary gộp toàn bộ mẫu đo hợp lệ từng chế độ, mean = tổng/số mẫu, max = lớn nhất, p50/p95 dùng phân vị nội suy tuyến tính tại chỉ số (n−1)p trên dãy tăng từ 0. total_runtime_ms = tổng thời gian mẫu đo của chế độ đó. Không lấy trung bình các p95. Không có mẫu thì các thống kê độ trễ null, báo thiếu phép đo.
+6. fallback_count và error_count đếm số ca có ít nhất một lượt gặp sự kiện tương ứng, fallback_rate = fallback_count/N. Nếu hạng thay đổi giữa các lượt lặp, đánh dấu INVALID. Thiếu cặp, sai pin, sai ngân sách, lỗi hay fallback khiến comparison_valid=false. Vẫn giữ số đo quan sát được để chẩn đoán, không kết luận hiệu quả Graph. Khi không có Gold có thể so sánh vận hành, không kết luận chất lượng. acceptance_eligible luôn false với Dev và dữ liệu tổng hợp.
+
+#### A00.3–A00.5 · Tiêu chí xong
+
+- Validate cả schema và kiểm ngữ nghĩa bằng cách tính lại từ từng ca. Từ chối báo cáo thiếu khóa, mode đảo, ID trùng, quá 8, sai thứ tự giữa hai file, cấu hình hoặc hash lệch, tỷ lệ không khớp. Chặn xuất nếu thiếu cặp, lỗi riêng tư hoặc INVALID. Lưu lỗi bằng mã an toàn. Không lưu query, nội dung hợp đồng kể cả bản che, PII, prompt, phản hồi thô, vector hợp đồng, khóa API hay đường dẫn máy cá nhân trong cả hai file. Kiểm giá trị ID và mã lý do bằng danh mục cho phép, không chỉ kiểm tên khóa.
+- Test tay 4 ca có đích với hạng OFF [1,5,8,trượt], ON [1,6,3,trượt]. Cả hai có Recall@5 = 2/4, Recall@8 = 3/4. MRR OFF = 0,33125 và ON = 0,375. Ca thứ ba được cứu, ca thứ hai bị mất. Thêm test không đáp án, một cụm, nhiều nhãn, thiếu ca, lỗi, fallback, latency lặp, trường lạ chứa dữ liệu nhạy cảm và trường hợp đổi đáp án không đổi thứ hạng.
+- Dùng mẫu giả lập để kiểm A00. Không điền latency giả vào báo cáo lịch sử. A01 chạy lại để thu số đo thực, giữ các fixture cũ bất biến.
 
 **Dữ liệu sẵn dùng ngày 19/12.** Dùng [Retrieval Synthetic v1](../evaluation/fixtures/retrieval_synthetic_v1/README.md) cho thử nghiệm offline bên cạnh X-25, không cần chờ N2. A01–A04 giữ phép đo X-25 riêng và bổ sung 40 câu Dev theo cùng cấu hình. Mốc Dev với nhãn cung cấp là 28/40 OFF và 27/40 ON ở Top 5. Có 8 ca đối chứng ngoài mẫu số. Không đọc hoặc chạy 30 ca trong thư mục Test khi tuning. Các đáp án là AI đề xuất, không thay D2, T2 hay điều kiện duyệt chính thức.
 
@@ -120,7 +269,7 @@ Chỉ làm trong phạm vi đánh giá offline và test. Dùng các tệp ở m�
 
 | Mã | Sau | Việc giao cho agent | Đầu ra và tiêu chí hoàn thành |
 |---|---|---|---|
-| A01 | Bắt đầu | Chạy lệnh ở mục 9. Đối chiếu phiên bản, biên bản X-25 và EV-07. | Phiếu đường cơ sở ghi commit, hash, ngày, cấu hình và kết quả. Đối chiếu mốc 5/5 cả hai chế độ, 7 lượt thêm, 0 fallback. Nếu lệch, giải thích trước khi dùng mốc mới. |
+| A01 | A00.5 | Chạy lệnh ở mục 9. Đối chiếu phiên bản, biên bản X-25 và EV-07. | Hai file JSON theo A00 và phiếu đường cơ sở ghi commit, hash, ngày, cấu hình và kết quả. Đối chiếu mốc 5/5 cả hai chế độ, 7 lượt thêm, 0 fallback. Nếu lệch, giải thích trước khi dùng mốc mới. |
 | A02 | A01 | Tách đầu vào tìm kiếm khỏi đáp án trong đường chạy đánh giá. Truyền ID cụm nguồn cho bộ chấm. | Test xác nhận callback không đọc được ID chuẩn, đổi đáp án không đổi thứ hạng. Thiếu cụm nguồn phải báo rõ và bỏ kết luận về khoảng tin cậy. |
 | A03 | A02 | Ghi lại quá trình xếp hạng trong Dev/Eval. Chạy 5 ca X-25 với nhãn gốc rồi thay bằng `OTHER`. | Bảng 10 dòng, mỗi dòng có hai chế độ Graph. Có ID ca, nguồn nhãn, nhãn, thứ hạng BM25, điểm nhãn và từ khóa, 3 hạt giống, ID nền và ID cuối theo thứ tự, fallback. Ghép đáp án sau khi xếp hạng. |
 | A04 | A03 | Tổng hợp bằng bộ chấm M8 hiện có. Kiểm tra giới hạn đầu vào. | Báo riêng hai nhóm 5 ca, số trúng/tổng, Recall@5, Recall@8, ca được cứu, ca bị mất và ID mới. Tái hiện mục 3. Test thiếu cặp, trùng ID, sai ngày, vượt 8, fallback và rò rỉ nội dung. Có fallback thì không kết luận hiệu quả Graph. |
@@ -222,7 +371,9 @@ Thực hiện một lần sau B09 nếu dừng ở B, hoặc sau C07. Không dù
 
 ## 9. Mẫu giao việc và kiểm tra
 
-> Thực hiện duy nhất **A01** theo mục 5. Đọc mục 1–4 và AGENTS.md. Không sửa sản phẩm, không mở T1/T2, không gọi Gemini. Giao bảng kết quả, lệnh đã chạy, phiên bản, chênh lệch so với mục 3 và kết luận A02/A05 có thể bắt đầu hay chưa.
+> Thực hiện A00.1–A00.5 theo §5. Đọc AGENTS.md và overview trước. Chỉ triển khai schema, công cụ Dev/Eval và test offline. Không sửa runtime, không chạy Test giữ lại hoặc T1/T2. Giao hai schema, ví dụ, kết quả test và xác nhận điều kiện bắt đầu A01.
+
+> Sau A00.5, thực hiện duy nhất **A01** theo mục 5. Đọc mục 1–4 và AGENTS.md. Không sửa sản phẩm, không mở T1/T2, không gọi Gemini. Giao bảng kết quả, lệnh đã chạy, phiên bản, chênh lệch so với mục 3 và kết luận A02/A05 có thể bắt đầu hay chưa.
 
 Với nhiệm vụ sau, thay mã, phạm vi và đầu ra theo đúng hàng tương ứng. Khi bàn giao, ghi trạng thái **đạt / chưa đạt / bị chặn / bỏ qua có lý do**, tệp đã thay đổi, lệnh kiểm tra, bằng chứng cho từng tiêu chí, việc còn thiếu và mã có thể làm tiếp.
 
