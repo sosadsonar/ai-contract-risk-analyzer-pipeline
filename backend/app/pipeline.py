@@ -29,7 +29,7 @@ from app.ai.provider import CallLedger, LLMProvider
 from app.ai.risk_adapter import LegalCandidate, RelatedClause, RiskItemIn, RiskOutput, analyze_risks
 from app.clause.context_resolver import build_masked_clause_map, resolve_risk_context
 from app.clause.graph_builder import ClauseGraph, build_clause_graph
-from app.clause.segmenter import SegmentationResult, segment
+from app.clause.segmenter import BLANK_PARAGRAPH_SEGMENTATION_VERSION, SegmentationResult, segment
 from app.clause.taxonomy import DATA_TAXONOMY_VERSION
 from app.core.enums import Role, Stage
 from app.document.extractor import ExtractionResult, detect_kind_bytes, extract_bytes
@@ -42,7 +42,7 @@ from app.legal.data_graph import DataGraph, can_extend_query_labels, get_candida
 from app.privacy.masker import mask
 from app.privacy.pii_types import MaskResult
 from app.result.notices import DATA_NOTICE, DISCLAIMER
-from app.risk.citation_validator import CitationStats, effective_provisions, validate_citations
+from app.risk.citation_validator import CITATION_VALIDATOR_VERSION, CitationStats, effective_provisions, validate_citations
 from app.risk.lint import lint_explanation, sanitize_explanation
 from app.risk.taxonomy import RISK_TAXONOMY_VERSION, SEVERITY_RUBRIC_VERSION
 
@@ -101,7 +101,8 @@ def _resume_pins(deps: PipelineDeps) -> tuple:
     cfg = deps.cfg
     return (getattr(cfg, "GEMINI_MODEL_ID", None), getattr(cfg, "CLAUSE_GRAPH_ENABLED", True),
             deps.corpus.corpus_version if deps.corpus else None, DATA_TAXONOMY_VERSION, RISK_TAXONOMY_VERSION,
-            deps.synthetic_fixture_hashes is not None)
+            deps.synthetic_fixture_hashes is not None,
+            BLANK_PARAGRAPH_SEGMENTATION_VERSION, CITATION_VALIDATOR_VERSION)
 
 
 def _cancel_point(check_cancel: Optional[Callable[[], bool]]) -> None:

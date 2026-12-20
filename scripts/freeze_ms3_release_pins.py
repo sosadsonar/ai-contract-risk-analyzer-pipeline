@@ -40,12 +40,13 @@ from app.document.scope_precheck import SCOPE_RULE_VERSION  # noqa: E402
 from app.legal.corpus_loader import load_corpus  # noqa: E402
 from app.pipeline import PIPELINE_VERSION  # noqa: E402
 from app.privacy.masker import PII_MASKING_VERSION  # noqa: E402
+from app.risk.citation_validator import CITATION_VALIDATOR_VERSION  # noqa: E402
 from app.risk.taxonomy import (  # noqa: E402
     RISK_TAXONOMY_VERSION,
     SEVERITY_RUBRIC_VERSION,
 )
 
-DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_version_pins_2026-12-17.json"
+DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_version_pins_2026-12-20_f1_r2.json"
 PINNED_DATA_SUBMODULE_COMMIT = "34dea228500229f6f2b1c1d536cfd140e0da2a69"
 
 
@@ -95,6 +96,7 @@ def collect_version_pins(root: Path = ROOT) -> dict[str, Any]:
             "segmentation_schema_version": SEGMENTATION_SCHEMA_VERSION,
             "segmentation_default_base_version": SEGMENTATION_VERSION,
             "segmentation_runtime_version": BLANK_PARAGRAPH_SEGMENTATION_VERSION,
+            "citation_validator_version": CITATION_VALIDATOR_VERSION,
             "segmentation_opt_in_list_reset_version": LIST_RESET_SEGMENTATION_VERSION,
             "clause_data_taxonomy_version": DATA_TAXONOMY_VERSION,
             "clause_definition_version": TAXONOMY_VERSION,

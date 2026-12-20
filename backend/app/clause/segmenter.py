@@ -32,13 +32,13 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional
 
-from app.clause.structure_parser import HeadingMark, parse_structure
+from app.clause.structure_parser import ARTICLE, HeadingMark, parse_structure
 from app.domain.errors import ValidationReject
 from app.privacy.pii_types import PiiSpan
 
 SEGMENTATION_VERSION = "rules_v1.1"
 PLUS_SEGMENTATION_VERSION = "rules_v1.2"
-BLANK_PARAGRAPH_SEGMENTATION_VERSION = "rules_v1.3"
+BLANK_PARAGRAPH_SEGMENTATION_VERSION = "rules_v1.5"
 LIST_RESET_SEGMENTATION_VERSION = "rules_v1.4"
 SEGMENTATION_SCHEMA_VERSION = "segmentation_v1"
 OFFSET_UNIT = "unicode_code_point"
@@ -182,13 +182,26 @@ def _paragraph_clauses(text: str, lo: int, hi: int) -> list[tuple[int, int]]:
     return _merge_short(text, _paragraph_blocks(text, lo, hi))
 
 
-def _split_blank_line_tail(text: str, lo: int, hi: int) -> list[tuple[int, int]]:
+def _split_blank_line_tail(text: str, lo: int, hi: int, *, allow_single_line=False) -> list[tuple[int, int]]:
     """Split a marked clause only before a substantial independent blank-line paragraph.
 
-    A single newline (including a wrapped dash item) is never a boundary here.
-    The following first line must be a complete sentence of at least 60 characters.
+    Blank-line paragraphs require a complete first sentence of at least 60 characters.
+    The caller may additionally enable consecutive complete lines under an article,
+    only when the document body does not use explicit blank-paragraph separators.
     """
     cuts = [lo]
+    if allow_single_line and not _BLANK_LINE.search(text, lo, hi):
+        region = text[lo:hi]
+        cursor = lo
+        before = ""
+        for line in region.split("\n"):
+            after = line.strip()
+            if (len(before) >= 60 and len(after) >= 60
+                    and before[0].isupper() and after[0].isupper()
+                    and before.endswith(".") and after.endswith(".")):
+                cuts.append(cursor)
+            before = after
+            cursor += len(line) + 1
     for match in _BLANK_LINE.finditer(text, lo, hi):
         after = match.end()
         first_line = text[after:hi].split("\n", 1)[0].strip()
@@ -258,9 +271,12 @@ def segment(
             pieces.append((t[0], t[1], i))
 
     if enable_blank_line_paragraphs:
+        body_start = next((mark.start for mark in marks if mark.kind == ARTICLE), first)
+        body_uses_lines = not _BLANK_LINE.search(masked_text, body_start, n)
         split_pieces: list[tuple[int, int, Optional[int]]] = []
         for a, b, mi in pieces:
-            for index, (start, end) in enumerate(_split_blank_line_tail(masked_text, a, b)):
+            single = body_uses_lines and not enable_list_resets and mi is not None and marks[mi].kind == ARTICLE
+            for index, (start, end) in enumerate(_split_blank_line_tail(masked_text, a, b, allow_single_line=single)):
                 split_pieces.append((start, end, mi if index == 0 else None))
         pieces = split_pieces
 
