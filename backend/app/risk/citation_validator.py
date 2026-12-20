@@ -58,6 +58,12 @@ def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
         if labels == {"CONTRACT_TERM_TYPE"} and not _TERM_TYPE.search(text):
             return ()
     if _PROBATION.search(text) and "PROBATION" in labels:
+        duration_claim = bool(_PROBATION_DURATION.search(explanation))
+        pay_claim = bool(_PROBATION_PAY.search(explanation) and re.search(r"\d+\s*%", explanation))
+        if duration_claim and pay_claim:
+            return ("art24", "art25", "art26", "art27")
+        if duration_claim:
+            return ("art24", "art25", "art27")
         if _PROBATION_PAY.search(explanation) or (
             _PROBATION_PAY.search(text) and not _PROBATION_DURATION.search(explanation)
         ):
@@ -126,7 +132,8 @@ def _normalize_single_supported_issue(item, clause: str):
 
 def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str]],
                        effective: Mapping[str, LegalProvision], *,
-                       clause_texts: Mapping[str, str] | None = None):
+                       clause_texts: Mapping[str, str] | None = None,
+                       masked_clause_texts: Mapping[str, str] | None = None):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
@@ -152,6 +159,18 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             out_of_scope += 1
             continue
         scope = _citation_scope(it, clause) if clause else None
+        # Uploads receive masked text, without enabling fixture suppression or rewrites.
+        upload_text = masked_clause_texts.get(it.clause_id) if masked_clause_texts else None
+        upload_scope = None
+        labels = set(it.risk_labels)
+        recognized_issue = (
+            ("PROBATION" in labels and labels <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"})
+            or labels == {"TERMINATION_GROUNDS_NOTICE"}
+            or ("PENALTY_DEDUCTION_DAMAGES" in labels
+                and labels <= {"PENALTY_DEDUCTION_DAMAGES", "DISCIPLINE_OBLIGATION"})
+        )
+        if not clause and upload_text and recognized_issue:
+            upload_scope = _citation_scope(it, upload_text)
         relevant_rejected = False
         valid: list[str] = []
         for cid in it.citation_ids:
@@ -161,8 +180,11 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             if cid not in effective:
                 not_eff += 1
                 continue
-            if scope is not None and not any(
-                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in scope
+            applicable_scope = scope
+            if applicable_scope is None and upload_scope is not None and cid.startswith("BLLD2019:"):
+                applicable_scope = upload_scope
+            if applicable_scope is not None and not any(
+                cid == f"BLLD2019:{part}" or cid.startswith(f"BLLD2019:{part}:") for part in applicable_scope
             ):
                 out_of_scope += 1
                 relevant_rejected = True
