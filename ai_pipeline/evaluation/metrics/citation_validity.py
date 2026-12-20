@@ -58,6 +58,13 @@ def evaluate_citation_validity(
         check_date = check.analysis_date if check.analysis_date is not None else as_of
         if isinstance(check_date, datetime) or not isinstance(check_date, date):
             raise ValueError("citation analysis_date must be a date")
+        pool = check.candidate_citation_ids
+        if (
+            not isinstance(pool, (tuple, list))
+            or any(not isinstance(cid, str) or not cid.strip() for cid in pool)
+            or len(pool) != len(set(pool))
+        ):
+            raise ValueError("candidate ids must be a sequence of unique, nonblank strings")
         candidate = check.citation_id in check.candidate_citation_ids
         versions = by_citation.get(check.citation_id, ())
         active = any(

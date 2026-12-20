@@ -37,6 +37,10 @@ class InjectedRecallResult:
     bootstrap_valid_replicate_count: int = 0
 
 
+def _document_key(item: InjectedErrorCase | RiskPrediction) -> tuple[str | None, str, str, str]:
+    return item.source_document_id, item.clause_ref, item.role, item.risk_label
+
+
 def evaluate_injected_recall(
     gold: Iterable[InjectedErrorCase], predictions: Iterable[RiskPrediction]
 ) -> InjectedRecallResult:
@@ -73,10 +77,10 @@ def evaluate_injected_recall(
     if len(ids) != len(set(ids)):
         raise ValueError("injection IDs must be unique")
 
-    remaining = Counter((p.clause_ref, p.role, p.risk_label) for p in prediction_rows)
+    remaining = Counter(_document_key(p) for p in prediction_rows)
     missed: list[str] = []
     for case in cases:
-        key = (case.clause_ref, case.role, case.risk_label)
+        key = _document_key(case)
         if remaining[key]:
             remaining[key] -= 1
         else:
@@ -102,12 +106,12 @@ def evaluate_injected_recall(
         if not sampled_gold:
             return None
         available = Counter(
-            (prediction.clause_ref, prediction.role, prediction.risk_label)
+            _document_key(prediction)
             for prediction in sampled_predictions
         )
         sampled_hits = 0
         for case in sampled_gold:
-            key = (case.clause_ref, case.role, case.risk_label)
+            key = _document_key(case)
             if available[key]:
                 available[key] -= 1
                 sampled_hits += 1
