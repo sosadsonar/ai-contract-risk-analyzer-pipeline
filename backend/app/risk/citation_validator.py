@@ -104,6 +104,12 @@ def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
             wage_assertion = pay_claim and re.search(
                 r"\d+\s*%|(?:lương|mức trả)[^.!?;]{0,55}(?:thấp hơn|dưới mức|không đủ|vi phạm)", explanation
             )
+            # Short pay claims can omit "thử việc". Bind the amount to pay
+            # rather than an unrelated percentage in the same explanation.
+            wage_assertion = wage_assertion or re.search(
+                r"\b(?:lương|mức trả)\s+(?:(?:chỉ|là|bằng|ở mức|được trả)\s+){0,3}"
+                r"(?:\d+(?:[.,]\d+)?\s*%|thấp hơn\b|dưới mức\b|không đủ\b)", explanation
+            )
             return _MIXED_PROBATION if wage_assertion else ("art24", "art25", "art27")
         if pay_claim or _PROBATION_PAY.search(text):
             return ("art26",)

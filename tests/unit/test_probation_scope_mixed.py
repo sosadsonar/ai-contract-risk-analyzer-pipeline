@@ -69,3 +69,30 @@ def test_incidental_wage_does_not_require_a_wage_citation():
     rows, _ = validate_citations([item], {"c": refs}, dict.fromkeys(refs),
                                  clause_texts={"c": "Thử việc 90 ngày, hưởng đủ mức lương."})
     assert rows[0].evidence_status == "SUPPORTED" and rows[0].citation_ids == refs
+
+
+def test_short_pay_assertions_require_active_wage_evidence():
+    source = {"c": "Công việc yêu cầu cao đẳng. Thử việc 90 ngày và trả lương thử việc 70%."}
+    duration, wage = "BLLD2019:art25:cl2", "BLLD2019:art26"
+    for phrase in ("lương chỉ 70%, thấp hơn mức quy định", "tiền lương 70 %", "lương dưới mức quy định",
+                   "mức trả chỉ 70%", "lương thử việc chỉ 70%"):
+        claim = f"Thời gian thử việc 90 ngày vượt giới hạn 60 ngày và {phrase}."
+        for local in (False, True):
+            for refs, active in [([duration], [duration]), ([duration, wage], [duration])]:
+                item = RiskItemOut("c", "LEGAL_VIOLATION", ["PROBATION"], refs, "SUPPORTED", claim)
+                rows, _ = validate_citations([item], {"c": refs}, dict.fromkeys(active),
+                                             masked_clause_texts=source, local_scope=local)
+                row, = rows
+                assert row.evidence_status == "INSUFFICIENT_EVIDENCE" and row.need_review
+                assert not row.citation_ids and row.explanation != claim
+
+
+def test_short_pay_statement_with_both_sources_and_unrelated_numbers():
+    text = "Thử việc 90 ngày, nhận lương thử việc 70%."
+    claim = "Thời gian thử việc 90 ngày vượt 60 ngày và lương chỉ 70%."
+    refs = ["BLLD2019:art25:cl2", "BLLD2019:art26"]
+    item = RiskItemOut("c", "LEGAL_VIOLATION", ["PROBATION"], refs, "SUPPORTED", claim)
+    rows, _ = validate_citations([item], {"c": refs}, dict.fromkeys(refs), masked_clause_texts={"c": text})
+    assert rows[0].evidence_status == "SUPPORTED" and rows[0].citation_ids == refs
+    for other in ("hiệu suất đạt 70%", "lương giữ nguyên. Hiệu suất đạt 70%", "thưởng chỉ 70%"):
+        assert "art26" not in scope(text, f"Thời gian thử việc 90 ngày vượt 60 ngày, {other}.")
