@@ -91,3 +91,15 @@ def test_unknown_label_and_non_date_rejected(valid_dir):
         retriever.retrieve("abc", ["UNKNOWN"], as_of=date(2025, 1, 1))
     with pytest.raises(ValueError):
         retriever.retrieve("abc", ["OTHER"], as_of="2025-01-01")
+
+
+def test_n2_is_opt_in_and_preserves_non_other(valid_dir):
+    corpus = load_corpus(valid_dir)
+    baseline = BaselineRetriever(corpus)
+    n2 = BaselineRetriever(corpus, other_parent_bm25=True)
+    assert baseline.other_parent_bm25 is False
+    for query, label in [("Phụ lục", "JOB_INFO"), ("", "OTHER")]:
+        args = (query, [label])
+        assert n2.retrieve(*args, as_of=date(2025, 1, 1)) == baseline.retrieve(*args, as_of=date(2025, 1, 1))
+    with pytest.raises(TypeError, match="other_parent_bm25"):
+        BaselineRetriever(corpus, other_parent_bm25="true")

@@ -1,0 +1,69 @@
+{
+  "dataset": "retrieval_synthetic_v1",
+  "split": "control",
+  "analysis_date": "2026-12-08",
+  "acceptance_eligible": false,
+  "origin": "AI_SYNTHETIC",
+  "label_source": "AI_ASSIGNED",
+  "reference_type": "DIAGNOSTIC_ONLY",
+  "review_status": "AI_PROPOSED",
+  "corpus_manifest_sha256": "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",
+  "annotations": [
+    {
+      "case": "C001",
+      "reason_code": "MISSING_FACTS",
+      "rationale": "Thiếu loại công việc, trình độ bắt buộc và thời hạn hợp đồng để chọn ngưỡng cụ thể.",
+      "citation_id": null,
+      "score_recall": false
+    },
+    {
+      "case": "C002",
+      "reason_code": "MISSING_FACTS",
+      "rationale": "Chưa rõ loại ngày và khung giờ để chọn đúng điểm về hệ số tối thiểu.",
+      "citation_id": null,
+      "score_recall": false
+    },
+    {
+      "case": "C003",
+      "reason_code": "MISSING_FACTS",
+      "rationale": "Thiếu chủ thể, loại hợp đồng, thời hạn, nghề và lý do chấm dứt.",
+      "citation_id": null,
+      "score_recall": false
+    },
+    {
+      "case": "C004",
+      "reason_code": "MISSING_FACTS",
+      "rationale": "Chưa rõ tình trạng bảo hiểm y tế, giai đoạn điều trị và các phần chi phí cụ thể.",
+      "citation_id": null,
+      "score_recall": false
+    },
+    {
+      "case": "C005",
+      "reason_code": "CORPUS_GAP",
+      "rationale": "Cần quy định trực tiếp về số ngày nghỉ hằng năm, khác với ứng lương trong kỳ nghỉ.",
+      "citation_id": null,
+      "score_recall": false
+    },
+    {
+      "case": "C006",
+      "reason_code": "CORPUS_GAP",
+      "rationale": "Cần quy định định nghĩa giờ ban đêm, khác với mức trả lương ban đêm.",
+      "citation_id": null,
+      "score_recall": false
+    },
+    {
+      "case": "C007",
+      "reason_code": "CORPUS_GAP",
+      "rationale": "Cần quy định số ngày nghỉ hưởng lương khi kết hôn.",
+      "citation_id": null,
+      "score_recall": false
+    },
+    {
+      "case": "C008",
+      "reason_code": "CORPUS_GAP",
+      "rationale": "Cần quy định trực tiếp giới hạn giờ làm việc bình thường theo tuần.",
+      "citation_id": null,
+      "score_recall": false
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "model": "qwen2.5:7b-instruct",
+  "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "prompt": "clause_prompt_v1+v05+fb57629b",
+  "calls": 25,
+  "batch_size": 2,
+  "temperature": 0,
+  "query_sha256": "eb1f53204f65290fdfa44f144932aeb8e37a55c95da8b43bd917da88a394e63f",
+  "labels": {
+    "D001": [
+      "OTHER"
+    ],
+    "D002": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D003": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D004": [
+      "OTHER"
+    ],
+    "D005": [
+      "JOB_INFO"
+    ],
+    "D006": [
+      "JOB_INFO",
+      "CONTRACT_TERM"
+    ],
+    "D007": [
+      "CONTRACT_TERM"
+    ],
+    "D008": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D009": [
+      "TERMINATION"
+    ],
+    "D010": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D011": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D012": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D013": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D014": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D015": [
+      "WORKING_TIME",
+      "COMPENSATION_BENEFITS"
+    ],
+    "D016": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D017": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D018": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D019": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D020": [
+      "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "INSURANCE_SAFETY"
+    ],
+    "D021": [
+      "INSURANCE_SAFETY"
+    ],
+    "D022": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D023": [
+      "INSURANCE_SAFETY"
+    ],
+    "D024": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D025": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D026": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D027": [
+      "EMPLOYER_RIGHTS_OBLIGATIONS"
+    ],
+    "D028": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D029": [
+      "TERMINATION"
+    ],
+    "D030": [
+      "INSURANCE_SAFETY"
+    ],
+    "D031": [
+      "EMPLOYER_RIGHTS_OBLIGATIONS"
+    ],
+    "D032": [
+      "JOB_INFO"
+    ],
+    "D033": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D034": [
+      "EMPLOYER_RIGHTS_OBLIGATIONS"
+    ],
+    "D035": [
+      "JOB_INFO"
+    ],
+    "D036": [
+      "COMPENSATION_BENEFITS"
+    ],
+    "D037": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D038": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "D039": [
+      "INSURANCE_SAFETY"
+    ],
+    "D040": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "EMPLOYER_RIGHTS_OBLIGATIONS"
+    ],
+    "P001": [
+      "WORKING_CONDITIONS"
+    ],
+    "P002": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "P003": [
+      "JOB_INFO"
+    ],
+    "P004": [
+      "WORKING_TIME",
+      "COMPENSATION_BENEFITS"
+    ],
+    "G001": [
+      "WORKING_TIME"
+    ],
+    "G002": [
+      "LEAVE"
+    ],
+    "G003": [
+      "TRAINING"
+    ],
+    "G004": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "G005": [
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE"
+    ],
+    "G006": [
+      "WORKING_CONDITIONS"
+    ]
+  }
+}

@@ -46,8 +46,8 @@ from app.risk.taxonomy import (  # noqa: E402
     SEVERITY_RUBRIC_VERSION,
 )
 
-DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_version_pins_2026-12-20_f1_r2.json"
-PINNED_DATA_SUBMODULE_COMMIT = "34dea228500229f6f2b1c1d536cfd140e0da2a69"
+DEFAULT_OUTPUT = ROOT / "reports/evaluation/ms3_version_pins_2026-12-17.json"
+PINNED_DATA_SUBMODULE_COMMIT = "b81d03fc0b84ec88be838f9460127f4c3671052c"
 
 
 def _sha256_canonical(path: Path) -> str:

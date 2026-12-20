@@ -1,0 +1,552 @@
+{
+  "schema_version": "1.0.0",
+  "run": {
+    "run_id": "12345678-1234-4234-8234-123456789000",
+    "timestamp_utc": "2026-12-08T00:00:00Z",
+    "milestone": "A",
+    "experiment_id": "MOCK",
+    "git_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "working_tree_dirty": true,
+    "source_sha256": "ec864fe99b539704b8872ac591067ef22d836a8d942087f2dba274b301ebe6e5",
+    "analysis_date": "2026-12-08",
+    "baseline_run_id": null,
+    "acceptance_eligible": false
+  },
+  "dataset": {
+    "name": "MOCK",
+    "split": "DEV",
+    "query_sha256": "07193df400d460d8dea9e7bcd261e9e48cc82036e86003135c4db6f0e22b48fd",
+    "reference_sha256": null,
+    "reference_type": "NONE",
+    "review_status": "MOCK",
+    "case_count": 4,
+    "source_group_count": 3,
+    "label_mode": "PROVIDED",
+    "segmentation_mode": "FIXED",
+    "model_id": null,
+    "prompt_sha256": null,
+    "role": null
+  },
+  "environment": {
+    "machine_id": "MOCK",
+    "os": "MOCK",
+    "python_version": "3.12",
+    "device": "CPU",
+    "dependencies_sha256": "b77349bf1fa9b26d45d545d7d64dad96737e9cfbb3cbb5f5d10fb77b0fcc44ad",
+    "warmup_iterations": 1,
+    "measured_iterations": 2,
+    "timing_scope": "RETRIEVAL"
+  },
+  "algorithm": {
+    "name": "BASELINE",
+    "version": "v1",
+    "label_weight": 0.7,
+    "bm25_weight": 0.3,
+    "seed_k": 3,
+    "final_k": 8,
+    "query_expansion": false,
+    "expansion_policy_id": null,
+    "graph": {
+      "modes": [
+        "OFF",
+        "ON"
+      ],
+      "hops": 1,
+      "max_neighbors_per_seed": 4,
+      "max_children_per_seed": 2,
+      "min_baseline_backups": 0,
+      "stem_unfold": false,
+      "unfold_guides": false
+    },
+    "rrf": null,
+    "embedding": null,
+    "reranker": null,
+    "config_sha256": "e34a9ec187258005feab57888ee24976e941f5741fccd6d89a02508325205e17"
+  },
+  "corpus": {
+    "version": "MOCK",
+    "graph_version": "MOCK",
+    "release_status": "DRAFT",
+    "provision_count": 10,
+    "active_provision_count": 9,
+    "edge_count": 0,
+    "manifest_sha256": "05b3abf2579a5eb66403cd78be557fd860633a1fe2103c7642030defe32c657f",
+    "provisions_sha256": "8f1f74adf65864c86d3d471ea8ca9e329d4282489edc156c99604264090774bf",
+    "label_map_sha256": "60be9861750facbfad8758254a2f76c0cfe78d54459a3bc187d49b1401fcd8e8",
+    "edges_sha256": "f394aa7979e5cc5d490493628d72a3847b31a79c38a81db1da7df4ef1cf8be23"
+  },
+  "cases": [
+    {
+      "case_id": "Q0",
+      "source_group_id": "G1",
+      "label_source": "PROVIDED",
+      "labels": [
+        "A",
+        "B"
+      ],
+      "reference": null,
+      "graph_off": {
+        "graph_enabled": false,
+        "ranked_citation_ids": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_samples_ms": [
+          1,
+          2
+        ],
+        "reference_rank": null,
+        "hit_at_5": null,
+        "hit_at_8": null,
+        "latency_ms": 1.5
+      },
+      "graph_on": {
+        "graph_enabled": true,
+        "ranked_citation_ids": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_samples_ms": [
+          1,
+          2
+        ],
+        "reference_rank": null,
+        "hit_at_5": null,
+        "hit_at_8": null,
+        "latency_ms": 1.5
+      },
+      "diagnostics": {
+        "bm25_rank": null,
+        "baseline_rank": null,
+        "label_score": null,
+        "bm25_normalized": null,
+        "seed_ids": [],
+        "baseline_ids": [],
+        "graph_before_postprocess_ids": [],
+        "edges": [],
+        "failure_stage": null,
+        "trace_status": "UNAVAILABLE"
+      }
+    },
+    {
+      "case_id": "Q1",
+      "source_group_id": "G1",
+      "label_source": "PROVIDED",
+      "labels": [
+        "A"
+      ],
+      "reference": null,
+      "graph_off": {
+        "graph_enabled": false,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L0",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_samples_ms": [
+          3,
+          4
+        ],
+        "reference_rank": null,
+        "hit_at_5": null,
+        "hit_at_8": null,
+        "latency_ms": 3.5
+      },
+      "graph_on": {
+        "graph_enabled": true,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L0",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_samples_ms": [
+          3,
+          4
+        ],
+        "reference_rank": null,
+        "hit_at_5": null,
+        "hit_at_8": null,
+        "latency_ms": 3.5
+      },
+      "diagnostics": {
+        "bm25_rank": null,
+        "baseline_rank": null,
+        "label_score": null,
+        "bm25_normalized": null,
+        "seed_ids": [],
+        "baseline_ids": [],
+        "graph_before_postprocess_ids": [],
+        "edges": [],
+        "failure_stage": null,
+        "trace_status": "UNAVAILABLE"
+      }
+    },
+    {
+      "case_id": "Q2",
+      "source_group_id": "G2",
+      "label_source": "PROVIDED",
+      "labels": [
+        "A"
+      ],
+      "reference": null,
+      "graph_off": {
+        "graph_enabled": false,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L0"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_samples_ms": [
+          5,
+          6
+        ],
+        "reference_rank": null,
+        "hit_at_5": null,
+        "hit_at_8": null,
+        "latency_ms": 5.5
+      },
+      "graph_on": {
+        "graph_enabled": true,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L0",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_samples_ms": [
+          5,
+          6
+        ],
+        "reference_rank": null,
+        "hit_at_5": null,
+        "hit_at_8": null,
+        "latency_ms": 5.5
+      },
+      "diagnostics": {
+        "bm25_rank": null,
+        "baseline_rank": null,
+        "label_score": null,
+        "bm25_normalized": null,
+        "seed_ids": [],
+        "baseline_ids": [],
+        "graph_before_postprocess_ids": [],
+        "edges": [],
+        "failure_stage": null,
+        "trace_status": "UNAVAILABLE"
+      }
+    },
+    {
+      "case_id": "Q3",
+      "source_group_id": "G3",
+      "label_source": "PROVIDED",
+      "labels": [
+        "A"
+      ],
+      "reference": null,
+      "graph_off": {
+        "graph_enabled": false,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L8"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_samples_ms": [
+          7,
+          8
+        ],
+        "reference_rank": null,
+        "hit_at_5": null,
+        "hit_at_8": null,
+        "latency_ms": 7.5
+      },
+      "graph_on": {
+        "graph_enabled": true,
+        "ranked_citation_ids": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L8"
+        ],
+        "fallback": false,
+        "fallback_reason": null,
+        "error_code": null,
+        "latency_samples_ms": [
+          7,
+          8
+        ],
+        "reference_rank": null,
+        "hit_at_5": null,
+        "hit_at_8": null,
+        "latency_ms": 7.5
+      },
+      "diagnostics": {
+        "bm25_rank": null,
+        "baseline_rank": null,
+        "label_score": null,
+        "bm25_normalized": null,
+        "seed_ids": [],
+        "baseline_ids": [],
+        "graph_before_postprocess_ids": [],
+        "edges": [],
+        "failure_stage": null,
+        "trace_status": "UNAVAILABLE"
+      }
+    }
+  ],
+  "metrics": {
+    "graph_off": {
+      "total_cases": 4,
+      "scored_cases": 0,
+      "evaluation_coverage": 0.0,
+      "quality_unavailable_reason": "NO_REFERENCE",
+      "ci_unavailable_reason": "NO_REFERENCE",
+      "recall_at_5_ci95": null,
+      "mrr_at_8": null,
+      "latency_mean_ms": 4.5,
+      "latency_p50_ms": 4.5,
+      "latency_p95_ms": 7.6499999999999995,
+      "latency_max_ms": 8,
+      "total_runtime_ms": 36,
+      "fallback_count": 0,
+      "fallback_rate": 0.0,
+      "error_count": 0,
+      "hits_at_1": null,
+      "recall_at_1": null,
+      "hits_at_3": null,
+      "recall_at_3": null,
+      "hits_at_5": null,
+      "recall_at_5": null,
+      "hits_at_8": null,
+      "recall_at_8": null
+    },
+    "graph_on": {
+      "total_cases": 4,
+      "scored_cases": 0,
+      "evaluation_coverage": 0.0,
+      "quality_unavailable_reason": "NO_REFERENCE",
+      "ci_unavailable_reason": "NO_REFERENCE",
+      "recall_at_5_ci95": null,
+      "mrr_at_8": null,
+      "latency_mean_ms": 4.5,
+      "latency_p50_ms": 4.5,
+      "latency_p95_ms": 7.6499999999999995,
+      "latency_max_ms": 8,
+      "total_runtime_ms": 36,
+      "fallback_count": 0,
+      "fallback_rate": 0.0,
+      "error_count": 0,
+      "hits_at_1": null,
+      "recall_at_1": null,
+      "hits_at_3": null,
+      "recall_at_3": null,
+      "hits_at_5": null,
+      "recall_at_5": null,
+      "hits_at_8": null,
+      "recall_at_8": null
+    },
+    "by_label": [
+      {
+        "label": "A",
+        "graph_off": {
+          "total_cases": 4,
+          "scored_cases": 0,
+          "evaluation_coverage": 0.0,
+          "quality_unavailable_reason": "NO_REFERENCE",
+          "ci_unavailable_reason": "NO_REFERENCE",
+          "recall_at_5_ci95": null,
+          "mrr_at_8": null,
+          "latency_mean_ms": 4.5,
+          "latency_p50_ms": 4.5,
+          "latency_p95_ms": 7.6499999999999995,
+          "latency_max_ms": 8,
+          "total_runtime_ms": 36,
+          "fallback_count": 0,
+          "fallback_rate": 0.0,
+          "error_count": 0,
+          "hits_at_1": null,
+          "recall_at_1": null,
+          "hits_at_3": null,
+          "recall_at_3": null,
+          "hits_at_5": null,
+          "recall_at_5": null,
+          "hits_at_8": null,
+          "recall_at_8": null
+        },
+        "graph_on": {
+          "total_cases": 4,
+          "scored_cases": 0,
+          "evaluation_coverage": 0.0,
+          "quality_unavailable_reason": "NO_REFERENCE",
+          "ci_unavailable_reason": "NO_REFERENCE",
+          "recall_at_5_ci95": null,
+          "mrr_at_8": null,
+          "latency_mean_ms": 4.5,
+          "latency_p50_ms": 4.5,
+          "latency_p95_ms": 7.6499999999999995,
+          "latency_max_ms": 8,
+          "total_runtime_ms": 36,
+          "fallback_count": 0,
+          "fallback_rate": 0.0,
+          "error_count": 0,
+          "hits_at_1": null,
+          "recall_at_1": null,
+          "hits_at_3": null,
+          "recall_at_3": null,
+          "hits_at_5": null,
+          "recall_at_5": null,
+          "hits_at_8": null,
+          "recall_at_8": null
+        }
+      },
+      {
+        "label": "B",
+        "graph_off": {
+          "total_cases": 1,
+          "scored_cases": 0,
+          "evaluation_coverage": 0.0,
+          "quality_unavailable_reason": "NO_REFERENCE",
+          "ci_unavailable_reason": "NO_REFERENCE",
+          "recall_at_5_ci95": null,
+          "mrr_at_8": null,
+          "latency_mean_ms": 1.5,
+          "latency_p50_ms": 1.5,
+          "latency_p95_ms": 1.95,
+          "latency_max_ms": 2,
+          "total_runtime_ms": 3,
+          "fallback_count": 0,
+          "fallback_rate": 0.0,
+          "error_count": 0,
+          "hits_at_1": null,
+          "recall_at_1": null,
+          "hits_at_3": null,
+          "recall_at_3": null,
+          "hits_at_5": null,
+          "recall_at_5": null,
+          "hits_at_8": null,
+          "recall_at_8": null
+        },
+        "graph_on": {
+          "total_cases": 1,
+          "scored_cases": 0,
+          "evaluation_coverage": 0.0,
+          "quality_unavailable_reason": "NO_REFERENCE",
+          "ci_unavailable_reason": "NO_REFERENCE",
+          "recall_at_5_ci95": null,
+          "mrr_at_8": null,
+          "latency_mean_ms": 1.5,
+          "latency_p50_ms": 1.5,
+          "latency_p95_ms": 1.95,
+          "latency_max_ms": 2,
+          "total_runtime_ms": 3,
+          "fallback_count": 0,
+          "fallback_rate": 0.0,
+          "error_count": 0,
+          "hits_at_1": null,
+          "recall_at_1": null,
+          "hits_at_3": null,
+          "recall_at_3": null,
+          "hits_at_5": null,
+          "recall_at_5": null,
+          "hits_at_8": null,
+          "recall_at_8": null
+        }
+      }
+    ],
+    "resources": {
+      "peak_memory_mb": null,
+      "index_size_bytes": null,
+      "cold_start_ms": null,
+      "index_build_ms": null,
+      "cost_usd": null,
+      "embedding_latency_ms": null,
+      "cosine_latency_ms": null,
+      "reranking_latency_ms": null,
+      "end_to_end_ms": null
+    }
+  },
+  "graph_comparison": {
+    "comparison_valid": true,
+    "added_candidate_count": 0,
+    "removed_candidate_count": 0,
+    "delta_recall_at_5": null,
+    "delta_recall_at_8": null,
+    "delta_mrr_at_8": null,
+    "delta_latency_p95_ms": 0.0,
+    "gained_case_ids": null,
+    "lost_case_ids": null,
+    "improved_rank_case_ids": null,
+    "degraded_rank_case_ids": null
+  },
+  "validation": {
+    "status": "PARTIAL",
+    "paired_cases": 4,
+    "unmatched_case_ids": [],
+    "duplicate_case_ids": [],
+    "invalid_case_ids": [],
+    "reason_codes": [
+      "INCOMPLETE_TRACE"
+    ],
+    "privacy_passed": true
+  }
+}

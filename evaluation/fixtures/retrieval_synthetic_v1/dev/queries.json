@@ -1,0 +1,250 @@
+{
+  "dataset": "retrieval_synthetic_v1",
+  "split": "dev",
+  "analysis_date": "2026-12-08",
+  "acceptance_eligible": false,
+  "origin": "AI_SYNTHETIC",
+  "label_source": "AI_ASSIGNED",
+  "cases": [
+    {
+      "case": "D001",
+      "source_document_id": "SYN-D001",
+      "label": "WORKING_CONDITIONS",
+      "query": "Phòng nhân sự sẽ cất hộ chiếu bản gốc của nhân viên trong két cho đến khi kết thúc hợp đồng."
+    },
+    {
+      "case": "D002",
+      "source_document_id": "SYN-D002",
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "query": "Trước khi được giao tuyến, nhân viên giao hàng phải nộp khoản ký quỹ ba triệu đồng để bảo đảm thực hiện hợp đồng."
+    },
+    {
+      "case": "D003",
+      "source_document_id": "SYN-D003",
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "query": "Người còn nợ tiền vay của xưởng bắt buộc phải làm việc theo hợp đồng tại xưởng để trừ nợ cho đến khi hết số dư."
+    },
+    {
+      "case": "D004",
+      "source_document_id": "SYN-D004",
+      "label": "CONTRACT_TERM",
+      "query": "Hợp đồng lao động mười tám tháng lập duy nhất một bản giấy do công ty lưu, nhân viên chỉ được xem tại quầy."
+    },
+    {
+      "case": "D005",
+      "source_document_id": "SYN-D005",
+      "label": "CONTRACT_TERM",
+      "query": "Dù mang tên thỏa thuận cộng tác, bên nhận việc hưởng lương cố định, chịu sự điều hành và giám sát hằng ngày của trưởng ca. Hai bên thống nhất đây không phải hợp đồng lao động."
+    },
+    {
+      "case": "D006",
+      "source_document_id": "SYN-D006",
+      "label": "CONTRACT_TERM",
+      "query": "Vị trí kỹ sư thiết kế yêu cầu trình độ đại học, không giữ chức vụ quản lý. Thời gian thử việc là 75 ngày."
+    },
+    {
+      "case": "D007",
+      "source_document_id": "SYN-D007",
+      "label": "CONTRACT_TERM",
+      "query": "Trong hợp đồng lao động có thời hạn hai mươi ngày, ba ngày đầu được dành để thử việc."
+    },
+    {
+      "case": "D008",
+      "source_document_id": "SYN-D008",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Trong tháng thử việc, mức lương của nhân viên bằng 70% mức lương của chính công việc đang thử."
+    },
+    {
+      "case": "D009",
+      "source_document_id": "SYN-D009",
+      "label": "CONTRACT_TERM",
+      "query": "Bên nào hủy thỏa thuận trong thời gian thử việc phải báo trước bảy ngày và bồi thường một tuần lương."
+    },
+    {
+      "case": "D010",
+      "source_document_id": "SYN-D010",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Công ty chuyển lương qua ngân hàng. Nhân viên tự chịu toàn bộ phí mở tài khoản nhận lương và phí chuyển khoản mỗi kỳ."
+    },
+    {
+      "case": "D011",
+      "source_document_id": "SYN-D011",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Sau khi nhận lương, nhân viên phải dùng một phần tư số tiền đó để mua hàng tại cửa hàng do công ty chỉ định."
+    },
+    {
+      "case": "D012",
+      "source_document_id": "SYN-D012",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Để bù chi phí sửa máy, mỗi tháng xưởng khấu trừ 45% tiền lương thực trả sau khi đã trừ các khoản bảo hiểm bắt buộc và thuế thu nhập cá nhân."
+    },
+    {
+      "case": "D013",
+      "source_document_id": "SYN-D013",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Mọi khoản ứng lương theo thỏa thuận đều chịu lãi một phần trăm mỗi tháng đến kỳ lương kế tiếp."
+    },
+    {
+      "case": "D014",
+      "source_document_id": "SYN-D014",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Tiền công làm thêm vào ban ngày của ngày làm việc bình thường được tính bằng 125% đơn giá giờ công thông thường."
+    },
+    {
+      "case": "D015",
+      "source_document_id": "SYN-D015",
+      "label": "WORKING_TIME",
+      "query": "Ca đêm thuộc lịch làm việc bình thường, không phát sinh giờ làm thêm. Phần trả thêm cho người làm đêm là 10% lương giờ ban ngày."
+    },
+    {
+      "case": "D016",
+      "source_document_id": "SYN-D016",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Với nhân viên hưởng lương tháng, hai bên thống nhất gộp hai tháng để thanh toán một lần vào ngày cuối tháng chẵn."
+    },
+    {
+      "case": "D017",
+      "source_document_id": "SYN-D017",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "query": "Mỗi lần vi phạm quy tắc mặc đồng phục, người lao động bị phạt tiền thay cho việc áp dụng hình thức kỷ luật."
+    },
+    {
+      "case": "D018",
+      "source_document_id": "SYN-D018",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "query": "Khi họp xử lý kỷ luật, quản đốc được quyền dùng lời lẽ hạ nhục nhân viên trước toàn đội."
+    },
+    {
+      "case": "D019",
+      "source_document_id": "SYN-D019",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "query": "Mức bồi thường thiệt hại do hội đồng ấn định theo chức vụ, không xét lỗi, tổn thất thực tế hay hoàn cảnh gia đình của người làm công."
+    },
+    {
+      "case": "D020",
+      "source_document_id": "SYN-D020",
+      "label": "INSURANCE_SAFETY",
+      "query": "Tại tổ pha hóa chất độc hại, công ty phát tiền thay cho phương tiện bảo vệ cá nhân và yêu cầu công nhân tự mua mặt nạ."
+    },
+    {
+      "case": "D021",
+      "source_document_id": "SYN-D021",
+      "label": "INSURANCE_SAFETY",
+      "query": "Công nhân làm công việc thuộc danh mục đặc biệt nặng nhọc, độc hại chỉ được bố trí khám sức khỏe định kỳ mỗi năm một lần."
+    },
+    {
+      "case": "D022",
+      "source_document_id": "SYN-D022",
+      "label": "INSURANCE_SAFETY",
+      "query": "Trong thời gian phải nghỉ để điều trị và phục hồi chức năng do tai nạn lao động, nhân viên chỉ được công ty trả nửa lương."
+    },
+    {
+      "case": "D023",
+      "source_document_id": "SYN-D023",
+      "label": "INSURANCE_SAFETY",
+      "query": "Đối với nhân viên thuộc diện bảo hiểm xã hội bắt buộc, công ty giao hẳn cho từng người tự đăng ký tham gia và không làm thủ tục đăng ký."
+    },
+    {
+      "case": "D024",
+      "source_document_id": "SYN-D024",
+      "label": "INSURANCE_SAFETY",
+      "query": "Tại doanh nghiệp tự quyết định chế độ tiền lương, phụ cấp chức vụ cố định trả đều mỗi kỳ bị loại khỏi tiền lương làm căn cứ đóng bảo hiểm xã hội bắt buộc."
+    },
+    {
+      "case": "D025",
+      "source_document_id": "SYN-D025",
+      "label": "TERMINATION",
+      "query": "Nhân viên bán hàng theo hợp đồng không xác định thời hạn muốn đơn phương nghỉ việc vì lý do cá nhân chỉ cần báo trước mười ngày. Đây là công việc thông thường."
+    },
+    {
+      "case": "D026",
+      "source_document_id": "SYN-D026",
+      "label": "TERMINATION",
+      "query": "Dù bị công ty giữ lại một nửa tiền lương đã đến hạn để xoay vốn, người lao động vẫn không được tự chấm dứt hợp đồng mà không báo trước."
+    },
+    {
+      "case": "D027",
+      "source_document_id": "SYN-D027",
+      "label": "TERMINATION",
+      "query": "Công ty có quyền đơn phương chấm dứt hợp đồng ngay khi nhân viên tự ý bỏ việc ba ngày làm việc liên tiếp không có lý do chính đáng."
+    },
+    {
+      "case": "D028",
+      "source_document_id": "SYN-D028",
+      "label": "TERMINATION",
+      "query": "Tiền lương để tính trợ cấp thôi việc chỉ lấy theo tháng cuối cùng ngay trước khi nghỉ."
+    },
+    {
+      "case": "D029",
+      "source_document_id": "SYN-D029",
+      "label": "TERMINATION",
+      "query": "Khi hợp đồng hết hạn bình thường, hai bên sẽ quyết toán mọi khoản phải trả cho nhau sau 60 ngày làm việc, kể cả khi không có sự cố đặc biệt."
+    },
+    {
+      "case": "D030",
+      "source_document_id": "SYN-D030",
+      "label": "TERMINATION",
+      "query": "Sau khi hợp đồng chấm dứt, công ty không thực hiện thủ tục xác nhận thời gian đã đóng bảo hiểm xã hội và bảo hiểm thất nghiệp của nhân viên."
+    },
+    {
+      "case": "D031",
+      "source_document_id": "SYN-D031",
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "query": "Hội đồng giám đốc tự mình có thẩm quyền tuyên bố hợp đồng lao động vô hiệu và quyết định này là chung thẩm."
+    },
+    {
+      "case": "D032",
+      "source_document_id": "SYN-D032",
+      "label": "JOB_INFO",
+      "query": "Kỹ thuật viên phải làm việc luân phiên thường xuyên tại ba xưởng khác nhau. Mục địa điểm làm việc chỉ ghi địa chỉ trụ sở, không ghi các xưởng còn lại."
+    },
+    {
+      "case": "D033",
+      "source_document_id": "SYN-D001",
+      "label": "WORKING_CONDITIONS",
+      "query": "Bằng tốt nghiệp do trường cấp phải được bàn giao bản gốc cho doanh nghiệp quản lý suốt thời gian công tác."
+    },
+    {
+      "case": "D034",
+      "source_document_id": "SYN-D002",
+      "label": "EMPLOYER_RIGHTS_OBLIGATIONS",
+      "query": "Muốn bắt đầu công việc, thủ kho phải đem xe máy của mình thế chấp cho đơn vị tuyển dụng để bảo đảm làm đúng cam kết lao động."
+    },
+    {
+      "case": "D035",
+      "source_document_id": "SYN-D006",
+      "label": "CONTRACT_TERM",
+      "query": "Chuyên viên phân tích dữ liệu phải tốt nghiệp cao đẳng trở lên. Giai đoạn thử sức trước khi chính thức nhận vị trí này kéo dài mười tuần."
+    },
+    {
+      "case": "D036",
+      "source_document_id": "SYN-D008",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Với cùng một vị trí có lương mười triệu mỗi tháng, người đang làm thử trọn tháng chỉ lĩnh bảy triệu đồng."
+    },
+    {
+      "case": "D037",
+      "source_document_id": "SYN-D011",
+      "label": "COMPENSATION_BENEFITS",
+      "query": "Người làm công phải trích thu nhập từ kỳ lương vừa nhận để mua gói dịch vụ của nhà cung cấp do chủ xưởng ấn định."
+    },
+    {
+      "case": "D038",
+      "source_document_id": "SYN-D017",
+      "label": "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+      "query": "Thay vì xử lý kỷ luật đi muộn, bộ phận chấm công sẽ trừ thẳng hai trăm nghìn đồng vào lương mỗi lần."
+    },
+    {
+      "case": "D039",
+      "source_document_id": "SYN-D020",
+      "label": "INSURANCE_SAFETY",
+      "query": "Đơn vị thu của từng thợ hàn một khoản để sắm kính chắn và găng chống nhiệt dùng khi làm việc nguy hiểm."
+    },
+    {
+      "case": "D040",
+      "source_document_id": "SYN-D026",
+      "label": "TERMINATION",
+      "query": "Lương đã quá hạn vì chủ cơ sở ưu tiên trả tiền hàng. Nhân viên muốn thôi việc ngay vì lý do đó vẫn phải báo trước đủ một tháng."
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+{
+  "dataset": "retrieval_synthetic_v1",
+  "split": "dev",
+  "analysis_date": "2026-12-08",
+  "commit": "a8915512e51dffdebb584512eec06dbe97b9a24c",
+  "acceptance_eligible": false,
+  "config": {
+    "seed_k": 3,
+    "final_k": 8,
+    "hops": 1,
+    "max_neighbors": 4,
+    "max_children": 2,
+    "label_weight": 0.7,
+    "bm25_weight": 0.3
+  },
+  "rank_columns": [
+    "graph_off",
+    "graph_on"
+  ],
+  "missing_rank": "null = outside Top 8",
+  "runs": {
+    "AI_ASSIGNED": {
+      "graph_off": {
+        "n": 40,
+        "hits5": 28,
+        "hits8": 30,
+        "recall5": 0.7,
+        "recall8": 0.75,
+        "fallbacks": 0
+      },
+      "graph_on": {
+        "n": 40,
+        "hits5": 27,
+        "hits8": 28,
+        "recall5": 0.675,
+        "recall8": 0.7,
+        "fallbacks": 0
+      },
+      "ranks": {
+        "D001": [
+          1,
+          1
+        ],
+        "D002": [
+          null,
+          null
+        ],
+        "D003": [
+          null,
+          null
+        ],
+        "D004": [
+          null,
+          null
+        ],
+        "D005": [
+          null,
+          null
+        ],
+        "D006": [
+          2,
+          2
+        ],
+        "D007": [
+          1,
+          1
+        ],
+        "D008": [
+          1,
+          1
+        ],
+        "D009": [
+          1,
+          1
+        ],
+        "D010": [
+          1,
+          1
+        ],
+        "D011": [
+          4,
+          4
+        ],
+        "D012": [
+          1,
+          1
+        ],
+        "D013": [
+          3,
+          3
+        ],
+        "D014": [
+          null,
+          null
+        ],
+        "D015": [
+          8,
+          null
+        ],
+        "D016": [
+          1,
+          1
+        ],
+        "D017": [
+          1,
+          1
+        ],
+        "D018": [
+          null,
+          null
+        ],
+        "D019": [
+          1,
+          1
+        ],
+        "D020": [
+          1,
+          1
+        ],
+        "D021": [
+          1,
+          1
+        ],
+        "D022": [
+          1,
+          1
+        ],
+        "D023": [
+          1,
+          1
+        ],
+        "D024": [
+          1,
+          1
+        ],
+        "D025": [
+          7,
+          null
+        ],
+        "D026": [
+          null,
+          null
+        ],
+        "D027": [
+          1,
+          1
+        ],
+        "D028": [
+          1,
+          1
+        ],
+        "D029": [
+          1,
+          1
+        ],
+        "D030": [
+          1,
+          1
+        ],
+        "D031": [
+          null,
+          null
+        ],
+        "D032": [
+          1,
+          1
+        ],
+        "D033": [
+          1,
+          1
+        ],
+        "D034": [
+          null,
+          null
+        ],
+        "D035": [
+          1,
+          1
+        ],
+        "D036": [
+          3,
+          3
+        ],
+        "D037": [
+          2,
+          2
+        ],
+        "D038": [
+          1,
+          1
+        ],
+        "D039": [
+          4,
+          8
+        ],
+        "D040": [
+          null,
+          null
+        ]
+      }
+    },
+    "FORCE_OTHER": {
+      "graph_off": {
+        "n": 40,
+        "hits5": 1,
+        "hits8": 1,
+        "recall5": 0.025,
+        "recall8": 0.025,
+        "fallbacks": 0
+      },
+      "graph_on": {
+        "n": 40,
+        "hits5": 1,
+        "hits8": 1,
+        "recall5": 0.025,
+        "recall8": 0.025,
+        "fallbacks": 0
+      },
+      "ranks": {
+        "D001": [
+          null,
+          null
+        ],
+        "D002": [
+          null,
+          null
+        ],
+        "D003": [
+          null,
+          null
+        ],
+        "D004": [
+          null,
+          null
+        ],
+        "D005": [
+          null,
+          null
+        ],
+        "D006": [
+          null,
+          null
+        ],
+        "D007": [
+          null,
+          null
+        ],
+        "D008": [
+          null,
+          null
+        ],
+        "D009": [
+          null,
+          null
+        ],
+        "D010": [
+          null,
+          null
+        ],
+        "D011": [
+          null,
+          null
+        ],
+        "D012": [
+          null,
+          null
+        ],
+        "D013": [
+          null,
+          null
+        ],
+        "D014": [
+          null,
+          null
+        ],
+        "D015": [
+          null,
+          null
+        ],
+        "D016": [
+          null,
+          null
+        ],
+        "D017": [
+          null,
+          null
+        ],
+        "D018": [
+          null,
+          null
+        ],
+        "D019": [
+          null,
+          null
+        ],
+        "D020": [
+          null,
+          null
+        ],
+        "D021": [
+          null,
+          null
+        ],
+        "D022": [
+          null,
+          null
+        ],
+        "D023": [
+          null,
+          null
+        ],
+        "D024": [
+          null,
+          null
+        ],
+        "D025": [
+          null,
+          null
+        ],
+        "D026": [
+          null,
+          null
+        ],
+        "D027": [
+          null,
+          null
+        ],
+        "D028": [
+          null,
+          null
+        ],
+        "D029": [
+          null,
+          null
+        ],
+        "D030": [
+          null,
+          null
+        ],
+        "D031": [
+          1,
+          1
+        ],
+        "D032": [
+          null,
+          null
+        ],
+        "D033": [
+          null,
+          null
+        ],
+        "D034": [
+          null,
+          null
+        ],
+        "D035": [
+          null,
+          null
+        ],
+        "D036": [
+          null,
+          null
+        ],
+        "D037": [
+          null,
+          null
+        ],
+        "D038": [
+          null,
+          null
+        ],
+        "D039": [
+          null,
+          null
+        ],
+        "D040": [
+          null,
+          null
+        ]
+      }
+    }
+  }
+}

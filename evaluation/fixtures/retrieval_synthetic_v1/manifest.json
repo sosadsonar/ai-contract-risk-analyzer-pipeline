@@ -1,0 +1,42 @@
+{
+  "dataset": "retrieval_synthetic_v1",
+  "created": "2026-12-19",
+  "analysis_date": "2026-12-08",
+  "pipeline_commit": "a8915512e51dffdebb584512eec06dbe97b9a24c",
+  "corpus": "data/legal_corpus_v2_draft",
+  "corpus_manifest_sha256": "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",
+  "authoring": "AI_SYNTHETIC",
+  "human_reviews": 0,
+  "acceptance_eligible": false,
+  "review_status": "AI_PROPOSED",
+  "split_policy": "Scenario variants share a source_document_id. No shared primary citation IDs between dev and test. Common AI author and corpus. No guarantee of statistical independence.",
+  "splits": {
+    "dev": {
+      "cases": 40,
+      "scenario_groups": 32,
+      "targets": 32,
+      "usage": "DEV_TUNING"
+    },
+    "test": {
+      "cases": 30,
+      "scenario_groups": 30,
+      "targets": 30,
+      "usage": "HOLDOUT_AFTER_CONFIG_FREEZE",
+      "ranked_at_creation": false
+    },
+    "control": {
+      "cases": 8,
+      "targets": 0,
+      "usage": "DIAGNOSTIC_ONLY"
+    }
+  },
+  "checksum_policy": "SHA-256 of UTF-8 JSON with keys sorted recursively, Unicode preserved, separators comma and colon without whitespace",
+  "file_sha256": {
+    "control/queries.json": "c6c49670fb9a9a925ce3a68ac2cfaf56ef9cdf5fa18ad5aab5e8a0d7eade2020",
+    "control/references.json": "3f350cffc08b4d8218d52e80521c76905983d2f0813e1d5b7494aba53b1a4e22",
+    "dev/queries.json": "15db85a7e0f7b23c6c56abed3a08bd87c4954801ce62cc99f04d1fcee83a8af3",
+    "dev/references.json": "e2138b7ec86c8cf2a1e350990aec07d501294a5c18cc7f95ec578ac1de757604",
+    "test/queries.json": "c11596adbf05c174975a37603788fefb0b742ee645a34c59b2ef372c8b90d8e9",
+    "test/references.json": "b97277a0a5d88ab7da1dc34bdc7bcda503648d414d26e850af18910f4b0c4edd"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "dataset": "retrieval_synthetic_v1",
+  "split": "test",
+  "analysis_date": "2026-12-08",
+  "acceptance_eligible": false,
+  "origin": "AI_SYNTHETIC",
+  "label_source": "AI_ASSIGNED",
+  "reference_type": "PROVISIONAL_DEV",
+  "review_status": "AI_PROPOSED",
+  "corpus_manifest_sha256": "e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f",
+  "annotations": [
+    {
+      "case": "T001",
+      "citation_id": "BLLD2019:art16:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "6c39c98e1a3c454db19d9bf4f8028215b2e29efcfe532a6f3d9c2f60b179ff48",
+      "rationale": "Nghĩa vụ thông tin trung thực của bên tuyển dụng trước giao kết."
+    },
+    {
+      "case": "T002",
+      "citation_id": "BLLD2019:art16:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "381ca019f242dbac16f5420bff42240e7fd3046bece9fe39bd1a553146937441",
+      "rationale": "Nghĩa vụ cung cấp thông tin của bên được tuyển."
+    },
+    {
+      "case": "T003",
+      "citation_id": "BLLD2019:art49:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "80cb7d25810025a0ad6b394aaef95460946a7c5cc75e97063452a157b92e34a4",
+      "rationale": "Phạm vi vô hiệu khi điều khoản vi phạm có thể tách rời."
+    },
+    {
+      "case": "T004",
+      "citation_id": "BLLD2019:art51:cl1:ptb",
+      "version": "45/2019/QH14",
+      "content_sha256": "57032d4b6f4e43de544d8b8891376e28959837803ec50c7f67a4e14080fc2e4f",
+      "rationale": "Biện pháp sửa phần đã bị tuyên vô hiệu, chọn điểm quy định hành động."
+    },
+    {
+      "case": "T005",
+      "citation_id": "BLLD2019:art25:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "8b7afcce077ace62e85e69836c22f74e8dc7b775dc8b43880498b78766cd3bfe",
+      "rationale": "Mốc thời gian theo trình độ kỹ thuật trung cấp."
+    },
+    {
+      "case": "T006",
+      "citation_id": "BLLD2019:art25",
+      "version": "45/2019/QH14",
+      "content_sha256": "413e56be62159bee0868c566d7c96acff6a0f542e8b5999e28e756289f7ca19a",
+      "rationale": "Giới hạn số lần thử cùng công việc nằm ở phần dẫn của điều."
+    },
+    {
+      "case": "T007",
+      "citation_id": "BLLD2019:art27:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "826dba961836f433bb37f330b08422c07e149cc620a40c668b44f9ede0a306b1",
+      "rationale": "Trách nhiệm thông báo kết quả khi hết thời gian thử."
+    },
+    {
+      "case": "T008",
+      "citation_id": "BLLD2019:art95:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "adca7deac2686b4d7ae6c9d772da9b079c16076b5ff383e2e8a3349463789aaf",
+      "rationale": "Thông báo bảng kê và nội dung từng kỳ lương."
+    },
+    {
+      "case": "T009",
+      "citation_id": "BLLD2019:art95:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "5ec08aaec99021f4d77ba14022c586b41a7dd76c95c92bddf26c49e9ddcf75f9",
+      "rationale": "Đồng tiền ghi và trả lương theo đối tượng."
+    },
+    {
+      "case": "T010",
+      "citation_id": "BLLD2019:art97:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "63037e719e71c72db7e644fdf2347417687a4f502b4bf28cdc8f5ba2453b215a",
+      "rationale": "Ứng lương theo khối lượng đối với công việc khoán kéo dài nhiều tháng."
+    },
+    {
+      "case": "T011",
+      "citation_id": "BLLD2019:art97:cl4",
+      "version": "45/2019/QH14",
+      "content_sha256": "b48e7c0f3102eb1b1f5d5ef99e1b16aaab29ad038b683a87b7827ad48116381b",
+      "rationale": "Giới hạn chậm trả lương trong trường hợp bất khả kháng đã cố gắng khắc phục."
+    },
+    {
+      "case": "T012",
+      "citation_id": "BLLD2019:art98:cl1:ptb",
+      "version": "45/2019/QH14",
+      "content_sha256": "4c1c363daa940855037379261961615fea89d9d4f4bef07e7f3ae2eb602f4a5f",
+      "rationale": "Mức tối thiểu theo loại ngày nghỉ hằng tuần."
+    },
+    {
+      "case": "T013",
+      "citation_id": "BLLD2019:art98:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "adacc8d53d0a872537a65fee19ad9671b60f4a4f4cdd48aa9cb4977bf1f0cc7e",
+      "rationale": "Khoản cộng thêm riêng khi vừa làm thêm giờ vừa làm đêm."
+    },
+    {
+      "case": "T014",
+      "citation_id": "BLLD2019:art101:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "dc88268ff5006e94e9ec67d55ca0fb8288407a8e5e7906fecf36fa51dea206b8",
+      "rationale": "Mức ứng tiền lương gắn với số ngày nghỉ hằng năm."
+    },
+    {
+      "case": "T015",
+      "citation_id": "BLLD2019:art102:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "f0b8b7a23d35ce28ca8cbbb43dcb2c8deaab9e8e9bcd129db4adad55f623a8d4",
+      "rationale": "Quyền biết lý do khấu trừ."
+    },
+    {
+      "case": "T016",
+      "citation_id": "BLLD2019:art124:cl2",
+      "version": "45/2019/QH14",
+      "content_sha256": "0b80b522d83382bbc9a957553386356dc587431de8d1c273de7a5df74d077cb0",
+      "rationale": "Thời hạn tối đa của một hình thức kỷ luật cụ thể."
+    },
+    {
+      "case": "T017",
+      "citation_id": "BLLD2019:art127:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "2a5aea0ac46ccd0c09fc1c01337779ab1b7dd6b3ed88655367b89c591de035ff",
+      "rationale": "Cơ sở quy định hành vi bị xử lý kỷ luật."
+    },
+    {
+      "case": "T018",
+      "citation_id": "BLLD2019:art129:cl1",
+      "version": "45/2019/QH14",
+      "content_sha256": "a7f8967d6957343dfafaefad2189e4db9f972925bbe83659b937cba49489c723",
+      "rationale": "Trần bồi thường khi sơ suất gây thiệt hại nhỏ cho thiết bị."
+    },
+    {
+      "case": "T019",
+      "citation_id": "ATVSLD2015:art38:cl1",
+      "version": "14/VBHN-VPQH",
+      "content_sha256": "70abf5112c49856752fd5b1779cbb7d4faaa0e5fa89f396762c8516a53679a21",
+      "rationale": "Tạm ứng chi phí khẩn cấp khi xảy ra tai nạn lao động."
+    },
+    {
+      "case": "T020",
+      "citation_id": "ATVSLD2015:art38:cl2:pta",
+      "version": "14/VBHN-VPQH",
+      "content_sha256": "aefd4106e59547c890dbbfaea7d0f572aa84aa80ca2da7ce7c5f0456ae51d7e5",
+      "rationale": "Phần chi phí đồng chi trả của người đã tham gia bảo hiểm y tế."
+    },
+    {
+      "case": "T021",
+      "citation_id": "ATVSLD2015:art23:cl1",
+      "version": "14/VBHN-VPQH",
+      "content_sha256": "7ab803502bf71b724ae829429accc143baa9837c1196ff619712d702491c62ed",
+      "rationale": "Trách nhiệm sử dụng bảo hộ trong môi trường có yếu tố có hại."
+    },
+    {
+      "case": "T022",
+      "citation_id": "BHXH2024:art33:cl1:pta",
+      "version": "19/VBHN-VPQH",
+      "content_sha256": "9a102c8f4a3c3b8a3a76d652c65c050cbcc6b05f307db330f55c1fa0c8985518",
+      "rationale": "Tỷ lệ đóng của người lao động vào quỹ hưu trí và tử tuất."
+    },
+    {
+      "case": "T023",
+      "citation_id": "BHXH2024:art34:cl1:pta",
+      "version": "19/VBHN-VPQH",
+      "content_sha256": "6a9a0d093767167f63bfa53a2d9755d639a2ded6811943adc436e14bbe4bfe14",
+      "rationale": "Tỷ lệ phía doanh nghiệp đóng vào quỹ ốm đau và thai sản."
+    },
+    {
+      "case": "T024",
+      "citation_id": "BHXH2024:art13:cl8",
+      "version": "19/VBHN-VPQH",
+      "content_sha256": "e210dcd461b52e574186c7915880c11629b4ee44d3e6aefdf522ec18149d946b",
+      "rationale": "Trách nhiệm bồi thường khi vi phạm nghĩa vụ đóng gây thiệt hại."
+    },
+    {
+      "case": "T025",
+      "citation_id": "BLLD2019:art35:cl1:ptc",
+      "version": "45/2019/QH14",
+      "content_sha256": "71c627966ac12adad9c0c271a88badab215ffde02b30bfabeb1b366f98b12367",
+      "rationale": "Báo trước của người làm việc theo hợp đồng dưới mười hai tháng trong trường hợp thông thường."
+    },
+    {
+      "case": "T026",
+      "citation_id": "BLLD2019:art35:cl2:ptd",
+      "version": "45/2019/QH14",
+      "content_sha256": "1c8a5a9d0af93ec0608ba8d99e6d78c9ebda00fd306bd8cdd5622596045b542b",
+      "rationale": "Ngoại lệ báo trước gắn với hành vi quấy rối tại nơi làm việc."
+    },
+    {
+      "case": "T027",
+      "citation_id": "BLLD2019:art36:cl1:ptg",
+      "version": "45/2019/QH14",
+      "content_sha256": "18cb6f50ba1b7c0afe12d191cb42156e2968889d4d8f07c9ae9973ca6cbe53cf",
+      "rationale": "Căn cứ chấm dứt của doanh nghiệp do thông tin tuyển dụng sai."
+    },
+    {
+      "case": "T028",
+      "citation_id": "BLLD2019:art40:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "f57f7cfff219d112ac8ff4b1cdcadaeda9a92bc3951be28f82f9000745bb1a75",
+      "rationale": "Nghĩa vụ hoàn trả chi phí đào tạo khi đơn phương trái pháp luật."
+    },
+    {
+      "case": "T029",
+      "citation_id": "BLLD2019:art47:cl3",
+      "version": "45/2019/QH14",
+      "content_sha256": "1597df1bf04408c83b3c9a132c626b20225314e41e50a420db54068df8b001aa",
+      "rationale": "Kỳ bình quân lương làm căn cứ tính trợ cấp mất việc làm."
+    },
+    {
+      "case": "T030",
+      "citation_id": "BLLD2019:art48:cl3:ptb",
+      "version": "45/2019/QH14",
+      "content_sha256": "02a47cf5fd2dffad3afcedc47056587e269f56fa379373025b5c19059445a7ef",
+      "rationale": "Trách nhiệm chịu chi phí sao gửi hồ sơ công tác khi chấm dứt."
+    }
+  ]
+}

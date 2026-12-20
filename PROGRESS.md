@@ -375,3 +375,22 @@ Lý do chuyển so với BRD §9.6: C-07 (LLM client) từ N4 → N1 vì N1 là 
 ## 2026-11-06 T1/T2 acceptance-threshold readout
 
 See `reports/evaluation/t1_t2_equivalent_gate_eval_2026-11-06/acceptance_readout.md` for the BRD threshold-by-threshold interpretation of the technical result. In brief: M1, M5, M7, and M8 are below threshold; M2, M3b, and M6 have no valid result in this run; M4 passes only for 19 emitted T2 risk outputs and is undefined on T1 because the baseline emitted no risk outputs. M3a's 100% is limited to corpus/effectivity membership of top-1 retrieved candidates. T1 privacy §7.3 point estimates pass; T2 privacy remains derived, not independently adjudicated. These results do not complete MS-4/MS-5 or the full Data Lead objective.
+
+## 2026-12-20 · Milestone A · Retrieval benchmark
+
+- [x] A00.1–A00.5 (C-12b, C-13, M8) · [Hợp đồng benchmark v1 và hướng dẫn](evaluation/RETRIEVAL_BENCHMARK.md), mẫu có và không có đích, tính điểm, kiểm tra Internal và xuất N2 cục bộ. V2 mặc định, v3 đối chứng Dev. Mốc khởi tạo trước A01.
+- 51 test liên quan và Ruff đạt. Toàn bộ pytest còn lỗi ghim MS-3 vì gitlink hiện tại b81d03f khác 34dea22 đã duyệt. Không đổi pin phát hành trong A00.
+
+- [x] A01–A05 · X-25, Dev40, trace và kiểm kê V2. [Kết quả và mốc Dev50](evaluation/MILESTONE_A_BASELINE.md).
+- [x] A06 ở mức Dev · GT01, GT03–04, hai lượt AI cho GT05, [khóa GT06–07 Dev50](evaluation/ground_truth_v1/dev50_v1/lock.json). 50 ca PROVISIONAL_DEV, 38 nhóm, 8 đối chứng ngoài mẫu số. Chưa có Gold mới.
+- [x] Graph OFF → ON với nhãn AI · Recall@5 37/50 → 36/50, Recall@8 39/50 → 37/50. Mất D039 ở Top 5, không cứu ca nào. OTHER riêng 3/50 ở cả hai K và cả hai chế độ. Giữ mặc định.
+- [x] [A07–A10 · Khóa Dev ngoại tuyến cho B01](evaluation/milestone_a_v1/README.md) · 20/12/2026. Đủ 30 tệp D1/D2. TF-IDF D2 Top 5 OFF → ON 5 → 5/30, N2 OTHER 8 → 8/30. Qwen Dev50 29 → 29/50. 250 nhãn cục bộ chỉ là đề xuất. Chưa có oracle D2, Gemini hay xác nhận B08.
+- [x] B01 · [Milestone B](evaluation/MILESTONE_B.md) · Khớp A10, không có fallback. Chưa commit.
+- [x] B02 · [Milestone B](evaluation/MILESTONE_B.md) · BM25 đạt D2 24→23, nhãn 3→3 ở Top 5. Chưa commit.
+- [x] B03 · [Milestone B](evaluation/MILESTONE_B.md) · 50/50 đạt D2 6→5 còn 30/70 đạt 21→15, giữ X-25. Chưa commit.
+- [x] B04 · [Milestone B](evaluation/MILESTONE_B.md) · RRF đạt D2 22→15, D1 7→8 và X-25 5→5. Chưa commit.
+- [x] B05 · [Milestone B](evaluation/MILESTONE_B.md) · Tiêu đề lấy từ dòng đầu nút Điều cùng phiên bản và ngày còn hiệu lực, chỉ ghép vào chỉ mục. Chưa commit.
+- [x] B06 · [Milestone B](evaluation/MILESTONE_B.md) · Tách hint nhãn, keywords giấy tờ và context chức danh duy nhất trong Clause Graph cùng tài liệu. Chưa commit.
+- [x] B07 · [Milestone B](evaluation/MILESTONE_B.md) · Giữ 0/1/2 backup sau ba seed cho RRF đạt D2 ON 15/20/22, D1 8/7/7. Chưa commit.
+- [x] B08 · Chốt candidate_fast (B v1). Chủ dự án miễn xác nhận độc lập để đóng Dev. Chưa xác nhận trên tập khác họ nguồn.
+- [x] B09 · [Đóng B ở mức Dev ngoại tuyến](evaluation/MILESTONE_B.md#b09--pipeline-d2-ngoại-tuyến-hai-vai). Hai vai D2 runtime ON, M5 29/30, M8 19/30, M3a 48/48, đúng lỗi kèm đích 18/30. Giữ production và chưa mở C. Chưa commit.

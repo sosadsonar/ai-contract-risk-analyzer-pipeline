@@ -62,6 +62,24 @@ def _source_clusters(restricted: Path) -> dict[str, str]:
     return clusters
 
 
+def input_paths(data_root: Path) -> list[Path]:
+    restricted = data_root / "data/intake/restricted"
+    inputs = [data_root / "data/processed/clauses_v06.csv"]
+    inputs.extend(restricted / name for name in ("D2_candidate_v01/manifest.json", "D2_candidate_v02/manifest.json"))
+    for i in range(1, 5):
+        doc = f"HDLD{i:03}"
+        inputs.extend(restricted / item for item in (
+            f"D1_clause_label_gold_v01/{doc}.gold_clause_labels.json",
+            f"D1_m1_runtime_predictions_v01/{doc}.canonical_nfc.txt",
+            f"D1_m1_gold_v01/{doc}.gold_segmentation.json",
+            f"D1_m2_risk_gold_v03/{doc}.risk_gold.json",
+            f"D2_candidate_v02/{doc}.d2_candidate.txt",
+            f"D2_segmentation_gold_v02/{doc}.gold_segmentation.json",
+            f"D2_injection_gold_v01/{doc}.injected_error_gold.json",
+        ))
+    return inputs
+
+
 def evaluate(data_root: Path, corpus_root: Path, *, d2_gold_dir: Path | None = None,
              d2_review_packet: Path | None = None, allow_draft_corpus: bool = False,
              source_working_conditions: bool = True) -> dict:
@@ -204,26 +222,13 @@ def evaluate(data_root: Path, corpus_root: Path, *, d2_gold_dir: Path | None = N
     lost = [item["case_id"] for item in case_details
             if item["primary_off_rank"] is not None and item["primary_off_rank"] <= 5
             and (item["primary_on_rank"] is None or item["primary_on_rank"] > 5)]
-    inputs = [data_root / "data/processed/clauses_v06.csv"]
-    inputs.extend(restricted / name for name in ("D2_candidate_v01/manifest.json", "D2_candidate_v02/manifest.json"))
-    for i in range(1, 5):
-        doc = f"HDLD{i:03}"
-        inputs.extend(restricted / item for item in (
-            f"D1_clause_label_gold_v01/{doc}.gold_clause_labels.json",
-            f"D1_m1_runtime_predictions_v01/{doc}.canonical_nfc.txt",
-            f"D1_m1_gold_v01/{doc}.gold_segmentation.json",
-            f"D1_m2_risk_gold_v03/{doc}.risk_gold.json",
-            f"D2_candidate_v02/{doc}.d2_candidate.txt",
-            f"D2_segmentation_gold_v02/{doc}.gold_segmentation.json",
-            f"D2_injection_gold_v01/{doc}.injected_error_gold.json",
-        ))
     return {"status": "DEV_IN_SAMPLE_CLAUSE_LABEL_PREDICTIONS",
             "protocol_version": ("m8_dev_2026-11-24_v3_owner_d2_gold" if d2_labels
                                  else "m8_dev_paired_rc01_2026-11-23_v2_original_source_clusters"),
             "bootstrap_cluster_policy": "ORIGINAL_D1_SOURCE_SHA256_V1",
             "original_source_clusters": source_clusters,
             "analysis_date": as_of.isoformat(),
-            "input_sha256": {**{p.relative_to(data_root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},
+            "input_sha256": {**{p.relative_to(data_root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in input_paths(data_root)},
                              **{"d2_clause_gold/"+key: value for key, value in d2_meta["input_sha256"].items()}},
             "d2_gold_version": d2_meta.get("dataset_version"),
             "predictor_sha256": hashlib.sha256(
