@@ -42,10 +42,17 @@ def _document_key(item: InjectedErrorCase | RiskPrediction) -> tuple[str | None,
 
 
 def evaluate_injected_recall(
-    gold: Iterable[InjectedErrorCase], predictions: Iterable[RiskPrediction]
+    gold: Iterable[InjectedErrorCase], predictions: Iterable[RiskPrediction],
+    *, require_document_ids: bool = False,
 ) -> InjectedRecallResult:
     cases = tuple(gold)
     prediction_rows = tuple(predictions)
+    # Explicitly enable this for cross-document comparisons. Preserve legacy callers.
+    if require_document_ids and any(
+        not isinstance(item.source_document_id, str) or not item.source_document_id.strip()
+        for item in (*cases, *prediction_rows)
+    ):
+        raise ValueError("source_document_id is required in document-scoped evaluation")
     gold_has_documents = any(case.source_document_id is not None for case in cases)
     predictions_have_documents = any(
         prediction.source_document_id is not None for prediction in prediction_rows
