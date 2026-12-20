@@ -1,5 +1,7 @@
 # Benchmark retrieval v1.0.0 · Milestone A và B
 
+Để chạy bản Dev dùng embedding, xem [bàn giao Milestone C](C_HANDOFF.md) và [kết quả trên V3](MILESTONE_C_GPU.md).
+
 Thư viện Dev/Eval nằm tại [retrieval_benchmark](../ai_pipeline/evaluation/retrieval_benchmark/).
 Chỉ dùng offline với môi trường dev.
 A00 không chạy retrieval trên bộ dữ liệu thật. Hai cặp [mẫu giả lập](fixtures/retrieval_benchmark_v1/)

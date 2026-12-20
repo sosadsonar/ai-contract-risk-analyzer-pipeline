@@ -2,8 +2,7 @@
 resolve overlap (TDD §10.2). Bản đầu của C-09 (a); C-09 (b) sửa MST bị gán PHONE.
 
 Giới hạn đã biết (cần đo trên D1, SRS OI-12):
-- Tên người chỉ bắt được khi có anchor (Họ và tên:, Ông/Bà, Đại diện:, Người lao động:).
-  Tên đứng một mình trong câu không bị bắt.
+- Tên người cần anchor (Họ và tên:, Ông/Bà, Đại diện:, Người lao động:) hoặc lặp lại tên đã nhận diện.
 - Số điện thoại: di động 10 số, bàn 02x (11 số kể cả 0), hoặc +84; số quốc tế khác chưa hỗ trợ.
 - Tên pháp nhân dừng ở dấu , ; : ( ) hoặc từ nối (có, do, được, là...), nên "Co., Ltd" sau dấu
   phẩy còn sót.
@@ -287,19 +286,24 @@ def _issue_candidates(text: str) -> list[tuple[PiiSpan, bool]]:
     return out
 
 
-# Anchor địa chỉ. Nhóm `anchor` dùng để phân loại BUSINESS/RESIDENTIAL (P3 c).
+# Keep abbreviated administrative units inside the address, but stop at the next sentence.
+_ADDRESS_VALUE = (
+    r"(?P<v>[^\r\n;]+?)(?=(?<!\b[pqhxđ])(?<!\b(?:tp|tx|tt|kp))\.(?:\s|$)|[\r\n;]|$)"
+)
 _ADDRESS_ANCHOR = re.compile(
     r"(?P<anchor>(?i:địa[ \t]+chỉ(?:[ \t]+(?:trụ[ \t]+sở(?:[ \t]+chính)?|công[ \t]+ty|doanh[ \t]+nghiệp|"
     r"thường[ \t]+trú|tạm[ \t]+trú|cư[ \t]+trú|hiện[ \t]+tại|liên[ \t]+(?:lạc|hệ)|nơi[ \t]+ở))?|"
     r"nơi[ \t]+(?:thường[ \t]+trú|tạm[ \t]+trú|cư[ \t]+trú|ở)|"
     r"hộ[ \t]+khẩu(?:[ \t]+thường[ \t]+trú)?|chỗ[ \t]+ở(?:[ \t]+hiện[ \t]+nay)?))"
     + _SEP
-    + r"(?P<v>[^\r\n]+)"
+    + _ADDRESS_VALUE,
+    re.IGNORECASE,
 )
 _STATED_ADDRESS = re.compile(
-    r"(?i)(?P<anchor>trụ[ \t]+sở|nơi[ \t]+cư[ \t]+trú)[ \t]+tại[ \t]+"
-    r"(?P<v>[^\r\n;]+?)(?=\.(?:\s|$)|[\r\n;]|$)"
+    r"(?P<anchor>trụ[ \t]+sở|nơi[ \t]+cư[ \t]+trú)[ \t]+tại[ \t]+" + _ADDRESS_VALUE,
+    re.IGNORECASE,
 )
+_DISTRICT_ABBR = re.compile(r"(?i)\b(?:p|q|tx|tt|kp|h|x)\.(?=[ \t]+\w)")
 _PROVINCE_PREFIX = re.compile(r"(?i)^(?:tỉnh|thành[ \t]+phố|tp\.?)[ \t]*")
 _ADDRESS_DETAIL = re.compile(r"(?i)(?<!\w)(?:đường|phố|phường|xã|quận|huyện|thôn|ngõ|số|tòa)(?!\w)")
 _BUSINESS_HEADER = re.compile(r"(?i)(?<!\w)(?:bên[ \t]+a|người[ \t]+sử[ \t]+dụng[ \t]+lao[ \t]+động|nsdlđ)(?!\w)")
@@ -331,9 +335,9 @@ def _address_candidates(text: str) -> list[tuple[PiiSpan, bool]]:
     for m in (*_ADDRESS_ANCHOR.finditer(text), *_STATED_ADDRESS.finditer(text)):
         start, end = m.span("v")
         value = text[start:end].rstrip()
-        if not value or _is_preserved(value) or not _ADDRESS_HINT.search(value):
+        if not value or _is_preserved(value):
             continue
-        if not _has_address_detail(value):
+        if not _DISTRICT_ABBR.search(value) and not (_ADDRESS_HINT.search(value) and _has_address_detail(value)):
             continue
         anchor = " ".join(m.group("anchor").lower().split())
         kind = _address_type(anchor, text, m.start("anchor"))
@@ -437,8 +441,11 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
     names = {canonical_text[span.start:span.end] for span, _ in found
              if span.type is PiiType.PERSON_NAME
              and len(canonical_text[span.start:span.end].split()) >= 2}
-    for name in names:
-        pattern = r"(?<!\w)" + r"[ \t]+".join(re.escape(word) for word in name.split()) + r"(?!\w)"
+    for name in sorted(names):
+        # Match each capitalized or uppercase token, never arbitrary lowercase prose.
+        words = ["(?:" + "|".join(map(re.escape, sorted({w, w.title(), w.upper()}))) + ")"
+                 for w in name.split()]
+        pattern = r"(?<!\w)" + r"[ \t]+".join(words) + r"(?!\w)"
         for match in re.finditer(pattern, canonical_text):
             found.append((PiiSpan(PiiType.PERSON_NAME, match.start(), match.end()), False))
     return _resolve_overlaps(found)

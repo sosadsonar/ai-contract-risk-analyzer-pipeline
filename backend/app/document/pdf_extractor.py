@@ -6,8 +6,6 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-import pymupdf as fitz
-
 from app.domain.errors import ValidationReject
 
 
@@ -96,6 +94,9 @@ def extract_pdf(path: Path | bytes, *, max_pages: int = 30) -> list[str]:
     """Return page texts, including empty pages; enforce page limit before extraction.
 
     `path` may be the upload bytes held in RAM (X-19: no temp file for session uploads)."""
+    # PyMuPDF layout imports ONNX Runtime. Let application startup select CUDA/CPU first.
+    import pymupdf as fitz
+
     try:
         document = (fitz.open(stream=bytes(path), filetype="pdf") if isinstance(path, (bytes, bytearray))
                     else fitz.open(path))

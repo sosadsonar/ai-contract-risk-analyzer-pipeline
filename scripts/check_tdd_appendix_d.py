@@ -22,6 +22,8 @@ for _entry in (str(ROOT), str(ROOT / "backend")):
 from app.domain.errors import LegalCorpusConflict  # noqa: E402
 from app.legal.corpus_loader import load_corpus  # noqa: E402
 
+from scripts.freeze_ms3_release_pins import DEFAULT_OUTPUT as CURRENT_PINS  # noqa: E402
+
 
 @dataclass(frozen=True)
 class ChecklistItem:
@@ -206,7 +208,7 @@ def run_checks(root: Path = ROOT, *, building_harness: bool = False) -> dict[str
     ok, ev = _exists(
         root,
         "tests/unit/test_demo_fail_fast.py",
-        "reports/evaluation/ms3_version_pins_2026-12-17.json",
+        CURRENT_PINS.relative_to(ROOT).as_posix(),
     )
     items.append(ChecklistItem(
         "Deployment",

@@ -1,0 +1,8 @@
+# Isolated --target runtime/ort-gpu --no-deps on Windows x64 with legal_ai (Python 3.14)
+onnxruntime-gpu==1.32.0
+nvidia-cuda-nvrtc==13.5.79
+nvidia-cuda-runtime==13.5.76
+nvidia-cufft==12.5.0.65
+nvidia-curand==10.4.5.76
+nvidia-cudnn-cu13==9.29.0.40
+nvidia-cublas==13.11.0.59

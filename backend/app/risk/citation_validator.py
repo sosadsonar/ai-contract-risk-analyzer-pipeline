@@ -114,7 +114,9 @@ def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
     text = unicodedata.normalize("NFC", clause).casefold()
     labels = set(item.risk_labels)
     explanation = unicodedata.normalize("NFC", item.explanation).casefold()
-    if labels == {"DEPOSIT_DOCUMENT_HELD"} and _single_document_retention(" ".join(text.split())):
+    if labels == {"DEPOSIT_DOCUMENT_HELD"} and (
+        _single_document_retention(" ".join(text.split())) or is_demo_diploma_retention_only(clause)
+    ):
         return ("art17:cl1",)
     if _NOTICE.search(text):
         if "TERMINATION_GROUNDS_NOTICE" in labels:
@@ -499,6 +501,12 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         )
         if not clause and upload_text and recognized_issue:
             upload_scope = _citation_scope(it, upload_text)
+            if labels == {"DEPOSIT_DOCUMENT_HELD"}:
+                normalized = " ".join(unicodedata.normalize("NFC", upload_text).casefold().split())
+                if (re.search(r"\bgiữ bản (?:chính|gốc) (?:giấy tờ|văn bằng|bằng|chứng chỉ|cccd|căn cước|hộ chiếu)\b",
+                              normalized)
+                        and not re.search(r"\b(?:nợ|đặt cọc|ký quỹ|bảo đảm bằng tiền)\b", normalized)):
+                    upload_scope = ("art17:cl1",)
         duration_id = None
         if upload_scope is not None and "PROBATION" in labels and not it.related_clause_ids:
             duration_id = probation_duration_citation_id(upload_text)

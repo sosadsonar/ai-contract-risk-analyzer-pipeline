@@ -5,6 +5,25 @@ from app.ai.risk_adapter import RiskItemOut
 from app.risk.citation_validator import validate_citations
 
 
+@pytest.mark.parametrize("text,expected", [
+    ("2.2. Công ty giữ bản chính bằng tốt nghiệp đại học của người lao động.", "cl1"),
+    ("Bên A giữ bản chính CCCD của Bên B.", "cl1"),
+    ("Bên A lưu giữ bản gốc chứng chỉ hành nghề.", "cl1"),
+    ("Phòng Nhân sự nhận và lưu giữ bản chính bằng tốt nghiệp đại học của Bên B.", "cl1"),
+    ("Bên B làm việc để trả nợ cho Bên A.", "cl3"),
+])
+def test_upload_retention_variants(text, expected):
+    refs = ["BLLD2019:art17:cl1", "BLLD2019:art17:cl3"]
+    item = RiskItemOut("c", "LEGAL_VIOLATION", ["DEPOSIT_DOCUMENT_HELD"], [refs[1]],
+                       "SUPPORTED", "Đánh giá nghĩa vụ theo hợp đồng.")
+    rows, _ = validate_citations([item], {"c": refs}, {cid: SimpleNamespace(content="Luật") for cid in refs},
+                                 masked_clause_texts={"c": text}, local_scope=False, role="EMPLOYEE")
+    row, = rows
+    assert row.citation_ids == ([] if expected == "cl1" else [refs[1]])
+    if expected == "cl1":
+        assert row.need_review and row.evidence_status == "INSUFFICIENT_EVIDENCE"
+
+
 @pytest.mark.parametrize("refs,expected", [
     (["BLLD2019:art17:cl3", "BLLD2019:art17:cl1"], ["BLLD2019:art17:cl1"]),
     (["BLLD2019:art17:cl3"], []),
@@ -92,3 +111,14 @@ def test_wrong_retention_id_does_not_reach_the_docx(role, graph_on, folder):
     text = "\n".join(p.text for p in report.paragraphs)
     assert "Khoản 3 Điều 17" not in text
     assert "Nghi ngờ, cần xem xét" in text
+
+
+@pytest.mark.parametrize("suffix,keep", [("cl3", False), ("cl1", True)])
+def test_upload_handed_over_diploma(suffix, keep):
+    text = "Người lao động giao bản chính bằng tốt nghiệp để công ty giữ trong suốt thời gian làm việc."
+    cid = "BLLD2019:art17:" + suffix
+    item = RiskItemOut("c", "LEGAL_VIOLATION", ["DEPOSIT_DOCUMENT_HELD"], [cid],
+                       "SUPPORTED", "Điều khoản yêu cầu giao bằng tốt nghiệp.")
+    rows, _ = validate_citations([item], {"c": [cid]}, {cid: None}, masked_clause_texts={"c": text})
+    assert rows[0].citation_ids == ([cid] if keep else [])
+    assert rows[0].need_review == (not keep)

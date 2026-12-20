@@ -43,13 +43,17 @@ class Flaky:
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    test_settings = settings.model_copy(update={
+        "APP_ENV": "dev", "DEV_LLM_PROVIDER": "fake", "LEGAL_CORPUS_DIR": "data/legal_corpus",
+    })
+    monkeypatch.setattr("app.main.settings", test_settings)
     with TestClient(app) as c:
         yield c
 
 
 def use_pipeline(client, provider):
-    legal = load_legal(settings.model_copy(update={"APP_ENV": "dev"}))
+    legal = load_legal(client.app.state.settings)
     runner = make_pipeline_runner(lambda s: PipelineDeps(cfg(), provider, InMemoryLedger(), *legal, "http-test"))
     client.app.state.orchestrator.runner = runner
     client.app.state.pipeline_enabled = True
