@@ -4,7 +4,8 @@ Mục đích: chạy được toàn pipeline qua HTTP (smoke, ghép frontend N5,
 mô hình phân loại: luật từ khóa thô, KHÔNG dùng để đo M2/M7 hay báo cáo chất lượng.
   * LLM #1 (`clause_analysis_request_*`): nhãn theo từ khóa đầu tiên khớp, không khớp ⇒ OTHER.
   * LLM #2 (`risk_analysis_request_*`): chỉ báo rủi ro cho vài mẫu từ khóa rõ (giữ bản chính giấy tờ, đặt cọc,
-    thử việc), dùng candidate đầu tiên nếu có (SUPPORTED) hoặc INSUFFICIENT_EVIDENCE.
+    thử việc), dùng candidate đầu tiên nếu có; giữ bản chính chỉ chọn art17:cl1 trong pool.
+    Không có candidate phù hợp ⇒ INSUFFICIENT_EVIDENCE.
 """
 
 from __future__ import annotations
@@ -65,6 +66,8 @@ class DevFakeClient:
             for key, label, basis, why in _RISK_RULES:
                 if key in text:
                     cites = list(it.get("candidate_ids", []))[:1]
+                    if key == "bản chính":
+                        cites = [cid for cid in it.get("candidate_ids", []) if cid == "BLLD2019:art17:cl1"][:1]
                     items.append({"clause_id": it["clause_id"], "basis_type": basis, "risk_labels": [label],
                                   "citation_ids": cites,
                                   "evidence_status": "SUPPORTED" if cites else "INSUFFICIENT_EVIDENCE",

@@ -14,7 +14,7 @@ INTEGRATION_PIN.json text eol=lf
 PAYLOAD_ALLOWLIST.json text eol=lf
 # Additive review annex retains exact evidence bytes.
 review/n2_20261210/** -text
-reports/evaluation/ms3_*_2026-12-17.json text eol=lf
+reports/evaluation/ms3_*.json text eol=lf
 
 evaluation/ground_truth_v1/dev50_v1/*.json text eol=lf
 

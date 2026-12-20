@@ -8,7 +8,7 @@ from ai_pipeline.evaluation.retrieval_benchmark import milestone_a as a
 from ai_pipeline.evaluation.retrieval_benchmark import pins, report
 
 
-def test_dev50_roster():
+def test_dev50_roster(dev50_locked_mask):
     lock, spec, _ = d.inputs()
     queries, texts = a.roster(spec, "AI_ASSIGNED")
     assert len(queries) == len(texts) == 50
@@ -30,7 +30,20 @@ def test_dev50_pin(tmp_path):
         d.checked(path, d.LOCK_SHA)
 
 
-def test_dev50_blind_order(monkeypatch):
+def test_dev50_rejects_runtime_mask_version_drift(monkeypatch):
+    from app.privacy.masker import PII_MASKING_VERSION
+
+    lock = json.loads(d.checked(d.ROOT / "lock.json", d.LOCK_SHA))
+    assert d.PII_MASKING_VERSION == PII_MASKING_VERSION
+    if PII_MASKING_VERSION != lock["mask_version"]:
+        with pytest.raises(ValueError, match="DEV50_VERSION"):
+            d.inputs()
+    monkeypatch.setattr(d, "PII_MASKING_VERSION", "unrecognized_mask_version")
+    with pytest.raises(ValueError, match="DEV50_VERSION"):
+        d.inputs()
+
+
+def test_dev50_blind_order(monkeypatch, dev50_locked_mask):
     events = []
     checked = d.checked
 
@@ -50,7 +63,7 @@ def test_dev50_blind_order(monkeypatch):
     assert events == ["AI_ASSIGNED", "OTHER", "answers"]
 
 
-def test_dev50_replay_and_rescore(monkeypatch):
+def test_dev50_replay_and_rescore(monkeypatch, dev50_locked_mask):
     # Exercise the actual ranking path once per pair without timing repetitions.
     environment = a.environment()
     monkeypatch.setattr(a, "environment", lambda: dict(environment, warmup_iterations=0, measured_iterations=1))

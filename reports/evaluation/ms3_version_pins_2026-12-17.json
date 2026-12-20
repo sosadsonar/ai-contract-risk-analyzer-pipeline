@@ -1,7 +1,7 @@
 {
   "schema_version": "ms3_version_pins_v1",
   "milestone": "MS-3 (Week 8 technical freeze, EV-07)",
-  "data_submodule_commit": "b81d03fc0b84ec88be838f9460127f4c3671052c",
+  "data_submodule_commit": "34dea228500229f6f2b1c1d536cfd140e0da2a69",
   "runtime_versions": {
     "pipeline_version": "pipeline_v1",
     "pdf_extraction_version": "extract_pdf_v1",
@@ -11,8 +11,7 @@
     "structure_parser_version": "structure_parser_v2",
     "segmentation_schema_version": "segmentation_v1",
     "segmentation_default_base_version": "rules_v1.1",
-    "segmentation_runtime_version": "rules_v1.5",
-    "citation_validator_version": "citation_validator_v2",
+    "segmentation_runtime_version": "rules_v1.3",
     "segmentation_opt_in_list_reset_version": "rules_v1.4",
     "clause_data_taxonomy_version": "clause_taxonomy_v03",
     "clause_definition_version": "v05",
@@ -21,7 +20,7 @@
     "risk_taxonomy_version": "risk_taxonomy_v01",
     "severity_rubric_version": "severity_v01",
     "risk_prompt_base_version": "risk_prompt_v2",
-    "risk_prompt_pin": "risk_prompt_v2+risk_taxonomy_v01+595827b6"
+    "risk_prompt_pin": "risk_prompt_v2+risk_taxonomy_v01+3dc0065b"
   },
   "corpora": {
     "runtime_v1_approved": {
