@@ -298,8 +298,9 @@ _ADDRESS_ANCHOR = re.compile(
 )
 _STATED_ADDRESS = re.compile(
     r"(?i)(?P<anchor>trụ[ \t]+sở|nơi[ \t]+cư[ \t]+trú)[ \t]+tại[ \t]+"
-    r"(?P<v>[^\r\n;]+?)(?=\.(?:\s|$)|[\r\n;]|$)"
+    r"(?P<v>[^\r\n;]+?)(?=(?<!\b[pqhx])(?<!\b(?:tp|tx|tt|kp))\.(?:\s|$)|[\r\n;]|$)"
 )
+_DISTRICT_ABBR = re.compile(r"(?i)\b(?:p|q|tx|tt|kp|h|x)\.(?=[ \t]+\w)")
 _PROVINCE_PREFIX = re.compile(r"(?i)^(?:tỉnh|thành[ \t]+phố|tp\.?)[ \t]*")
 _ADDRESS_DETAIL = re.compile(r"(?i)(?<!\w)(?:đường|phố|phường|xã|quận|huyện|thôn|ngõ|số|tòa)(?!\w)")
 _BUSINESS_HEADER = re.compile(r"(?i)(?<!\w)(?:bên[ \t]+a|người[ \t]+sử[ \t]+dụng[ \t]+lao[ \t]+động|nsdlđ)(?!\w)")
@@ -331,9 +332,9 @@ def _address_candidates(text: str) -> list[tuple[PiiSpan, bool]]:
     for m in (*_ADDRESS_ANCHOR.finditer(text), *_STATED_ADDRESS.finditer(text)):
         start, end = m.span("v")
         value = text[start:end].rstrip()
-        if not value or _is_preserved(value) or not _ADDRESS_HINT.search(value):
+        if not value or _is_preserved(value):
             continue
-        if not _has_address_detail(value):
+        if not _DISTRICT_ABBR.search(value) and not (_ADDRESS_HINT.search(value) and _has_address_detail(value)):
             continue
         anchor = " ".join(m.group("anchor").lower().split())
         kind = _address_type(anchor, text, m.start("anchor"))
@@ -437,7 +438,7 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
     names = {canonical_text[span.start:span.end] for span, _ in found
              if span.type is PiiType.PERSON_NAME
              and len(canonical_text[span.start:span.end].split()) >= 2}
-    for name in names:
+    for name in sorted(names | {name.upper() for name in names}):
         pattern = r"(?<!\w)" + r"[ \t]+".join(re.escape(word) for word in name.split()) + r"(?!\w)"
         for match in re.finditer(pattern, canonical_text):
             found.append((PiiSpan(PiiType.PERSON_NAME, match.start(), match.end()), False))

@@ -1,4 +1,27 @@
+import pytest
 from app.privacy.masker import mask
+
+
+@pytest.mark.parametrize("address", [
+    "tầng 4, số 28 đường Vịnh Ngọc, TP. Đà Nẵng",
+    "số 16 đường Lê Lợi, P. Bến Nghé, Q. 1, TP. Hồ Chí Minh",
+    "P. Bến Nghé, Q. 1, TP. Hồ Chí Minh",
+    "KP. Bình Minh, TT. An Lạc, H. Bình An",
+    "X. An Bình, TX. Đông Hòa",
+])
+def test_abbreviated_address_does_not_end_at_administrative_period(address):
+    for prefix in ("Trụ sở tại ", "Nơi cư trú tại "):
+        text = prefix + address + ". Lương 24000000 đồng."
+        value = mask(text).masked_text
+        assert len(value) == len(text)
+        assert value.endswith(". Lương 24000000 đồng.")
+        assert address.split()[-1] not in value
+
+
+def test_uppercase_repeat_is_masked_but_lowercase_prose_is_preserved():
+    text = "Ông Lê Quang Duy, đại diện.\nĐứng tên LÊ QUANG DUY.\nLÊ QUANG DUY\nlê quang duy"
+    value = mask(text).masked_text
+    assert "LÊ QUANG DUY" not in value and value.endswith("lê quang duy")
 
 
 def test_known_person_is_masked_in_bank_owner_and_joined_signature():
