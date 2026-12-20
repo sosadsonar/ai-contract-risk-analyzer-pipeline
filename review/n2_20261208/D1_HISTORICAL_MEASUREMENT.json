@@ -1,0 +1,28 @@
+{
+  "status": "D1_DEV_M7_MEASURED_WITH_EXPLICIT_RECOVERY_PROFILE",
+  "requests_initial": 12,
+  "requests_recovery": 2,
+  "gold_exact_spans": 174,
+  "predictions": 178,
+  "macro_f1": 0.6553485441850754,
+  "micro_f1": 0.6684782608695652,
+  "primary_accuracy": 0.6954022988505747,
+  "mixed_output_budget": true,
+  "first_attempt_raw_coverage": {
+    "observed_items": 138,
+    "input_clauses_without_parseable_raw": 40,
+    "observed_mixed_OTHER": 0,
+    "full_rate": null
+  },
+  "recovery_raw_coverage": {
+    "observed_items": 40,
+    "mixed_OTHER": 0,
+    "rate": 0.0,
+    "num_predict": 2048
+  },
+  "C5_historical": "NOT_MEASURED",
+  "C5_new_first_attempt": "INCOMPLETE",
+  "C6": "OPEN",
+  "model_calls_this_verification": 0,
+  "user_approved_recovery_completed": true
+}

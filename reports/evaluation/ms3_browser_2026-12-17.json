@@ -1,0 +1,74 @@
+{
+  "schema_version": "ms3_e2e_rehearsal_receipt_v1",
+  "mode": "REAL_BROWSER_CHROMIUM_WITH_DEV_FAKE_LLM",
+  "held_out_t1_t2_opened": false,
+  "live_paid_llm_called": false,
+  "browser": {
+    "browser_version": "159.0.8154.59",
+    "employee": {
+      "role": "EMPLOYEE",
+      "clauses": 4,
+      "risks": 2,
+      "marks_verified": 2,
+      "contains_non_bmp_in_canonical": true,
+      "inv12_dom_exact_match": true,
+      "downloaded_docx_bytes": 37797
+    },
+    "employer": {
+      "role": "EMPLOYER",
+      "clauses": 4,
+      "risks": 2,
+      "marks_verified": 2,
+      "contains_non_bmp_in_canonical": true,
+      "inv12_dom_exact_match": true,
+      "downloaded_docx_bytes": 37800
+    },
+    "rejected": {
+      "status": "REJECTED",
+      "retry_button_count": 0
+    }
+  },
+  "docx_export_verification": {
+    "bytes": 37797,
+    "checks": {
+      "role_matches": true,
+      "single_notice": true,
+      "has_non_bmp_quote_text": true,
+      "has_disclaimer": true,
+      "has_data_notice": true,
+      "has_citation_ref": true,
+      "has_severity_or_insufficient": true
+    },
+    "all_passed": true
+  },
+  "employer_docx_export_verification": {
+    "bytes": 37800,
+    "checks": {
+      "role_matches": true,
+      "single_notice": true,
+      "has_non_bmp_quote_text": true,
+      "has_disclaimer": true,
+      "has_data_notice": true,
+      "has_citation_ref": true,
+      "has_severity_or_insufficient": true
+    },
+    "all_passed": true
+  },
+  "inv09_inv10_no_persistence": {
+    "employee_result_http_after_end": 410,
+    "employer_result_http_after_end": 410,
+    "tombstone_enforced": true,
+    "sqlite_scan": {
+      "db_exists": true,
+      "db_bytes": 40960,
+      "leaked_fragments": [],
+      "clean": true
+    }
+  },
+  "all_checks_passed": true,
+  "tested_commit": "ef0ca61",
+  "redacted_fields": [
+    "session_id",
+    "screenshot"
+  ]
+}

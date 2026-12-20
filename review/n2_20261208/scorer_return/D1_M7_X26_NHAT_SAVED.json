@@ -1,0 +1,681 @@
+{
+  "schema_version": "d1_m7_x26_logo_v1",
+  "dataset_kind": "DEV_OFFLINE",
+  "alignment_policy": "M7_GREEDY_IOU_0_5",
+  "offset_unit": "UNICODE_CODE_POINT",
+  "d1_contracts": [
+    "HDLD001",
+    "HDLD002",
+    "HDLD003",
+    "HDLD004"
+  ],
+  "similarity_groups": {
+    "SIM_A": [
+      "HDLD001",
+      "HDLD002"
+    ],
+    "SIM_B": [
+      "HDLD003"
+    ],
+    "SIM_C": [
+      "HDLD004"
+    ]
+  },
+  "aggregate_m7": {
+    "scopes": [
+      "HDLD001",
+      "HDLD002",
+      "HDLD003",
+      "HDLD004"
+    ],
+    "gold_total": 174,
+    "pred_total": 178,
+    "aligned_pairs": 137,
+    "micro": {
+      "tp": 123,
+      "fp": 71,
+      "fn": 51,
+      "support": 174,
+      "predicted_support": 194,
+      "precision": 0.634020618556701,
+      "recall": 0.7068965517241379,
+      "f1": 0.6684782608695652
+    },
+    "macro": {
+      "precision": 0.6437869075369075,
+      "recall": 0.6808107905166728,
+      "f1": 0.6553485441850754,
+      "defined_label_count": 12,
+      "min_support": 5,
+      "macro_labels": [
+        "JOB_INFO",
+        "CONTRACT_TERM",
+        "COMPENSATION_BENEFITS",
+        "WORKING_TIME",
+        "LEAVE",
+        "INSURANCE_SAFETY",
+        "WORKING_CONDITIONS",
+        "TRAINING",
+        "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+        "EMPLOYER_RIGHTS_OBLIGATIONS",
+        "TERMINATION",
+        "OTHER"
+      ],
+      "labels_below_min_support": [],
+      "zero_support_labels": []
+    },
+    "primary_accuracy": 0.6954022988505747,
+    "primary_correct": 121,
+    "gold_with_primary": 174,
+    "boundaries": {
+      "EXACT": 31,
+      "SHIFTED": 106,
+      "GOLD_UNMATCHED": 37,
+      "PRED_UNMATCHED": 41
+    },
+    "label_sets": {
+      "EXACT_SET": 117,
+      "DIFFERENT_SET": 20,
+      "UNPAIRED": 78
+    },
+    "fp_fn_breakdown": {
+      "fn_unmatched_gold": 37,
+      "fn_aligned_wrong_label": 14,
+      "fp_unmatched_no_overlap": 35,
+      "fp_unmatched_with_overlap": 16,
+      "fp_aligned_extra_on_tp": 6,
+      "fp_aligned_wrong_label": 14
+    },
+    "per_label": {
+      "JOB_INFO": {
+        "tp": 11,
+        "fp": 4,
+        "fn": 6,
+        "support": 17,
+        "predicted_support": 15,
+        "precision": 0.7333333333333333,
+        "recall": 0.6470588235294118,
+        "f1": 0.6875,
+        "included_in_macro": true
+      },
+      "CONTRACT_TERM": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 2,
+        "support": 6,
+        "predicted_support": 5,
+        "precision": 0.8,
+        "recall": 0.6666666666666666,
+        "f1": 0.7272727272727272,
+        "included_in_macro": true
+      },
+      "COMPENSATION_BENEFITS": {
+        "tp": 32,
+        "fp": 8,
+        "fn": 0,
+        "support": 32,
+        "predicted_support": 40,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.888888888888889,
+        "included_in_macro": true
+      },
+      "WORKING_TIME": {
+        "tp": 5,
+        "fp": 7,
+        "fn": 3,
+        "support": 8,
+        "predicted_support": 12,
+        "precision": 0.4166666666666667,
+        "recall": 0.625,
+        "f1": 0.5,
+        "included_in_macro": true
+      },
+      "LEAVE": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 2,
+        "support": 12,
+        "predicted_support": 16,
+        "precision": 0.625,
+        "recall": 0.8333333333333334,
+        "f1": 0.7142857142857143,
+        "included_in_macro": true
+      },
+      "INSURANCE_SAFETY": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 2,
+        "support": 8,
+        "predicted_support": 9,
+        "precision": 0.6666666666666666,
+        "recall": 0.75,
+        "f1": 0.7058823529411765,
+        "included_in_macro": true
+      },
+      "WORKING_CONDITIONS": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 1,
+        "support": 5,
+        "predicted_support": 5,
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8000000000000002,
+        "included_in_macro": true
+      },
+      "TRAINING": {
+        "tp": 6,
+        "fp": 4,
+        "fn": 5,
+        "support": 11,
+        "predicted_support": 10,
+        "precision": 0.6,
+        "recall": 0.5454545454545454,
+        "f1": 0.5714285714285713,
+        "included_in_macro": true
+      },
+      "EMPLOYEE_OBLIGATIONS_DISCIPLINE": {
+        "tp": 14,
+        "fp": 11,
+        "fn": 11,
+        "support": 25,
+        "predicted_support": 25,
+        "precision": 0.56,
+        "recall": 0.56,
+        "f1": 0.56,
+        "included_in_macro": true
+      },
+      "EMPLOYER_RIGHTS_OBLIGATIONS": {
+        "tp": 17,
+        "fp": 5,
+        "fn": 4,
+        "support": 21,
+        "predicted_support": 22,
+        "precision": 0.7727272727272727,
+        "recall": 0.8095238095238095,
+        "f1": 0.7906976744186046,
+        "included_in_macro": true
+      },
+      "TERMINATION": {
+        "tp": 10,
+        "fp": 3,
+        "fn": 6,
+        "support": 16,
+        "predicted_support": 13,
+        "precision": 0.7692307692307693,
+        "recall": 0.625,
+        "f1": 0.6896551724137931,
+        "included_in_macro": true
+      },
+      "OTHER": {
+        "tp": 4,
+        "fp": 18,
+        "fn": 9,
+        "support": 13,
+        "predicted_support": 22,
+        "precision": 0.18181818181818182,
+        "recall": 0.3076923076923077,
+        "f1": 0.2285714285714286,
+        "included_in_macro": true
+      }
+    }
+  },
+  "x26_logo": {
+    "group_count": 3,
+    "folds": {
+      "SIM_A": {
+        "similarity_group": "SIM_A",
+        "held_out_scopes": [
+          "HDLD001",
+          "HDLD002"
+        ],
+        "complement_scopes": [
+          "HDLD003",
+          "HDLD004"
+        ],
+        "held_out_group_min_support_1": {
+          "gold_total": 78,
+          "pred_total": 85,
+          "aligned_pairs": 72,
+          "micro": {
+            "tp": 66,
+            "fp": 29,
+            "fn": 12,
+            "support": 78,
+            "predicted_support": 95,
+            "precision": 0.6947368421052632,
+            "recall": 0.8461538461538461,
+            "f1": 0.7630057803468209
+          },
+          "macro": {
+            "precision": 0.6850035069849312,
+            "recall": 0.8536796536796537,
+            "f1": 0.7517072609289092,
+            "defined_label_count": 11,
+            "min_support": 1,
+            "macro_labels": [
+              "JOB_INFO",
+              "CONTRACT_TERM",
+              "COMPENSATION_BENEFITS",
+              "WORKING_TIME",
+              "LEAVE",
+              "INSURANCE_SAFETY",
+              "WORKING_CONDITIONS",
+              "TRAINING",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS",
+              "OTHER"
+            ],
+            "labels_below_min_support": [],
+            "zero_support_labels": [
+              "TERMINATION"
+            ]
+          },
+          "primary_accuracy": 0.8205128205128205,
+          "boundaries": {
+            "EXACT": 0,
+            "SHIFTED": 72,
+            "GOLD_UNMATCHED": 6,
+            "PRED_UNMATCHED": 13
+          }
+        },
+        "held_out_group_min_support_5": {
+          "macro": {
+            "precision": 0.6716721776429869,
+            "recall": 0.7700680272108843,
+            "f1": 0.7145876005073334,
+            "defined_label_count": 7,
+            "min_support": 5,
+            "macro_labels": [
+              "JOB_INFO",
+              "COMPENSATION_BENEFITS",
+              "LEAVE",
+              "TRAINING",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS",
+              "OTHER"
+            ],
+            "labels_below_min_support": [
+              "CONTRACT_TERM",
+              "WORKING_TIME",
+              "INSURANCE_SAFETY",
+              "WORKING_CONDITIONS"
+            ],
+            "zero_support_labels": [
+              "TERMINATION"
+            ]
+          }
+        },
+        "leave_one_group_out_complement": {
+          "gold_total": 96,
+          "pred_total": 93,
+          "aligned_pairs": 65,
+          "micro": {
+            "tp": 57,
+            "fp": 42,
+            "fn": 39,
+            "support": 96,
+            "predicted_support": 99,
+            "precision": 0.5757575757575758,
+            "recall": 0.59375,
+            "f1": 0.5846153846153846
+          },
+          "macro": {
+            "precision": 0.5383801383801383,
+            "recall": 0.5508297258297259,
+            "f1": 0.537011374276952,
+            "defined_label_count": 9,
+            "min_support": 5,
+            "macro_labels": [
+              "JOB_INFO",
+              "COMPENSATION_BENEFITS",
+              "WORKING_TIME",
+              "LEAVE",
+              "TRAINING",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS",
+              "TERMINATION",
+              "OTHER"
+            ],
+            "labels_below_min_support": [
+              "CONTRACT_TERM",
+              "INSURANCE_SAFETY",
+              "WORKING_CONDITIONS"
+            ],
+            "zero_support_labels": []
+          },
+          "primary_accuracy": 0.59375
+        }
+      },
+      "SIM_B": {
+        "similarity_group": "SIM_B",
+        "held_out_scopes": [
+          "HDLD003"
+        ],
+        "complement_scopes": [
+          "HDLD001",
+          "HDLD002",
+          "HDLD004"
+        ],
+        "held_out_group_min_support_1": {
+          "gold_total": 59,
+          "pred_total": 41,
+          "aligned_pairs": 32,
+          "micro": {
+            "tp": 31,
+            "fp": 14,
+            "fn": 28,
+            "support": 59,
+            "predicted_support": 45,
+            "precision": 0.6888888888888889,
+            "recall": 0.5254237288135594,
+            "f1": 0.5961538461538461
+          },
+          "macro": {
+            "precision": 0.4291666666666667,
+            "recall": 0.38055555555555554,
+            "f1": 0.3920285773355949,
+            "defined_label_count": 12,
+            "min_support": 1,
+            "macro_labels": [
+              "JOB_INFO",
+              "CONTRACT_TERM",
+              "COMPENSATION_BENEFITS",
+              "WORKING_TIME",
+              "LEAVE",
+              "INSURANCE_SAFETY",
+              "WORKING_CONDITIONS",
+              "TRAINING",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS",
+              "TERMINATION",
+              "OTHER"
+            ],
+            "labels_below_min_support": [],
+            "zero_support_labels": []
+          },
+          "primary_accuracy": 0.5254237288135594,
+          "boundaries": {
+            "EXACT": 0,
+            "SHIFTED": 32,
+            "GOLD_UNMATCHED": 27,
+            "PRED_UNMATCHED": 9
+          }
+        },
+        "held_out_group_min_support_5": {
+          "macro": {
+            "precision": 0.65,
+            "recall": 0.5111111111111112,
+            "f1": 0.5578666784807136,
+            "defined_label_count": 6,
+            "min_support": 5,
+            "macro_labels": [
+              "JOB_INFO",
+              "COMPENSATION_BENEFITS",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS",
+              "TERMINATION",
+              "OTHER"
+            ],
+            "labels_below_min_support": [
+              "CONTRACT_TERM",
+              "WORKING_TIME",
+              "LEAVE",
+              "INSURANCE_SAFETY",
+              "WORKING_CONDITIONS",
+              "TRAINING"
+            ],
+            "zero_support_labels": []
+          }
+        },
+        "leave_one_group_out_complement": {
+          "gold_total": 115,
+          "pred_total": 137,
+          "aligned_pairs": 105,
+          "micro": {
+            "tp": 92,
+            "fp": 57,
+            "fn": 23,
+            "support": 115,
+            "predicted_support": 149,
+            "precision": 0.6174496644295302,
+            "recall": 0.8,
+            "f1": 0.6969696969696969
+          },
+          "macro": {
+            "precision": 0.632875392581275,
+            "recall": 0.783968253968254,
+            "f1": 0.6912878920315102,
+            "defined_label_count": 10,
+            "min_support": 5,
+            "macro_labels": [
+              "JOB_INFO",
+              "CONTRACT_TERM",
+              "COMPENSATION_BENEFITS",
+              "WORKING_TIME",
+              "LEAVE",
+              "INSURANCE_SAFETY",
+              "TRAINING",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS",
+              "OTHER"
+            ],
+            "labels_below_min_support": [
+              "WORKING_CONDITIONS",
+              "TERMINATION"
+            ],
+            "zero_support_labels": []
+          },
+          "primary_accuracy": 0.782608695652174
+        }
+      },
+      "SIM_C": {
+        "similarity_group": "SIM_C",
+        "held_out_scopes": [
+          "HDLD004"
+        ],
+        "complement_scopes": [
+          "HDLD001",
+          "HDLD002",
+          "HDLD003"
+        ],
+        "held_out_group_min_support_1": {
+          "gold_total": 37,
+          "pred_total": 52,
+          "aligned_pairs": 33,
+          "micro": {
+            "tp": 26,
+            "fp": 28,
+            "fn": 11,
+            "support": 37,
+            "predicted_support": 54,
+            "precision": 0.48148148148148145,
+            "recall": 0.7027027027027027,
+            "f1": 0.5714285714285714
+          },
+          "macro": {
+            "precision": 0.5786616161616162,
+            "recall": 0.6583333333333333,
+            "f1": 0.5941292625503152,
+            "defined_label_count": 12,
+            "min_support": 1,
+            "macro_labels": [
+              "JOB_INFO",
+              "CONTRACT_TERM",
+              "COMPENSATION_BENEFITS",
+              "WORKING_TIME",
+              "LEAVE",
+              "INSURANCE_SAFETY",
+              "WORKING_CONDITIONS",
+              "TRAINING",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS",
+              "TERMINATION",
+              "OTHER"
+            ],
+            "labels_below_min_support": [],
+            "zero_support_labels": []
+          },
+          "primary_accuracy": 0.7027027027027027,
+          "boundaries": {
+            "EXACT": 31,
+            "SHIFTED": 2,
+            "GOLD_UNMATCHED": 4,
+            "PRED_UNMATCHED": 19
+          }
+        },
+        "held_out_group_min_support_5": {
+          "macro": {
+            "precision": 0.5090909090909091,
+            "recall": 0.5777777777777778,
+            "f1": 0.5352472089314194,
+            "defined_label_count": 3,
+            "min_support": 5,
+            "macro_labels": [
+              "COMPENSATION_BENEFITS",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS"
+            ],
+            "labels_below_min_support": [
+              "JOB_INFO",
+              "CONTRACT_TERM",
+              "WORKING_TIME",
+              "LEAVE",
+              "INSURANCE_SAFETY",
+              "WORKING_CONDITIONS",
+              "TRAINING",
+              "TERMINATION",
+              "OTHER"
+            ],
+            "zero_support_labels": []
+          }
+        },
+        "leave_one_group_out_complement": {
+          "gold_total": 137,
+          "pred_total": 126,
+          "aligned_pairs": 104,
+          "micro": {
+            "tp": 97,
+            "fp": 43,
+            "fn": 40,
+            "support": 137,
+            "predicted_support": 140,
+            "precision": 0.6928571428571428,
+            "recall": 0.708029197080292,
+            "f1": 0.7003610108303249
+          },
+          "macro": {
+            "precision": 0.6450812163946038,
+            "recall": 0.6724634502923976,
+            "f1": 0.6499448071146184,
+            "defined_label_count": 10,
+            "min_support": 5,
+            "macro_labels": [
+              "JOB_INFO",
+              "COMPENSATION_BENEFITS",
+              "WORKING_TIME",
+              "LEAVE",
+              "INSURANCE_SAFETY",
+              "TRAINING",
+              "EMPLOYEE_OBLIGATIONS_DISCIPLINE",
+              "EMPLOYER_RIGHTS_OBLIGATIONS",
+              "TERMINATION",
+              "OTHER"
+            ],
+            "labels_below_min_support": [
+              "CONTRACT_TERM",
+              "WORKING_CONDITIONS"
+            ],
+            "zero_support_labels": []
+          },
+          "primary_accuracy": 0.6934306569343066
+        }
+      }
+    },
+    "summary": {
+      "held_out_micro_f1": {
+        "mean": 0.6435293993097462,
+        "std": 0.0850834454005685,
+        "min": 0.5714285714285714,
+        "max": 0.7630057803468209
+      },
+      "held_out_macro_f1_min1": {
+        "mean": 0.579288366938273,
+        "std": 0.147212721358766,
+        "min": 0.3920285773355949,
+        "max": 0.7517072609289092
+      },
+      "held_out_macro_f1_min5": {
+        "mean": 0.6025671626398221,
+        "std": 0.07974686608552746,
+        "min": 0.5352472089314194,
+        "max": 0.7145876005073334
+      },
+      "complement_macro_f1_min5": {
+        "mean": 0.6260813578076935,
+        "std": 0.06520434107346054,
+        "min": 0.537011374276952,
+        "max": 0.6912878920315102
+      }
+    }
+  },
+  "cluster_bootstrap_95_ci": {
+    "micro_f1": {
+      "low": 0.5804195804195804,
+      "high": 0.7630057803468209,
+      "confidence_level": 0.95,
+      "iterations": 1000,
+      "cluster_count": 3,
+      "valid_replicate_count": 1000
+    },
+    "macro_f1": {
+      "low": 0.4704342928027138,
+      "high": 0.7517072609289092,
+      "confidence_level": 0.95,
+      "iterations": 1000,
+      "cluster_count": 3,
+      "valid_replicate_count": 1000
+    },
+    "primary_accuracy": {
+      "low": 0.5254237288135594,
+      "high": 0.8205128205128205,
+      "confidence_level": 0.95,
+      "iterations": 1000,
+      "cluster_count": 3,
+      "valid_replicate_count": 1000
+    }
+  },
+  "c5_status": {
+    "status": "NOT_MEASURABLE",
+    "first_attempt_num_predict": 768,
+    "first_attempt_observed_items": 138,
+    "first_attempt_observed_mixed_other": 0,
+    "first_attempt_unparseable_batches": [
+      "HDLD002_B2",
+      "HDLD003_B2"
+    ],
+    "first_attempt_unparseable_clauses": 40,
+    "first_attempt_raw_body_retained": false,
+    "recovery_num_predict": 2048,
+    "recovery_output_tokens": {
+      "HDLD002_B2": 848,
+      "HDLD003_B2": 788
+    },
+    "recovery_observed_items": 40,
+    "recovery_mixed_other": 0,
+    "reason": "Attempt-1 (num_predict=768) failed JSON parsing on HDLD002_B2 and HDLD003_B2 (40 input clauses) and run_measure.py did not retain raw HTTP bodies; RECOVERY2 (0/40 mixed-OTHER) increased num_predict to 2048 (actual tokens 848 and 788), so token budgets differ and cannot be pooled into a valid first-attempt C5 rate without new model calls."
+  },
+  "c6_status": "OPEN",
+  "version_pins": {
+    "d1_contracts": [
+      "HDLD001",
+      "HDLD002",
+      "HDLD003",
+      "HDLD004"
+    ],
+    "taxonomy_version": "v05",
+    "corpus_target_version": "legal_corpus_2026-12-08_n2_v2_rc1_draft",
+    "graph_target_version": "data_graph_2026-12-08_n2_v2_rc1"
+  }
+}

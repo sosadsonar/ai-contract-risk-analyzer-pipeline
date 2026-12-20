@@ -1,0 +1,28 @@
+{
+  "reviewed_head": "ed80670609422bdfdb6363fd74d5e0b2d9ac903b",
+  "review_type": "INDEPENDENT_AI_TECHNICAL_REVIEW_NOT_HUMAN_OR_LEGAL_APPROVAL",
+  "findings": [
+    "PPE replacement-cost/additional-allegation preservation",
+    "D1 excerpt in guideline",
+    "exact payload allowlist and unexpected-file rejection",
+    "cross-checkout canonical source bytes with exact evidence bytes",
+    "annotation guideline path/revision/digest in common pin",
+    "Risk prompt metadata and SHA256SUMS verification",
+    "source manifest identity for derived corpus",
+    "freeze header confirmation scope"
+  ],
+  "fix_scope": "single fix pass with RED-to-GREEN regression tests; no re-review claimed",
+  "model_calls": 0,
+  "not_judged": [
+    "current model quality",
+    "legal applicability",
+    "human signatures",
+    "release readiness of 16 held pairs"
+  ],
+  "fix_pass_verified": true,
+  "finding_regressions": 9,
+  "final_targeted_regressions": 201,
+  "unresolved_technical_findings": [],
+  "deferred_minors": [],
+  "verification": "RED 9 failures -> GREEN 26 scoped; final related suite 201/201; lint and whitespace PASS"
+}

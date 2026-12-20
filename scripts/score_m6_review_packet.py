@@ -21,13 +21,16 @@ def _kappa(left: list[str], right: list[str]) -> float | None:
 def score(path: Path) -> dict:
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        if not set(FIELDS).issubset(reader.fieldnames or ()):
+        fields = reader.fieldnames or []
+        if len(fields) != len(set(fields)) or not set(FIELDS).issubset(fields):
             raise ValueError(f"columns must include {FIELDS}")
         rows = list(reader)
+    if any(None in row or None in row.values() for row in rows):
+        raise ValueError("rating rows must match the CSV header")
     if (
         len(rows) != 40
         or len({row["output_id"] for row in rows}) != 40
-        or any(not row["output_id"].strip() for row in rows)
+        or any(not row["output_id"] or row["output_id"] != row["output_id"].strip() for row in rows)
     ):
         raise ValueError("require 40 unique real output IDs")
     for row in rows:
@@ -39,7 +42,7 @@ def score(path: Path) -> dict:
     judge = [row["judge"] for row in rows]
     judge_agreement = sum(a == b for a, b in zip(adjudicated, judge)) / 40
     dev_scope = any(
-        row.get("candidate_status") or row.get("document_id", "") in {"HDLD001", "HDLD002", "HDLD003", "HDLD004"}
+        row.get("candidate_status") or row.get("document_id", "").strip().upper() in {"HDLD001", "HDLD002", "HDLD003", "HDLD004"}
         for row in rows
     )
     return {

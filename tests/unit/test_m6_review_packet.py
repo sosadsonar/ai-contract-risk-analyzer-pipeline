@@ -70,3 +70,24 @@ def test_complete_constant_ratings_do_not_divide_by_zero(tmp_path):
     assert result["judge_human_agreement"] == 1.0
     assert result["judge_human_kappa"] is None
     assert result["m6_threshold_met"] is True
+
+
+@pytest.mark.parametrize("defect", ["duplicate_header", "padded_duplicate", "extra_column", "truncated"])
+def test_invalid_packets_cannot_score(tmp_path, defect):
+    path = tmp_path / "ratings.csv"
+    fields = ["output_id", "human_a", "human_b", "human_adjudicated", "judge"]
+    rows = [[str(i), "DUNG", "SAI", "DUNG", "DUNG"] for i in range(40)]
+    if defect == "duplicate_header":
+        fields.append("judge")
+        for row in rows:
+            row.append("SAI")
+    elif defect == "padded_duplicate":
+        rows[1][0] = " 0 "
+    elif defect == "extra_column":
+        rows[0].append("SAI")
+    else:
+        rows[0].pop()
+    with path.open("w", encoding="utf8", newline="") as stream:
+        csv.writer(stream).writerows([fields, *rows])
+    with pytest.raises(ValueError):
+        score(path)

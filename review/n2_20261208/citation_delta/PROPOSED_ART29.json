@@ -1,0 +1,68 @@
+{
+  "status": "REVIEW_ONLY_NOT_IN_DEV191_OR_RUNTIME",
+  "provisions": [
+    {
+      "row": {
+        "citation_id": "BLLD2019:art29:cl1",
+        "document_id": "BLLD2019",
+        "document_name": "Bộ luật Lao động số 45/2019/QH14",
+        "version": "18/VBHN-VPQH (2026-02-12) — WP2 candidate",
+        "article": "29",
+        "clause": "1",
+        "point": null,
+        "parent_path": [
+          "BLLD2019",
+          "art29",
+          "cl1"
+        ],
+        "content": "1. Khi gặp khó khăn đột xuất do thiên tai, hỏa hoạn, dịch bệnh nguy hiểm, áp dụng biện pháp ngăn ngừa, khắc phục tai nạn lao động, bệnh nghề nghiệp, sự cố điện, nước hoặc do nhu cầu sản xuất, kinh doanh thì người sử dụng lao động được quyền tạm thời chuyển người lao động làm công việc khác so với hợp đồng lao động nhưng không được quá 60 ngày làm việc cộng dồn trong 01 năm; trường hợp chuyển người lao động làm công việc khác so với hợp đồng lao động quá 60 ngày làm việc cộng dồn trong 01 năm thì chỉ được thực hiện khi người lao động đồng ý bằng văn bản.\nNgười sử dụng lao động quy định cụ thể trong nội quy lao động những trường hợp do nhu cầu sản xuất, kinh doanh mà người sử dụng lao động được tạm thời chuyển người lao động làm công việc khác so với hợp đồng lao động.",
+        "effective_from": "2021-01-01",
+        "effective_to": null
+      },
+      "source": {
+        "content_sha256": "044209acfa16adff5319b77995736cd80bf43ba8de9ec3000fd98214698e03d9",
+        "pdf_pages_1based": [
+          12,
+          12
+        ],
+        "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=12",
+        "pdf_exact_normalized": false,
+        "pdf_match_after_ignoring_whitespace": true,
+        "docx_exact_normalized": true
+      },
+      "decision": "REVIEW_BEFORE_RUNTIME_MAPPING"
+    },
+    {
+      "row": {
+        "citation_id": "BLLD2019:art29:cl2",
+        "document_id": "BLLD2019",
+        "document_name": "Bộ luật Lao động số 45/2019/QH14",
+        "version": "18/VBHN-VPQH (2026-02-12) — WP2 candidate",
+        "article": "29",
+        "clause": "2",
+        "point": null,
+        "parent_path": [
+          "BLLD2019",
+          "art29",
+          "cl2"
+        ],
+        "content": "2. Khi tạm thời chuyển người lao động làm công việc khác so với hợp đồng lao động quy định tại khoản 1 Điều này, người sử dụng lao động phải báo cho người lao động biết trước ít nhất 03 ngày làm việc, thông báo rõ thời hạn làm tạm thời và bố trí công việc phù hợp với sức khỏe, giới tính của người lao động.",
+        "effective_from": "2021-01-01",
+        "effective_to": null
+      },
+      "source": {
+        "content_sha256": "650ea7d7b2055905433b639a8fe191769c63f0509f321dcbd54256b97812af1a",
+        "pdf_pages_1based": [
+          12,
+          12
+        ],
+        "source_pdf": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf#page=12",
+        "pdf_exact_normalized": true,
+        "pdf_match_after_ignoring_whitespace": true,
+        "docx_exact_normalized": true
+      },
+      "decision": "REVIEW_BEFORE_RUNTIME_MAPPING"
+    }
+  ],
+  "source_scope": "Exact bytes from already pinned local source delta; no new legal approval"
+}

@@ -25,24 +25,27 @@ _SECURITY_WORKING_CONDITIONS = re.compile(
 
 
 def add_source_working_conditions(
-    texts: Sequence[str], predictions: Sequence[Sequence[str]]
+    texts: Sequence[str], predictions: Sequence[Sequence[str]], *, replace_other: bool = False
 ) -> tuple[tuple[str, ...], ...]:
     """Add a Dev-only source signal without changing the frozen TF-IDF model.
 
     Risk taxonomy v0.1 associates deposit and original-document retention
     with the WORKING_CONDITIONS clause label. Keep the model's leading label
     and add at most one source-derived second label on matching clauses.
-    OTHER and predictions at the taxonomy limit stay as returned by the model.
-    This can miss the secondary signal when the model predicts OTHER.
+    M8 preserves OTHER. The source-grounded Dev provider explicitly opts
+    into replacing a lone OTHER. Full predictions are never truncated.
     """
     if len(texts) != len(predictions):
         raise ValueError("Dev clause texts and predictions must align")
     result = []
     for text, labels in zip(texts, predictions):
         validated = tuple(validate_labels(list(labels)))
-        if (OTHER_LABEL not in validated and len(validated) < MAX_LABELS_PER_CLAUSE
-                and "WORKING_CONDITIONS" not in validated and _SECURITY_WORKING_CONDITIONS.search(_normalize(text))):
-            validated = (validated[0], "WORKING_CONDITIONS")
+        if _SECURITY_WORKING_CONDITIONS.search(_normalize(text)):
+            if validated == (OTHER_LABEL,):
+                if replace_other:
+                    validated = ("WORKING_CONDITIONS",)
+            elif len(validated) < MAX_LABELS_PER_CLAUSE and "WORKING_CONDITIONS" not in validated:
+                validated = (validated[0], "WORKING_CONDITIONS")
         result.append(validated)
     return tuple(result)
 
