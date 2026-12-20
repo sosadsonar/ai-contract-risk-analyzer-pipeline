@@ -340,9 +340,7 @@ async def analyze(
     validated, art.citation_stats = validate_citations(
         art.risk_output.items, art.candidates, effective,
         clause_texts=masked_by_id if synthetic_demo else None,
-        masked_clause_texts=masked_by_id, role=role.value,
-        local_scope=(getattr(cfg, "APP_ENV", None) == "dev"
-                     and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"),
+        masked_clause_texts=masked_by_id,
     )
     cleaned = []
     for it in validated:

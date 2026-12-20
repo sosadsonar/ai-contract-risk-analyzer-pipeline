@@ -47,3 +47,9 @@ temp/Tu_M8_Dev_20261220
 # Private retrieval benchmark hand-off and local archives
 /hand-off/
 /hand-off.*
+
+# Local verification output (never part of the review payload).
+/*_n2.log
+/red_*.log
+/green_*.log
+/n2_*.log

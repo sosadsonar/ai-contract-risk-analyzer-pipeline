@@ -33,7 +33,7 @@ NO_RISK_MESSAGE = "Không phát hiện rủi ro trong phạm vi phân tích."
 # BR-15: rủi ro không đủ căn cứ trong kho luật (không gán mức độ).
 INSUFFICIENT_MESSAGE = "Có thể có rủi ro, chưa đủ căn cứ trong kho luật, cần đọc kỹ."
 # TDD §15.5 / X-22: tổ hợp nhãn – loại căn cứ – vai trò không hợp lệ sau retry.
-NEEDS_REVIEW_MESSAGE = "Nghi ngờ, cần xem xét: hệ thống chưa xác định được loại rủi ro phù hợp cho điều khoản này."
+NEEDS_REVIEW_MESSAGE = "Nghi ngờ, cần xem xét: hệ thống chưa thể xác nhận cảnh báo này."
 _ARTICLE = re.compile(r"^\s*(Điều)\s+(\d+[a-zA-ZđĐ]?)", re.IGNORECASE)
 
 # Nhãn severity hiển thị

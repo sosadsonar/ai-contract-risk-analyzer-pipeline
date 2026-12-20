@@ -73,3 +73,16 @@ def test_export_labels_match_taxonomy_and_work_without_basis():
     model.risks[0].risk_basis.clear()
     text = _text(export_docx(model))
     assert "Đặt cọc, giữ giấy tờ" in text and "DEPOSIT_DOCUMENT_HELD" not in text
+
+
+def test_review_does_not_infer_a_cause_from_retained_labels():
+    result = _fixture()
+    risk = result["risks"][0]
+    assert risk["risk_labels"]
+    for explanation in ("Cần kiểm tra phân loại.", "Chưa đủ căn cứ phù hợp để kết luận về điều khoản này."):
+        result["risks"] = [dict(risk, evidence_status="INSUFFICIENT_EVIDENCE", severity=None,
+                                citation_ids=[], needs_review=True, explanation=explanation)]
+        text = _text(export_docx(build_report_model(result)))
+        assert "Nghi ngờ, cần xem xét: hệ thống chưa thể xác nhận cảnh báo này." in text
+        assert explanation in text
+        assert "Mức độ:" not in text
