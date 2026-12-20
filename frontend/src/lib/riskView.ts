@@ -1,0 +1,102 @@
+import type { Clause, FinalResult, RiskResult, Role } from "../api/types";
+import { buildCodePointIndex, cpLength, cpSlice } from "./offset";
+
+export const FILTERS = {
+  ALL: "Tất cả", HIGH: "Cao", MEDIUM: "Trung bình", LOW: "Thấp",
+  INSUFFICIENT: "Chưa đủ căn cứ", REVIEW: "Cần xem xét",
+};
+export type RiskFilter = keyof typeof FILTERS;
+
+export function group(risk: RiskResult) {
+  if (risk.needs_review) return "REVIEW";
+  if (risk.evidence_status !== "SUPPORTED" || !risk.severity) return "INSUFFICIENT";
+  return risk.severity;
+}
+
+export function buildRiskView(result: FinalResult, filter: RiskFilter, activeId: string | null) {
+  const counts = { ALL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, REVIEW: 0, INSUFFICIENT: 0 };
+  const byId = new Map(result.risks.map(r => [r.clause_id, r]));
+  const items: RiskResult[] = [];
+  for (const clause of [...result.clauses].sort((a,b) => a.start_char - b.start_char)) {
+    const risk = byId.get(clause.clause_id);
+    if (!risk) continue;
+    const key = group(risk);
+    counts.ALL++;
+    counts[key]++;
+    if (filter === "ALL" || filter === key) items.push(risk);
+  }
+  const selected = items.find(r => r.clause_id === activeId) ?? items[0];
+  return { counts, items, activeId: selected?.clause_id ?? null };
+}
+
+export function matchingClause(data: FinalResult, old?: Clause): string | null {
+  if (!old) return null;
+  const match = data.clauses.find(c => c.start_char === old.start_char &&
+    c.end_char === old.end_char && c.original_text === old.original_text);
+  return match && data.risks.some(r => r.clause_id === match.clause_id) ? match.clause_id : null;
+}
+
+// Reject mismatched results before replacing a valid session or enabling export.
+// The API remains responsible for taxonomy, legal validity and full schema validation.
+function validDraftEvidence(r: RiskResult, linkCount: number, role: Role) {
+  if (r.evidence_status !== "SUPPORTED" || r.needs_review || r.risk_labels.length !== 1) return false;
+  const label = r.risk_labels[0];
+  const basis = r.risk_basis[0]?.basis_type;
+  const refs = r.citation_ids;
+  if (basis === "AMBIGUOUS" && refs.length === 1) {
+    if (label === "PAYMENT_TIMING_METHOD") return linkCount === 1 && refs[0] === "BLLD2019:art97:cl2";
+    return linkCount === 0 && (
+      (label === "REST_AND_LEAVE" && refs[0] === "BLLD2019:art113:cl4") ||
+      (label === "BONUS_BENEFITS" && refs[0] === "BLLD2019:art104:cl1")
+    );
+  }
+  if (basis === "UNFAVORABLE") {
+    return role === "EMPLOYEE" && r.severity === "LOW" && !linkCount && label === "PROBATION" &&
+      refs.length === 1 && refs[0] === "BLLD2019:art26";
+  }
+  if (basis !== "LEGAL_VIOLATION" || linkCount) return false;
+  return refs.length === 1 || (label === "WORKING_HOURS_OVERTIME" && refs.length === 2 &&
+    refs.includes("BLLD2019:art107:cl2:pta") && refs.includes("BLLD2019:art108"));
+}
+
+export function matchesSession(data: FinalResult, id: string, role: Role): boolean {
+  if (data?.session_id !== id || data.role !== role || data.status !== "COMPLETED" ||
+      !["final_result_v1","final_result_v2"].includes(data.schema_version) || data.offset_unit !== "unicode_code_point") return false;
+  try {
+    const text = data.canonical_text;
+    if (!text || text.normalize("NFC") !== text) return false;
+    const idx = buildCodePointIndex(text);
+    const ids = new Set<string>();
+    let position = 0;
+    for (const c of data.clauses) {
+      if (ids.has(c.clause_id) || !c.original_text || c.start_char !== position ||
+          cpSlice(text, position, c.end_char, idx) !== c.original_text) return false;
+      ids.add(c.clause_id);
+      position = c.end_char;
+    }
+    if (data.citations.some(c => !c.citation_id || !c.document_name.trim() || !c.article.trim() || !c.content.trim())) {
+      return false;
+    }
+    const sources = new Set(data.citations.map(c => c.citation_id));
+    if (position !== cpLength(idx) || sources.size !== data.citations.length ||
+        new Set(data.risks.map(r => r.clause_id)).size !== data.risks.length) return false;
+    return data.risks.every(r => {
+      const links = r.related_clause_ids ?? [];
+      const draft = r.recommendation;
+      if (draft !== undefined && (data.schema_version !== "final_result_v2" ||
+          !validDraftEvidence(r, links.length, role) ||
+          !draft.action.trim() || !draft.suggested_text.trim())) return false;
+      if (!ids.has(r.clause_id) || links.some(ref => ref === r.clause_id || !ids.has(ref)) ||
+          new Set(links).size !== links.length || new Set(r.citation_ids).size !== r.citation_ids.length ||
+          new Set(r.risk_labels).size !== r.risk_labels.length || new Set(r.risk_basis.map(b => b.basis_type)).size !== 1 ||
+          !r.risk_labels.length || r.risk_labels.length !== r.risk_basis.length ||
+          !r.risk_labels.every((label,i) => r.risk_basis[i].label === label && r.risk_basis[i].basis_type) || !r.explanation.trim()) return false;
+      if (r.evidence_status === "INSUFFICIENT_EVIDENCE") return !r.citation_ids.length && r.severity === null;
+      return r.evidence_status === "SUPPORTED" && !r.needs_review &&
+        ["HIGH","MEDIUM","LOW"].includes(r.severity ?? "") && r.citation_ids.length > 0 &&
+        r.citation_ids.every(ref => sources.has(ref));
+    });
+  } catch {
+    return false;
+  }
+}

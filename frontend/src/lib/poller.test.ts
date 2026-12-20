@@ -198,3 +198,14 @@ describe("createPoller", () => {
   });
 });
 
+
+it("stops on HTTP 410 as well as a missing session", async () => {
+  vi.useFakeTimers();
+  try {
+    const getStatus = vi.fn().mockRejectedValue(new ApiError("SESSION_EXPIRED",410));
+    const p = createPoller({ getStatus, onStatus: vi.fn(), onError: vi.fn() });
+    await vi.advanceTimersByTimeAsync(4000);
+    p.cancel();
+    expect(getStatus).toHaveBeenCalledTimes(1);
+  } finally { vi.useRealTimers(); }
+});

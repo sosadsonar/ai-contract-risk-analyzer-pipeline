@@ -9,6 +9,7 @@ export function usePolling(sessionId: string) {
     const [epoch, setEpoch] = useState(0); // tăng khi bấm Retry để khởi động lại chu kỳ poll
 
     useEffect(() => {
+        if (!sessionId) return;
         const poller = createPoller({
             getStatus: () => getStatus(sessionId),
             onStatus: (res) => {

@@ -1,267 +1,221 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, endSession, exportReport, getResult } from "../api/client";
-import type { Citation, FinalResult } from "../api/types";
-import { citationHeading, clauseDisplayMap, relatedLine } from "../lib/display";
+import { useId, useEffect, useMemo, useRef, useState } from "react";
+import type { FinalResult, RiskResult, Role } from "../api/types";
+import { officialLaw, citationHeading, clauseDisplayMap } from "../lib/display";
 import { labelName } from "../lib/labels";
 import { messageFor } from "../lib/messages";
-import { DATA_NOTICE, DISCLAIMER } from "../lib/notices";
+import { buildRiskView, FILTERS, group, matchesSession, type RiskFilter } from "../lib/riskView";
 import { buildSegments } from "../lib/segments";
+import { mismatch } from "../lib/sessionFlow";
+import { Icon, Notices, roles } from "./Common";
 
 interface Props {
-    sessionId: string;
-    onReset: () => void;
+  sessionId: string;
+  data: FinalResult;
+  role: Role;
+  fileName: string;
+  initialId?: string | null;
+  onReset: () => void;
+  onSwitch: (active: string | null) => void;
+  onExport: () => void;
+  exporting?: boolean;
 }
 
-export default function Result({ sessionId, onReset }: Props) {
-    const [data, setData] = useState<FinalResult | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [activeClauseId, setActiveClauseId] = useState<string | null>(null);
-    const [exporting, setExporting] = useState(false);
-    const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+export default function Result(props: Props) {
+  const {data,sessionId,role} = props;
+  const valid = useMemo(() => matchesSession(data,sessionId,role), [data,sessionId,role]);
+  if (!valid) return <main className="wrap"><p role="alert">{mismatch}</p>
+    <button onClick={props.onReset}>Kết thúc phiên</button></main>;
+  return <Review key={sessionId} {...props}/>;
+}
 
-    useEffect(() => {
-        let cancelled = false;
-        getResult(sessionId)
-            .then((res) => {
-                if (cancelled) return;
-                setData(res);
-                if (res.risks.length > 0) setActiveClauseId(res.risks[0].clause_id);
-            })
-            .catch((err) => {
-                if (cancelled) return;
-                setError(messageFor(err instanceof ApiError ? err.code : null));
-            });
-        return () => { cancelled = true; };
-    }, [sessionId]);
+function Review({data,role,fileName,initialId,onReset,onSwitch,onExport,exporting}: Props) {
+  const [filter, setFilter] = useState<RiskFilter>("ALL");
+  const [selected,setSelected] = useState(initialId ?? null);
+  const {counts,items,activeId} = buildRiskView(data, filter, selected);
+  const index = items.findIndex(r => r.clause_id === activeId);
+  const active = items[index];
+  const display = useMemo(() => clauseDisplayMap(data.clauses), [data]);
+  const segments = useMemo(() => buildSegments(data.canonical_text,data.clauses,data.risks), [data]);
+  const source = useRef<HTMLDivElement>(null);
+  const tabs = useRef<HTMLElement>(null);
+  const related = active?.related_clause_ids ?? [];
 
-    const citationById = useMemo(() => {
-        const map = new Map<string, Citation>();
-        data?.citations.forEach((c) => map.set(c.citation_id, c));
-        return map;
-    }, [data]);
+  function locate(id: string | null) {
+    const box = source.current;
+    if (!box) return;
+    const span = Array.from(box.children).find(s => s.getAttribute("data-id") === id);
+    if (!span || !id) { box.scrollTop = 0; return; }
+    const inset = Math.max(0, (box.clientHeight - span.clientHeight) / 2);
+    box.scrollTop += span.getBoundingClientRect().top - box.getBoundingClientRect().top - inset;
+    if (window.matchMedia("(max-width: 760px)").matches) box.scrollIntoView({block:"nearest"});
+  }
 
-    const displayById = useMemo(() => clauseDisplayMap(data?.clauses ?? []), [data]);
+  useEffect(() => {
+    locate(activeId);
+    const tab = tabs.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (tab && tabs.current) tabs.current.scrollLeft = tab.offsetLeft - (tabs.current.clientWidth - tab.offsetWidth)/2;
+  }, [activeId,filter]);
 
-    // Danh sách rủi ro sắp xếp theo start_char của clause tương ứng (khớp ReportModel)
-    const sortedRisks = useMemo(() => {
-        if (!data) return [];
-        const clauseOrder = new Map<string, number>();
-        data.clauses.forEach((c) => clauseOrder.set(c.clause_id, c.start_char));
-        return [...data.risks].sort((a, b) => {
-            const startA = clauseOrder.get(a.clause_id) ?? 0;
-            const startB = clauseOrder.get(b.clause_id) ?? 0;
-            return startA - startB;
-        });
-    }, [data]);
+  function choose(id:string) {
+    if (id === activeId) locate(id);
+    setSelected(id);
+  }
 
-    // Dựng các đoạn văn bản từ canonical_text bằng offset code point (INV-12 & TDD §5.9)
-    const segments = useMemo(() => {
-        if (!data) return [];
-        return buildSegments(data.canonical_text, data.clauses, data.risks);
-    }, [data]);
-
-    function selectClause(clauseId: string) {
-        setActiveClauseId(clauseId);
-        cardRefs.current[clauseId]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  function switchRole() {
+    const next = roles[role === "EMPLOYEE" ? "EMPLOYER" : "EMPLOYEE"];
+    if (window.confirm("Đổi sang vai " + next + "? Tệp sẽ được gửi lại để phân tích trong phiên mới và có thể phát sinh thêm lượt gọi AI.")) {
+      onSwitch(activeId);
     }
+  }
 
-    async function handleExport() {
-        setExporting(true);
-        setError(null);
-        try {
-            const blob = await exportReport(sessionId, "docx");
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `bao-cao-rui-ro-${sessionId.slice(0, 8)}.docx`;
-            a.click();
-            URL.revokeObjectURL(url);
-        } catch (err) {
-            setError(messageFor(err instanceof ApiError ? err.code : null));
-        } finally {
-            setExporting(false);
-        }
+  return <main className="wrap result">
+    <header className="heading">
+      <div>
+        <h1 tabIndex={-1}>Kết quả rà soát</h1>
+        <div className="meta">
+          <span>{fileName}</span>
+          <span>{counts.ALL} điều khoản cần lưu ý</span>
+          <span>Đang xem theo vai <b>{roles[role]}</b></span>
+          <button className="link" disabled={exporting} onClick={switchRole}>Đổi vai ⇄</button>
+        </div>
+      </div>
+      <div className="actions">
+        <button className="outline" onClick={onReset}>Kết thúc phiên</button>
+        <button onClick={onExport} disabled={exporting}><Icon name="download"/>{exporting ? "Đang xuất…" : "Xuất báo cáo DOCX"}</button>
+      </div>
+    </header>
+    <div className="filters" role="group" aria-label="Mức rủi ro">
+      <strong>Mức rủi ro</strong>
+      {(Object.keys(FILTERS) as RiskFilter[]).map(key =>
+        (counts[key] || !["REVIEW","INSUFFICIENT"].includes(key)) ?
+        <button key={key} data-tone={key} aria-pressed={filter===key} onClick={() => {
+          setFilter(key); setSelected(null);
+        }}>{FILTERS[key]} <b>{counts[key]}</b></button> : null)}
+    </div>
+    <nav className="tabs" ref={tabs} aria-label="Điều khoản cần lưu ý">
+      {items.map(r => {
+        const name = display.get(r.clause_id)!;
+        const title = r.needs_review ? FILTERS.REVIEW : r.risk_labels.map(labelName).join(", ");
+        return <button key={r.clause_id} aria-current={activeId===r.clause_id} data-tone={group(r)}
+          aria-label={name + ", " + title + ", " + FILTERS[group(r)]} onClick={() => choose(r.clause_id)}>
+          <small>{name.slice(0,name.lastIndexOf(" "))}</small>
+          <b>{name.slice(name.lastIndexOf(" ")+1)}</b><span>{title}</span>
+        </button>;
+      })}
+    </nav>
+    <div className="split">
+      <section className="panel">
+        <div className="panel-head"><h2><Icon name="file"/>Văn bản trích xuất</h2>
+          <button className="link" onClick={() => locate(null)}>Xem từ đầu</button></div>
+        <div className="canonical-box" ref={source} tabIndex={0}>
+          {segments.map(s => {
+            const id = s.clauseId;
+            const context = id && related.includes(id);
+            if (!id || !s.risk || (filter !== "ALL" && group(s.risk) !== filter)) {
+              return <span key={s.key} data-id={id} className={context?"context":""}>{s.text}</span>;
+            }
+            return <mark key={s.key} data-id={id} data-tone={group(s.risk)}
+              className={context ? "hl context":"hl"} aria-pressed={id===activeId} tabIndex={0}
+              role="button" onClick={() => choose(id)} onKeyDown={e => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(id); }
+              }}>{s.text}</mark>;
+          })}
+        </div>
+      </section>
+      <section className="panel analysis" aria-label="Phân tích điều khoản">
+        <div className="panel-head"><h2><Icon name="book"/>Phân tích điều khoản</h2>
+          {active && <span className="badge" data-tone={group(active)}>
+            {active.severity ? "Rủi ro " + FILTERS[group(active)].toLocaleLowerCase("vi") : FILTERS[group(active)]}
+          </span>}
+        </div>
+        {active ? <>
+          <Card key={active.clause_id} risk={active} data={data} display={display} locate={locate}/>
+          <footer>
+            <button className="link" onClick={() => locate(activeId)}>Về điều khoản</button>
+            <button aria-label="Khoản trước" className="outline" disabled={index===0}
+              onClick={() => choose(items[index-1].clause_id)}>←</button>
+            <span aria-live="polite">{index+1} / {items.length}</span>
+            <button aria-label="Khoản tiếp theo" className="outline" disabled={index===items.length-1}
+              onClick={() => choose(items[index+1].clause_id)}>→</button>
+          </footer>
+        </> : <p className="empty" role="status">{counts.ALL ?
+          "Không có điều khoản phù hợp với bộ lọc." : "Không phát hiện rủi ro trong phạm vi phân tích"}</p>}
+      </section>
+    </div>
+    <Notices/>
+  </main>;
+}
+
+function Card({risk,data,display,locate}: {
+  risk: RiskResult; data: FinalResult; display: Map<string,string>; locate: (id:string)=>void;
+}) {
+  const clause = data.clauses.find(c => c.clause_id === risk.clause_id)!;
+  const topics = risk.risk_labels.map(labelName);
+  const bases = [...new Set(risk.risk_basis.map(b => labelName(b.basis_type)))];
+  return <article aria-live="polite" tabIndex={0}>
+    <div className="details">
+      <button className="link" onClick={() => locate(risk.clause_id)}>{display.get(risk.clause_id)}</button>
+      {!risk.needs_review && <> · {clause.clause_labels.map(labelName).join(", ")}
+        {risk.severity && " · " + bases.join(", ")}</>}
+      {risk.related_clause_ids?.map(id => <button key={id} className="link" onClick={() => locate(id)}>
+        Liên quan {display.get(id)?.toLocaleLowerCase("vi")}
+      </button>)}
+    </div>
+    <h3>{risk.needs_review ? FILTERS.REVIEW : topics.join(" · ")}</h3>
+    {!risk.severity && <p>{messageFor(risk.needs_review ? "NEEDS_REVIEW":"INSUFFICIENT_EVIDENCE")}</p>}
+    <strong>Vì sao cần lưu ý?</strong>
+    <p>{risk.explanation}</p>
+    {risk.citation_ids.map(id => {
+      const source = data.citations.find(c => c.citation_id===id)!;
+      return <Source key={id} source={source}/>;
+    })}
+    {risk.recommendation && <Draft value={risk.recommendation}/>}
+    <details><summary>Trích nguyên văn</summary><blockquote>{clause.original_text}</blockquote></details>
+  </article>;
+}
+
+function Draft({value}: {value: NonNullable<RiskResult["recommendation"]>}) {
+  const [status, setStatus] = useState("");
+  const text = useRef<HTMLQuoteElement>(null);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value.suggested_text);
+      setStatus("Đã sao chép câu sửa.");
+    } catch {
+      if (!text.current) return;
+      const range = document.createRange();
+      range.selectNodeContents(text.current);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      setStatus("Hãy sao chép phần văn bản đã chọn bằng Ctrl+C hoặc menu Sao chép.");
     }
+  }
+  return <section className="draft-copy">
+    <strong>Đề xuất sửa</strong>
+    <p>{value.action}</p>
+    <blockquote ref={text}>{value.suggested_text}</blockquote>
+    <button className="link" onClick={copy}>Sao chép đề xuất</button>
+    <small role="status">{status || "Câu chữ tham khảo, chưa thay đổi hợp đồng."}</small>
+  </section>;
+}
 
-    async function handleEndSession() {
-        try {
-            await endSession(sessionId);
-        } catch {
-            // ignore
-        } finally {
-            onReset();
-        }
-    }
-
-    if (error && !data) {
-        // Phân biệt các mã lỗi đặc biệt khi lấy kết quả (TDD §5.8)
-        const isNotReady = error === messageFor("SESSION_NOT_READY");
-        const isRejected = error === messageFor("SESSION_REJECTED");
-        const isExpired = error === messageFor("SESSION_EXPIRED") || error === messageFor("SESSION_NOT_FOUND");
-        void isNotReady; void isRejected; void isExpired; // dùng để gợi ý ý nghĩa, UI chung cho cả 3
-        return (
-            <main className="page">
-                <h1>Không tải được kết quả</h1>
-                <p className="error">{error}</p>
-                <button onClick={onReset}>Mở phiên mới</button>
-            </main>
-        );
-    }
-
-    if (!data) {
-        return (
-            <main className="page">
-                <p className="lead">Đang tải báo cáo kết quả…</p>
-            </main>
-        );
-    }
-
-    return (
-        <main className="page-wide">
-            <header className="result-header">
-                <div>
-                    <h1>Báo cáo phân tích rủi ro hợp đồng</h1>
-                    <p className="muted">
-                        Vai trò: <strong>{data.role === "EMPLOYEE" ? "Người lao động" : "Người sử dụng lao động"}</strong>
-                        {" · "}Ngày phân tích: {data.analysis_date}
-                        {" · "}Phát hiện: <strong>{data.risks.length}</strong> điều khoản có rủi ro
-                    </p>
-                </div>
-                <div className="actions">
-                    <button type="button" onClick={handleExport} disabled={exporting}>
-                        {exporting ? "Đang xuất…" : "Xuất báo cáo DOCX"}
-                    </button>
-                    <button type="button" className="btn-secondary" onClick={handleEndSession}>
-                        Kết thúc phiên
-                    </button>
-                </div>
-            </header>
-
-            {error && <p className="error" role="alert">{error}</p>}
-
-            {/* Trường hợp không phát hiện rủi ro (FR-20) */}
-            {data.risks.length === 0 && (
-                <section className="card no-risk-banner" role="status">
-                    <strong>{messageFor("NO_RISK")}</strong>
-                </section>
-            )}
-
-            <div className="split-view">
-                {/* Cột trái: Văn bản hợp đồng chuẩn hóa (FR-19) */}
-                <section className="panel" aria-label="Văn bản trích xuất">
-                    <div className="panel-head">
-                        <h2>Văn bản hợp đồng</h2>
-                        <small>Đây là bản văn bản trích xuất chuẩn hóa (canonical text), không phải tệp PDF/DOCX gốc.</small>
-                    </div>
-                    <div className="canonical-box">
-                        {segments.map((seg) => {
-                            if (!seg.risk || !seg.clauseId) {
-                                return <span key={seg.key}>{seg.text}</span>;
-                            }
-                            const sevClass = seg.risk.needs_review
-                                ? "hl-review"
-                                : seg.risk.evidence_status === "INSUFFICIENT_EVIDENCE" || !seg.risk.severity
-                                    ? "hl-insufficient"
-                                    : `hl-${seg.risk.severity.toLowerCase()}`;
-                            const isSelected = activeClauseId === seg.clauseId;
-                            return (
-                                <mark
-                                    key={seg.key}
-                                    className={`hl ${sevClass}${isSelected ? " hl-active" : ""}`}
-                                    onClick={() => selectClause(seg.clauseId!)}
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && selectClause(seg.clauseId!)}
-                                >
-                                    {seg.text}
-                                </mark>
-                            );
-                        })}
-                    </div>
-                </section>
-
-                {/* Cột phải: Chi tiết từng điều khoản rủi ro */}
-                <section className="panel" aria-label="Chi tiết rủi ro">
-                    <div className="panel-head">
-                        <h2>Chi tiết rủi ro ({data.risks.length})</h2>
-                        <small>Bấm vào đoạn tô màu bên trái để xem chi tiết căn cứ pháp lý tương ứng.</small>
-                    </div>
-                    <div className="risk-list">
-                        {sortedRisks.map((risk) => {
-                            const clause = data.clauses.find((c) => c.clause_id === risk.clause_id);
-                            const isSelected = activeClauseId === risk.clause_id;
-                            const isInsufficient = risk.evidence_status === "INSUFFICIENT_EVIDENCE" || risk.severity === null;
-                            const isReview = risk.needs_review === true;
-                            const related = relatedLine(risk.related_clause_ids, displayById);
-
-                            return (
-                                <article
-                                    key={risk.clause_id}
-                                    ref={(el) => { cardRefs.current[risk.clause_id] = el; }}
-                                    className={`risk-card${isReview ? " risk-card-review" : ""}${isSelected ? " risk-card-active" : ""}`}
-                                    onClick={() => setActiveClauseId(risk.clause_id)}
-                                >
-                                    <header className="risk-card-head">
-                                        <span className="clause-tag">{displayById.get(risk.clause_id) ?? risk.clause_id}</span>
-                                        {/* FR-18 / DEC-12: INSUFFICIENT_EVIDENCE không hiện badge severity; X-23: cần xem xét */}
-                                        {isReview ? (
-                                            <span className="badge badge-review">Cần xem xét</span>
-                                        ) : isInsufficient ? (
-                                            <span className="badge badge-insufficient">{messageFor("INSUFFICIENT_EVIDENCE")}</span>
-                                        ) : (
-                                            <span className={`badge badge-${risk.severity!.toLowerCase()}`}>
-                                                Mức độ: {labelName(risk.severity!)}
-                                            </span>
-                                        )}
-                                    </header>
-
-                                    {/* Hiển thị tất cả nhãn rủi ro + basis_type (TDD §5.9); bản ghi cần xem xét không hiện nhãn */}
-                                    {isReview ? (
-                                        <p className="status-note">{messageFor("NEEDS_REVIEW")}</p>
-                                    ) : (
-                                        <div className="basis-tags">
-                                            {risk.risk_basis.map((b) => (
-                                                <span key={b.label} className="basis-pill">
-                                                    <strong>{labelName(b.label)}</strong> · {labelName(b.basis_type)}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {clause && (
-                                        <blockquote className="clause-quote">{clause.original_text.trim()}</blockquote>
-                                    )}
-
-                                    <p className="explanation">{risk.explanation}</p>
-                                    {related && <p className="related-line">{related}</p>}
-
-                                    {risk.citation_ids.length > 0 && (
-                                        <div className="citations">
-                                            <strong>Căn cứ pháp lý:</strong>
-                                            <ul>
-                                                {risk.citation_ids.map((cid) => {
-                                                    const cit = citationById.get(cid);
-                                                    return (
-                                                        <li key={cid} className="citation-card">
-                                                            <strong>{cit ? citationHeading(cit) : cid}</strong>
-                                                            {cit && <blockquote className="citation-text">{cit.content}</blockquote>}
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        </div>
-                                    )}
-                                </article>
-                            );
-                        })}
-                    </div>
-                </section>
-            </div>
-
-            <aside className="notices" aria-label="Lưu ý pháp lý và dữ liệu">
-                <p><strong>Lưu ý.</strong> {data.disclaimer || DISCLAIMER}</p>
-                <p><strong>Dữ liệu của bạn.</strong> {data.data_notice || DATA_NOTICE}</p>
-            </aside>
-        </main>
-    );
+function Source({source}: {source: FinalResult["citations"][number]}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const href = officialLaw(source);
+  return <>
+    <button className="link law" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <Icon name="book"/>{citationHeading(source)} ↗
+    </button>
+    <dialog ref={dialog} aria-labelledby={title}>
+      <small>Trích dẫn từ dữ liệu phân tích</small>
+      <h2 id={title}>{citationHeading(source)}</h2>
+      <blockquote>{source.content}</blockquote>
+      {href && <a href={href} target="_blank" rel="noopener noreferrer">
+        Đối chiếu toàn văn 18/VBHN-VPQH trên Cổng Thông tin điện tử Chính phủ ↗
+      </a>}
+      <form method="dialog" className="actions"><button>Đóng</button></form>
+    </dialog>
+  </>;
 }
