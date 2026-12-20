@@ -305,7 +305,7 @@ def _local_scope(item, source, valid, effective, role):
     text = " ".join(unicodedata.normalize("NFC", source).casefold().split())
     claim = " ".join(unicodedata.normalize("NFC", item.explanation).casefold().split())
     labels = set(item.risk_labels)
-    from app.legal.data_graph import _invokes_force_majeure
+    from app.legal.data_graph import _dev_wage_exit_query, _invokes_force_majeure
 
     # A second label must not bypass the prohibition check on a payment claim.
     if (item.evidence_status == "SUPPORTED" and "PAYMENT_TIMING_METHOD" in labels
@@ -313,7 +313,8 @@ def _local_scope(item, source, valid, effective, role):
         return None
     if (role in {"EMPLOYEE", "EMPLOYER"} and item.evidence_status == "SUPPORTED"
             and "PAYMENT_TIMING_METHOD" in labels
-            and _invokes_force_majeure(text) and re.search(r"nghỉ việc|thôi việc|chấm dứt", text)
+            and _invokes_force_majeure(text)
+            and (_dev_wage_exit_query(text) != text or re.search(r"nghỉ việc|thôi việc|chấm dứt", text))
             and re.search(r"(?:chậm|trễ|nợ lương).{0,30}(?:\d+ ngày|vô thời hạn|không giới hạn)", text)):
         # A graph link supplies context, never proof of another label or a different delay.
         if len(labels) != 1:
@@ -323,8 +324,6 @@ def _local_scope(item, source, valid, effective, role):
             and not _wage_exit_support(text, claim, valid)):
         return None
     if item.evidence_status == "SUPPORTED" and not item.related_clause_ids:
-        from app.legal.data_graph import _dev_wage_exit_query
-
         if _dev_wage_exit_query(text) != text:
             if labels == {"PAYMENT_TIMING_METHOD"} and re.search(r"quyền nghỉ|quyền chấm dứt", claim):
                 return None
