@@ -172,3 +172,9 @@ describe("messageFor — catalog đầy đủ (Việc 3)", () => {
     expect(messageFor("EXPIRED")).toMatch(/kết thúc|xóa|hết hạn/i);
   });
 });
+
+it("does not infer the review cause from a label retained for schema validity", () => {
+  expect(messageFor("NEEDS_REVIEW")).toBe(
+    "Nghi ngờ, cần xem xét: hệ thống chưa thể xác nhận cảnh báo này."
+  );
+});
