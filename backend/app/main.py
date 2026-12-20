@@ -24,6 +24,7 @@ from app.domain.errors import LegalCorpusConflict
 from app.legal.baseline_retriever import BaselineRetriever
 from app.legal.corpus_loader import load_corpus
 from app.legal.data_graph import DataGraph
+from app.legal.protected_retriever import ProtectedRetriever
 from app.ops.metadata_db import init_db
 from app.ops.quota import DailyQuota
 from app.ops.rate_limit import SlidingWindowLimiter
@@ -51,7 +52,8 @@ def pipeline_enabled(cfg: Settings) -> bool:
 
 def load_legal(cfg: Settings):
     """(corpus, retriever, data_graph). demo/eval: lỗi corpus ⇒ không khởi động (fail-fast)."""
-    root = Path(cfg.LEGAL_CORPUS_DIR)
+    gemini = cfg.DEV_LLM_PROVIDER == "gemini"
+    root = Path(cfg.LEGAL_CORPUS_DIR or ("data/legal_corpus_v3_draft" if gemini else "data/legal_corpus"))
     root = root if root.is_absolute() else _ROOT / root
     allow_draft = cfg.APP_ENV == "dev"
     try:
@@ -61,8 +63,11 @@ def load_legal(cfg: Settings):
             raise
         log.warning("legal corpus unavailable in dev; risks will be INSUFFICIENT_EVIDENCE")
         return None, None, None
-    retriever = BaselineRetriever(corpus, final_k=cfg.RETRIEVAL_FINAL_K, seed_k=cfg.RETRIEVAL_SEED_K,
-                                  allow_draft=allow_draft)
+    if gemini:
+        retriever = ProtectedRetriever(corpus, cfg, _ROOT)
+    else:
+        retriever = BaselineRetriever(corpus, final_k=cfg.RETRIEVAL_FINAL_K, seed_k=cfg.RETRIEVAL_SEED_K,
+                                      allow_draft=allow_draft)
     graph = DataGraph(corpus, allow_draft=allow_draft) if cfg.DATA_GRAPH_ENABLED else None
     return corpus, retriever, graph
 
