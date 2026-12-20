@@ -77,6 +77,24 @@ def test_duration_claim_scope(text, refs, claim, ok):
     assert (check(text, "PROBATION", refs, claim).evidence_status == "SUPPORTED") == ok
 
 
+@pytest.mark.parametrize("text", [
+    "Công việc yêu cầu trình độ cao đẳng. Không áp dụng thử việc 90 ngày.",
+    "Công việc không yêu cầu trình độ cao đẳng. Thử việc 90 ngày.",
+    "Công việc yêu cầu cao đẳng. Không được thử việc 90 ngày.",
+    "Công việc yêu cầu cao đẳng. Thử việc không quá 90 ngày.",
+])
+def test_negative_or_unconfirmed_trial_is_not_an_agreed_duration(text):
+    row = check(text, "PROBATION", ["art25:cl2"], "Thời gian thử việc 90 ngày vượt giới hạn 60 ngày.")
+    assert row.need_review and row.evidence_status == "INSUFFICIENT_EVIDENCE"
+    assert not row.citation_ids
+
+
+def test_repeating_limit_as_the_agreed_duration_does_not_prove_a_violation():
+    row = check("Yêu cầu cao đẳng. Thử việc 90 ngày.", "PROBATION",
+                ["art25:cl2"], "Thời gian thử việc 60 ngày vượt giới hạn 60 ngày.")
+    assert row.need_review and not row.citation_ids
+
+
 def test_duration_reads_current_provision():
     from types import SimpleNamespace
 

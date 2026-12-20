@@ -182,6 +182,12 @@ def _trial_claim_matches(text, claim, valid, effective, basis):
         return False
     if not re.search(r"thử việc[^.!?;]{0,70}$", text[:facts[0].start()]):
         return False
+    # A negated qualification or trial period is not an agreed duration.
+    negated = r"\b(?:không|chưa|miễn|cấm)\b[^.!?;]{0,70}"
+    if re.search(negated + rf"(?:{category}|thử việc)", text):
+        return False
+    if re.search(r"thử việc[^.!?;]{0,70}\b(?:không|chưa|tối đa)\b[^.!?;]*$", text[:facts[0].start()]):
+        return False
     clause = valid[0].rsplit(":cl", 1)[1]
     if any(n != clause for n in re.findall(r"\bkhoản\s+(\d+)", claim)):
         return False
@@ -193,6 +199,9 @@ def _trial_claim_matches(text, claim, valid, effective, basis):
     if basis == "LEGAL_VIOLATION" and actual <= limit:
         return False
     if re.search(r"\b(?:không|chưa) vượt\b", claim):
+        return False
+    # When the claim states both durations, it must name the actual one as well.
+    if len(numbers) > 1 and actual not in {int(m[1]) for m in numbers}:
         return False
     for m in numbers:
         value = int(m[1])
