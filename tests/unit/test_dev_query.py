@@ -6,7 +6,8 @@ from app import pipeline
 
 def query(text, labels, provider="gemini", env="dev"):
     cfg = SimpleNamespace(APP_ENV=env, DEV_LLM_PROVIDER=provider)
-    return pipeline._dev_retrieval_query(cfg, text, labels)
+    query_text, expanded, _ = pipeline._dev_retrieval_query(cfg, text, labels)
+    return query_text, expanded
 
 
 @pytest.mark.parametrize("provider", ["gemini", "local"])
@@ -52,3 +53,43 @@ def test_no_original_or_claim_injection():
 ])
 def test_day_only(text, drop):
     assert pipeline._daytime_only(text) == drop
+
+
+@pytest.mark.parametrize("text", [
+    "Tiền lương làm thêm giờ ban ngày vào ngày thường và từ 22 giờ đến 06 giờ đều được trả bằng 150%.",
+    "Lương tăng ca ngày thường không áp dụng mức ban ngày.",
+    "Lương tăng ca ngày thường ban ngày và ca 22:00–06:00.",
+    "Lương tăng ca ngày thường ban ngày và ca 22h-6h.",
+])
+def test_ambiguous_hours_do_not_imply_daytime_only(text):
+    assert not pipeline._daytime_only(text)
+
+
+@pytest.mark.parametrize("graph_on", [False, True])
+@pytest.mark.parametrize("provider", ["gemini", "local"])
+def test_final_dev_pool_preserves_both_query_intents(graph_on, provider):
+    from datetime import date
+    from pathlib import Path
+
+    from app.core.config import Settings
+    from app.legal.baseline_retriever import BaselineRetriever
+    from app.legal.corpus_loader import load_corpus
+    from app.legal.data_graph import DataGraph
+
+    corpus = load_corpus(Path(__file__).resolve().parents[2] / "data/legal_corpus_v2_draft")
+    retriever = BaselineRetriever(corpus)
+    graph = DataGraph(corpus) if graph_on else None
+    cfg = Settings(APP_ENV="dev", DEV_LLM_PROVIDER=provider, DATA_GRAPH_ENABLED=graph_on, RETRIEVAL_FINAL_K=8)
+
+    def pool(text):
+        labels = ["WORKING_TIME"]
+        rows, fallback = pipeline._retrieve_clause(retriever, graph, text, labels, date(2026, 12, 19), cfg)
+        assert not fallback and labels == ["WORKING_TIME"]
+        ids = [r.citation_id for r in rows]
+        assert len(set(ids)) == len(ids) <= 8
+        return ids
+
+    both = pool("Lương tăng ca ban ngày vào ngày thường bằng 100%. Nhân viên bắt buộc tăng ca.")
+    assert both[0] == "BLLD2019:art98:cl1:pta"
+    mixed = pool("Tiền lương làm thêm giờ ban ngày vào ngày thường và từ 22 giờ đến 06 giờ đều được trả bằng 150%.")
+    assert {"BLLD2019:art98:cl3", "ND145_2020:art57:cl1"} <= set(mixed)

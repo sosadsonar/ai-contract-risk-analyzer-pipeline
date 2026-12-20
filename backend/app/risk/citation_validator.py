@@ -34,6 +34,7 @@ CITATION_VALIDATOR_VERSION = "citation_validator_v1"
 _NOTICE = re.compile(r"báo trước|thời hạn báo trước")
 _PROBATION = re.compile(r"thử việc")
 _PROBATION_PAY = re.compile(r"lương (?:trong thời gian thử việc|thử việc)|mức lương|85\s*%")
+_MIXED_PROBATION = ("art25", "art26")
 _PROBATION_DURATION = re.compile(r"thời (?:gian|hạn) thử việc|\d+\s+ngày")
 _DISCIPLINARY_PAY = re.compile(r"phạt tiền|phạt\b[^.!?\n]{0,34}\bđồng|cắt lương|kỷ luật")
 _DEDUCTION = re.compile(r"khấu trừ")
@@ -100,7 +101,10 @@ def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
         if duration_claim:
             # Mixed claims require both scopes. Membership here does not certify
             # that the claim is supported. Local semantic checks still apply.
-            return ("art24", "art25", "art26", "art27") if pay_claim else ("art24", "art25", "art27")
+            wage_assertion = pay_claim and re.search(
+                r"\d+\s*%|(?:lương|mức trả)[^.!?;]{0,55}(?:thấp hơn|dưới mức|không đủ|vi phạm)", explanation
+            )
+            return _MIXED_PROBATION if wage_assertion else ("art24", "art25", "art27")
         if pay_claim or _PROBATION_PAY.search(text):
             return ("art26",)
         return ("art24", "art25", "art27")
@@ -412,6 +416,11 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             out_of_scope += 1
             continue
         scope = _citation_scope(it, clause) if clause else None
+        # Uploaded contracts expose masked text only. Apply the same two-claim
+        # check without enabling unrelated demo-only filters on uploads.
+        if not clause and ppe_clause and "PROBATION" in it.risk_labels:
+            if _citation_scope(it, ppe_clause) == _MIXED_PROBATION:
+                scope = _MIXED_PROBATION
         relevant_rejected = False
         valid: list[str] = []
         for cid in it.citation_ids:
@@ -430,6 +439,13 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                 continue
             if cid not in valid:
                 valid.append(cid)
+        # Check each assertion after candidate, effective-date and scope filtering.
+        if scope == _MIXED_PROBATION and it.evidence_status == "SUPPORTED":
+            articles = {cid.split(":")[1] for cid in valid}
+            if not {"art25", "art26"} <= articles:
+                out_of_scope += len(valid)
+                valid.clear()
+                relevant_rejected = True
         if (
             ppe_clause
             and it.risk_labels == ["OSH_OBLIGATION"]
