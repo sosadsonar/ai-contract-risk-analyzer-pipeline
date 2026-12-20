@@ -75,7 +75,9 @@ def test_short_pay_assertions_require_active_wage_evidence():
     source = {"c": "Công việc yêu cầu cao đẳng. Thử việc 90 ngày và trả lương thử việc 70%."}
     duration, wage = "BLLD2019:art25:cl2", "BLLD2019:art26"
     for phrase in ("lương chỉ 70%, thấp hơn mức quy định", "tiền lương 70 %", "lương dưới mức quy định",
-                   "mức trả chỉ 70%", "lương thử việc chỉ 70%"):
+                   "mức trả chỉ 70%", "lương thử việc chỉ 70%",
+                   "lương chỉ đạt 70%, thấp hơn mức quy định", "lương thực nhận tương ứng 70,5 %",
+                   "lương đang ở mức thấp hơn quy định"):
         claim = f"Thời gian thử việc 90 ngày vượt giới hạn 60 ngày và {phrase}."
         for local in (False, True):
             for refs, active in [([duration], [duration]), ([duration, wage], [duration])]:
@@ -94,5 +96,7 @@ def test_short_pay_statement_with_both_sources_and_unrelated_numbers():
     item = RiskItemOut("c", "LEGAL_VIOLATION", ["PROBATION"], refs, "SUPPORTED", claim)
     rows, _ = validate_citations([item], {"c": refs}, dict.fromkeys(refs), masked_clause_texts={"c": text})
     assert rows[0].evidence_status == "SUPPORTED" and rows[0].citation_ids == refs
-    for other in ("hiệu suất đạt 70%", "lương giữ nguyên. Hiệu suất đạt 70%", "thưởng chỉ 70%"):
+    for other in ("hiệu suất đạt 70%", "lương giữ nguyên. Hiệu suất đạt 70%", "thưởng chỉ 70%",
+                  "lương giữ nguyên và hiệu suất đạt 70%", "mức lương giữ nguyên, doanh số đạt 70%",
+                  "lương giữ nguyên, hiệu suất đạt 85%"):
         assert "art26" not in scope(text, f"Thời gian thử việc 90 ngày vượt 60 ngày, {other}.")

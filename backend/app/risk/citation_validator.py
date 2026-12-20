@@ -34,6 +34,14 @@ CITATION_VALIDATOR_VERSION = "citation_validator_v1"
 _NOTICE = re.compile(r"báo trước|thời hạn báo trước")
 _PROBATION = re.compile(r"thử việc")
 _PROBATION_PAY = re.compile(r"lương (?:trong thời gian thử việc|thử việc)|mức lương|85\s*%")
+# Keep the quantity or comparison within the wage phrase. A new subject,
+# sentence or independent assertion must not turn a performance ratio into pay.
+_WAGE_ASSERTION = re.compile(
+    r"\b(?:lương|mức trả)\b"
+    r"(?:(?!\b(?:và|nhưng|còn|hiệu suất|năng suất|doanh số|thưởng|kpi|giữ nguyên)\b)[^.!?;,\n]){0,64}"
+    r"(?:\d+(?:[.,]\d+)?\s*%|\b(?:thấp hơn|dưới mức|không đủ|vi phạm)\b)"
+    r"|\b\d+(?:[.,]\d+)?\s*%\s+(?:mức |tiền )?lương\b"
+)
 _MIXED_PROBATION = ("art25", "art26")
 _PROBATION_DURATION = re.compile(r"thời (?:gian|hạn) thử việc|\d+\s+ngày")
 _DISCIPLINARY_PAY = re.compile(r"phạt tiền|phạt\b[^.!?\n]{0,34}\bđồng|cắt lương|kỷ luật")
@@ -101,15 +109,7 @@ def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
         if duration_claim:
             # Mixed claims require both scopes. Membership here does not certify
             # that the claim is supported. Local semantic checks still apply.
-            wage_assertion = pay_claim and re.search(
-                r"\d+\s*%|(?:lương|mức trả)[^.!?;]{0,55}(?:thấp hơn|dưới mức|không đủ|vi phạm)", explanation
-            )
-            # Short pay claims can omit "thử việc". Bind the amount to pay
-            # rather than an unrelated percentage in the same explanation.
-            wage_assertion = wage_assertion or re.search(
-                r"\b(?:lương|mức trả)\s+(?:(?:chỉ|là|bằng|ở mức|được trả)\s+){0,3}"
-                r"(?:\d+(?:[.,]\d+)?\s*%|thấp hơn\b|dưới mức\b|không đủ\b)", explanation
-            )
+            wage_assertion = _WAGE_ASSERTION.search(explanation)
             return _MIXED_PROBATION if wage_assertion else ("art24", "art25", "art27")
         if pay_claim or _PROBATION_PAY.search(text):
             return ("art26",)
