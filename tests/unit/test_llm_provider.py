@@ -158,3 +158,14 @@ def test_error_message_never_contains_prompt_or_body():
                             response_schema=SCHEMA, timeout_s=30, sleep=lambda s: asyncio.sleep(0))
         )
     assert secret not in str(ei.value)
+
+
+def test_final_semantic_failure_is_charged_as_invalid_output():
+    def reject(data):
+        raise AiOutputInvalid("sanitized explanation is empty")
+
+    ledger = InMemoryLedger()
+    with pytest.raises(AiOutputInvalid):
+        run(Scripted({}), ledger=ledger, max_retries=0, validate=reject, validate_final=reject)
+    assert ledger.calls == 1 and ledger.in_tokens == 10 and ledger.out_tokens == 5
+    assert ledger.errors == ["AI_OUTPUT_INVALID"]

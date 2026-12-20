@@ -48,7 +48,10 @@ _WAGE_ASSERTION = re.compile(
     r"|\b\d+(?:[.,]\d+)?\s*%\s+(?:mức |tiền )?lương\b"
 )
 _MIXED_PROBATION = ("art25", "art26")
-_PROBATION_DURATION = re.compile(r"thời (?:gian|hạn) thử việc|\d+\s+ngày")
+_PROBATION_DURATION = re.compile(
+    r"thời (?:gian|hạn) thử việc|\d+\s+ngày"
+    r"|\bthử việc (?:kéo dài (?:quá|vượt)|vượt quá|quá) (?:giới hạn|thời hạn|thời gian)\b"
+)
 _DISCIPLINARY_PAY = re.compile(r"phạt tiền|phạt\b[^.!?\n]{0,34}\bđồng|cắt lương|kỷ luật")
 _DEDUCTION = re.compile(r"khấu trừ")
 _OTHER_HOURS = re.compile(r"làm thêm|tăng ca|\d+\s+giờ|giờ làm việc[^.!?\n]{0,20}\d")

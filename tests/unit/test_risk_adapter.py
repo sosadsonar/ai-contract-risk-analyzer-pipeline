@@ -61,6 +61,47 @@ def echo_all(_n, messages):
     return resp([good(i["clause_id"]) for i in req["items"]])
 
 
+@pytest.mark.parametrize("field,value", [
+    ("basis_type", {}), ("risk_labels", [{}]), ("evidence_status", []),
+])
+def test_bad_nested_type_can_retry_once(field, value, caplog):
+    p = FakeProvider(lambda n, m: resp([good("cl_0001", **({field: value} if n == 1 else {}))]))
+    ledger = InMemoryLedger()
+    result = run(analyze_risks("EMPLOYEE", [item(1)], CANDS, p, ledger, CFG))
+    assert len(result.items) == 1 and ledger.calls == 2 and ledger.errors == ["schema_invalid"]
+    assert "stage=risk reason=schema_invalid" in caplog.text
+    assert "cl_0001" not in caplog.text
+
+
+def test_transport_failure_consumes_the_only_retry():
+    from app.ai.provider import ProviderFailure
+
+    def reply(n, messages):
+        if n == 1:
+            raise ProviderFailure("invalid_json")
+        return resp([good("cl_0001")])
+
+    ledger = InMemoryLedger()
+    result = run(analyze_risks("EMPLOYER", [item(1)], CANDS, FakeProvider(reply), ledger, CFG))
+    assert ledger.calls == 2 and result.items[0].need_review
+    assert result.items[0].citation_ids == []
+
+
+def test_last_attempt_still_rejects_bad_structure(caplog):
+    from app.ai.provider import ProviderFailure
+
+    def reply(n, messages):
+        if n == 1:
+            raise ProviderFailure("invalid_json", detail="private response")
+        return resp([good("cl_0001", risk_labels=[{"private response": 1}])])
+
+    ledger = InMemoryLedger()
+    with pytest.raises(AiOutputInvalid):
+        run(analyze_risks("EMPLOYEE", [item(1)], CANDS, FakeProvider(reply), ledger, CFG))
+    assert ledger.errors == ["invalid_json", "schema_invalid"] and ledger.calls == 2
+    assert "attempt=2 retry=False" in caplog.text and "private response" not in caplog.text
+
+
 def test_make_batches():
     assert make_batches([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]
     with pytest.raises(ValueError):

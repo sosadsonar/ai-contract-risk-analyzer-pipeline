@@ -12,6 +12,7 @@ Quy tắc cứng:
 from __future__ import annotations
 
 import asyncio
+import logging
 import random
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Optional, Protocol
@@ -119,6 +120,7 @@ async def call_with_retry(
     response_schema: dict,
     timeout_s: int,
     validate: Optional[Callable[[dict], Any]] = None,
+    validate_final: Optional[Callable[[dict], Any]] = None,
     max_retries: int = MAX_AUTO_RETRY,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: Callable[[], float] = random.random,
@@ -130,6 +132,14 @@ async def call_with_retry(
     """
     max_retries = min(max(max_retries, 0), MAX_AUTO_RETRY)
     attempt = 0
+    stage = "risk" if "schema_version" in response_schema.get("required", []) else "clause"
+
+    def record_invalid(reason):
+        logging.getLogger(__name__).warning(
+            "AI output rejected stage=%s reason=%s attempt=%d retry=%s",
+            stage, reason, attempt + 1, attempt < max_retries,
+        )
+
     msgs = list(messages)
     while True:
         ledger.before_call()  # kể cả retry; có thể raise (quota) → không gửi
@@ -140,6 +150,8 @@ async def call_with_retry(
         except ProviderFailure as f:
             ledger.after_call(f.in_tokens or 0, f.out_tokens or 0, f.cost,
                               error_code=f"{f.kind}:{f.status}" if f.status else f.kind)
+            if f.kind == "invalid_json":
+                record_invalid("invalid_json")
             if f.retryable and attempt < max_retries:
                 attempt += 1
                 if f.status == 429:  # backoff + jitter
@@ -156,8 +168,10 @@ async def call_with_retry(
             ledger.after_call(resp.in_tokens, resp.out_tokens, resp.cost)
             return resp, None
         try:
-            parsed = validate(resp.data)
+            check = validate_final if attempt >= max_retries and validate_final is not None else validate
+            parsed = check(resp.data)
         except ValueError as e:
+            record_invalid("schema_invalid")
             ledger.after_call(resp.in_tokens, resp.out_tokens, resp.cost, error_code="schema_invalid")
             if attempt < max_retries:
                 attempt += 1
@@ -168,6 +182,11 @@ async def call_with_retry(
                 }]
                 continue
             raise AiOutputInvalid(str(e)[:200]) from None
+        except AiOutputInvalid as exc:
+            # The final semantic validator can reject an empty sanitized explanation.
+            record_invalid("output_invalid")
+            ledger.after_call(resp.in_tokens, resp.out_tokens, resp.cost, error_code=exc.code)
+            raise
         except asyncio.CancelledError:
             ledger.after_call(resp.in_tokens, resp.out_tokens, resp.cost, error_code="cancelled")
             raise
