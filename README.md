@@ -25,15 +25,93 @@ Chạy demo Risk bằng DOCX tổng hợp và Ollama, không cần submodule d�
 
 ## Chạy Gemini với V3 và B + Top đầu
 
-Từ gốc repo, sau khi cài phụ thuộc và dựng cache theo [bàn giao C](evaluation/C_HANDOFF.md), đặt `GEMINI_API_KEY` trong `.env` cục bộ. V3 hiện là `DRAFT`, dùng `APP_ENV=dev`. Nếu máy vẫn cấu hình Ollama, lệnh sau chọn Gemini và V3 riêng cho tiến trình API, giữ nguyên `.env`.
+### 1. Chuẩn bị kho luật V3
+
+Chạy từng lệnh từ gốc repo. Ví dụ dùng PowerShell 7 trên Windows. Nếu đã clone repo, lấy submodule đúng phiên bản bằng lệnh sau.
 
 ```powershell
-conda activate legal_ai
+git submodule update --init --recursive
+```
+
+Nhận riêng thư mục **`data/legal_corpus_v3_draft/`** từ người bàn giao. Đặt ngay dưới `data/` ở gốc repo, giữ nguyên nội dung. Cả lệnh tạo database và lệnh chạy Gemini đều đọc đường dẫn này, kể cả khi đã có SQLite.
+
+```powershell
+Get-ChildItem data/legal_corpus_v3_draft -Name
+```
+
+Kiểm tra có `manifest.yaml`, `provisions.jsonl`, `edges.jsonl`, `label_map.yaml` và `review/`. Nếu thiếu, lấy lại gói V3 trước khi tiếp tục.
+
+### 2. Cài thư viện CPU
+
+Kích hoạt môi trường Python của bạn (Conda hoặc venv, xem [hướng dẫn cài đặt](CONTRIBUTING.md#12-cài-môi-trường-python)). Nếu đã kích hoạt thì chạy thẳng hai lệnh dưới đây. Nên dùng Python 3.12 cho môi trường mới.
+
+```powershell
+python --version
+python -m pip install -e ".[dev,retrieval-c]"
+```
+
+Không cần CUDA, thư mục `runtime/ort-gpu/`, MiniLM hoặc Ollama.
+
+### 3. Tải model embedding một lần
+
+SQLite lưu vector luật. Máy chạy API vẫn cần model để tạo vector cho điều khoản mới. Nếu đã có đủ ba tệp đúng phiên bản, bỏ qua bước này. Nếu thiếu, chạy các lệnh sau trong cùng cửa sổ PowerShell và chỉ tải các tệp còn thiếu. Tệp cuối khoảng 2,27 GB.
+
+```powershell
+$rev = "dea33aa1ab339f38d66ae0a40e6c40e0a9249568"
+$dir = "runtime/ait-$rev"
+$url = "https://huggingface.co/AITeamVN/Vietnamese_Embedding/resolve/$rev/onnx"
+New-Item -ItemType Directory -Force $dir
+curl.exe -fL --retry 2 "$url/tokenizer.json" -o "$dir/tokenizer.json"
+curl.exe -fL --retry 2 "$url/model.onnx" -o "$dir/model.onnx"
+curl.exe -fL --retry 2 "$url/model.onnx_data" -o "$dir/model.onnx_data"
+Get-ChildItem $dir -File
+```
+
+Nếu tải bị ngắt, chạy lại lệnh của tệp đó. Trên macOS/Linux dùng `curl` thay cho `curl.exe` trong PowerShell.
+
+### 4. Kiểm tra hoặc tạo database bằng CPU
+
+Nếu nhận được `legal_embeddings_v3.sqlite3`, đặt tệp vào `runtime/`. Kiểm tra đường dẫn bằng lệnh sau.
+
+```powershell
+Test-Path runtime/legal_embeddings_v3.sqlite3
+```
+
+- **True** và database đi cùng phiên bản kho V3 đang dùng → chuyển sang bước 5.
+- **False**, kho luật đã đổi hoặc cache không khớp → dừng API nếu đang chạy, rồi chạy lệnh dưới đây. Lệnh dùng CPU mặc định và thay thế cache V3 sau khi kiểm tra thành công.
+
+```powershell
+python -B scripts/c_build.py --v3
+```
+
+Với bản V3 hiện tại, kết quả có 368 căn cứ và dòng `build_s` kèm số byte. Giữ `--v3` vì bỏ cờ này sẽ tạo database V2. Không cần chạy lại mỗi lần mở API.
+
+### 5. Chạy E2E và kiểm tra embedding
+
+Nếu chưa có `.env`, sao chép từ `.env.example`. Đặt `APP_ENV=dev` và điền `GEMINI_API_KEY` trong `.env` cục bộ. V3 đang là `DRAFT`. Trong terminal đã kích hoạt môi trường Python, chọn CPU và khởi động API.
+
+```powershell
+$env:EMBEDDING_DEVICE = "cpu"
 $model = Read-Host "Nhập ID model Gemini của bạn (gemini-...)"
 python -B scripts/start_gemini.py --model $model
 ```
 
-Khởi động API chưa gọi Gemini. Upload để phân tích sẽ gửi văn bản đã che PII tới Gemini và có thể phát sinh phí. Chạy frontend như bình thường. Không cần Ollama. Nếu chạy bằng Uvicorn trực tiếp, đặt `DEV_LLM_PROVIDER=gemini`, `GEMINI_MODEL_ID` và `LEGAL_CORPUS_DIR=data/legal_corpus_v3_draft` trong môi trường. Đường dẫn kho khai báo tường minh có ưu tiên cao hơn mặc định.
+Mở terminal thứ hai từ gốc repo. Chạy `npm ci` lần đầu hoặc khi lockfile thay đổi.
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+Khởi động API chưa gọi Gemini. Khi phân tích, ứng dụng gửi văn bản đã che PII tới Gemini và có thể phát sinh phí. Mở URL Vite in ra và phân tích một hợp đồng mẫu.
+
+Kiểm tra log backend khi nạp bộ truy xuất. `retrieval=protected device=cpu` xác nhận đã nạp model và cache trên CPU. Nếu thấy `retrieval=B09`, API có thể vẫn trả kết quả nhưng đã dùng chế độ dự phòng.
+
+- Với `CACHE_ERROR`, tạo lại database ở bước 4 rồi khởi động lại API.
+- Với `MODEL_ERROR`, kiểm tra thư viện và ba tệp ở bước 2–3 rồi khởi động lại API.
+
+Nếu chạy bằng Uvicorn trực tiếp, đặt `DEV_LLM_PROVIDER=gemini`, `GEMINI_MODEL_ID` và `LEGAL_CORPUS_DIR=data/legal_corpus_v3_draft` trong môi trường. Đường dẫn kho khai báo tường minh có ưu tiên cao hơn mặc định.
 
 ## API phiên tuần 2 (chỉ môi trường dev)
 
