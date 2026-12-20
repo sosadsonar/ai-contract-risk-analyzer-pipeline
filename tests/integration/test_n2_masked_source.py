@@ -167,3 +167,36 @@ def test_legacy_demo_ppe_guard_is_preserved():
     assert result[0].need_review
     assert stats.contradicted_by_clause == 0
     assert stats.ppe_downgraded_by_clause == 1
+
+
+_FREE = "Công ty trang cấp đầy đủ phương tiện bảo vệ cá nhân đạt chuẩn không thu tiền."
+
+
+@pytest.mark.parametrize("source,claim,eligible,active,reason", [
+    (_FREE, EXPLANATION, True, True, "ppe"),
+    (_FREE, "Cần xem xét chi phí.", True, True, "keep"),
+    (_FREE + " Người lao động phải trả phí thay thế.", EXPLANATION, True, True, "keep"),
+    ("Công ty thu tiền mua bảo hộ.", EXPLANATION, True, True, "keep"),
+    ("", EXPLANATION, True, True, "keep"),
+    (_FREE.replace("ty trang", "ty không trang"), EXPLANATION, True, True, "keep"),
+    ("Nếu được đồng ý, " + _FREE, EXPLANATION, True, True, "keep"),
+    (_FREE, EXPLANATION, False, True, "outside"),
+    (_FREE, EXPLANATION, True, False, "expired"),
+    (_FREE[:-1] + " nếu được duyệt.", EXPLANATION, True, True, "keep"),
+    ("Chỉ khi có ngân sách, công ty " + _FREE[8:], EXPLANATION, True, True, "keep"),
+])
+def test_ppe_scope_and_rejection_order(source, claim, eligible, active, reason):
+    item = warning(explanation=claim)
+    rows, stats = validate_citations(
+        [item], {item.clause_id: [CITATION] if eligible else []},
+        {CITATION: object()} if active else {}, masked_clause_texts={item.clause_id: source},
+    )
+    assert stats.outside_candidate == int(reason == "outside")
+    assert stats.not_effective == int(reason == "expired")
+    assert stats.ppe_downgraded_by_clause == int(reason == "ppe")
+    assert stats.downgraded_to_insufficient == int(reason != "keep")
+    if reason == "keep":
+        assert rows == [item]
+    else:
+        assert rows[0].need_review and not rows[0].citation_ids
+        assert rows[0].evidence_status == "INSUFFICIENT_EVIDENCE"

@@ -30,7 +30,7 @@ from app.ai.provider import CallLedger, LLMProvider
 from app.ai.risk_adapter import LegalCandidate, RelatedClause, RiskItemIn, RiskOutput, analyze_risks
 from app.clause.context_resolver import build_masked_clause_map, resolve_risk_context
 from app.clause.graph_builder import ClauseGraph, build_clause_graph
-from app.clause.segmenter import SegmentationResult, segment
+from app.clause.segmenter import BLANK_PARAGRAPH_SEGMENTATION_VERSION, SegmentationResult, segment
 from app.clause.taxonomy import DATA_TAXONOMY_VERSION
 from app.core.enums import Role, Stage
 from app.document.extractor import ExtractionResult, detect_kind_bytes, extract_bytes
@@ -44,7 +44,7 @@ from app.legal.protected_retriever import ProtectedRetriever
 from app.privacy.masker import mask
 from app.privacy.pii_types import MaskResult
 from app.result.notices import DATA_NOTICE, DISCLAIMER
-from app.risk.citation_validator import CitationStats, effective_provisions, validate_citations
+from app.risk.citation_validator import CITATION_VALIDATOR_VERSION, CitationStats, effective_provisions, validate_citations
 from app.risk.lint import lint_explanation, sanitize_explanation
 from app.risk.taxonomy import RISK_TAXONOMY_VERSION, SEVERITY_RUBRIC_VERSION
 
@@ -103,7 +103,8 @@ def _resume_pins(deps: PipelineDeps) -> tuple:
     cfg = deps.cfg
     return (getattr(cfg, "GEMINI_MODEL_ID", None), getattr(cfg, "CLAUSE_GRAPH_ENABLED", True),
             deps.corpus.corpus_version if deps.corpus else None, DATA_TAXONOMY_VERSION, RISK_TAXONOMY_VERSION,
-            deps.synthetic_fixture_hashes is not None)
+            deps.synthetic_fixture_hashes is not None,
+            BLANK_PARAGRAPH_SEGMENTATION_VERSION, CITATION_VALIDATOR_VERSION)
 
 
 def _cancel_point(check_cancel: Optional[Callable[[], bool]]) -> None:
@@ -158,18 +159,24 @@ def _weekday_pay_focus(text: str) -> bool:
 
 
 def _daytime_only(text: str) -> bool:
+    import re
+
     q = " ".join(text.casefold().split())
+    # Clock times or a negated rate make the scope uncertain. Keep night candidates.
+    if re.search(r"\b\d{1,2}\s*(?:giờ|h|:)|\b(?:không|chưa|trừ|ngoại trừ)\b[^.!?;]*ban ngày", q):
+        return False
     return "ban ngày" in q and _weekday_pay_focus(q)
 
 
-def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[str]]:
+def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[str], bool]:
     """Expand the masked search query only. Preserve classifier output and label budget."""
     import unicodedata
 
     if (getattr(cfg, "APP_ENV", None) != "dev"
             or getattr(cfg, "DEV_LLM_PROVIDER", None) not in ("local", "gemini")
             or not can_extend_query_labels(labels)):
-        return text, labels
+        return text, labels, False
+    focus_weekday_pay = False
     expanded = _document_query_labels(text, labels)
     q = " ".join(unicodedata.normalize("NFC", text).casefold().split())
     hints = []
@@ -181,6 +188,7 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
         if any(term in q for term in ("lương", "đơn giá", "trả công")):
             hints.append("COMPENSATION_BENEFITS")
             if _weekday_pay_focus(q):
+                focus_weekday_pay = True
                 text += " " + _WEEKDAY_PAY_QUERY
         if any(term in q for term in ("đồng ý", "bắt buộc", "ép buộc", "cưỡng ép")):
             hints.append("WORKING_TIME")
@@ -188,7 +196,7 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
     for label in hints:
         if label not in expanded and can_extend_query_labels(expanded):
             expanded = [*expanded, label]
-    return text, expanded
+    return text, expanded, focus_weekday_pay
 
 
 async def _prepare_retrieval(retriever, texts, day, check_cancel):
@@ -205,11 +213,14 @@ async def _prepare_retrieval(retriever, texts, day, check_cancel):
     return prepared, dict(counts)
 
 
-def _retrieve_clause(retriever, graph, text, query, analysis_date, cfg, focus):
-    query_text, query_labels = query
+def _retrieve_clause(retriever, graph, text, query, analysis_date, cfg, focus=None):
+    if focus is None:
+        focus = retriever
+        query = _dev_retrieval_query(cfg, text, query)
+    query_text, query_labels, focus_weekday_pay = query
     pool, fallback = get_candidates(retriever, graph, query_text,
                                     query_labels, analysis_date, cfg)
-    if pool and query_text.endswith(" " + _WEEKDAY_PAY_QUERY) and query_text != text:
+    if pool and focus_weekday_pay:
         # Short point text is crowded out by longer night-pay provisions.
         focused = focus.retrieve(_WEEKDAY_PAY_QUERY, query_labels, as_of=analysis_date)
         first = next((p for p in focused.baseline_pool if p.citation_id == "BLLD2019:art98:cl1:pta"), None)
@@ -322,9 +333,8 @@ async def analyze(
     embedding_fallbacks = {}
     if isinstance(deps.retriever, ProtectedRetriever):
         retrieval_cfg = cfg.model_copy(update={"GRAPH_MIN_BASELINE_BACKUPS": 2})
-        texts = [query for query, _ in queries]
-        needs_focus = any(query != masked_by_id[c.clause_id] and query.endswith(" " + _WEEKDAY_PAY_QUERY)
-                          for c, query in zip(analyzed, texts, strict=True))
+        texts = [query for query, _, _ in queries]
+        needs_focus = any(flag for _, _, flag in queries)
         if needs_focus:
             texts.append(_WEEKDAY_PAY_QUERY)
         rankers, embedding_fallbacks = await _prepare_retrieval(deps.retriever, texts, analysis_date, check_cancel)
@@ -370,7 +380,9 @@ async def analyze(
     validated, art.citation_stats = validate_citations(
         art.risk_output.items, art.candidates, effective,
         clause_texts=masked_by_id if synthetic_demo else None,
-        masked_clause_texts=masked_by_id,
+        masked_clause_texts=masked_by_id, role=role.value,
+        local_scope=(getattr(cfg, "APP_ENV", None) == "dev"
+                     and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"),
     )
     cleaned = []
     for it in validated:
