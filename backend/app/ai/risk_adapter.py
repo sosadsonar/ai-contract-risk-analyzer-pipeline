@@ -194,6 +194,26 @@ def semantic_problems(role: str, items: list[RiskItemOut], batch: list[RiskItemI
     return problems
 
 
+def _has_conflicting_legal_conclusion(item: RiskItemOut) -> bool:
+    """Recognize an explicit terminal denial, without deciding legal correctness."""
+    if item.basis_type != "LEGAL_VIOLATION":
+        return False
+    text = item.explanation.strip()
+    # Quoted or reported assertions need contextual review beyond this check.
+    if any(mark in text for mark in ('"', "“", "”", "«", "»")):
+        return False
+    if re.search(r"\b(?:ghi rằng|khẳng định|cho rằng|tuyên bố)\b", text, re.IGNORECASE):
+        return False
+    conclusion = re.search(
+        r"\b(?:nên|vì vậy|vì thế|do đó) không (?:bị coi là )?vi phạm(?: pháp luật)?"
+        r"(?: về [^.!?\n]{1,80})?[.!]?\s*$",
+        text, re.IGNORECASE,
+    )
+    return bool(conclusion and not re.search(
+        r"\b(?:nhưng|tuy nhiên|ngoại trừ|trừ khi)\b", conclusion.group(), re.IGNORECASE,
+    ))
+
+
 def finalize_items(role: str, items: list[RiskItemOut], batch: list[RiskItemIn]) -> list[RiskItemOut]:
     """Lần cuối (không còn retry): gỡ nhãn sai, đánh need_review, sanitize câu vi phạm."""
     candidates = {b.clause_id: set(b.candidate_ids) for b in batch}
@@ -218,6 +238,12 @@ def finalize_items(role: str, items: list[RiskItemOut], batch: list[RiskItemIn])
                              citation_ids=[], sanitized=True)
             else:
                 it = replace(it, explanation=cleaned, sanitized=True)
+        if _has_conflicting_legal_conclusion(it):
+            it = replace(
+                it, need_review=True, evidence_status="INSUFFICIENT_EVIDENCE",
+                citation_ids=[], sanitized=True,
+                explanation="Nhãn rủi ro và kết luận giải thích chưa nhất quán, cần xem xét lại.",
+            )
         out.append(it)
     return out
 
