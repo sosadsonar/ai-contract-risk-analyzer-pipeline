@@ -21,6 +21,7 @@ from typing import Iterable, Mapping
 from app.legal.corpus_loader import LegalCorpus, LegalProvision
 from app.risk.closed_clause_controls import (
     contradicts_warning,
+    denies_pay_delay,
     is_demo_diploma_retention_only,
     is_demo_job_description_only,
     is_isolated_task_at_site,
@@ -212,11 +213,125 @@ def _trial_claim_matches(text, claim, valid, effective, basis):
     return any(int(m[1]) == limit for m in numbers)
 
 
-def _local_scope(item, source, valid, effective):
+def _wage_exit_support(text, claim, valid):
+    """Dev experiment. Reject unsupported cross-references, never supply a missing cite."""
+    from app.legal.data_graph import _dev_wage_exit_query
+
+    if _dev_wage_exit_query(text) == text or re.search(
+        r"bảo hiểm|tai nạn|bệnh nghề nghiệp|đơn phương trái pháp luật|sau khi chấm dứt", text
+    ):
+        return True
+    notice = "BLLD2019:art35:cl2:ptb"
+    late = "BLLD2019:art97:cl4"
+    if not valid or not set(valid) <= {notice, late}:
+        return False
+    if re.search(r"nghị định|thông tư|nđ-cp|điều (?!35\b|97\b)\d+", claim):
+        return False
+    if re.search(r"nghỉ ngay cả khi|trừ (?:trường hợp )?bất khả kháng\b[.,;]?$", claim):
+        return False
+    # An exception alone does not establish a contractual restriction.
+    if (re.search(r"có quyền|có thể|được (?:nghỉ|đơn phương)", text)
+            and "ngoại lệ" in text and "báo trước" in text
+            and not re.search(r"cấm|không được (?:nghỉ|chấm dứt|đơn phương)|phải|chỉ khi|đồng ý|chấp thuận", text)):
+        return False
+    no_exception = re.search(r"không (?:có |do |có sự kiện |có lý do )bất khả kháng", text)
+    if "bất khả kháng" in text and not no_exception and late not in valid:
+        return False
+    if re.search(r"nghỉ ngay|nghỉ việc|thôi việc|chấm dứt|báo trước|điều 35", claim) and notice not in valid:
+        return False
+    if re.search(r"bất khả kháng|đền bù|lãi suất|điều 97|\d+ ngày", claim) and late not in valid:
+        return False
+    if re.search(r"chậm trả|trả chậm", claim) and late not in valid and not (
+        no_exception and notice in valid and re.search(r"quyền (?:nghỉ|chấm dứt)", claim)
+    ):
+        return False
+    if re.search(r"điều 35[^.;]{0,110}(?:cho phép chậm|cấm bố trí|giới hạn chậm|trách nhiệm của người sử dụng)", claim):
+        return False
+    if re.search(r"(?:chậm|trễ) (?:quá|trên) 15 ngày|bảo hiểm xã hội|tai nạn lao động", claim):
+        return False
+    if re.search(r"(?:có thể|được phép|cho phép|tối đa)[^.;]{0,32}chậm[^.;]{0,26}(\d+) ngày", claim):
+        if any(n not in {"30", "15"} for n in re.findall(r"\b(\d+) ngày", claim)):
+            return False
+    return True
+
+
+def _delay_scope(item, text, claim, valid, effective, role):
+    """Keep only the verified pay issue. Never infer a new risk or supply a missing source."""
+    pay = "BLLD2019:art97:cl4"
+    if (item.need_review or item.labels_dropped or item.basis_type != "LEGAL_VIOLATION"
+            or pay not in valid or set(valid) != set(item.citation_ids)
+            or not set(valid) <= {pay, "BLLD2019:art35:cl2:ptb"}):
+        return None
+    law = " ".join(getattr(effective.get(pay), "content", "").casefold().split())
+    if not re.search(
+        r"bất khả kháng.*đã tìm mọi biện pháp khắc phục nhưng không thể trả lương đúng hạn "
+        r"thì không được chậm quá 30 ngày\b", law
+    ):
+        return None
+    # Only explicit permission, not an observed delay, negation or counterexample.
+    matches = re.findall(
+        r"\b(?:được|có thể|cho phép|có quyền) "
+        r"(?:chậm trả(?: (?:tiền )?lương)?|trả (?:tiền )?lương (?:chậm|trễ)|nợ (?:tiền )?lương) "
+        r"([1-9]\d{0,2} ngày|vô thời hạn|không giới hạn thời gian)\b", text,
+    )
+    if len(matches) != 1 or denies_pay_delay(text) or re.search(
+        r"không (?:phải|có) bất khả kháng|ví dụ|giả sử|không áp dụng|bị cấm|\?", text
+    ):
+        return None
+    duration = matches[0]
+    if ("chậm từ 15 ngày trở lên" in law and "phải đền bù" in law):
+        claim = re.sub(r"đền bù khi chậm (?:trả )?từ 15 ngày trở lên", "", claim)
+    days = re.findall(r"\b\d+ ngày\b", claim)
+    if (not re.search(r"(?:tối đa|quá|giới hạn|trần)(?: là)? 30 ngày\b", claim)
+            or re.search(r"báo trước \d+|không (?:vượt|trái|vi phạm)|nghị định|điều (?!97\b|35\b)\d+", claim)
+            or not re.search(r"trễ|nợ lương|chậm", claim)):
+        return None
+    if duration.endswith(" ngày"):
+        if int(duration.split()[0]) <= 30 or set(days) != {duration, "30 ngày"}:
+            return None
+    elif not re.search(r"vô thời hạn|không giới hạn", claim) or set(days) != {"30 ngày"}:
+        return None
+    impact = (f"Người lao động có nguy cơ phải chờ nhận lương {duration} sau hạn."
+              if role == "EMPLOYEE" else
+              f"Doanh nghiệp có nguy cơ vi phạm nghĩa vụ trả lương nếu áp dụng thời gian chậm trả {duration}.")
+    return replace(item, citation_ids=[pay], sanitized=True, explanation=(
+        f"{impact} Kể cả khi đáp ứng đủ điều kiện bất khả kháng và khắc phục theo khoản 4 Điều 97 "
+        "Bộ luật Lao động 2019, thời gian chậm trả cũng không được quá 30 ngày."
+    ))
+
+
+def _local_scope(item, source, valid, effective, role):
     """Conservative Dev checks on already filtered IDs. Never add legal support."""
     text = " ".join(unicodedata.normalize("NFC", source).casefold().split())
     claim = " ".join(unicodedata.normalize("NFC", item.explanation).casefold().split())
     labels = set(item.risk_labels)
+    from app.legal.data_graph import _invokes_force_majeure
+
+    # A second label must not bypass the prohibition check on a payment claim.
+    if (item.evidence_status == "SUPPORTED" and "PAYMENT_TIMING_METHOD" in labels
+            and "BLLD2019:art97:cl4" in valid and denies_pay_delay(text)):
+        return None
+    if (role in {"EMPLOYEE", "EMPLOYER"} and item.evidence_status == "SUPPORTED"
+            and "PAYMENT_TIMING_METHOD" in labels
+            and _invokes_force_majeure(text) and re.search(r"nghỉ việc|thôi việc|chấm dứt", text)
+            and re.search(r"(?:chậm|trễ|nợ lương).{0,30}(?:\d+ ngày|vô thời hạn|không giới hạn)", text)):
+        # A graph link supplies context, never proof of another label or a different delay.
+        if len(labels) != 1:
+            return None
+        return _delay_scope(item, text, claim, valid, effective, role)
+    if (item.evidence_status == "SUPPORTED" and not item.related_clause_ids
+            and not _wage_exit_support(text, claim, valid)):
+        return None
+    if item.evidence_status == "SUPPORTED" and not item.related_clause_ids:
+        from app.legal.data_graph import _dev_wage_exit_query
+
+        if _dev_wage_exit_query(text) != text:
+            if labels == {"PAYMENT_TIMING_METHOD"} and re.search(r"quyền nghỉ|quyền chấm dứt", claim):
+                return None
+            # Internal clause indices are not contract article numbers.
+            neutral = re.sub(r"^Điều khoản số \d+ của hợp đồng ", "Điều khoản ", item.explanation, flags=re.I)
+            if neutral != item.explanation:
+                item = replace(item, explanation=neutral, sanitized=True)
     held = "BLLD2019:art17:cl1"
     debt = "BLLD2019:art17:cl3"
     if labels == {"DEPOSIT_DOCUMENT_HELD"} and re.search(r"bản chính|bản gốc", text):
@@ -264,7 +379,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                        effective: Mapping[str, LegalProvision], *,
                        clause_texts: Mapping[str, str] | None = None,
                        masked_clause_texts: Mapping[str, str] | None = None,
-                       local_scope: bool = False):
+                       local_scope: bool = False, role: str | None = None):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
@@ -332,7 +447,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             if cid not in valid:
                 valid.append(cid)
         if local_scope and ppe_clause:
-            checked = _local_scope(it, ppe_clause, valid, effective)
+            checked = _local_scope(it, ppe_clause, valid, effective, role)
             if checked is None:
                 downgraded += int(it.evidence_status == "SUPPORTED")
                 out_of_scope += len(valid)
