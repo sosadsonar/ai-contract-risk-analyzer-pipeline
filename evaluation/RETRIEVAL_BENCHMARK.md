@@ -1,4 +1,4 @@
-**HƯỚNG DẪN CHẠY LẠI RETRIEVAL SAU MILESTONE A STEP A00-A05**
+**HƯỚNG DẪN CHẠY LẠI RETRIEVAL (SAU MILESTONE A, CHƯA CÓ B)**
 
 # Benchmark retrieval v1.0.0 · Milestone A
 
@@ -9,7 +9,8 @@ dùng thời gian và mã băm minh họa. Không dùng số liệu này để �
 
 ## Chạy lại GT06–GT07 và A06 trên Dev50
 
-Từ gốc repo trong PowerShell 7 NoProfile đã khởi tạo hook Conda.
+(Tùy môi trường Python mà tùy chỉnh phù hợp. N3 dùng conda)  
+Từ gốc repo trong PowerShell 7 NoProfile đã khởi tạo hook Conda:
 
 ```powershell
 conda activate legal_ai
@@ -18,8 +19,8 @@ python -m ai_pipeline.evaluation.retrieval_benchmark.dev50
 python -m pytest tests/unit/test_dev50.py
 ```
 
-[Runner Dev50](../ai_pipeline/evaluation/retrieval_benchmark/dev50.py) chỉ nhận ba file Dev trong [biên bản khóa](ground_truth_v1/dev50_v1/lock.json).
-Giữ nguyên thứ tự D, P, G. Với P003 và P004, ghép context, một LF và query trước masking. Kiểm NFC và số code point.
+[Runner Dev50](../ai_pipeline/evaluation/retrieval_benchmark/dev50.py) chỉ nhận ba file Dev trong [biên bản khóa](ground_truth_v1/dev50_v1/lock.json).  
+Giữ nguyên thứ tự D, P, G. Với P003 và P004, ghép context, một LF và query trước masking. Kiểm NFC và số code point.  
 Mỗi file nguồn ghi cả hash byte lúc khóa và hash sau chuẩn hóa CRLF thành LF để dùng trên Windows. Hash query trong báo cáo tính trên JSON UTF-8 gồm analysis_date, split, cases với case, source_document_id, label, query đã che. Sắp xếp khóa, giữ Unicode, không khoảng trắng giữa các phần tử. OTHER ép nhãn trong RAM sau khi xác nhận đầu vào.
 
 Chỉ sau khi thu đủ OFF/ON ở cả hai nguồn nhãn mới đọc references.json đã ghim. Không cần hồ sơ riêng, N2, Ollama hoặc API key.
@@ -28,7 +29,7 @@ Test đối chiếu hạng với [snapshot Dev50](ground_truth_v1/dev50_v1/basel
 
 ## Chạy lại A01–A05
 
-Từ gốc repo trong PowerShell 7 NoProfile đã khởi tạo hook Conda.
+Từ gốc repo trong PowerShell 7 NoProfile đã khởi tạo hook Conda:  
 
 ```powershell
 conda activate legal_ai
@@ -37,9 +38,9 @@ python -m ai_pipeline.evaluation.retrieval_benchmark.milestone_a
 ```
 
 Thêm `--regression C:/Temp/input_data_for_retrieval_benchmarking` để đối chiếu riêng
-108 danh sách và cờ fallback nếu có gói N2. Không ghi vào gói nguồn.
-Runner chỉ nhận X-25 và Synthetic Dev v1 đã ghim byte. Mỗi tập chạy nhãn gốc và OTHER.
-Không cần key hay Ollama. Xem [phiếu đường cơ sở và kiểm kê](MILESTONE_A_BASELINE.md).
+108 danh sách và cờ fallback nếu có gói N2. Không ghi vào gói nguồn.  
+Runner chỉ nhận X-25 và Synthetic Dev v1 đã ghim byte. Mỗi tập chạy nhãn gốc và OTHER.  
+Không cần key hay Ollama. Xem [phiếu đường cơ sở và kiểm kê](MILESTONE_A_BASELINE.md).  
 
 Milestone A gom bốn cấu hình vào một thư mục YYYY-MM-DD_HH-MM-SS_ICT_A theo giờ Việt Nam. Mở README.md trong đợt để xem bảng tổng hợp. UUID nằm trong JSON. Chỉ tạo bảng khi hoàn tất cả đợt.
 

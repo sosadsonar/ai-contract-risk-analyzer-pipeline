@@ -27,7 +27,7 @@ Ngày phân tích 08/12/2026, kho V2 APPROVED, 192 mục, 71 cạnh. Dùng cùng
 
 ---
 
-# Milestone A · Đường cơ sở 00:30 ngày 20/12/2026
+# Milestone A · Baseline, 00:30 ngày 20/12/2026
 
 Graph giữ nguyên M8 trên X-25. Trên Dev với nhãn có sẵn, Graph làm mất một ca Top 5 (D039 từ 4 xuống 8), không cứu ca nào. D015 và D025 rời Top 8. Chưa có bằng chứng để đổi cấu hình sản phẩm. Ép OTHER đo độ nhạy với nhãn, không ước lượng lỗi của classifier.
 
@@ -53,24 +53,24 @@ A02 dùng 32 cụm nguồn cho 40 câu Dev. CI95 để trống vì chưa xác nh
 ### Phiên bản và khả năng tái lập
 
 Theo EV-07, đây là phép đo Dev trước khi khóa phiên bản. Cây làm việc có thay đổi chưa commit. Hash nguồn v2 bao gồm runner. Mốc fixture Dev và gói N2 dùng commit a8915512e51dffdebb584512eec06dbe97b9a24c. Hạng Dev khớp từng ca ở cả bốn tổ hợp. Kho V2 APPROVED có 192 mục hiệu lực và 71 cạnh.
-
-- git_commit `7be3da10c0afc5e8f4222a16da5941ea1cc72e6a`
-- source_sha256 `3c0794e526509bc869aef8b512a3487d0cb3079a2293ff155095084affaa8cdd`
-- config_sha256 `e34a9ec187258005feab57888ee24976e941f5741fccd6d89a02508325205e17`
-- version `legal_corpus_2026-12-08_n2_v2_rc1_draft`
-- graph_version `data_graph_2026-12-08_n2_v2_rc1`
-- manifest_sha256 `e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f`
-- provisions_sha256 `803c1022da0c991650a1b7fc2770a9302034a040914e00d53e07405d6a4b4694`
-- label_map_sha256 `4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457`
-- edges_sha256 `cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e`
-- python_version `3.14.7`
-- dependencies_sha256 `3baa4d292acdb084cf75ee01fd4cbb39eeb37d9d317f3cd592659d945f43dcf0`
-- X25 query_sha256 `940c5369a756c938fc362c2511113928fbff3740b21639ae03febfe6405ed1ad`
-- X25 reference_sha256 `d9c82755fb8bb580689de890240d9118718c67930ed6e0be90bb08b1ed9aa9a9`
-- retrieval_synthetic_v1 query_sha256 `5cf782ee49c27741ff4904974a5986b902ee405af457228b87e85193c9d19e5a`
-- retrieval_synthetic_v1 reference_sha256 `e7cfec8fe59e1c015df754064451485ff0644ee2294d676b055e7e7a243cb849`
-
-Thư mục cục bộ dưới [đợt 00:49:07 ngày 20/12/2026 giờ Việt Nam](../reports/evaluation/retrieval/2026-12-20_00-49-07_ICT_A/README.md) chứa benchmark.json, n2_export.json và audit.json. Lượt X-25 PROVIDED có thêm inventory.json.
+```yaml
+git_commit: 7be3da10c0afc5e8f4222a16da5941ea1cc72e6a
+source_sha256: 3c0794e526509bc869aef8b512a3487d0cb3079a2293ff155095084affaa8cdd
+config_sha256: e34a9ec187258005feab57888ee24976e941f5741fccd6d89a02508325205e17
+version: legal_corpus_2026-12-08_n2_v2_rc1_draft
+graph_version: data_graph_2026-12-08_n2_v2_rc1
+manifest_sha256: e35e0ec67834d6eb37c2ff49051c7870038fc67b9bbaea45507f2f9927dd221f
+provisions_sha256: 803c1022da0c991650a1b7fc2770a9302034a040914e00d53e07405d6a4b4694
+label_map_sha256: 4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457
+edges_sha256: cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e
+python_version: 3.14.7
+dependencies_sha256: 3baa4d292acdb084cf75ee01fd4cbb39eeb37d9d317f3cd592659d945f43dcf0
+X25 query_sha256: 940c5369a756c938fc362c2511113928fbff3740b21639ae03febfe6405ed1ad
+X25 reference_sha256: d9c82755fb8bb580689de890240d9118718c67930ed6e0be90bb08b1ed9aa9a9
+retrieval_synthetic_v1 query_sha256: 5cf782ee49c27741ff4904974a5986b902ee405af457228b87e85193c9d19e5a
+retrieval_synthetic_v1 reference_sha256: e7cfec8fe59e1c015df754064451485ff0644ee2294d676b055e7e7a243cb849
+```
+Thư mục cấp dưới của `/reports/evaluation/retrieval/<DATE>_ICT_A/` chứa benchmark.json, n2_export.json và audit.json. Lượt X-25 PROVIDED có thêm inventory.json.
 
 - `A_X25_PROVIDED/`
 - `A_X25_OTHER/`
@@ -200,7 +200,7 @@ BM25 xếp giảm dần theo điểm chuẩn hóa, hòa điểm dùng ID tăng d
 | TERMINATION | 41 | Có |
 | OTHER | 22 | Có |
 
-### Hạng mục cần người duyệt
+### Hạng mục cần người duyệt (HOÃN, KHÔNG LÀM, ĐỪNG ĐỌC)
 
 - Kiểm tra 26 ID dưới đây, phân biệt nút tiêu đề dùng cho Graph với khoản có nội dung cần gắn nhãn. Ưu tiên rà soát WORKING_TIME, LEAVE và WORKING_CONDITIONS vì mỗi nhãn chỉ có một hoặc hai ID.
 - Kiểm tra các khoảng trống do fixture control đề xuất gồm nghỉ hằng năm (C005), giờ ban đêm (C006), nghỉ kết hôn (C007) và thời giờ làm việc bình thường (C008). Đối chiếu thêm chủ đề làm thêm giờ tại Điều 107 theo overview. C001–C004 thiếu dữ kiện. Không tự bổ sung luật hay suy ra đáp án từ hạng.

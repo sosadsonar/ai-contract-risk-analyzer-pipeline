@@ -384,3 +384,12 @@ See `reports/evaluation/t1_t2_equivalent_gate_eval_2026-11-06/acceptance_readout
 - [x] A06 ở mức Dev · GT01, GT03–04, hai lượt AI cho GT05, [khóa GT06–07 Dev50](evaluation/ground_truth_v1/dev50_v1/lock.json). 50 ca PROVISIONAL_DEV, 38 nhóm, 8 đối chứng ngoài mẫu số. Chưa có Gold mới.
 - [x] Graph OFF → ON với nhãn AI · Recall@5 37/50 → 36/50, Recall@8 39/50 → 37/50. Mất D039 ở Top 5, không cứu ca nào. OTHER riêng 3/50 ở cả hai K và cả hai chế độ. Giữ mặc định.
 - [x] [A07–A10 · Khóa Dev ngoại tuyến cho B01](evaluation/milestone_a_v1/README.md) · 20/12/2026. Đủ 30 tệp D1/D2. TF-IDF D2 Top 5 OFF → ON 5 → 5/30, N2 OTHER 8 → 8/30. Qwen Dev50 29 → 29/50. 250 nhãn cục bộ chỉ là đề xuất. Chưa có oracle D2, Gemini hay xác nhận B08.
+- [x] B01 · [Milestone B](evaluation/MILESTONE_B.md) · Khớp A10, không có fallback. Chưa commit.
+- [x] B02 · [Milestone B](evaluation/MILESTONE_B.md) · BM25 đạt D2 24→23, nhãn 3→3 ở Top 5. Chưa commit.
+- [x] B03 · [Milestone B](evaluation/MILESTONE_B.md) · 50/50 đạt D2 6→5 còn 30/70 đạt 21→15, giữ X-25. Chưa commit.
+- [x] B04 · [Milestone B](evaluation/MILESTONE_B.md) · RRF đạt D2 22→15, D1 7→8 và X-25 5→5. Chưa commit.
+- [x] B05 · [Milestone B](evaluation/MILESTONE_B.md) · Tiêu đề lấy từ dòng đầu nút Điều cùng phiên bản và ngày còn hiệu lực, chỉ ghép vào chỉ mục. Chưa commit.
+- [x] B06 · [Milestone B](evaluation/MILESTONE_B.md) · Tách hint nhãn, keywords giấy tờ và context chức danh duy nhất trong Clause Graph cùng tài liệu. Chưa commit.
+- [x] B07 · [Milestone B](evaluation/MILESTONE_B.md) · Giữ 0/1/2 backup sau ba seed cho RRF đạt D2 ON 15/20/22, D1 8/7/7. Chưa commit.
+- [x] B08 · Chốt candidate_fast (B v1). Chủ dự án miễn xác nhận độc lập để đóng Dev. Chưa xác nhận trên tập khác họ nguồn.
+- [x] B09 · [Đóng B ở mức Dev ngoại tuyến](evaluation/MILESTONE_B.md#b09--pipeline-d2-ngoại-tuyến-hai-vai). Hai vai D2 runtime ON, M5 29/30, M8 19/30, M3a 48/48, đúng lỗi kèm đích 18/30. Giữ production và chưa mở C. Chưa commit.

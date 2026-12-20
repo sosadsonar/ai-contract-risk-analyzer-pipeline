@@ -8,3 +8,11 @@ backend/app/risk/dev_injection_candidate.py text eol=lf
 reports/evaluation/ms3_*_2026-12-17.json text eol=lf
 
 evaluation/ground_truth_v1/dev50_v1/*.json text eol=lf
+
+# Offline benchmark data read as exact bytes.
+evaluation/fixtures/retrieval_synthetic_v1/dev/queries.json text eol=lf
+evaluation/fixtures/retrieval_synthetic_v1/dev/references.json text eol=lf
+evaluation/milestone_a_v1/lock.json text eol=lf
+scripts/m8_dev_references.json text eol=crlf
+scripts/x25_retrieval_cases.json text eol=crlf
+evaluation/milestone_a_v1/lock.sha256 text eol=lf
