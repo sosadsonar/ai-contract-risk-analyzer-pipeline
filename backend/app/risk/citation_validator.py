@@ -111,7 +111,9 @@ def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
     text = unicodedata.normalize("NFC", clause).casefold()
     labels = set(item.risk_labels)
     explanation = unicodedata.normalize("NFC", item.explanation).casefold()
-    if labels == {"DEPOSIT_DOCUMENT_HELD"} and _single_document_retention(" ".join(text.split())):
+    if labels == {"DEPOSIT_DOCUMENT_HELD"} and (
+        _single_document_retention(" ".join(text.split())) or is_demo_diploma_retention_only(clause)
+    ):
         return ("art17:cl1",)
     if _NOTICE.search(text):
         if "TERMINATION_GROUNDS_NOTICE" in labels:

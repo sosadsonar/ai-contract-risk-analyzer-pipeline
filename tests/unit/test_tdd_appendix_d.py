@@ -65,3 +65,10 @@ def test_review_reports_use_lf():
 
     for path in (pins, report):
         assert b"\r" not in path.read_bytes()
+
+
+def test_deployment_evidence_references_current_pins():
+    from scripts.freeze_ms3_release_pins import DEFAULT_OUTPUT
+
+    item = next(i for i in run_checks()["items"] if i["category"] == "Deployment")
+    assert DEFAULT_OUTPUT.relative_to(ROOT).as_posix() in item["evidence"]

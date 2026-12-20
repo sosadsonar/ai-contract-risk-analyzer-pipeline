@@ -47,3 +47,21 @@ def test_explicit_at_addresses_preserve_following_salary_sentence():
 def test_unanchored_unknown_name_and_contract_dates_are_preserved():
     text = "Nguyễn Văn Bình làm việc từ ngày 01/01/2027 với lương 24000000 đồng."
     assert mask(text).masked_text == text
+
+
+@pytest.mark.parametrize("name", ["Lê Quang Duy", "LÊ Quang DUY", "Lê  Quang\tDuy"])
+def test_uppercase_anchor_protects_title_case_repeat(name):
+    text = f"Họ và tên: LÊ QUANG DUY\nChủ tài khoản: {name}.\nlê quang duy"
+    result = mask(text).masked_text
+    assert len(result) == len(text)
+    assert name not in result and "LÊ QUANG DUY" not in result
+    assert result.endswith("\nlê quang duy")
+
+
+@pytest.mark.parametrize("prefix", ["Nơi cư trú: ", "Địa chỉ thường trú: ", "Trụ sở tại "])
+def test_address_stops_before_salary_sentence(prefix):
+    salary = "Lương 24000000 đồng."
+    text = prefix + "P. An Bình, Q. 1. " + salary
+    value = mask(text).masked_text
+    assert "An Bình" not in value and "Q. 1" not in value
+    assert len(value) == len(text) and value.endswith(". " + salary)
