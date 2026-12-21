@@ -97,16 +97,16 @@ def fully_masked(
     gold_span: PrivacySpan, predicted: Iterable[PrivacySpan], canonical_text: str, outgoing_payload: str
 ) -> bool:
     """Check a validated gold range against the union of effective predictions."""
-    if canonical_text[gold_span.start : gold_span.end] == outgoing_payload[gold_span.start : gold_span.end]:
-        return False
-    covered = sorted(
-        (pred.start, pred.end)
-        for pred in predicted
-        if pred.start < gold_span.end and pred.end > gold_span.start
-        and canonical_text[pred.start : pred.end] != outgoing_payload[pred.start : pred.end]
-    )
+    # A prediction may extend beyond the annotation. Only a change inside
+    # their intersection is evidence for this particular annotated value.
+    covered = []
+    for pred in predicted:
+        start = max(pred.start, gold_span.start)
+        end = min(pred.end, gold_span.end)
+        if start < end and canonical_text[start:end] != outgoing_payload[start:end]:
+            covered.append((start, end))
     cursor = gold_span.start
-    for start, end in covered:
+    for start, end in sorted(covered):
         if start > cursor:
             break
         cursor = max(cursor, end)
@@ -159,15 +159,19 @@ def evaluate_privacy(
         if not isinstance(span, PrivacySpan):
             raise ValueError("PII spans must be PrivacySpan values")
         _validate_span(span, text_length=len(canonical_text))
-        if span.kind not in PREDICTION_TYPES:
-            raise ValueError(f"unknown PII type: {span.kind}")
+        if not isinstance(span.kind, str) or span.kind not in PREDICTION_TYPES:
+            raise ValueError("unknown PII type")
     for span in gold:
         if span.kind not in KNOWN_PII_TYPES:
-            raise ValueError(f"unknown gold PII type: {span.kind}")
+            raise ValueError("unknown gold PII type")
     for span in preserve:
         if not isinstance(span, PreserveSpan):
             raise ValueError("preserve spans must be PreserveSpan values")
         _validate_span(span, text_length=len(canonical_text))
+
+    for annotations in (gold, preserve):
+        if len({(row.start, row.end) for row in annotations}) != len(annotations):
+            raise ValueError("duplicate privacy annotation range")
 
     scored = tuple(
         (span, fully_masked(span, predicted, canonical_text, outgoing_payload)) for span in gold

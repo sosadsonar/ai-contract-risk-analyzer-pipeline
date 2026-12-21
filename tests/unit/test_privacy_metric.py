@@ -191,3 +191,33 @@ def test_privacy_metric_runs_against_repository_masker_fixture():
     assert result.group("standard_sensitivity").gold_count == 6
     assert result.preserve_count > 0
     assert 0 <= result.preserve_rate <= 1
+
+
+@pytest.mark.parametrize("field", ["gold_pii_spans", "predicted_spans"])
+def test_review18_metric_errors_do_not_expose_untrusted_type_labels(field):
+    spans = {"predicted_spans": (), "gold_pii_spans": ()}
+    spans[field] = (PrivacySpan("SYNTHETIC_PRIVATE_CANARY", 0, 4),)
+    with pytest.raises(ValueError) as caught:
+        evaluate_privacy("1234", "****", preserve_spans=(), **spans)
+    assert "SYNTHETIC_PRIVATE_CANARY" not in str(caught.value)
+
+
+@pytest.mark.parametrize("field", ["gold_pii_spans", "preserve_spans"])
+def test_review18_direct_metric_rejects_duplicate_annotation_ranges(field):
+    # Direct offline callers do not go through eval_pii_gold._read_gold.
+    spans = {"gold_pii_spans": (), "preserve_spans": ()}
+    row = PreserveSpan(0, 4) if field == "preserve_spans" else PrivacySpan("PHONE", 0, 4)
+    spans[field] = (row, row)
+    with pytest.raises(ValueError, match="duplicate"):
+        evaluate_privacy("1234", "****", predicted_spans=(PrivacySpan("PHONE", 0, 4),), **spans)
+
+
+def test_review18_changed_prefix_cannot_cover_an_unchanged_part_of_gold():
+    # The first prediction changed only the prefix outside the phone number.
+    gold = PrivacySpan("PHONE", 2, 12)
+    spans = (PrivacySpan("PHONE", 0, 7), PrivacySpan("PHONE", 7, 12))
+    for payload, expected in [("**01234*****", 0), ("************", 1)]:
+        score = evaluate_privacy(
+            "xx0123456789", payload, predicted_spans=spans, gold_pii_spans=(gold,), preserve_spans=()
+        )
+        assert score.high_sensitivity.masked_count == expected

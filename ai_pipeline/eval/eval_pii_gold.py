@@ -239,11 +239,14 @@ def _render_md(report: dict) -> str:
 
 
 def _within_reports(path: Path) -> bool:
-    try:
-        path.resolve().relative_to((ROOT / "reports").resolve())
-        return True
-    except ValueError:
-        return False
+    # Public reports can be staged outside this checkout. Check both the
+    # requested and resolved directories, including a linked ROOT/reports.
+    resolved = path.resolve()
+    return resolved.is_relative_to((ROOT / "reports").resolve()) or any(
+        part.casefold() == "reports"
+        for directory in (path.absolute().parent, resolved.parent)
+        for part in directory.parts
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -267,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.restricted_out and _within_reports(args.restricted_out):
         print("ERROR: --restricted-out không được nằm trong reports/", file=sys.stderr)
         return EXIT_DATA
-    t1_docs = tuple(d.strip() for d in args.t1_docs.split(",")) if args.t1_docs else T1_DOCS
+    t1_docs = tuple(d.strip() for d in args.t1_docs.split(",")) if args.t1_docs is not None else T1_DOCS
 
     if "t1" in sets and (len(set(t1_docs)) != len(t1_docs) or not set(t1_docs) <= {*T1_DOCS, T1_CONTROL}):
         print("ERROR: cần mã T1 hợp lệ và không lặp", file=sys.stderr)

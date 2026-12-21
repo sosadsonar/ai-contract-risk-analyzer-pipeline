@@ -313,3 +313,23 @@ def test_n6_control_paths_follow_equivalent_gate(tmp_path, monkeypatch):
                  "--out-json", str(tmp_path / "check.json")]) == 0
     assert paths == [(tmp_path / "data/processed/raw_text",
                       tmp_path / "data/intake/restricted/HDLD014_synthetic_control_gold_v01")]
+
+
+def test_review18_empty_selection_cannot_expand_to_all_documents(tmp_path, monkeypatch):
+    from ai_pipeline.eval import eval_pii_gold as runner
+
+    def forbidden_read(*args):
+        raise AssertionError("empty selection reached the document reader")
+
+    monkeypatch.setattr(runner, "_run_set", forbidden_read)
+    assert main(["--data-root", str(tmp_path), "--sets", "t1", "--t1-docs", ""]) == 2
+
+
+def test_review18_external_reports_directory_cannot_receive_private_offsets(tmp_path):
+    text = b"synthetic"
+    gold = {"pii_spans": [{"pii_type": "PERSON_NAME", "start_char": 0, "end_char": len(text)}]}
+    _put(tmp_path, "t1", "HDLD005", text, gold)
+    target = tmp_path / "export" / "reports" / "privacy" / "missed.json"
+    assert _run_t1(tmp_path, "HDLD005", ["--restricted-out", str(target)]) == 2
+    assert not target.exists()
+    assert not (tmp_path / "t1/out.json").exists()
