@@ -24,3 +24,42 @@ def test_never_align_across_documents():
     from scripts.dev_span_audit import summarize
     aggregate = summarize([("abcd", [(0, 2)], [(2, 4)]), ("xxxx", [(2, 4)], [(0, 2)])])
     assert (aggregate["tp"], aggregate["fp"], aggregate["fn"]) == (0, 2, 2)
+
+
+
+def test_reference_slices_preserve_context_and_report_misses_without_text():
+    from scripts.dev_span_audit import reference_slices
+
+    spans = [(0, 3), (3, 6), (6, 11), (11, 14), (14, 15)]
+    refs = ["DOC_CONTEXT_1", "DOC_CONTEXT_2", "DOC_C01", "DOC_CONTEXT_3", "DOC_C02"]
+    out = reference_slices("Kín\n- ví dụ...;", spans, refs, {0, 2})
+    assert out == {
+        "context_text": {"gold": 1, "fn": 0},
+        "context_marker": {"gold": 1, "fn": 1},
+        "clause_text": {"gold": 1, "fn": 0},
+        "context_other": {"gold": 1, "fn": 1},
+        "clause_other": {"gold": 1, "fn": 1},
+    }
+    assert "DOC" not in json.dumps(out)
+
+
+@pytest.mark.parametrize("refs", [[], ["untyped"], ["DOC_CONTEXT_1", "DOC_C02"], [None]])
+def test_reject_untyped_or_misaligned_reference_slices(refs):
+    from scripts.dev_span_audit import reference_slices
+
+    with pytest.raises(ValueError):
+        reference_slices("abc", [(0, 3)], refs, set())
+
+
+def test_dev_breakdown_conserves_misses_and_never_changes_matching():
+    from scripts.dev_span_audit import summarize
+
+    rows = [("abc-ghi", [(0, 3), (3, 4), (4, 7)], [(0, 3), (3, 7)],
+             ["A_C1", "A_CONTEXT_2", "A_C02A"]),
+            ("abc", [(0, 3)], [], ["B_C01"])]
+    scored = summarize(rows, with_references=True)
+    parts = scored.pop("reference_slices")
+    assert scored == summarize([row[:3] for row in rows])
+    assert sum(p["gold"] for p in parts.values()) == scored["gold"]
+    assert sum(p["fn"] for p in parts.values()) == scored["fn"]
+    assert parts["clause_text"] == {"gold": 3, "fn": 2}
