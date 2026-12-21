@@ -682,6 +682,23 @@ async def analyze_risks(
                     resp_model[idx] = verification.model_id
                     return
                 check = evidence_check(item, role, candidates)
+                if check and check.label == "PROBATION" and check.basis == "UNFAVORABLE":
+                    from app.ai.local_review import SPAN_SCHEMA, confirms_span, span_messages
+
+                    verification, confirmed = await call_with_retry(
+                        provider, ledger, model_id=model_id, messages=span_messages(check, item),
+                        response_schema=SPAN_SCHEMA, timeout_s=cfg.LLM_TIMEOUT_SECONDS,
+                        validate=lambda data: confirms_span(check, item, data),
+                        max_retries=cfg.LLM_AUTO_RETRY, cancel=cancel,
+                    )
+                    if cancel is not None and cancel():
+                        raise StageCancelled()
+                    results[idx] = finalize_items(role, check.resolve(True, item), batch) if confirmed else [RiskItemOut(
+                        item.clause_id, check.basis, [check.label], [], "INSUFFICIENT_EVIDENCE",
+                        INSUFFICIENT_EXPLANATION, need_review=True, sanitized=True,
+                    )]
+                    resp_model[idx] = verification.model_id
+                    return
                 routine = routine_question(item, candidates, contract=items) if check is None else ""
                 if check or routine:
                     probe = check or Check(routine, "", "", tuple(item.candidate_ids), "")
@@ -772,6 +789,6 @@ async def analyze_risks(
     return RiskOutput(
         items=merged,
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin() + ("+local-evidence-v23" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
+        prompt_version=prompt_pin() + ("+local-evidence-v24" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
         citations_outside_candidate=outside,
     )
