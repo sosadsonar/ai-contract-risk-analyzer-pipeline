@@ -164,3 +164,9 @@ def test_inline_prose_with_multiple_sentences_is_not_a_heading():
     line = ("Điều 11. Đối với mỗi ca, thủ kho kiểm tra số lượng hàng và lập phiếu bàn giao. "
             "Trưởng ca ký phiếu và lưu tại phòng trực.")
     assert is_eligible_clause_for_classification(line, {})
+
+
+def test_equipment_in_article_title_is_not_a_passive_obligation():
+    assert not is_eligible_clause_for_classification("Điều 12. Thiết bị được cấp và công cụ làm việc", {})
+    assert not is_eligible_clause_for_classification("Điều 6. Trang thiết bị và đào tạo", {})
+    assert is_eligible_clause_for_classification("Điều 6. Người lao động được cấp thiết bị.", {})

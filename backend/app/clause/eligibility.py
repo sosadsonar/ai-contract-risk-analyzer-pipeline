@@ -40,7 +40,10 @@ def _inline_article(text: str) -> bool:
         return True
     if re.search(r"\d\s*(?:%|(?:giờ|ngày|tháng|năm|đồng|phút|tuần|triệu)\b)", rest):
         return True
-    if re.search(r"\b(?:phải|được|không|có trách nhiệm|có nghĩa vụ|cam kết|bị|thực hiện|giao kết)\s+\w", rest):
+    # In a title, “thiết bị” is a noun, not evidence of a passive obligation.
+    if re.search(r"\b(?:phải|không|có trách nhiệm|có nghĩa vụ|cam kết|thực hiện|giao kết)\s+\w", rest):
+        return True
+    if rest.endswith(".") and re.search(r"\b(?:được|(?<!thiết )bị)\s+\w", rest):
         return True
     return bool(re.match(
         r"(?:bên [ab]|hai bên|công ty|doanh nghiệp|nhân viên|người (?:sử dụng )?lao động)\s+\w", rest
