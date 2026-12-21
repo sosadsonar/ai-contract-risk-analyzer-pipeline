@@ -67,6 +67,11 @@ def confirmed_pair(item, texts, role, allowed, effective):
     return bool(reason and item.explanation == reason)
 
 
+def _mentions_measure(claim, number, unit):
+    # A digit suffix in a longer value, fraction or decimal is not corroboration.
+    return re.search(rf"(?<!\w)(?<!\d[.,/]){re.escape(number)} {re.escape(unit)}\b", claim) is not None
+
+
 def disproved_duration_or_delay(item, source, texts, effective):
     """Reject a specific unsupported allegation, never certify an entire contract."""
     if item.related_clause_ids or item.need_review or item.labels_dropped or item.evidence_status != "SUPPORTED":
@@ -93,7 +98,7 @@ def disproved_duration_or_delay(item, source, texts, effective):
         return False
     if item.risk_labels == ["CONTRACT_TERM_TYPE"]:
         term = term_value(source)
-        if not term or not int(term[1]) or f"{term[1]} {term[2]}" not in claim:
+        if not term or not int(term[1]) or not _mentions_measure(claim, term[1], term[2]):
             return False
         ceiling = norm(getattr(effective.get(TERM), "content", ""))
         if "xác định thời hạn" not in ceiling:
@@ -102,7 +107,8 @@ def disproved_duration_or_delay(item, source, texts, effective):
         if key == SHORT:
             return bool(limit and _rule(effective.get(key)) and term[2] == "tháng"
                         and int(term[1]) <= int(limit[1]) and "thử việc" in claim)
-        return bool(key == TERM and limit and int(limit[1]) and f"{limit[1]} tháng" in claim and re.search(r"tối đa|giới hạn|vượt", claim)
+        return bool(key == TERM and limit and int(limit[1]) and _mentions_measure(claim, limit[1], "tháng")
+                    and re.search(r"tối đa|giới hạn|vượt", claim)
                     and (_short(term) or (term[2] == "tháng" and int(term[1]) <= int(limit[1]))))
     if item.risk_labels == ["PROBATION"] and re.fullmatch(r"BLLD2019:art25:cl[1-4]", key):
         trial = trial_value(source)
@@ -114,6 +120,6 @@ def disproved_duration_or_delay(item, source, texts, effective):
         other = norm(getattr(effective.get("BLLD2019:art25:cl4"), "content", ""))
         minimum_cap = re.fullmatch(r"(?:4\. )?không quá (\d+) ngày làm việc đối với công việc khác\.?", other)
         return bool(cap and minimum_cap and 0 < int(trial[1]) <= min(int(cap[1]), int(minimum_cap[1]))
-                    and f"{trial[1]} ngày" in claim
+                    and _mentions_measure(claim, trial[1], "ngày")
                     and re.search(r"vượt|không quá|tối đa", claim))
     return False

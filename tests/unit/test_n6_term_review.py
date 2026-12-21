@@ -145,3 +145,19 @@ def test_competing_abbreviated_term_blocks_a_definitive_judgment(other):
     assert evidence_check(b, "EMPLOYEE", LAW, contract=[a, b, competing]) is None
     [row] = check.resolve(True, b)
     assert validated(row, TRIAL, extra={"c": other})[0].need_review
+
+
+@pytest.mark.parametrize("claim", [
+    "16 tháng vượt giới hạn 36 tháng.",
+    "1,6 tháng vượt giới hạn 36 tháng.",
+    "6 tháng vượt giới hạn 136 tháng.",
+    "Vượt giới hạn 36 tháng.",
+])
+def test_distinct_term_or_limit_must_not_be_consumed_as_a_numeric_suffix(claim):
+    issue = RiskItemOut(B, "LEGAL_VIOLATION", ["CONTRACT_TERM_TYPE"], [TERM], "SUPPORTED", claim)
+    assert validated(issue, DAYS.replace("19 ngày", "6 tháng"))
+
+
+def test_trial_duration_is_not_a_suffix_of_a_longer_duration():
+    issue = RiskItemOut(B, "LEGAL_VIOLATION", ["PROBATION"], [LIMIT], "SUPPORTED", "25 ngày vượt mức tối đa 60 ngày.")
+    assert validated(issue, TRIAL.replace("05 ngày", "5 ngày"), term=DAYS.replace("ngày", "tháng"))
