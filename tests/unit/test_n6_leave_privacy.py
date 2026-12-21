@@ -10,7 +10,9 @@ from app.risk.local_contradictions import contradicted
 
 BASE = "BLLD2019:art113:cl1"
 POINT = BASE + ":pta"
+DELAY = "BLLD2019:art97:cl4"
 LAW = {
+    DELAY: SimpleNamespace(content="Trường hợp vì lý do bất khả kháng"),
     BASE: SimpleNamespace(content="1. Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm, "
                           "hưởng nguyên lương theo hợp đồng lao động như sau:"),
     POINT: SimpleNamespace(content="a) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;"),
@@ -63,3 +65,34 @@ def test_access_incident_notification_does_not_imply_sensitive_processing():
     for extra in (" Công ty theo dõi vị trí.", " Bên A xử lý dữ liệu cá nhân nhạy cảm."):
         assert not contradicted(issue, source+extra, {})
     assert not contradicted(issue, source.replace("tài khoản", "dữ liệu cá nhân nhạy cảm"), {})
+
+
+def test_settlement_obligation_is_not_transferred_from_company_to_worker():
+    source = ("6.3. Khi hợp đồng chấm dứt, người lao động bàn giao thiết bị và hồ sơ. "
+              "Công ty xác nhận việc bàn giao, thanh toán các khoản còn phải trả và hoàn thành "
+              "thủ tục xác nhận thời gian tham gia bảo hiểm theo quy định.")
+    row = RiskItemOut("a", "LEGAL_VIOLATION", ["TERMINATION_SETTLEMENT", "SOCIAL_INSURANCE"], ["BLLD2019:art48:cl3:pta"],
+                      "SUPPORTED", "Yêu cầu người lao động hoàn thành thủ tục xác nhận thời gian tham gia bảo hiểm trước khi bàn giao.")
+    assert contradicted(row, source, {})
+    assert not contradicted(row, source.replace("Công ty", "Người lao động"), {})
+    assert not contradicted(row, source+" Công ty được giữ giấy tờ.", {})
+
+
+def test_brought_forward_payday_and_company_paid_fee_do_not_transfer_costs():
+    source = ("Công ty trả lương bằng chuyển khoản vào ngày 14 của tháng kế tiếp và chịu phí chuyển tiền. "
+              "Nếu ngày 14 trùng ngày nghỉ, công ty trả vào ngày làm việc liền trước.")
+    row = RiskItemOut("a", "LEGAL_VIOLATION", ["PAYMENT_TIMING_METHOD"], [DELAY], "SUPPORTED",
+                      "Trả lương vào ngày 14 là chậm trả lương. Việc chịu phí chuyển tiền cũng trái quy định.")
+    assert contradicted(row, source, LAW)
+    assert not contradicted(row, source.replace("và chịu", "và Bên B chịu"), LAW)
+    assert not contradicted(row, source.replace("liền trước", "sau đó"), LAW)
+    assert not contradicted(row, source+" Trừ phí vào lương.", LAW)
+
+
+def test_absent_settlement_deadline_does_not_grant_a_delay():
+    clause = ("Khi hợp đồng chấm dứt, Bên B bàn giao thiết bị. Bên A xác nhận việc bàn giao, thanh toán các khoản còn phải trả "
+              "và hoàn thành thủ tục xác nhận thời gian tham gia bảo hiểm theo quy định.")
+    row = RiskItemOut("b", "LEGAL_VIOLATION", ["TERMINATION_SETTLEMENT", "SOCIAL_INSURANCE"], ["BLLD2019:art48:cl3:pta"],
+                      "SUPPORTED", "Không nêu cụ thể thời hạn thanh toán bảo hiểm.")
+    assert contradicted(row, clause, {})
+    assert not contradicted(row, clause.replace("theo quy định", "trong vòng 100 ngày"), {})

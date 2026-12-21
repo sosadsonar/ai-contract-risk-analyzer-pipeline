@@ -586,6 +586,13 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         if (local_scope and wage_area and wage_area.get("status") not in {"table_only", "no_site"}
                 and it.risk_labels == ["WAGE_AMOUNT_COMPONENTS"] and it.basis_type == "LEGAL_VIOLATION"
                 and any(k.startswith(("ND293_2025:", "ND399_2026:")) for k in it.citation_ids)):
+            # No location inference is needed to refute an amount above every monthly floor.
+            source = (masked_clause_texts or {}).get(it.clause_id)
+            if (source and not it.labels_dropped and it.evidence_status == "SUPPORTED"
+                    and all(k in allowed and k in effective for k in it.citation_ids)
+                    and disproved(it, source, effective)):
+                contradicted += 1
+                continue
             downgraded += int(it.evidence_status == "SUPPORTED")
             result.append(replace(it, need_review=True, sanitized=True, citation_ids=[], related_clause_ids=[],
                                   evidence_status="INSUFFICIENT_EVIDENCE", explanation=_OUT_OF_SCOPE_FALLBACK))

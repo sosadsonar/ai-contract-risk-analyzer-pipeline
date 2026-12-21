@@ -11,7 +11,24 @@ def norm(text):
 
 
 def contradicted(item, source, effective):
-    if item.need_review or item.related_clause_ids or len(item.risk_labels) != 1:
+    if item.need_review or item.related_clause_ids:
+        return False
+    if (set(item.risk_labels) == {"TERMINATION_SETTLEMENT", "SOCIAL_INSURANCE"} and not item.labels_dropped
+            and item.basis_type == "LEGAL_VIOLATION" and item.evidence_status == "SUPPORTED"):
+        # Distinguish handing equipment back from the company's separate insurance duty.
+        # The product does not assess omissions of clauses or deadlines.
+        clause = norm(source)
+        claim = norm(item.explanation)
+        return bool(
+            re.fullmatch(
+                r"(?:\d+(?:\.\d+)*[.:] )?khi hợp đồng chấm dứt, (?:bên b|người lao động) bàn giao "
+                r"(?:thiết bị|hồ sơ|tài sản)(?:(?:, | và )(?:thiết bị|hồ sơ|tài sản|danh sách các giao dịch đang xử lý))*\. "
+                r"(?:bên a|công ty|người sử dụng lao động) xác nhận việc bàn giao, thanh toán các khoản còn phải trả "
+                r"và hoàn thành thủ tục xác nhận thời gian tham gia bảo hiểm theo quy định\.?", clause,
+            )
+            and re.search(r"(?:người lao động|bên b) (?:phải )?hoàn thành thủ tục xác nhận|không nêu cụ thể thời hạn", claim)
+        )
+    if len(item.risk_labels) != 1:
         return False
     label = item.risk_labels[0]
     text = norm(source)
@@ -62,7 +79,8 @@ def contradicted(item, source, effective):
             and not re.search(r"tách|nhiều phiếu|riêng lẻ|từng phiếu|bãi bỏ|từng đợt", text)
         ):
             return "từng khoản khấu trừ" in text
-        if "thấp hơn" in claim and "tối thiểu vùng" in claim and "trước khi trừ" in text:
+        if ("thấp hơn" in claim and "tối thiểu vùng" in claim and "trước khi trừ" in text
+                and not re.search(r"khấu trừ|hạ lương|giảm lương|trừ lương|thử việc|làm thêm|nhưng|tuy nhiên", text)):
             from app.risk.regional import regional_rates
 
             # A mixed clause still goes to the model. Disprove only a comparison about
@@ -95,6 +113,16 @@ def contradicted(item, source, effective):
             )
             and not re.search(r"giám sát|định vị|theo dõi|thu thập|ghi âm|chia sẻ|cung cấp|đồng ý", text)
         )
+    if (label == "PAYMENT_TIMING_METHOD" and item.basis_type == "LEGAL_VIOLATION" and not item.labels_dropped
+            and "chậm trả lương" in claim and "phí chuyển tiền" in claim
+            and "bất khả kháng" in law("BLLD2019:art97:cl4")
+            and re.fullmatch(
+                r"(?:\d+(?:\.\d+)*[.:] )?(?:công ty|bên a) trả lương bằng chuyển khoản vào ngày (0?[1-9]|1\d|2[0-8]) "
+                r"của tháng kế tiếp và chịu phí chuyển tiền\. nếu ngày \1 trùng ngày nghỉ, "
+                r"(?:công ty|bên a) trả vào ngày làm việc liền trước\.?"
+                r"(?: tài khoản nhận lương số <bank>_* đứng tên <name>_*(?: tại ngân hàng <org>_*)?\.?)?", text,
+            )):
+        return True
     if label == "PAYMENT_TIMING_METHOD" and "phí chuyển tiền" in claim:
         # A bank account and payee alone say nothing about allocation of fees.
         if (

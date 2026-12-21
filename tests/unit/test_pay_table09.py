@@ -86,3 +86,20 @@ def test_isolate_an_affirmative_fine_after_a_gross_salary_sentence():
     assert not suggestion(salary + duty + " Quy định này đã bị bãi bỏ.")
     assert not suggestion("Ví dụ: " + salary + duty)
     assert not suggestion(salary + duty, dict(law, content="Quy định khác."))
+
+
+def test_uncertain_work_site_cannot_make_a_provably_false_comparison_possible():
+    from app.ai.risk_adapter import RiskItemOut
+    from app.risk.citation_validator import validate_citations
+
+    def verify(amount, tail="", keys=(NEW,)):
+        text = f"Mức lương theo chức danh là {amount} đồng/tháng trước khi trừ thuế và bảo hiểm." + tail
+        claim = f"Lương {amount} đồng/tháng thấp hơn mức tối thiểu vùng I là 6.000.000 đồng/giờ."
+        item = RiskItemOut("a", "LEGAL_VIOLATION", ["WAGE_AMOUNT_COMPONENTS"], [NEW], "SUPPORTED", claim)
+        return validate_citations([item], {"a": keys}, {NEW: table("6.000.000")}, masked_clause_texts={"a": text},
+                                  local_scope=True, wage_area={"status": "manual_review"})[0]
+
+    assert not verify("15.200.000")
+    assert verify("5.500.000")[0].need_review
+    assert verify("15.200.000", " Công ty hạ lương sau 2 tháng.")[0].need_review
+    assert verify("15.200.000", keys=())[0].need_review
