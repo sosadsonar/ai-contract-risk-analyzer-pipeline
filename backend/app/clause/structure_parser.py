@@ -313,7 +313,7 @@ def _parallel_numbered_lines(text: str, cands, members: list[int]) -> bool:
 
 
 def _drop_unreliable(cands, assigned, *, allow_list_resets: bool = False, allow_repeated_numbers: bool = False,
-                     irregular_text: str | None = None) -> set[int]:
+                     irregular_text: str | None = None, letter_text: str | None = None) -> set[int]:
     """Chỉ số các marker yếu thuộc nhóm không đủ tin cậy (<2 mục hoặc sai thứ tự)."""
     groups: dict[tuple[str, Optional[int]], list[int]] = {}
     for idx, ((_, kind, _, _), (_, parent)) in enumerate(zip(cands, assigned)):
@@ -321,6 +321,16 @@ def _drop_unreliable(cands, assigned, *, allow_list_resets: bool = False, allow_
             groups.setdefault((kind, parent), []).append(idx)
     bad: set[int] = set()
     for (kind, _parent), members in groups.items():
+        if kind == LETTERED and letter_text is not None and _parent is not None and cands[_parent][1] == ARTICLE:
+            # Unlike general list resets, never salvage a partial group or a lone marker.
+            runs = _split_member_runs(kind, members, cands)
+            if len(runs) > 1 and all(
+                len(run) >= 2 and _sequence_ok(kind, [cands[i][2] for i in run])
+                for run in runs
+            ):
+                styles = {(letter_text[cands[i][0] + 1], cands[i][2].isupper()) for i in members}
+                if len(styles) == 1:
+                    continue
         if kind == NUMBERED and _parent is not None and cands[_parent][1] == ARTICLE:
             if allow_repeated_numbers and complete_number_runs([int(cands[i][2]) for i in members]):
                 continue
@@ -342,6 +352,7 @@ def parse_structure(
     allow_list_resets: bool = False,
     allow_repeated_numbers: bool = False,
     allow_irregular_numbers: bool = False,
+    allow_letter_restarts: bool = False,
 ) -> list[HeadingMark]:
     """Trả danh sách `HeadingMark` đã chấp nhận, sắp theo `start` tăng dần.
 
@@ -360,6 +371,14 @@ def parse_structure(
     if allow_list_resets:
         _resolve_ambiguous(cands, allow_list_resets=True)
 
+    # Repeated letter runs are a fallback for line-only bodies. In explicit
+    # paragraph layouts a restart may belong to a different paragraph.
+    letter_text = None
+    if allow_letter_restarts:
+        body = next((start for start, kind, _, _ in cands if kind == ARTICLE), None)
+        if body is not None and not re.search(r"\n[ \t]*\n", masked_text[body:]):
+            letter_text = masked_text
+
     # Lặp tới khi ổn định: bỏ nhóm yếu có thể làm đổi cha của các marker còn lại.
     for _ in range(len(cands) + 1):
         assigned = _assign_levels(cands)
@@ -367,6 +386,7 @@ def parse_structure(
             cands, assigned, allow_list_resets=allow_list_resets,
             allow_repeated_numbers=allow_repeated_numbers or allow_irregular_numbers,
             irregular_text=masked_text if allow_irregular_numbers else None,
+            letter_text=letter_text,
         )
         if not bad:
             break

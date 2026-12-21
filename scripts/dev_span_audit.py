@@ -67,7 +67,7 @@ def summarize(documents, *, with_references=False):
                 **({"reference_slices": slices} if with_references else {}))
 
 
-def run(*, d1_only=False):
+def run(*, d1_only=False, letter_restarts=False):
     from app.privacy.masker import PII_MASKING_VERSION, mask
 
     from scripts import a07_dev as dev
@@ -83,7 +83,8 @@ def run(*, d1_only=False):
             text = dev.m._source(base / folder / f"{doc}.{extension}", gold["source_sha256"])
             masked = mask(text, preserve_notice_duration=True)
             prediction = dev.segment(text, masked.masked_text, masked.pii_spans, enable_plus_lists=True,
-                                     enable_blank_line_paragraphs=True, enable_irregular_numbers=True)
+                                     enable_blank_line_paragraphs=True, enable_irregular_numbers=True,
+                                     enable_letter_restarts=letter_restarts)
             versions.add(prediction.segmentation_version)
             row = (text, [(r["start_char"], r["end_char"]) for r in gold["segments"]],
                    [(c.start_char, c.end_char) for c in prediction.clauses])
@@ -102,4 +103,5 @@ def run(*, d1_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--d1-only", action="store_true", help="Skip D2 when investigating D1 boundaries")
-    print(json.dumps(run(d1_only=parser.parse_args().d1_only), indent=2))
+    parser.add_argument("--letter-restarts", action="store_true", help="Evaluate complete letter runs (v1.8 Dev)")
+    print(json.dumps(run(**vars(parser.parse_args())), indent=2))
