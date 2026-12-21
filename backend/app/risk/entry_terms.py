@@ -17,6 +17,41 @@ _ORIGINAL = re.compile(
 )
 
 
+_SIGNING = re.compile(
+    rf"{_WORKER} (?P<action>phải (?:giao|nộp|chuyển) (?:khoản )?tiền (?:bảo đảm|đặt cọc)) "
+    r"(?:(?:[1-9]\d*(?:\.\d{3})*|(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười) (?:triệu|trăm nghìn)) đồng )?"
+    r"để (?:được )?(?:ký|giao kết) hợp đồng(?: lao động)?"
+)
+_RETENTION = re.compile(
+    rf"trong (?:suốt )?thời gian làm việc, (?:{_EMPLOYER}|phòng nhân sự|bộ phận nhân sự) "
+    r"(?P<action>(?:lưu )?giữ bản (?:chính|gốc) (?P<document>chứng chỉ(?: nghề)?|văn bằng|bằng tốt nghiệp)) "
+    rf"của {_WORKER}"
+)
+_TRANSFER = re.compile(
+    rf"(?P<actor>{_EMPLOYER}) yêu cầu (?:{_WORKER} )?(?P<action>(?:nộp|giao) bản (?:chính|gốc) "
+    r"(?P<document>chứng chỉ(?: nghề)?|văn bằng|bằng tốt nghiệp) để (?P=actor) giữ) (?:cho )?đến khi nghỉ việc"
+)
+
+
+def _entry_body(text):
+    header, nl, tail = text.strip().partition("\n")
+    if nl and re.fullmatch(r"điều \d+[.:] (?:điều khoản thỏa thuận|thỏa thuận chung|hồ sơ nhân sự|điều kiện nhận việc)", norm(header)):
+        return body(tail)
+    return body(text)
+
+
+def worker_keeps_originals(text):
+    return re.fullmatch(
+        rf"{_WORKER} giữ (?:toàn bộ )?(?:giấy tờ gốc|bản chính giấy tờ) của mình và "
+        r"(?P<action>chỉ (?:giao|nộp) bản sao) (?:văn bằng|chứng chỉ(?: nghề)?|bằng tốt nghiệp|giấy tờ tùy thân)",
+        _entry_body(text),
+    )
+
+
+def signing_deposit(text):
+    return _SIGNING.fullmatch(_entry_body(text))
+
+
 def entry_deposit(text):
     return _DEPOSIT.fullmatch(single_term(text, {"tiếp nhận công việc", "nhận việc", "điều kiện nhận việc"}))
 
@@ -27,7 +62,9 @@ def required_deposit(text):
 
 
 def entry_document(text):
-    return _ORIGINAL.fullmatch(single_term(text, {"hồ sơ", "hồ sơ nhân sự", "hồ sơ nhận việc"}))
+    term = _entry_body(text)
+    return (_RETENTION.fullmatch(term) or _TRANSFER.fullmatch(term) or _ORIGINAL.fullmatch(term)
+            or _ORIGINAL.fullmatch(single_term(text, {"hồ sơ", "hồ sơ nhân sự", "hồ sơ nhận việc"})))
 
 
 def entry_topics(text, labels):

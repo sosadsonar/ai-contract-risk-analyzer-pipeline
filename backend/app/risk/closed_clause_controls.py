@@ -204,8 +204,9 @@ def single_lateness_fine(clause: str) -> bool:
     )
     return bool(re.fullmatch(
         r"(?:\d+(?:\.\d+)*[.:] )?(?:đối với )?mỗi lần (?:người lao động )?đi (?:làm )?(?:muộn|trễ)"
-        r"(?: quá \d{1,3} phút)?(?: không có lý do chính đáng)?, (?:bên a|công ty|người sử dụng lao động) "
-        r"(?:áp dụng hình thức )?phạt tiền [1-9]\d*(?:\.\d{3})* đồng thay (?:cho )?(?:việc )?xử lý kỷ luật(?: lao động)?[.]?",
+        r"(?: quá \d{1,3} phút)?(?: không có lý do chính đáng)?,? (?:bên a|công ty|doanh nghiệp|người sử dụng lao động) "
+        r"(?:áp dụng hình thức )?phạt tiền (?:nhân viên |người lao động )?[1-9]\d*(?:\.\d{3})* đồng "
+        r"thay (?:cho )?(?:việc )?(?:xử lý )?kỷ luật(?: lao động)?[.]?",
         _grounded_body(clause),
     ))
 

@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 
-from app.risk.entry_terms import entry_document, required_deposit
+from app.risk.entry_terms import entry_document, required_deposit, signing_deposit, worker_keeps_originals
 from app.risk.local_bounds import NOTICE, body, bound, norm, reduced_notice, single_term
 
 _CULTURE = "NQ28_2026:art2:cl1"
@@ -114,9 +114,9 @@ def target_key(text):
         return _ANNEX
     if _DEDUCTION.fullmatch(body(text)):
         return _FINE
-    if entry_document(text) or _HANDOVER.fullmatch(body(text)):
+    if worker_keeps_originals(text) or entry_document(text) or _HANDOVER.fullmatch(body(text)):
         return _CUSTODY
-    if required_deposit(text) or _TARGETS[_SECURITY].fullmatch(_security_text(text)):
+    if required_deposit(text) or signing_deposit(text) or _TARGETS[_SECURITY].fullmatch(_security_text(text)):
         return _SECURITY
     if _TARGETS[_CULTURE].fullmatch(_leave_text(text)):
         return _CULTURE
@@ -231,15 +231,28 @@ def obligation(text, key, content):
     if key in {_SECURITY, _CUSTODY, _FINE, _TRIAL_RATE}:
         claim = _TARGETS[key].fullmatch(target)
         deposit = required_deposit(text) if key == _SECURITY else None
+        signing = signing_deposit(text) if key == _SECURITY else None
         custody = (entry_document(text) or _HANDOVER.fullmatch(target)) if key == _CUSTODY else None
         deduction = _DEDUCTION.fullmatch(target) if key == _FINE else None
-        if not (claim or deposit or custody or deduction):
+        copies = worker_keeps_originals(text) if key == _CUSTODY else None
+        if not (claim or deposit or signing or custody or deduction or copies):
             return None
         if key == _SECURITY and re.fullmatch(
             r"(?:2[.] )?yêu cầu người lao động phải thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác "
             r"cho việc thực hiện hợp đồng lao động[.]?",
             law,
         ):
+            if signing:
+                return Obligation(
+                    "DEPOSIT_DOCUMENT_HELD", "Khoản tiền phải nộp để ký hợp đồng", signing["action"], False,
+                    "Điều khoản yêu cầu nộp tiền để ký hợp đồng nhưng chưa xác định rõ nghĩa vụ được bảo đảm.",
+                    "Việc ký hợp đồng không phụ thuộc vào việc người lao động nộp tiền bảo đảm.",
+                    basis="AMBIGUOUS",
+                    employee_reason="Bạn phải giao tiền mới được ký hợp đồng. Nếu tiền này để bảo đảm thực hiện hợp đồng, "
+                                    "doanh nghiệp không được yêu cầu bạn nộp. Điều khoản chưa nêu rõ mục đích đó.",
+                    employer_reason="Doanh nghiệp đặt điều kiện thu tiền khi ký nhưng chưa nêu nghĩa vụ được bảo đảm. "
+                                    "Nếu nhằm bảo đảm việc thực hiện hợp đồng, yêu cầu này bị cấm.",
+                )
             if deposit:
                 return Obligation(
                     "DEPOSIT_DOCUMENT_HELD", "Yêu cầu chuyển hoặc nộp tiền đặt cọc khi nhận việc",
@@ -266,9 +279,24 @@ def obligation(text, key, content):
             r"(?:1[.] )?giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động[.]?",
             law,
         ):
+            if copies:
+                return Obligation(
+                    "DEPOSIT_DOCUMENT_HELD", "Việc chỉ giao hoặc nộp bản sao", copies["action"], False,
+                    "Người lao động giữ giấy tờ gốc và chỉ nộp bản sao.", "",
+                )
             if custody:
                 doc = custody["document"]
                 doc = {"cccd": "CCCD", "cmnd": "CMND"}.get(doc, doc)
+                if re.match(r"(?:lưu )?giữ bản ", custody["action"]):
+                    return Obligation(
+                        "DEPOSIT_DOCUMENT_HELD", "Việc giữ bản chính trong thời gian làm việc",
+                        custody["action"], True, f"Doanh nghiệp giữ bản chính {doc} trong thời gian làm việc.",
+                        "Người lao động giữ bản chính giấy tờ của mình. Doanh nghiệp chỉ đối chiếu và trả lại ngay.",
+                        employee_reason=f"Bạn có thể không sử dụng được bản chính {doc} khi cần vì doanh nghiệp giữ giấy tờ này. "
+                                        "Căn cứ được dẫn cấm việc giữ bản chính.",
+                        employer_reason=f"Doanh nghiệp giữ bản chính {doc} trong thời gian làm việc. "
+                                        "Đây là hành vi người sử dụng lao động bị cấm thực hiện.",
+                    )
                 return Obligation(
                     "DEPOSIT_DOCUMENT_HELD", "Yêu cầu nộp bản chính hoặc bản gốc và giữ lại giấy tờ",
                     custody["action"], True, f"Điều khoản yêu cầu nộp bản chính {doc} để bên sử dụng lao động giữ.",

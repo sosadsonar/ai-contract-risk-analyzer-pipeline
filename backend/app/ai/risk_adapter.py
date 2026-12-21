@@ -686,7 +686,7 @@ async def analyze_risks(
 
                 if check and (
                     (check.label == "PROBATION" and (check.basis == "UNFAVORABLE" or check.ids == (SHORT,)))
-                    or check.ids == ("BLLD2019:art113:cl1:pta",)
+                    or check.ids == ("BLLD2019:art113:cl1:pta",) or check.label == "TERMINATION_GROUNDS_NOTICE"
                 ):
                     from app.ai.local_review import SPAN_SCHEMA, confirms_span, span_messages
 
@@ -794,6 +794,6 @@ async def analyze_risks(
     return RiskOutput(
         items=merged,
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin() + ("+local-evidence-v29" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
+        prompt_version=prompt_pin() + ("+local-evidence-v30" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
         citations_outside_candidate=outside,
     )

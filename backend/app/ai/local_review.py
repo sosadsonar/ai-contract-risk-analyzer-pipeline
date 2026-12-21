@@ -172,7 +172,14 @@ def evidence_check(item, role, catalog, *, contract=()):
 
     if re.search(r"ví dụ|giả sử|thay thế|hủy bỏ|bãi bỏ|không áp dụng|phụ lục|hợp đồng cũ", text):
         return None
+    from app.risk.local_notice import NOTICE_SOURCES, notice_reason
     from app.risk.local_terms import SHORT, short_reason, trial_value
+
+    if not item.qualified_parent and set(NOTICE_SOURCES) <= set(item.candidate_ids):
+        reason = notice_reason(item.masked_text, role, catalog)
+        if reason:
+            return Check("Đối chiếu quyền nghỉ khi nợ lương và ngoại lệ.", "TERMINATION_GROUNDS_NOTICE",
+                         "LEGAL_VIOLATION", NOTICE_SOURCES, reason)
 
     if not item.qualified_parent and SHORT in item.candidate_ids and trial_value(item.masked_text):
         for other in item.related_clauses:
@@ -494,6 +501,7 @@ def span_messages(check, item):
             dict(role="user", content=json.dumps(dict(target=item.masked_text, previous=previous), ensure_ascii=False)),
         ]
     requests = {
+        "TERMINATION_GROUNDS_NOTICE": "toàn bộ câu cấm nghỉ không báo trước, từ chủ thể đến hết phần bất khả kháng",
         "PAYMENT_TIMING_METHOD": "ngày trả lương trong tháng, gồm chữ ngày và số, giữ số 0 đứng trước nếu có",
         "REST_AND_LEAVE": "cụm từ chỉ khoảng thời gian phải báo trước lịch nghỉ",
         "BONUS_BENEFITS": "cụm từ thể hiện tiêu chí xét thưởng phụ thuộc vào kỳ vọng của ai",
@@ -533,6 +541,11 @@ def confirms_span(check, item, answer):
         return False
     from app.risk.local_terms import SHORT, term_value, trial_value
 
+    if check.label == "TERMINATION_GROUNDS_NOTICE":
+        from app.risk.local_notice import restriction
+
+        fact = restriction(item.masked_text)
+        return bool(fact and all(v in quote for v in fact.groups()))
     if check.ids == (SHORT,):
         other = next((r.masked_text for r in item.related_clauses if r.clause_id == check.link), "")
         trial, term = trial_value(item.masked_text), term_value(other)

@@ -376,7 +376,16 @@ def _local_scope(item, source, valid, effective, role):
 
     # The free-form fallback after a failed span must not bypass the same proof.
     from app.risk.local_bounds import BOUND_KEYS, NOTICE, bound
+    from app.risk.local_notice import NOTICE_SOURCES, notice_reason, restriction
     from app.risk.local_obligations import obligation, perspective, target_key
+
+    if "TERMINATION_GROUNDS_NOTICE" in labels and restriction(source):
+        expected = notice_reason(source, role, effective)
+        if (expected and item.explanation == expected and labels == {"TERMINATION_GROUNDS_NOTICE"}
+                and valid == item.citation_ids == list(NOTICE_SOURCES) and item.basis_type == "LEGAL_VIOLATION"
+                and item.sanitized and item.evidence_status == "SUPPORTED" and not item.need_review and not item.related_clause_ids):
+            return item
+        return None
 
     for key in (*BOUND_KEYS, NOTICE):
         comparison = perspective(source, key, getattr(effective.get(key), "content", ""), role)
@@ -403,6 +412,10 @@ def _local_scope(item, source, valid, effective, role):
                 or item.evidence_status != "SUPPORTED" or not item.sanitized or item.explanation != duty.reason):
             return None
         return replace(item, explanation=duty.explanation(role))
+
+    if ("DEPOSIT_DOCUMENT_HELD" in labels and re.search(r"\b(?:tiền bảo đảm|tiền (?:đặt )?cọc|ký quỹ|đặt cọc)\b", text)
+            and any(k != "BLLD2019:art17:cl2" for k in valid)):
+        return None
 
     # A duration cap does not establish whether an amendment by annex is lawful.
     if ("phụ lục" in claim and "thời hạn" in claim and "BLLD2019:art20:cl1:ptb" in valid
@@ -466,8 +479,8 @@ def _local_scope(item, source, valid, effective, role):
                          labels_dropped=[*item.labels_dropped, *sorted(labels - {fine})])
         law = getattr(effective.get(valid[0]), "content", "").casefold()
         if role in {"EMPLOYEE", "EMPLOYER"} and "phạt tiền, cắt lương thay việc xử lý kỷ luật" in law:
-            trigger = re.search(r"đi (?:làm )?(?:muộn|trễ).*?(?=,)", text)
-            amount = re.search(r"phạt tiền ([1-9]\d*(?:\.\d{3})* đồng)", text)
+            trigger = re.search(r"đi (?:làm )?(?:muộn|trễ)(?: quá \d{1,3} phút)?(?: không có lý do chính đáng)?", text)
+            amount = re.search(r"phạt tiền (?:nhân viên |người lao động )?([1-9]\d*(?:\.\d{3})* đồng)", text)
             if trigger and amount:
                 impact = ("Bạn bị phạt " if role == "EMPLOYEE" else "Doanh nghiệp áp dụng mức phạt ")
                 return replace(result, sanitized=True, explanation=(
@@ -747,6 +760,11 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         )
         if not clause and upload_text and recognized_issue:
             upload_scope = _citation_scope(it, upload_text)
+            if local_scope and labels == {"TERMINATION_GROUNDS_NOTICE"}:
+                from app.risk.local_notice import restriction
+
+                if restriction(upload_text):
+                    upload_scope = ("art35:cl2", "art97:cl4")
             if labels == {"DEPOSIT_DOCUMENT_HELD"}:
                 normalized = " ".join(unicodedata.normalize("NFC", upload_text).casefold().split())
                 if (re.search(r"\bgiữ bản (?:chính|gốc) (?:giấy tờ|văn bằng|bằng|chứng chỉ|cccd|căn cước|hộ chiếu)\b",
