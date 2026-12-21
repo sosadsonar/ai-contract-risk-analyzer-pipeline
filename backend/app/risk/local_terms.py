@@ -127,5 +127,11 @@ def disproved_duration_or_delay(item, source, texts, effective):
         minimum_cap = re.fullmatch(r"(?:4\. )?không quá (\d+) ngày làm việc đối với công việc khác\.?", other)
         return bool(cap and minimum_cap and 0 < int(trial[1]) <= min(int(cap[1]), int(minimum_cap[1]))
                     and _mentions_measure(claim, trial[1], "ngày")
-                    and re.search(r"vượt|không quá|tối đa", claim))
+                    and (
+                        re.search(r"vượt|không quá|tối đa", claim)
+                        or (
+                            "chỉ cho phép thử việc một lần đối với mỗi công việc" in claim
+                            and not any(re.search(r"lần|lặp lại|thử lại|tái tuyển|trước đó|đã từng", norm(t)) for t in texts.values())
+                        )
+                    ))
     return False

@@ -180,3 +180,14 @@ def test_normal_monthly_date_alone_never_establishes_late_payment(basis):
     assert validated(issue, PAY.replace("09", "31"))
     assert validated(issue, PAY.replace("hàng tháng", "của tháng sau"))
     assert validated(issue, PAY+" Người lao động chịu phí.")
+
+
+def test_a_single_duration_does_not_establish_repeated_trials():
+    issue = RiskItemOut(B, "LEGAL_VIOLATION", ["PROBATION"], [LIMIT], "SUPPORTED",
+                        "Thử việc 05 ngày trái quy định chỉ cho phép thử việc một lần đối với mỗi công việc.")
+    long_term = DAYS.replace("ngày", "tháng")
+    assert not validated(issue, TRIAL, term=long_term)
+    assert validated(issue, TRIAL, term=long_term, extra={"c": "Đây là lần thứ hai."})
+    assert validated(issue, TRIAL, term=long_term, extra={"c": "Bên B đã thử việc 04 ngày."})
+    assert validated(issue, TRIAL, term=DAYS)
+    assert validated(issue, TRIAL+" Lần thứ hai.", term=long_term)
