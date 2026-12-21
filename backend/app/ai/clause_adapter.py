@@ -12,6 +12,7 @@ Bất biến:
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from dataclasses import dataclass
 from typing import Callable, Optional
@@ -140,6 +141,8 @@ async def classify_clauses(
         raise ValueError("thiếu model id (GEMINI_MODEL_ID) — không dùng model mặc định ngầm")
 
     batches = make_batches(masked_items, cfg.CLAUSE_BATCH_SIZE)
+    compact = (getattr(cfg, "DEV_QWEN_COMPACT", False) and getattr(cfg, "APP_ENV", None) == "dev"
+               and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local" and getattr(cfg, "DEV_QWEN_LOW_MEMORY", False))
     sem = asyncio.Semaphore(max(1, cfg.LLM_PARALLELISM))
     labels: dict[str, list[str]] = {}
     resp_model: dict[int, str] = {}
@@ -160,11 +163,19 @@ async def classify_clauses(
         if cancel is not None and cancel():
             raise StageCancelled()
         expected = [m.clause_id for m in batch]
+        messages = build_messages([(m.clause_id, m.masked_text) for m in batch])
+        if compact:
+            messages[0]["content"] += (
+                "\nTrả JSON trên một dòng duy nhất. Không thêm khoảng trắng ngoài chuỗi, không thụt lề."
+            )
+            messages[1]["content"] = json.dumps(
+                json.loads(messages[1]["content"]), ensure_ascii=False, separators=(",", ":")
+            )
         resp, parsed = await call_with_retry(
             provider,
             ledger,
             model_id=model_id,
-            messages=build_messages([(m.clause_id, m.masked_text) for m in batch]),
+            messages=messages,
             response_schema=RESPONSE_SCHEMA,
             timeout_s=cfg.LLM_TIMEOUT_SECONDS,
             validate=lambda data, e=expected: validate_batch_response(data, e),
@@ -191,6 +202,6 @@ async def classify_clauses(
     return ClauseOutput(
         items=[ClauseLabelItem(cid, labels[cid]) for cid in ids],
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin(),
+        prompt_version=prompt_pin() + ("+local-compact-v1" if compact else ""),
         taxonomy_version=DATA_TAXONOMY_VERSION,
     )
