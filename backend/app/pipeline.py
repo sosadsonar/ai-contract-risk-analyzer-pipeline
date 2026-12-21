@@ -174,6 +174,29 @@ def _daytime_only(text: str) -> bool:
     return "ban ngày" in q and _weekday_pay_focus(q)
 
 
+def _entry_topics(text: str, labels: list[str]) -> tuple[str, list[str]]:
+    """Search job-entry obligations without changing the classifier or asserting a violation."""
+    import re
+    import unicodedata
+
+    q = " ".join(unicodedata.normalize("NFC", text).casefold().split())
+    employer = r"(?:công ty|doanh nghiệp|người sử dụng lao động|bên a)"
+    employee = r"(?:người lao động|nhân viên|bên b)"
+    timing = r"(?:(?:trước )?khi|để được) nhận việc"
+    if re.fullmatch(
+        rf"(?:\d+(?:\.\d+)*[.)] )?(?P<lead>{timing}, )?{employee} (?:phải )?"
+        rf"(?:chuyển|nộp) (?:khoản )?tiền đặt cọc cho {employer}(?(lead)| {timing})\.?", q,
+    ):
+        return text + " biện pháp bảo đảm bằng tiền hoặc tài sản khác cho việc thực hiện hợp đồng lao động", labels
+    if "WORKING_CONDITIONS" not in labels and re.search(
+        rf"(?:^|[.;:] |\b\d+\.\d+\. ){employer} yêu cầu (?:{employee} )?nộp bản (?:gốc|chính) "
+        r"(?:chứng chỉ(?: nghề)?|văn bằng|bằng tốt nghiệp|giấy tờ tùy thân|hộ chiếu|cccd|cmnd|(?:thẻ )?căn cước(?: công dân)?) "
+        rf"(?:(?:để|và) |cho {employer} )?(?:lưu )?giữ(?: lại)?(?: trong hồ sơ(?: nhân sự)?)?(?:[.;]|$)", q,
+    ):
+        return text, [*labels, "WORKING_CONDITIONS"]
+    return text, labels
+
+
 def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[str], bool]:
     """Expand the masked search query only. Preserve classifier output and label budget."""
     import unicodedata
@@ -205,6 +228,8 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
             # Match the consolidated text's spelling and search for the day-specific pay point.
             return "vào ngày nghỉ hằng tuần ít nhất bằng", labels, False
     focus_weekday_pay = False
+    if cfg.DEV_LLM_PROVIDER == "local":
+        text, labels = _entry_topics(text, labels)
     expanded = _document_query_labels(text, labels)
     q = " ".join(unicodedata.normalize("NFC", text).casefold().split())
     hints = []
