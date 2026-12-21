@@ -2,6 +2,17 @@
 
 Nhánh `n6/product-integration-20261221` để nhóm xem xét. Mốc nền `f98caa6`. Đã gom trạng thái mã tại `261c131` ở máy tích hợp thành một bản chung. Không cần áp thêm patch giao diện. Nhóm chưa chốt phát hành.
 
+## Đợt 15 · nhánh review/n6-product-followup14
+
+Nhánh chứa bản Admin 7f816ef. Đợt này bắt đầu ở 9387607 sau [CI 50724688373](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/actions/runs/50724688373) lỗi ba ca. Đã sửa thông báo xóa phiên, nhận diện tên ngân hàng và ảnh chụp phiên bản MS-3. Giữ bằng chứng cũ. Tra CI theo đúng SHA mới trước khi tích hợp.
+
+- N1/N4 · Kiểm hai trích đoạn thời hạn và thử việc. Khi thời hạn mâu thuẫn, giữ trạng thái thận trọng. Bổ sung điều kiện về ngày nghỉ, phí chuyển tiền, lương và trách nhiệm bàn giao. Không thay đổi thuật toán xếp hạng.
+- N3 · PII 0.13 xử lý định danh xuống dòng và mã số doanh nghiệp. P1 tổng hợp, seed 2026, che 394/394 trường nhạy cảm cao, 350/350 trường thông thường, 175/175 trường nhiễu và giữ 100/100 đối chứng. Chưa kết luận trên hợp đồng thật.
+- N2 · Chặn việc làm mất giới hạn thời gian và cờ nghiên cứu khi ghép dữ liệu. Giữ bộ 498 mục cho Dev. Bản nghiên cứu thêm 34 mục thuộc 14 điều, tái dùng 498 vector, chưa duyệt hiệu lực hoặc đánh giá xếp hạng. Chưa đưa bản 532 mục lên máy chủ.
+- N1–N5 · Dev dùng Ollama Qwen3.5 4B. Hai biến thể hợp đồng mới 21 ngày và 21 tháng qua cả hai vai, 20 lượt gọi mới. Kiểm API, báo cáo Word và xóa phiên. Không thay giao diện.
+- 042/043 hai vai và một đối chứng đổi ngày trả lương dùng 247 lượt gọi mới trước sửa. Sau sửa dùng lại 246 phản hồi trùng nội dung yêu cầu và gọi mới 1 lần. Bốn phiên chính khớp 24/24 dòng về có hoặc vắng thẻ, nhãn, mức và loại căn cứ. Có 23 đề xuất, không thừa thẻ. Khớp chính xác cả mã nguồn 22/24 dòng. Hai vai ở 042 mục 7.5 dẫn khoản 1 Điều 104, đặc tả ghi cả Điều 104. Giữ nguyên tiêu chí chấm. Đối chứng còn 5 thẻ.
+- Chốt tiếp theo cần duyệt sai khác nguồn, Δ1, snapshot luật và cấu hình máy. Chạy độc lập trên một bản chốt, tắt tái sử dụng phản hồi. Đo FN/FP, D1/D2 và đánh giá thủ công theo kế hoạch có phân quyền. Kết quả nhiều mốc ở trên chưa đủ duyệt phát hành.
+
 ## Đợt kiểm tiếp theo từ 7f816ef
 
 Bản Admin đi đúng hướng của đặc tả, tách kết quả thử, nguồn dữ liệu và giới hạn. Phần nghiệm thu Ollama còn thiếu đã được kiểm tiếp. Gói 12 có 211/212 tệp khớp checksum khi đọc lại, riêng START_NHOM6.cmd khác dấu băm. Giữ gói cũ để truy vết.
@@ -39,4 +50,4 @@ Phân công tham chiếu [PROGRESS.md](PROGRESS.md). Nhóm đã quay video. Mụ
 - Đợt 12 đã kiểm Ollama thật, DOCX, PDF, đổi vai và đối chiếu 10 báo cáo Word trên dữ liệu tổng hợp. Đây là bằng chứng của bản trước.
 - Đợt 13 đã kiểm các ca thay đổi. Chromium với FastAPI dùng đầu ra thử nghiệm xác nhận 4 POST chỉ tạo 2 phiên sau khi làm mất 2 phản hồi 201. Kết thúc còn 0 phiên. Đã kiểm TypeScript, Vite thường và draft. Bảng DOCX mới đã qua trích xuất và che bốn trường định danh trước khi gửi mô hình.
 - Có 5 kiểm thử cũ thất bại cả ở mốc nền tích hợp. Đã cập nhật riêng các kỳ vọng về nguồn, số điều suy diễn và liên kết chéo theo quy tắc hiện hành, thêm đối chứng âm và dương. Nhóm kiểm liên quan đạt 22/22.
-- Tạm dừng trước lượt Ollama thật cho thay đổi đợt 13. Chưa có kết luận toàn bộ CI, dữ liệu phát hành hoặc nghiệm thu cuối. Không đưa kết quả Dev vào điểm chính thức.
+- Tại mốc 13 còn chờ lượt Ollama thật, đã kiểm tiếp trong đợt 14. Chưa có kết luận toàn bộ CI, dữ liệu phát hành hoặc nghiệm thu cuối. Không đưa kết quả Dev vào điểm chính thức.
