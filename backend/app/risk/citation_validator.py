@@ -564,8 +564,25 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
     outside = not_eff = downgraded = out_of_scope = contradicted = ppe_downgraded = 0
     result = []
     context_compatible = not any(possible_short_contract(source) for source in (masked_clause_texts or {}).values())
+    verified_trials = {}
+    if local_scope and masked_clause_texts:
+        from app.risk.local_terms import confirmed_pair
+
+        items = list(items)
+        verified_trials = {
+            row.clause_id: row for row in items
+            if confirmed_pair(row, masked_clause_texts, role, set(candidate_ids.get(row.clause_id, ())), effective)
+        }
+    term_context = {row.related_clause_ids[0] for row in verified_trials.values()}
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
+        # The duration alone is context for a proven trial, not a second trial.
+        if (it.clause_id in term_context and it.risk_labels == ["PROBATION"] and it.basis_type == "LEGAL_VIOLATION"
+                and not it.labels_dropped and not it.related_clause_ids and not it.need_review
+                and it.evidence_status == "SUPPORTED" and it.citation_ids
+                and all(k in allowed and k in effective and k.startswith("BLLD2019:art20:") for k in it.citation_ids)):
+            contradicted += 1
+            continue
         if (local_scope and wage_area and wage_area.get("status") not in {"table_only", "no_site"}
                 and it.risk_labels == ["WAGE_AMOUNT_COMPONENTS"] and it.basis_type == "LEGAL_VIOLATION"
                 and any(k.startswith(("ND293_2025:", "ND399_2026:")) for k in it.citation_ids)):
@@ -646,9 +663,9 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         # A short-term trial requires the two masked facts, exact explanation
         # and the active, retrieved legal source. Other legal links still fail closed.
         if local_scope and upload_text:
-            from app.risk.local_terms import confirmed_pair, disproved_duration_or_delay
+            from app.risk.local_terms import disproved_duration_or_delay
 
-            if confirmed_pair(it, masked_clause_texts, role, allowed, effective):
+            if verified_trials.get(it.clause_id) is it:
                 result.append(it)
                 continue
             if (all(key in allowed for key in it.citation_ids)

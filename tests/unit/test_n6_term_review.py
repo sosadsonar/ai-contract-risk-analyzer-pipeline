@@ -117,3 +117,21 @@ def test_mixed_term_and_trial_citations_are_not_an_independent_second_risk():
                         "19 tháng vượt quá mức tối đa 36 tháng, nhưng không thuộc trường hợp miễn áp dụng thử việc.")
     assert not validated(issue, DAYS.replace("ngày", "tháng"))
     assert validated(replace(issue, citation_ids=[SHORT, TERM, LIMIT]), DAYS.replace("ngày", "tháng"))
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_only_confirmed_trial_consumes_duplicate_on_its_term(reverse):
+    a, b = pair()
+    [trial] = evidence_check(b, "EMPLOYEE", LAW, contract=[a, b]).resolve(True, b)
+    duplicate = RiskItemOut(A, "LEGAL_VIOLATION", ["PROBATION"], [TERM], "SUPPORTED", "Thời hạn thử việc 05 ngày trái quy định.")
+
+    def checked(items):
+        return validate_citations(
+            iter(items[::-1] if reverse else items), {A: [TERM], B: [SHORT]}, LAW,
+            masked_clause_texts={A: DAYS, B: TRIAL}, role="EMPLOYEE", local_scope=True,
+        )[0]
+
+    assert checked([trial, duplicate]) == [trial]
+    assert len(checked([duplicate])) == 1
+    assert len(checked([replace(trial, sanitized=False), duplicate])) == 2
+    assert len(checked([trial, replace(duplicate, risk_labels=["OTHER"])])) == 2
