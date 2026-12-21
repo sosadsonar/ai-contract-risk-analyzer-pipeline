@@ -86,7 +86,7 @@ _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
         # nhau _resolve_overlaps giữ ứng viên đứng trước trong danh sách này.
         PiiType.TAX_ID,
         re.compile(
-            r"(?i:mst|msdn|mã[ \t]+số[ \t]+(?:thuế|doanh[ \t]+nghiệp))[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?"
+            r"(?i:mst|msdn|mã[ \t]+số[ \t]+(?:thuế(?:[ \t]+cá[ \t]+nhân)?|doanh[ \t]+nghiệp))[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?"
             r"(?P<v>(?:\d{10}|\d{3}(?:[ \t]\d{3}){2}[ \t]\d)(?:-?\d{3})?)(?!\d)"
         ),
     ),
@@ -201,7 +201,7 @@ _PATTERNS_HEURISTIC: list[tuple[PiiType, re.Pattern[str]]] = [
 # Địa chỉ chỉ nhận khi giá trị có dấu hiệu địa chỉ (chặn "nơi ở: do công ty bố trí").
 _ADDRESS_HINT = re.compile(
     r"(?i)\b(?:xã|phường|thị[ \t]+trấn|quận|huyện|thị[ \t]+xã|tỉnh|thành[ \t]+phố|tp\.?|"
-    r"đường|phố|ngõ|ngách|hẻm|thôn|xóm|ấp|khu[ \t]+phố|tổ)\b"
+    r"đường|phố|ngõ|ngách|hẻm|thôn|xóm|ấp|tòa[ \t]+nhà|khu[ \t]+phố|tổ)\b"
 )
 
 # Cắt đuôi tên khi regex lỡ ăn sang nhãn trường kế tiếp ("... Văn An Chức vụ").
@@ -533,7 +533,8 @@ def _table_fields(text):
 # Only join a labelled, broken numeric field when the next line consists
 # entirely of the remaining digits. A line starting a clause or amount is not a continuation.
 _WRAPPED_ID = re.compile(
-    r"(?im)\b(?P<label>(?:mst|msdn|mã[ \t]+số[ \t]+(?:thuế|doanh[ \t]+nghiệp)|cccd|cmnd|cmt|căn[ \t]+cước(?:[ \t]+công[ \t]+dân)?|"
+    r"(?im)\b(?P<label>(?:mst|msdn|mã[ \t]+số[ \t]+(?:thuế(?:[ \t]+cá[ \t]+nhân)?|doanh[ \t]+nghiệp)|"
+    r"cccd|cmnd|cmt|căn[ \t]+cước(?:[ \t]+công[ \t]+dân)?|"
     r"hộ[ \t]+chiếu|sđt|đt|điện[ \t]+thoại|liên[ \t]+hệ|"
     r"(?:stk|tài[ \t]+khoản|tk)(?:[ \t]+(?:ngân[ \t]+hàng|nhận[ \t]+lương))?)(?:[ \t]+số)?[ \t]*[:：][ \t]*)"
     r"(?P<left>\d(?:[ .-]?\d){1,17})[ \t]*\r?\n[ \t]*(?P<right>\d(?:[ .-]?\d){1,17})[ \t]*\r?$"
@@ -562,8 +563,8 @@ def _wrapped_fields(text):
 
 # Form labels may occupy their own line. Never consume a second value row.
 _FORM_FIELD = re.compile(
-    r"(?im)^[ \t]*(?=(?P<label>họ (?:và )?tên(?: người lao động)?|chữ ký|đã ký|ký và ghi rõ họ tên|"
-    r"trụ sở chính|địa chỉ (?:doanh nghiệp|trụ sở|thường trú|tạm trú)|nơi ở hiện tại|"
+    r"(?im)^[ \t]*(?:\d+(?:\.\d+)*[.)]?[ \t]+)?(?=(?P<label>họ (?:và )?tên(?: người lao động)?|chữ ký|đã ký|ký và ghi rõ họ tên|"
+    r"(?:người lao động|đại diện) \(đã ký\)|trụ sở chính|địa chỉ (?:doanh nghiệp|trụ sở|thường trú|tạm trú)|nơi ở hiện tại|"
     r"ngày sinh|(?:số )?(?:cccd|cmnd|căn cước công dân)|mã số thuế(?: cá nhân)?|mst|"
     r"(?:tk|tài khoản)(?: ngân hàng| nhận lương)?|nơi cấp)"
     r"(?:[ \t]*[:：–—-][ \t]*(?:\r?\n)?|[ \t]*\r?\n| {2,}|\t)[ \t]*(?P<value>[^\s;|][^\r\n;|]*))"
@@ -580,7 +581,8 @@ def _form_fields(text: str):
             continue
         if re.match(r"(?i)^(?:điều|chương|mục|phụ lục|người lao động|bên [ab])\b", value):
             continue
-        if label.startswith(('họ ', 'chữ ký', 'đã ký', 'ký ')):
+        if label.startswith(('họ ', 'chữ ký', 'đã ký', 'ký ')) or label.endswith('(đã ký)'):
+            value = re.split(r'\.(?:\s|$)', value, 1)[0].rstrip()
             if not re.fullmatch(_name(2), value) or _is_job_title(value, ''):
                 continue
             kind = PiiType.PERSON_NAME if label.startswith('họ ') else PiiType.SIGNATURE

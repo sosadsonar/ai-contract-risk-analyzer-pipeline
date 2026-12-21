@@ -29,3 +29,16 @@ def test_empty_fields_do_not_mask_contract_headings():
 def test_missing_value_does_not_consume_next_label():
     text = "Ngày sinh:\nMã số thuế cá nhân — 0001234567"
     assert [text[s.start:s.end] for s in detect(text)] == ["0001234567"]
+
+
+@pytest.mark.parametrize("field,secret", [
+    ("Mã số thuế cá nhân ", "0009876543"),
+    ("Người lao động (đã ký): ", "Lê Ánh Mai"),
+    ("Chữ ký: ", "Đỗ Thái Hòa"),
+    ("Trụ sở chính: ", "tầng 7, tòa nhà Hoa Lan, Hà Nội"),
+    ("Trụ sở chính: ", "số 14 đường Bắc, xã Nam"),
+    ("Nơi ở hiện tại: ", "số 50 phố Hoa, phường Đông"),
+])
+def test_numbered_form_fields_preserve_next_sentence(field, secret):
+    text = "2.3. " + field + secret + ". Tiền lương là 23.000.000 đồng."
+    assert [text[s.start:s.end] for s in detect(text)] == [secret]
