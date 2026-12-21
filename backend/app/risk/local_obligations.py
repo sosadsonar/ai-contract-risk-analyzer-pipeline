@@ -35,6 +35,11 @@ _HANDOVER = re.compile(
     rf"(?:nlđ|{_WORKER}) (?P<action>giao bản chính (?P<document>{_DOCUMENT}) để {_EMPLOYER} giữ) "
     r"trong (?:suốt )?thời gian làm việc"
 )
+_LATE_PENALTY = re.compile(
+    rf"(?:điều \d+[.:] )?(?:khi|nếu) {_WORKER} đi (?:làm )?(?:trễ|muộn), {_EMPLOYER} "
+    rf"(?P<action>phạt tiền (?:{_WORKER} )?(?P<amount>[1-9]\d*(?:\.\d{{3}})* đồng)) "
+    r"(?:cho )?mỗi lần vi phạm để xử lý kỷ luật(?: lao động)?"
+)
 _DEDUCTION = re.compile(
     rf"mỗi lần đi (?:làm )?(?:trễ|muộn), (?:nlđ|{_WORKER}) "
     r"(?P<action>bị phạt (?P<amount>[1-9]\d*(?:\.\d{3})* đồng)), trừ trực tiếp vào lương tháng"
@@ -112,7 +117,7 @@ def _annex_term(text):
 def target_key(text):
     if _annex_term(text):
         return _ANNEX
-    if _DEDUCTION.fullmatch(body(text)):
+    if _DEDUCTION.fullmatch(body(text)) or _LATE_PENALTY.fullmatch(body(text)):
         return _FINE
     if worker_keeps_originals(text) or entry_document(text) or _HANDOVER.fullmatch(body(text)):
         return _CUSTODY
@@ -235,7 +240,8 @@ def obligation(text, key, content):
         custody = (entry_document(text) or _HANDOVER.fullmatch(target)) if key == _CUSTODY else None
         deduction = _DEDUCTION.fullmatch(target) if key == _FINE else None
         copies = worker_keeps_originals(text) if key == _CUSTODY else None
-        if not (claim or deposit or signing or custody or deduction or copies):
+        penalty = _LATE_PENALTY.fullmatch(target) if key == _FINE else None
+        if not (claim or deposit or signing or custody or deduction or copies or penalty):
             return None
         if key == _SECURITY and re.fullmatch(
             r"(?:2[.] )?yêu cầu người lao động phải thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác "
@@ -315,6 +321,16 @@ def obligation(text, key, content):
                 "Người lao động giữ bản chính. Khi cần đối chiếu, người sử dụng lao động hoàn trả bản chính ngay sau khi đối chiếu.",
             )
         if key == _FINE and re.fullmatch(r"(?:2[.] )?phạt tiền, cắt lương thay việc xử lý kỷ luật lao động[.]?", law):
+            if penalty:
+                amount = penalty["amount"]
+                reason = "Căn cứ được dẫn cấm phạt tiền thay việc xử lý kỷ luật lao động."
+                return Obligation(
+                    "PENALTY_DEDUCTION_DAMAGES", "Hành động phạt tiền khi đi muộn, gồm người bị phạt và số tiền",
+                    penalty["action"], True, f"Điều khoản phạt {amount} mỗi lần đi muộn. {reason}",
+                    "Doanh nghiệp xử lý việc đi muộn theo nội quy và quy định pháp luật, không phạt tiền thay kỷ luật.",
+                    employee_reason=f"Bạn bị phạt {amount} mỗi lần đi muộn. {reason}",
+                    employer_reason=f"Doanh nghiệp quy định phạt {amount} mỗi lần nhân viên đi muộn. {reason}",
+                )
             if deduction:
                 amount = deduction["amount"]
                 return Obligation(
