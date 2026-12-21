@@ -9,6 +9,7 @@ from app.risk.closed_clause_controls import (
     holds_diploma_until_exit,
     probation_negotiation,
     probation_shortfall,
+    single_document_retention,
     single_lateness_fine,
 )
 
@@ -243,9 +244,7 @@ def _draft(role, risk, clause, sources, clauses=None, area=None):
         subject = "mức lương trong thời gian thử việc"
         wording = f"Tiền lương trong thời gian thử việc do hai bên thỏa thuận và ít nhất bằng {floor}% mức lương của công việc đó."
     elif label == "DEPOSIT_DOCUMENT_HELD" and key.endswith(":art17:cl1") and "giữ bản chính" in basis:
-        if not holds_diploma_until_exit(clause) and not re.search(
-            r"(?:công ty|bên a|người sử dụng lao động) (?:sẽ )?giữ bản chính (?:văn bằng|bằng|giấy tờ|chứng chỉ)", text
-        ):
+        if not holds_diploma_until_exit(clause) and not single_document_retention(clause, allow_generic_diploma=True):
             return None
         subject = "việc đối chiếu giấy tờ"
         wording = "Người lao động giữ bản chính giấy tờ của mình. Khi cần đối chiếu, hai bên kiểm tra và hoàn trả bản chính ngay sau khi đối chiếu."

@@ -37,6 +37,7 @@ from app.risk.closed_clause_controls import (
     probation_duration_citation_id,
     probation_negotiation,
     probation_shortfall,
+    single_document_retention,
     single_lateness_fine,
 )
 from app.risk.local_contradictions import contradicted as disproved
@@ -112,21 +113,19 @@ class CitationStats:
     ppe_downgraded_by_clause: int = 0  # Retained items, subset of downgraded_to_insufficient.
 
 
-def _single_document_retention(text: str):
-    return re.fullmatch(
-        r"(?:điều [0-9]+[.:] [^.?!]{1,60} )?"
-        r"(?:công ty|người sử dụng lao động) giữ bản chính (?:văn )?bằng tốt nghiệp"
-        r" của người lao động(?: trong thời gian làm việc| trong (?:suốt )?thời hạn hợp đồng(?: lao động)?)?[.]?", text
-    )
-
-
 def _citation_scope(item, clause: str) -> tuple[str, ...] | None:
     """Return the BLLD provision scopes applicable to the recognized claim."""
     text = unicodedata.normalize("NFC", clause).casefold()
     labels = set(item.risk_labels)
     explanation = unicodedata.normalize("NFC", item.explanation).casefold()
+    if labels == {"DEPOSIT_DOCUMENT_HELD"} and re.search(
+        r"\b(?:không áp dụng|bị cấm|ví dụ|giả sử|đã bị hủy|nếu có thỏa thuận riêng)\b"
+        r"[^.!?]*?\b(?:công ty|người sử dụng lao động) giữ bản chính (?:văn )?bằng tốt nghiệp\b",
+        text,
+    ):
+        return ()
     if labels == {"DEPOSIT_DOCUMENT_HELD"} and (
-        _single_document_retention(" ".join(text.split())) or is_demo_diploma_retention_only(clause)
+        single_document_retention(clause) or is_demo_diploma_retention_only(clause)
     ):
         return ("art17:cl1",)
     if _NOTICE.search(text):
@@ -514,7 +513,7 @@ def _local_scope(item, source, valid, effective, role):
     debt = "BLLD2019:art17:cl3"
     if labels == {"DEPOSIT_DOCUMENT_HELD"} and re.search(r"bản chính|bản gốc", text):
         # Only render a bounded fact on a single affirmative retention clause.
-        single = _single_document_retention(text) or holds_diploma_until_exit(source)
+        single = single_document_retention(source) or holds_diploma_until_exit(source)
         if (single and held in valid and item.evidence_status == "SUPPORTED"
                 and item.basis_type == "LEGAL_VIOLATION" and not item.related_clause_ids
                 and not item.need_review):
@@ -766,7 +765,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
 
                 if restriction(upload_text):
                     upload_scope = ("art35:cl2", "art97:cl4")
-            if labels == {"DEPOSIT_DOCUMENT_HELD"}:
+            if labels == {"DEPOSIT_DOCUMENT_HELD"} and upload_scope != ():
                 normalized = " ".join(unicodedata.normalize("NFC", upload_text).casefold().split())
                 if (re.search(r"\bgiữ bản (?:chính|gốc) (?:giấy tờ|văn bằng|bằng|chứng chỉ|cccd|căn cước|hộ chiếu)\b",
                               normalized)

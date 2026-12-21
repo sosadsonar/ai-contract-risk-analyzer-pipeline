@@ -183,6 +183,22 @@ def probation_shortfall(clause: str, content: str) -> int | None:
     return None
 
 
+def single_document_retention(clause: str, *, allow_generic_diploma: bool = False) -> bool:
+    """Only discard a printed article number and a neutral document heading.
+
+    The citation validator describes a graduation diploma specifically. Optional
+    wording about original documents can also cover a generic diploma.
+    """
+    text = " ".join(unicodedata.normalize("NFC", clause).casefold().split())
+    fact = re.fullmatch(
+        r"(?:điều [0-9]+[.:] (?:(?:hồ sơ(?: nhân sự)?|giấy tờ|văn bằng|nội dung|điều khoản thỏa thuận) )?)?"
+        r"(?:công ty|người sử dụng lao động) giữ bản chính (?P<document>(?:văn )?bằng tốt nghiệp|văn bằng)"
+        r" của người lao động(?: trong (?:suốt )?(?:thời gian làm việc|thời hạn hợp đồng(?: lao động)?))?[.]?",
+        text,
+    )
+    return fact is not None and (allow_generic_diploma or fact["document"] != "văn bằng")
+
+
 def holds_diploma_until_exit(clause: str) -> bool:
     """Only affirmative employer custody for the full term, never a short verification."""
     text = _grounded_body(clause)
