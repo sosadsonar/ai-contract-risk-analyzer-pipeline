@@ -42,7 +42,7 @@ def short_reason(target, linked, others, role, law):
     if not trial or not int(trial[1]) or not _short(term) or not _rule(law):
         return None
     if role not in {"EMPLOYEE", "EMPLOYER"} or any(
-        re.search(r"thử việc|thời hạn hợp đồng|(?:hợp đồng|hđlđ).{0,60}thời hạn|phụ lục|gia hạn|thay thế|hủy bỏ", norm(t))
+        term_value(t) or re.search(r"thử việc|thời hạn (?:hợp đồng|hđlđ)|(?:hợp đồng|hđlđ).{0,60}thời hạn|phụ lục|gia hạn|thay thế|hủy bỏ", norm(t))
         for t in others
     ):
         return None

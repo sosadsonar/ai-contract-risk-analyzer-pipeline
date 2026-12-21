@@ -135,3 +135,13 @@ def test_only_confirmed_trial_consumes_duplicate_on_its_term(reverse):
     assert len(checked([duplicate])) == 1
     assert len(checked([replace(trial, sanitized=False), duplicate])) == 2
     assert len(checked([trial, replace(duplicate, risk_labels=["OTHER"])])) == 2
+
+
+@pytest.mark.parametrize("other", ["Thời hạn HĐLĐ là 12 tháng.", "Thời hạn HĐLĐ: 15 tháng.", "HĐLĐ có thời hạn 17 ngày."])
+def test_competing_abbreviated_term_blocks_a_definitive_judgment(other):
+    a, b = pair()
+    check = evidence_check(b, "EMPLOYEE", LAW, contract=[a, b])
+    competing = RiskItemIn("c", other, ["CONTRACT_TERM"])
+    assert evidence_check(b, "EMPLOYEE", LAW, contract=[a, b, competing]) is None
+    [row] = check.resolve(True, b)
+    assert validated(row, TRIAL, extra={"c": other})[0].need_review
