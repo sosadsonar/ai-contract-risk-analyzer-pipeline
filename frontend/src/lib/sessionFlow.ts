@@ -12,7 +12,7 @@ interface Api {
 type Request = { role: Role; file: File; id: string; accessed: number };
 type Current = Request & { data: FinalResult; activeId: string | null; filter: RiskFilter };
 type Pending = Request & { previousDigest?: Promise<string | null> };
-type Attempt = {key?: string; recovering: boolean};
+type Attempt = {key?: string; role: Role; recovering: boolean};
 
 function uploadKey() {
   // randomUUID requires a secure context. getRandomValues also works on local HTTP.
@@ -57,7 +57,7 @@ export class SessionFlow {
   state = initialState;
   private problem = "";
   private creating?: Attempt;
-  private recoveryKey?: string;
+  private recovery?: { key: string; role: Role };
   private unresolved = 0;
   private readonly cleanupIds = new Set<string>();
   private readonly deleting = new Map<string, Promise<void>>();
@@ -118,7 +118,7 @@ export class SessionFlow {
     const { current, pending, selection } = this.state;
     const cutoff = Date.now() - minutes * 60_000;
     if (selection && selection.accessed <= cutoff) {
-      this.recoveryKey = undefined;
+      this.recovery = undefined;
       this.update({selection:null,error:"Đã bỏ tệp sau thời gian chờ. Hãy chọn lại tệp."});
       return;
     }
@@ -127,7 +127,7 @@ export class SessionFlow {
     if (!expireCurrent && !expirePending) return;
     const ids = [];
     if (expireCurrent) {
-      this.recoveryKey = undefined;
+      this.recovery = undefined;
       ids.push(current.id);
     }
     if (expirePending) {
@@ -152,9 +152,15 @@ export class SessionFlow {
     this.unresolved++;
   }
 
+  // Browsing the role options neither submits nor resets the file retention deadline.
+  selectRole(role: Role) {
+    const {selection} = this.state;
+    if (selection && selection.role !== role) this.update({selection:{...selection,role}, error:""});
+  }
+
   discardSelection() {
     if (this.state.selection) {
-      this.recoveryKey = undefined;
+      this.recovery = undefined;
       this.update({selection:null,error:""});
     }
   }
@@ -177,9 +183,9 @@ export class SessionFlow {
     const {selection,current} = this.state;
     const same = current ? current.file === file && current.role !== role
       : selection?.file === file && selection.role === role;
-    const retryKey = same ? this.recoveryKey : undefined;
-    this.recoveryKey = undefined;
-    const token = this.creating = {key:retryKey ?? uploadKey(),recovering:!!retryKey};
+    const retryKey = same && this.recovery?.role === role ? this.recovery.key : undefined;
+    this.recovery = undefined;
+    const token = this.creating = {role,key:retryKey ?? uploadKey(),recovering:!!retryKey};
     const previousDigest = this.state.current ? documentDigest(this.state.current.data.canonical_text) : undefined;
     this.update({selection:null, readError:"", pending: {role,file,id:"",accessed:Date.now(),previousDigest}, error:"", info:""});
     return this.api.createSession(role,file,token.key).then(
@@ -222,7 +228,9 @@ export class SessionFlow {
     }
     this.creating = undefined;
     if (!rejected && !token.recovering) this.unresolved++;
-    if (!retired && (!rejected || token.recovering)) this.recoveryKey = token.key;
+    if (token.key && !retired && (!rejected || token.recovering)) {
+      this.recovery = {key:token.key,role:token.role};
+    }
     const {current,pending} = this.state;
     const selection = !current && pending ? {role:pending.role,file:pending.file,accessed:pending.accessed} : null;
     this.update({pending:null,selection,error:reason(e)});
@@ -294,7 +302,7 @@ export class SessionFlow {
   }
 
   async end(error = "") {
-    this.recoveryKey = undefined;
+    this.recovery = undefined;
     const ids = new Set(this.cleanupIds);
     if (this.state.current) ids.add(this.state.current.id);
     if (this.state.pending?.id) ids.add(this.state.pending.id);

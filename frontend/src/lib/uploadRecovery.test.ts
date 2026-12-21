@@ -131,3 +131,17 @@ it("offers an explicit exit after a conflicting receipt instead of advising anot
   expect(flow.state.error).toContain("xóa");
   expect(flow.state.pending).toBeNull();
 });
+
+it("keeps a failed upload deadline and never replays an employee key for the employer", async () => {
+  const now = vi.spyOn(Date, "now").mockReturnValue(0);
+  const {flow, keys} = transport(lost, accepted("new"));
+  await flow.start("EMPLOYEE", file);
+  now.mockReturnValue(59000);
+  flow.selectRole("EMPLOYER");
+  expect(flow.state.selection).toEqual({file, role:"EMPLOYER", accessed:0});
+  await flow.start("EMPLOYER", file);
+  expect(keys[1]).toMatch(uuid);
+  expect(keys[1]).not.toEqual(keys[0]);
+  expect(flow.state.pending?.role).toBe("EMPLOYER");
+  expect(flow.state.error).toContain("xóa");
+});

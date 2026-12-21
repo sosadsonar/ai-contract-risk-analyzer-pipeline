@@ -6,11 +6,12 @@ import { Icon, Notices, roles } from "./Common";
 interface Props {
   notice?: ReactNode;
   selection?: {role: Role; file: File} | null;
+  onSelectRole: (role: Role) => void;
   onDiscard?: () => void;
   onStart: (role: Role, file: File) => void;
 }
 
-export default function Upload({notice,onStart,selection,onDiscard}: Props) {
+export default function Upload({notice,onStart,selection,onSelectRole,onDiscard}: Props) {
   // Do not keep a second copy of a failed upload after the flow expires it.
   const [pickedRole, setRole] = useState<Role | null>(null);
   const [pickedFile, setFile] = useState<File | null>(null);
@@ -20,9 +21,13 @@ export default function Upload({notice,onStart,selection,onDiscard}: Props) {
   const picker = useRef<HTMLInputElement>(null);
   const selectButton = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLInputElement>(null);
+  const removeButton = useRef<HTMLButtonElement>(null);
   const restorePicker = useRef(false);
   useEffect(() => {
-    if (!file && restorePicker.current) {
+    if (file && restorePicker.current) {
+      restorePicker.current = false;
+      removeButton.current?.focus();
+    } else if (!file && restorePicker.current) {
       restorePicker.current = false;
       selectButton.current?.focus();
     }
@@ -36,6 +41,7 @@ export default function Upload({notice,onStart,selection,onDiscard}: Props) {
       : f.size > 10 * 1024 * 1024 ? messageFor("FILE_TOO_LARGE")
       : !f.size ? "Tệp rỗng. Hãy chọn tệp có nội dung." : "";
     if (!problem) {
+      restorePicker.current = document.activeElement === selectButton.current;
       setRole(role);
       onDiscard?.();
       setFile(f);
@@ -67,7 +73,7 @@ export default function Upload({notice,onStart,selection,onDiscard}: Props) {
         <legend>Chọn vai trò của bạn trong hợp đồng</legend>
         {(["EMPLOYEE","EMPLOYER"] as const).map(value => <label className="choice" key={value}>
           <input ref={value === "EMPLOYEE" ? first : undefined} type="radio" name="role" checked={role===value}
-            value={value} onChange={() => {setFile(file);onDiscard?.(); setRole(value);}}/>
+            value={value} onChange={() => selection ? onSelectRole(value) : setRole(value)}/>
           <Icon name={value==="EMPLOYEE" ? "person" : "office"}/><span><b>{roles[value]}</b><small>{value==="EMPLOYEE"
             ? "Xem quyền lợi trước khi ký."
             : "Rà soát trước khi gửi hợp đồng."}</small></span>
@@ -79,7 +85,7 @@ export default function Upload({notice,onStart,selection,onDiscard}: Props) {
           pick(e.target.files); e.target.value="";
         }}/>
         {file ? <><Icon name="file"/><span>{file.name}<small>{(file.size/1024).toLocaleString("vi-VN",{maximumFractionDigits:2})} KB</small></span>
-          <button type="button" className="link" onClick={() => {setRole(role);onDiscard?.();restorePicker.current = true; setFile(null);setError("");}}>Bỏ tệp</button></>
+          <button ref={removeButton} type="button" className="link" onClick={() => {setRole(role);onDiscard?.();restorePicker.current = true; setFile(null);setError("");}}>Bỏ tệp</button></>
           : <><button ref={selectButton} type="button" className="link" onClick={() => picker.current?.click()}><Icon name="upload"/>Chọn tệp</button> hoặc kéo thả vào đây</>}
       </div>
       <small>Một tệp tối đa 10 MB. PDF có chữ tối đa 30 trang hoặc DOCX tối đa 100.000 ký tự chuẩn hóa. Không hỗ trợ bản quét.</small>

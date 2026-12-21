@@ -29,7 +29,7 @@ import Progress from "./Progress";
 
 describe("Upload page SSR contract", () => {
   it("renders mandatory role choices, file limit, and BRD Appendix A notices", () => {
-    const html = renderToStaticMarkup(createElement(Upload, { onStart: () => {} }));
+    const html = renderToStaticMarkup(createElement(Upload, { onStart: () => {}, onSelectRole: () => {} }));
     expect(html).toContain('value="EMPLOYEE"');
     expect(html).toContain('value="EMPLOYER"');
     expect(html).toContain('accept=".pdf,.docx"');
@@ -213,7 +213,7 @@ describe("Result highlight & display helpers (INV-12 non-BMP + X-23)", () => {
 
 describe("NHÓM 6", () => {
   it("starts without a role or file and disables submit", () => {
-    const html = renderToStaticMarkup(<Upload onStart={() => {}} />);
+    const html = renderToStaticMarkup(<Upload onStart={() => {}} onSelectRole={() => {}} />);
     expect(html).toContain("Bắt đầu kiểm tra");
     expect(html).not.toContain("checked=");
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
