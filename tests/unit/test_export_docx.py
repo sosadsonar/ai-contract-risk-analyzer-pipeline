@@ -201,3 +201,15 @@ def test_nested_printed_numbers(article):
     row=build_report_model(result).risks[0]
     assert row.clause_display=="Khoản 2 Điều 1 (lần 2)"
     assert row.related_displays==["Khoản 2 Điều 1 (lần 1)"]
+
+
+def test_citation_and_suggestion_labels_stay_with_their_content():
+    model = build_report_model(_fixture())
+    risk = next(r for r in model.risks if r.citations)
+    risk.recommendation = {"action": "Kiểm tra nội dung.", "suggested_text": "Câu sửa minh họa."}
+    paragraphs = Document(io.BytesIO(export_docx(model))).paragraphs
+    headings = [p for p in paragraphs if p.text.startswith("Căn cứ: ")]
+    assert headings
+    i = next(i for i, p in enumerate(paragraphs) if p.text == "Đề xuất sửa tham khảo")
+    assert all(p.paragraph_format.keep_with_next for p in [*headings, paragraphs[i], paragraphs[i + 1]])
+    assert paragraphs[i + 2].paragraph_format.keep_together

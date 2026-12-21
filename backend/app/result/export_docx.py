@@ -79,13 +79,14 @@ def export_docx(model: ReportModel, *, processing_notice: str | None = None, com
             if c.missing:
                 doc.add_paragraph(f"Căn cứ: {c.citation_id} (không tìm thấy nội dung)")
                 continue
-            doc.add_paragraph(f"Căn cứ: {c.heading}")
+            doc.add_paragraph(f"Căn cứ: {c.heading}").paragraph_format.keep_with_next = True
             doc.add_paragraph(c.content).runs[0].italic = True
 
         if risk.recommendation:
-            doc.add_paragraph("Đề xuất sửa tham khảo")
-            doc.add_paragraph(risk.recommendation["action"])
-            doc.add_paragraph(risk.recommendation["suggested_text"], style="Quote")
+            doc.add_paragraph("Đề xuất sửa tham khảo").paragraph_format.keep_with_next = True
+            doc.add_paragraph(risk.recommendation["action"]).paragraph_format.keep_with_next = True
+            quote = doc.add_paragraph(risk.recommendation["suggested_text"], style="Quote")
+            quote.paragraph_format.keep_together = True
 
     buf = io.BytesIO()
     doc.save(buf)
