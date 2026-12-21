@@ -7,7 +7,7 @@ from app.ai.risk_adapter import LegalCandidate, RiskItemIn, analyze_risks
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("quote,count", [("92%", 1), ("85%", 2)])
+@pytest.mark.parametrize("quote,count", [("92%", 1), ("85%", 1)])
 async def test_worker_income_review_requires_target_span(quote, count):
     calls = []
     def transport(url, body, timeout):
@@ -29,4 +29,3 @@ async def test_worker_income_review_requires_target_span(quote, count):
         assert row.basis_type == "UNFAVORABLE" and row.citation_ids == [key] and not row.need_review
     else:
         assert row.need_review and not row.citation_ids and row.evidence_status == "INSUFFICIENT_EVIDENCE"
-

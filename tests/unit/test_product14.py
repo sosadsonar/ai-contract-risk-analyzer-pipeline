@@ -36,4 +36,3 @@ def test_onboarding_is_not_a_historic_hire(text):
 ])
 def test_prior_or_undetermined_hire_stays_review(text):
     assert _prior_hire(text)
-
