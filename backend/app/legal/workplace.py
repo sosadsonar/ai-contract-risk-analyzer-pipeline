@@ -49,8 +49,15 @@ def _unit_key(day, province, unit):
 
 
 def _prior_hire(line):
+    line = norm(line)
     # ND293 art. 5(5). A hire date alone cannot prove a reduction in the local floor.
-    if not _HIRE.search(line):
+    assertion = re.search(
+        r"(?:ngày|thời điểm|thời gian|năm) (?:tuyển dụng|nhận việc|vào làm|bắt đầu làm việc)"
+        r"|(?:đã |được )?(?:tuyển dụng|vào làm|nhận việc|bắt đầu làm việc|làm việc) (?:từ|trước|kể từ|vào)"
+        r"|thâm niên",
+        line,
+    )
+    if not assertion or not _HIRE.search(line):
         return False
     years = re.findall(r"\b(?:19|20)\d{2}\b", line)
     return not years or any(int(year) <= 2025 for year in years) or "trước" in line

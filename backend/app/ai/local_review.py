@@ -283,6 +283,17 @@ def evidence_check(item, role, catalog):
             "PROBATION", "LEGAL_VIOLATION", (key,),
             f"Lương thử việc bằng {ratio[1]}% mức lương của công việc, thấp hơn mức tối thiểu {floor_value}%.",
         )
+    if role == "EMPLOYEE":
+        from app.risk.closed_clause_controls import grounded_probation_pay_comparison
+
+        pair = grounded_probation_pay_comparison(item.masked_text, item.candidate_ids, catalog)
+        context = any(r.relation in {"PARENT_OF", "REFERS_TO", "REFERRED_BY"} for r in item.related_clauses)
+        if pair and pair[1] <= pair[0] < 100 and not item.qualified_parent and not context:
+            return Check(
+                "Mức lương thử việc ghi trong target có thấp hơn mức hưởng đủ của công việc không?",
+                "PROBATION", "UNFAVORABLE", (key,),
+                f"Lương thử việc bằng {pair[0]}% mức lương của công việc. Thu nhập trong giai đoạn này thấp hơn mức hưởng đủ.",
+            )
     match = re.search(r"thử việc một lần trong \d+ ngày.{0,65} hưởng (\d{1,3})% mức lương theo chức danh", text)
     floor = re.search(r"ít nhất phải bằng (\d+)% mức lương của công việc", law(key))
     if (
