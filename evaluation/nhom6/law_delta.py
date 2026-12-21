@@ -75,6 +75,18 @@ def content_trial(original: Path, donor: Path, proof: dict, out: Path):
             release_status="DRAFT",
             checksums=digests,
         )
+        # A new content hash no longer matches the legacy policy tables. Carry
+        # the resolved restrictions of both inputs, including implicit ones.
+        if base.research_only or other.research_only:
+            manifest["runtime_policy"] = "research_only"
+        starts = [c.analysis_from for c in (base, other) if c.analysis_from]
+        ends = [c.analysis_until for c in (base, other) if c.analysis_until]
+        if starts and ends and max(starts) > min(ends):
+            raise ValueError("disjoint analysis windows")
+        if starts:
+            manifest["analysis_from"] = max(starts).isoformat()
+        if ends:
+            manifest["analysis_until"] = min(ends).isoformat()
         (folder / "manifest.yaml").write_text(yaml.safe_dump(manifest), encoding="utf8", newline="\n")
         result = load_corpus(folder, allow_draft=True)
         if result.edges != base.edges or result.label_map != base.label_map or result.provisions != (*base.provisions, *extra):

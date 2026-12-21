@@ -109,3 +109,40 @@ def test_bad_receipt(bad):
     receipt.update(bad)
     with pytest.raises(ValueError):
         additions(base, trial, {row(3).citation_id: receipt})
+
+
+def _write_snapshot(folder, n, **policy):
+    import json
+    from dataclasses import asdict
+
+    import yaml
+
+    folder.mkdir()
+    payload = "".join(json.dumps(asdict(row(i)), default=str)+"\n" for i in range(1, n+1))
+    (folder / "provisions.jsonl").write_bytes(payload.encode())
+    (folder / "edges.jsonl").write_bytes(b"")
+    (folder / "label_map.yaml").write_bytes(b"LEAVE:\n  X:art1: 0.5\n")
+    checksums = {f.name: sha256(f.read_bytes()).hexdigest() for f in folder.iterdir()}
+    manifest = dict(corpus_version="test_v1", graph_version="graph", timezone="Asia/Ho_Chi_Minh",
+                    release_status="DRAFT", checksums=checksums, **policy)
+    (folder / "manifest.yaml").write_text(yaml.safe_dump(manifest), encoding="utf8")
+
+
+@pytest.mark.parametrize("restrict", ["base", "donor", "neither", "disjoint"])
+def test_delta_preserves_combined_policy(tmp_path, restrict):
+    from law_delta import content_trial
+
+    a, b, dst = [tmp_path / name for name in ("a", "b", "out")]
+    _write_snapshot(a, 2, analysis_until="2027-02-28", runtime_policy="research_only" if restrict == "base" else "standard")
+    start = "2027-03-01" if restrict == "disjoint" else "2026-07-01"
+    _write_snapshot(b, 3, analysis_from=start, runtime_policy="research_only" if restrict == "donor" else "standard")
+    proof = {row(3).citation_id: dict(content_digest=sha256(row(3).content.encode()).hexdigest(),
+             match="verbatim_whitespace", source="doc.pdf", digest="6" * 64, page=3, provision_digest=identity(row(3))[2])}
+    if restrict == "disjoint":
+        with pytest.raises(ValueError, match="disjoint"):
+            content_trial(a, b, proof, dst)
+        assert not dst.exists()
+        return
+    result = content_trial(a, b, proof, dst)
+    assert result.analysis_from == date(2026, 7, 1) and result.analysis_until == date(2027, 2, 28)
+    assert result.research_only == (restrict != "neither")
