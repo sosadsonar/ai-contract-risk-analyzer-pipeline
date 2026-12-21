@@ -54,12 +54,13 @@ def pipeline_enabled(cfg: Settings) -> bool:
 
 def load_legal(cfg: Settings):
     """(corpus, retriever, data_graph). demo/eval: lỗi corpus ⇒ không khởi động (fail-fast)."""
-    protected = cfg.DEV_LLM_PROVIDER == "gemini" or (
-        cfg.APP_ENV == "dev" and cfg.DEV_LLM_PROVIDER == "local" and getattr(cfg, "DEV_LOCAL_PROTECTED", False)
-    )
-    root = Path(cfg.LEGAL_CORPUS_DIR or ("data/legal_corpus_v3_draft" if protected else "data/legal_corpus"))
-    root = root if root.is_absolute() else _ROOT / root
     allow_draft = cfg.APP_ENV == "dev"
+    protected = cfg.DEV_LLM_PROVIDER == "gemini" or (
+        allow_draft and cfg.DEV_LLM_PROVIDER == "local" and getattr(cfg, "DEV_LOCAL_PROTECTED", False)
+    )
+    default_dir = "data/legal_corpus_v3_draft" if (allow_draft and protected) else "data/legal_corpus"
+    root = Path(cfg.LEGAL_CORPUS_DIR or default_dir)
+    root = root if root.is_absolute() else _ROOT / root
     require_protected = allow_draft and cfg.DEV_LLM_PROVIDER == "local" and protected
     try:
         corpus = load_corpus(root, allow_draft=allow_draft)

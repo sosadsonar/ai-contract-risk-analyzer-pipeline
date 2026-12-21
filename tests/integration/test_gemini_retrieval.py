@@ -95,6 +95,30 @@ def test_auto_fallback(config, corpus, tmp_path, monkeypatch, caplog, fault):
     assert marker not in caplog.text
 
 
+def test_token_limit_keeps_cuda_session_and_falls_back_single_batch(config, corpus, tmp_path, monkeypatch):
+    devices = []
+
+    def load(folder, packages, cuda):
+        devices.append(cuda)
+
+        def encode(batch):
+            if any("too-long" in t for t in batch):
+                raise ValueError("TOKEN_LIMIT")
+            return np.ones((len(batch), 2))
+
+        return SimpleNamespace(encode=encode)
+
+    monkeypatch.setattr(runtime, "Index", FakeIndex)
+    monkeypatch.setattr(runtime, "load_encoder", load)
+    retriever = runtime.ProtectedRetriever(corpus, config, tmp_path)
+    engines, counts = retriever.prepare(["too-long", "ok1", "ok2", "ok3", "next-batch"], DAY)
+    assert devices == [True]
+    assert retriever.device == "cuda"
+    assert counts == {"ENCODE_ERROR": 4}
+    assert all(e is retriever.base for e in engines[:4])
+    assert isinstance(engines[4], Hybrid) and engines[4].mode == "protected"
+
+
 def test_cpu_only_and_cancel_between_batches(config, corpus, tmp_path, monkeypatch):
     calls = []
 
