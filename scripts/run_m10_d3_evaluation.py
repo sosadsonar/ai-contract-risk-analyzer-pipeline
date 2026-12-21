@@ -25,17 +25,21 @@ def main() -> int:
     parser.add_argument("--d3-dir", type=Path, default=DEFAULT_D3_DIR)
     parser.add_argument("--gold", type=Path, help="Independent D3 Dev labels, supplied only at scoring time")
     parser.add_argument("--gold-sha256", help="Previously locked digest of the exact Gold file bytes")
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, help="New report file. Default prints a summary only.")
     args = parser.parse_args()
 
     if args.gold is not None and args.output is None:
         parser.error("Specify a separate --output for independent evaluation")
-    args.output = args.output or DEFAULT_OUTPUT
-    if args.gold and args.output.resolve() in {DEFAULT_OUTPUT.resolve(), args.gold.resolve()}:
-        parser.error("Independent output must be separate from Gold and the handoff report")
+    if args.output is not None and (args.output.exists() or args.output.resolve() == DEFAULT_OUTPUT.resolve()):
+        parser.error("Specify a new report path to preserve the handoff, inputs and prior evaluations")
     report = run_m10_d3_evaluation(args.d3_dir, gold_path=args.gold, gold_sha256=args.gold_sha256)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with args.output.open("x", encoding="utf-8") as stream:
+                stream.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        except FileExistsError:
+            parser.error("Report path already in use")
     print(json.dumps({
         "evaluation_mode": report["evaluation_mode"],
         "acceptance_eligible": report["acceptance_eligible"],
