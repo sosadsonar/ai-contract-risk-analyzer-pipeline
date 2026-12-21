@@ -79,6 +79,13 @@ def contradicted(item, source, effective):
             return bool(re.search(
                 r"(?<![\d.,])" + re.escape(base[1]) + r" đồng/tháng thấp hơn (?:mức (?:lương )?)?tối thiểu vùng\b", claim,
             ))
+    if (label == "PERSONAL_DATA_PRIVACY" and item.basis_type == "LEGAL_VIOLATION" and not item.labels_dropped
+            and item.citation_ids == ["ND356_2025:art6:cl4"] and "dữ liệu cá nhân nhạy cảm" in claim):
+        return bool(re.fullmatch(
+            r"(?:\d+(?:\.\d+)*[.:] )?(?:bên b|người lao động) chỉ sử dụng (?:dữ liệu và )?tài khoản được cấp để thực hiện nhiệm vụ\. "
+            r"khi phát hiện truy cập bất thường, (?:bên b|người lao động) thông báo cho bộ phận (?:phụ trách|an ninh|kỹ thuật)"
+            r"(?: để phối hợp xử lý)?\.?", text,
+        ))
     if label == "PERSONAL_DATA_PRIVACY" and "giám sát" in claim:
         return bool(
             re.fullmatch(

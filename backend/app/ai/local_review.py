@@ -145,6 +145,20 @@ class Check:
         ]
 
 
+_LEAVE_POINT = "BLLD2019:art113:cl1:pta"
+
+
+def _annual_days(text):
+    from app.risk.local_bounds import single_term
+
+    return re.fullmatch(
+        r"sau khi làm việc đủ (\d{1,2}) tháng cho (?:bên a|công ty|người sử dụng lao động) trong điều kiện bình thường, "
+        r"(?:bên b|người lao động|nhân viên) được nghỉ h[ằà]ng năm (\d{1,2}) ngày làm việc hưởng nguyên lương"
+        r"(?:\. ngày nghỉ lễ, tết được tính riêng)?",
+        single_term(text, {"nghỉ phép", "nghỉ hằng năm", "thời giờ nghỉ ngơi"}),
+    )
+
+
 def evidence_check(item, role, catalog, *, contract=()):
     from app.risk.citation_validator import _next_month_payday
     from app.risk.closed_clause_controls import holds_diploma_until_exit
@@ -197,6 +211,21 @@ def evidence_check(item, role, catalog, *, contract=()):
                     "Hai mốc khác nhau khiến các bên khó xác định ngày đến hạn cho cùng kỳ lương.",
                     other.clause_id,
                 )
+    annual = _annual_days(item.masked_text)
+    if annual and not item.qualified_parent:
+        service = re.fullmatch(
+            r"(?:1\. )?người lao động làm việc đủ (\d+) tháng cho một người sử dụng lao động thì được nghỉ hằng năm, "
+            r"hưởng nguyên lương theo hợp đồng lao động như sau:?", law("BLLD2019:art113:cl1"),
+        )
+        floor = re.fullmatch(r"(?:a\) )?(\d+) ngày làm việc đối với người làm công việc trong điều kiện bình thường[.;]?", law(_LEAVE_POINT))
+        if service and floor and int(service[1]) == int(annual[1]) > 0 and 0 < int(annual[2]) < int(floor[1]):
+            subject = "Bạn chỉ được nghỉ" if role == "EMPLOYEE" else "Doanh nghiệp chỉ bố trí"
+            return Check(
+                "Đối chiếu số ngày nghỉ hằng năm hưởng nguyên lương.", "REST_AND_LEAVE", "LEGAL_VIOLATION", (_LEAVE_POINT,),
+                f"{subject} {annual[2]} ngày làm việc hưởng nguyên lương sau đủ {annual[1]} tháng. "
+                f"Trong điều kiện bình thường, mức này thấp hơn {floor[1]} ngày làm việc theo quy định "
+                f"và còn thiếu {int(floor[1]) - int(annual[2])} ngày.",
+            )
     key = "BLLD2019:art113:cl4"
     if (
         "lịch nghỉ" in text
@@ -458,6 +487,8 @@ def span_messages(check, item):
         "DEPOSIT_DOCUMENT_HELD": "cụm từ thể hiện việc giữ bản chính văn bằng hoặc chứng chỉ",
         "PROBATION": "tỷ lệ phần trăm lương trong thời gian thử việc, gồm cả dấu %",
     }
+    if check.ids == (_LEAVE_POINT,):
+        requests["REST_AND_LEAVE"] = "số ngày nghỉ hằng năm, gồm số và chữ ngày, giữ số 0 đứng trước, không lấy số tháng"
     if check.ids == ("BLLD2019:art17:cl2",):
         requests["DEPOSIT_DOCUMENT_HELD"] = "cụm từ nêu rõ nghĩa vụ phải đặt cọc hoặc phải ký quỹ"
     prompt = (
@@ -501,6 +532,9 @@ def confirms_span(check, item, answer):
             return day and part in source and bool(re.search(rf"\bngày 0?{day}\b", part))
 
         return bool(correct(quote, text) and correct(prev, other))
+    if check.ids == (_LEAVE_POINT,):
+        annual = _annual_days(item.masked_text)
+        return bool(annual and f"{annual[2]} ngày" in quote)
     if check.label in {"PROBATION", "WAGE_AMOUNT_COMPONENTS"}:
         values = re.findall(r"(?<![\d.,])\d+(?:[,.]\d{1,2})?\s*%", text)
         return len(values) == 1 and values[0] in quote
