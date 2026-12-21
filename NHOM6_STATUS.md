@@ -2,6 +2,19 @@
 
 Nhánh `n6/product-integration-20261221` để nhóm xem xét. Mốc nền `f98caa6`. Đã gom trạng thái mã tại `261c131` ở máy tích hợp thành một bản chung. Không cần áp thêm patch giao diện. Nhóm chưa chốt phát hành.
 
+## Đợt kiểm tiếp theo từ 7f816ef
+
+Bản Admin đi đúng hướng của đặc tả, tách kết quả thử, nguồn dữ liệu và giới hạn. Phần nghiệm thu Ollama còn thiếu đã được kiểm tiếp. Gói 12 có 211/212 tệp khớp checksum khi đọc lại, riêng START_NHOM6.cmd khác dấu băm. Giữ gói cũ để truy vết.
+
+- Sửa mất thẻ bất lợi ở vai người lao động khi tỷ lệ lương thử việc trên sàn nhưng dưới mức hưởng đủ. Chỉ dùng tỷ lệ được trích từ hợp đồng. Hợp đồng ngắn hạn và điều kiện thử việc khác đi theo luồng kiểm tra ngữ cảnh.
+- Phân biệt hướng dẫn nhận việc với khai báo ngày tuyển dụng cũ. Ngày cũ ghép trong đoạn lương không được bỏ qua trạng thái xem xét tại bước xác minh căn cứ. Truy vấn đặt cọc đơn nghĩa trong Dev không phụ thuộc số tiền. Giữ nguyên bộ xếp hạng và phân loại.
+- Giữ đề xuất thương lượng dưới tiêu đề trung tính, gồm tỷ lệ thập phân. Giao diện không đổi. PDF mới qua Chrome 390 × 844, mở căn cứ, sao chép, Word và kết thúc.
+- 146 ca kiểm tra chọn lọc đạt. Chưa phải toàn bộ CI. Ollama thật kiểm hai vai trên bảng định danh với 92%/72%, hợp đồng mới 91% cùng đặt cọc và PDF lương. Có dùng phản hồi lưu theo digest ở lượt sửa. Không suy ra mức che mọi PII.
+- [Snapshot 14](docs/decisions/N6_SNAPSHOT_VALIDATION_14.json) giữ 498 mục, 484 mục trong cửa sổ hiệu lực khai báo tại 21/12/2026. Câu cũ khoản 4 Điều 53 đóng ngày 30/06/2026 theo [NQ 66.18, PL I.4 C.II](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/66.18-3.pdf#page=15) và [Điều 7](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/66.18-nqcp-1.signed.pdf#page=4). Runtime từ chối snapshot còn khai báo câu cũ này hiện hành. Chưa nạp căn cứ thay thế, ca thuê lại lao động cần xem xét. Vẫn đọc được bản cũ ngoại tuyến.
+- Trong dữ liệu thử, khoản 5 Điều 177 gắn lại tiêu đề điều, tạo một vector, giữ 497 vector nguyên byte. Trên 71 câu có nhãn cho trước, đích từ 70/71 lên 71/71 Top 8. Khoản 5 Điều 177 lên hạng 2, khoản 12 Điều 34 từ hạng 1 xuống hạng 2. Không dùng thay D1/D2 hoặc điểm chính thức.
+
+Chờ hạng ghép cặp của Tú, duyệt Δ1, thẩm định nguồn và quyền dùng. Dữ liệu, chỉ mục, model và log giữ ngoài Git. Chưa đủ điều kiện phát hành.
+
 ## Việc còn lại theo phân công
 
 | Người | Đã đưa lên nhánh | P0 cần xử lý hoặc xác nhận | P1 tiếp theo |
