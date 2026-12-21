@@ -156,11 +156,13 @@ def test_wrong_basis_cannot_bypass_numeric_scope():
 
 
 def test_review05_percent():
-    from app.ai.local_review import confirms_span
+    from app.ai.local_review import Check, confirms_span
+
+    check = Check("Trích tỷ lệ lương thử việc.", "PROBATION", "LEGAL_VIOLATION", ("BLLD2019:art26",), "")
 
     text = "Trong thời gian thử việc, người lao động nhận 84,5% mức lương của công việc."
-    assert confirms_span(NS(link="", label="PROBATION"), NS(masked_text=text), {"quote": "84,5%", "previous": ""})
-    assert not confirms_span(NS(link="", label="PROBATION"), NS(masked_text=text), {"quote": "5%", "previous": ""})
+    assert confirms_span(check, NS(masked_text=text), {"quote": "84,5%", "previous": ""})
+    assert not confirms_span(check, NS(masked_text=text), {"quote": "5%", "previous": ""})
 
 
 def test_review05_negation():
