@@ -4,6 +4,8 @@ Thư mục này chỉ dùng lúc đánh giá. Không đưa vào frontend, backen
 
 ## Các phép kiểm
 
+- `python evaluation/nhom6/graph_delivery.py DELIVERY.json METRICS.json` đọc trực tiếp bảng hạng và danh sách Graph OFF/ON của MS-C. Dùng tệp tổng hợp số đo đã khóa theo báo cáo 20/12. Chỉ xuất số đếm theo từng nhóm. Bộ kiểm từ chối thiếu ca, lặp khóa, sai thứ tự chi tiết, danh sách không đủ 8 ID phân biệt hoặc hạng không khớp đích. Không ghi dữ liệu nhận được vào repo. `already_lower_off` đếm trong các lượt tụt ON có hạng V3 OFF thấp hơn V2 OFF. `worse_after_graph_v3` đếm trong cùng các lượt đó khi V3 ON thấp hơn V3 OFF. Hai số có thể giao nhau. Không dùng hai số này để kết luận tác động Graph trên toàn tập.
+
 - `probe.py SPEC CORPUS PREFIX` nhận thư mục tham chiếu đã giải nén, thư mục luật và tiền tố tệp mới. Chạy pipeline trong tiến trình với phân loại giả bằng từ khóa, Risk trả rỗng có chủ đích. Dùng thuật toán B09 độc lập, hai vị trí dự phòng, Graph bật, K=8. Không bật encoder, không mô phỏng được thứ hạng của ProtectedRetriever có embedding. Ngày cố định 20/12/2026. Chấp nhận khoảng hở chỉ gồm khoảng trắng cho chẩn đoán và báo số ký tự. Không dùng để công nhận nghiệm thu.
 - `controls.py SPEC CORPUS FONT OUT.json` dùng font có tiếng Việt để tạo PDF chữ. Yêu cầu PyMuPDF. Kiểm tách, ngữ cảnh và xuất Word không thẻ. Thử riêng bộ kiểm chứng bằng nhận định cũ cùng hai ngày giống nhau và khác nhau. Phải dùng nhánh đã có bản sửa.
 - `challenge.py SPEC CORPUS CONTROLS.json OUT.json` lấy thẻ ở 7.5, 4.3, 4.4 từ ma trận cho **provider giả**. Đầu vào Risk được cố ý biết trước. Kết quả chỉ kiểm biến đổi, lọc nguồn, mức, vai và Word.
