@@ -82,7 +82,7 @@ def _draft(role, risk, clause, sources, clauses=None, area=None):
     else:
         key = ids[0]
     law = sources.get(key)
-    if law and not ambiguous and not negotiation:
+    if law and (not ambiguous or label == "DEPOSIT_DOCUMENT_HELD") and not negotiation:
         from app.risk.local_obligations import obligation
 
         duty = obligation(clause, key, law.get("content", ""))
@@ -107,7 +107,8 @@ def _draft(role, risk, clause, sources, clauses=None, area=None):
                      {"Bộ luật Lao động 2019", "Bộ luật Lao động số 45/2019/QH14"})
             if location[1] == "NQ28_2026":
                 names = {"Nghị quyết số 28/2026/QH16"}
-            if not duty.violation or label != duty.label or law.get("document_name") not in names:
+            if (not duty.is_finding or label != duty.label or law.get("document_name") not in names
+                    or risk["risk_basis"] != [dict(label=label, basis_type=duty.basis)]):
                 return None
             if key == "BLLD2019:art17:cl2":
                 action = "Đề nghị bỏ yêu cầu nộp tiền bảo đảm." if role == "EMPLOYEE" else "Bỏ yêu cầu thu tiền bảo đảm."

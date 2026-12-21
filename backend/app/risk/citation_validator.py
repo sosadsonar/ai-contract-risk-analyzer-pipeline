@@ -390,11 +390,11 @@ def _local_scope(item, source, valid, effective, role):
         duty = obligation(source, key, getattr(effective.get(key), "content", ""))
         if duty is None:
             return None
-        if (not duty.violation or valid != [key] or item.citation_ids != [key] or labels != {duty.label}
-                or item.basis_type != "LEGAL_VIOLATION" or item.related_clause_ids or item.need_review
+        if (not duty.is_finding or valid != [key] or item.citation_ids != [key] or labels != {duty.label}
+                or item.basis_type != duty.basis or item.related_clause_ids or item.need_review
                 or item.evidence_status != "SUPPORTED" or not item.sanitized or item.explanation != duty.reason):
             return None
-        return item
+        return replace(item, explanation=duty.explanation(role))
 
     # A duration cap does not establish whether an amendment by annex is lawful.
     if ("phụ lục" in claim and "thời hạn" in claim and "BLLD2019:art20:cl1:ptb" in valid

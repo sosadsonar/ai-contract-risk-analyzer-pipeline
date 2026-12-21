@@ -42,6 +42,16 @@ def contradicted(item, source, effective):
     def law(key):
         return norm(getattr(effective.get(key), "content", "")) if key in item.citation_ids else ""
 
+    # A bare agreed schedule does not establish work without consent.
+    if (label == "WORKING_HOURS_OVERTIME" and not item.labels_dropped and item.evidence_status == "SUPPORTED"
+            and item.basis_type in {"UNFAVORABLE", "LEGAL_VIOLATION"}
+            and "sự đồng ý" in law("BLLD2019:art107:cl2:pta")
+            and re.search(r"không (?:yêu cầu|cần|có) (?:sự )?đồng ý|thiếu (?:điều kiện |sự )?đồng ý", claim)
+            and not re.search(r"tiền lương|tiền công|vượt|giới hạn|ngày nghỉ", claim)):
+        return bool(re.fullmatch(
+            r"(?:\d+(?:\.\d+)*[.:] )?thời (?:giờ|gian) làm việc (?:và|cùng) (?:tăng ca|làm thêm giờ) "
+            r"được (?:hai bên )?(?:thống nhất|thỏa thuận)(?: theo lịch của (?:tổ sản xuất|bộ phận|phòng ban))?\.?", text,
+        ))
     if label == "DEPOSIT_DOCUMENT_HELD" and not item.labels_dropped and item.basis_type == "LEGAL_VIOLATION":
         from app.risk.local_bounds import returned
 

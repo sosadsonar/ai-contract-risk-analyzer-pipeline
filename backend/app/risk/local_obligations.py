@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 
+from app.risk.entry_terms import entry_document, required_deposit
 from app.risk.local_bounds import body, norm, single_term
 
 _CULTURE = "NQ28_2026:art2:cl1"
@@ -103,7 +104,9 @@ def _annex_term(text):
 def target_key(text):
     if _annex_term(text):
         return _ANNEX
-    if _TARGETS[_SECURITY].fullmatch(_security_text(text)):
+    if entry_document(text):
+        return _CUSTODY
+    if required_deposit(text) or _TARGETS[_SECURITY].fullmatch(_security_text(text)):
         return _SECURITY
     if _TARGETS[_CULTURE].fullmatch(_leave_text(text)):
         return _CULTURE
@@ -119,6 +122,20 @@ class Obligation:
     violation: bool
     reason: str
     wording: str
+    basis: str = "LEGAL_VIOLATION"
+    employee_reason: str = ""
+    employer_reason: str = ""
+
+    @property
+    def is_finding(self):
+        return self.violation or self.basis == "AMBIGUOUS"
+
+    def explanation(self, role):
+        if role == "EMPLOYEE" and self.employee_reason:
+            return self.employee_reason
+        if role == "EMPLOYER" and self.employer_reason:
+            return self.employer_reason
+        return self.reason
 
     @property
     def question(self):
@@ -170,13 +187,27 @@ def obligation(text, key, content):
         )
     if key in {_SECURITY, _CUSTODY, _FINE, _TRIAL_RATE}:
         claim = _TARGETS[key].fullmatch(target)
-        if not claim:
+        deposit = required_deposit(text) if key == _SECURITY else None
+        custody = entry_document(text) if key == _CUSTODY else None
+        if not (claim or deposit or custody):
             return None
         if key == _SECURITY and re.fullmatch(
             r"(?:2[.] )?yêu cầu người lao động phải thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác "
             r"cho việc thực hiện hợp đồng lao động[.]?",
             law,
         ):
+            if deposit:
+                return Obligation(
+                    "DEPOSIT_DOCUMENT_HELD", "Yêu cầu chuyển hoặc nộp tiền đặt cọc khi nhận việc",
+                    deposit["action"], False,
+                    "Điều khoản gắn việc nhận việc với khoản đặt cọc nhưng chưa nêu mục đích của khoản tiền.",
+                    "Việc nhận việc không phụ thuộc vào việc nộp tiền đặt cọc cho người sử dụng lao động.",
+                    basis="AMBIGUOUS",
+                    employee_reason="Bạn phải giao tiền đặt cọc khi nhận việc nhưng mục đích thu tiền chưa rõ. "
+                                    "Nếu khoản tiền bảo đảm việc thực hiện hợp đồng thì doanh nghiệp không được yêu cầu bạn nộp.",
+                    employer_reason="Doanh nghiệp đặt điều kiện nộp tiền khi nhận việc nhưng chưa nêu rõ mục đích. "
+                                    "Nếu dùng tiền cọc để bảo đảm thực hiện hợp đồng thì yêu cầu này thuộc trường hợp bị cấm.",
+                )
             return Obligation(
                 "DEPOSIT_DOCUMENT_HELD",
                 "Khoản tiền bảo đảm thực hiện hợp đồng",
@@ -189,6 +220,18 @@ def obligation(text, key, content):
             r"(?:1[.] )?giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động[.]?",
             law,
         ):
+            if custody:
+                doc = custody["document"]
+                doc = {"cccd": "CCCD", "cmnd": "CMND"}.get(doc, doc)
+                return Obligation(
+                    "DEPOSIT_DOCUMENT_HELD", "Yêu cầu nộp bản chính hoặc bản gốc và giữ lại giấy tờ",
+                    custody["action"], True, f"Điều khoản yêu cầu nộp bản chính {doc} để bên sử dụng lao động giữ.",
+                    "Người lao động giữ bản chính giấy tờ của mình. Doanh nghiệp đối chiếu và trả lại ngay sau khi kiểm tra.",
+                    employee_reason=f"Bạn phải giao bản chính {doc} để doanh nghiệp giữ, nên có thể không sử dụng được khi cần. "
+                                    "Căn cứ được dẫn cấm người sử dụng lao động giữ bản chính này.",
+                    employer_reason=f"Doanh nghiệp yêu cầu nộp và giữ lại bản chính {doc}. "
+                                    "Việc giữ bản chính này thuộc trường hợp người sử dụng lao động bị cấm thực hiện.",
+                )
             return Obligation(
                 "DEPOSIT_DOCUMENT_HELD",
                 "Việc giữ hoặc trả lại bản chính",
