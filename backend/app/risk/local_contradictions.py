@@ -42,6 +42,23 @@ def contradicted(item, source, effective):
     def law(key):
         return norm(getattr(effective.get(key), "content", "")) if key in item.citation_ids else ""
 
+    # Local analysis covers stated terms, not omitted provisions. A clause on
+    # electronic execution alone gives no evidence of the number of copies.
+    if (label == "CONTRACT_FORM_RULES" and not item.labels_dropped
+            and item.basis_type == "LEGAL_VIOLATION" and item.evidence_status == "SUPPORTED"
+            and item.citation_ids == ["BLLD2019:art14:cl1"]):
+        rule = law(item.citation_ids[0])
+        return bool(
+            re.search(r"\b(?:0?2|hai) bản\b", rule) and "giữ" in rule
+            and re.search(r"\b(?:0?[12]|một|hai) bản\b", claim)
+            and "giữ" in claim
+            and "hợp đồng" in text and "giao kết" in text and "điện tử" in text
+            and not re.search(
+                r"\b(?:bản|giao(?! kết)|lưu|giữ|sao|cấp|nhận|gửi|tải|truy cập|tra cứu|tiếp cận|"
+                r"chỉ|duy nhất|hạn chế|cấm|từ chối|chưa|miệng|lời nói|chữ ký|vô hiệu)\b", text,
+            )
+        )
+
     # A bare agreed schedule does not establish work without consent.
     if (label == "WORKING_HOURS_OVERTIME" and not item.labels_dropped and item.evidence_status == "SUPPORTED"
             and item.basis_type in {"UNFAVORABLE", "LEGAL_VIOLATION"}
