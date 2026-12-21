@@ -75,11 +75,17 @@ def salary_effect(item, masked, law):
         rate, floor = pair
     else:
         return None
-    links = re.findall(r"\btại khoản (\d{1,3}\.\d{1,3})\b", text)
+    # A parent clause and its subclause can describe different salaries.
+    links = re.findall(r"\btại khoản (\d+(?:\.\d+)*)", text)
+    if any(not re.fullmatch(r"\d{1,3}\.\d{1,3}", link) for link in links):
+        return None
     if len(links) != 1 or text.count("%") != 1 or re.search(r"không|ngoại trừ|trừ khi|điều chỉnh|tùy|theo sản lượng", text):
         return None
     ref = links[0]
-    kind = re.search(r"mức lương (theo chức danh|của công việc)(?: quy định)? tại khoản ", text)
+    kind = re.search(
+        rf"mức lương (theo chức danh|của công việc)(?: quy định)? tại khoản {re.escape(ref)}"
+        r"(?=$|, tương ứng | và (?:nhận|hưởng|được hưởng) (?:đủ )?(?:các )?(?:khoản )?(?:hỗ trợ|phụ cấp)\b)", text,
+    )
     if not kind:
         return None
     lines = [norm(line) for cid, line in masked.items() if cid != item.clause_id]

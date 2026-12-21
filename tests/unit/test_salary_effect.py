@@ -91,3 +91,18 @@ def test_salary_reference_is_not_a_second_probation(case):
                                    masked_clause_texts=text, local_scope=True, role="EMPLOYEE")
     assert any(row.clause_id == "c2" for row in result) == (case not in {"base_first", "trial_first"})
 
+
+@pytest.mark.parametrize("reference", ["8.4.1", "8.4/2", "8.4-1", "8.4 (a)", "8.4 hoặc 8.5"])
+def test_do_not_price_a_longer_or_ambiguous_salary_reference(reference):
+    msg = explain(TITLE.replace("8.4", reference), SALARY)
+    assert "đồng/tháng" not in msg
+
+
+def test_multiple_numbered_references_leave_amount_open():
+    msg = explain(TITLE[:-1] + " và nhận đủ các khoản hỗ trợ tại khoản 8.5.", SALARY)
+    assert "13.600.000" not in msg
+
+
+def test_allow_specific_salary_reference_before_non_salary_support():
+    msg = explain(TITLE[:-1] + " và nhận đủ các khoản hỗ trợ tại khoản này.", SALARY)
+    assert "13.600.000" in msg
