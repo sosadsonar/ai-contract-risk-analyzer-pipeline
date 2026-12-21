@@ -173,3 +173,61 @@ def test_restricted_output_inside_reports_is_refused():
         bad = Path(__file__).resolve().parents[2] / "reports" / "should_not_write.json"
         assert _run_t1(root, "HDLD005", extra_args=["--restricted-out", str(bad)]) == 2
         assert not bad.exists()
+
+
+def test_duplicate_t1_documents_cannot_inflate_sample(tmp_path):
+    case = _case()
+    _put(tmp_path, "t1", "HDLD005", case["canonical_text"].encode(), _gold(case))
+    assert _run_t1(tmp_path, "HDLD005, HDLD005") == 2
+    assert not (tmp_path / "t1/out.json").exists()
+
+
+def test_restricted_output_cannot_alias_public_report_or_existing_input(tmp_path):
+    case = _case()
+    raw = case["canonical_text"].encode()
+    text_dir, gold_dir = _put(tmp_path, "t1", "HDLD005", raw, _gold(case))
+    for target in [tmp_path / "t1/out.json", tmp_path / "t1/out.md",
+                   text_dir / "HDLD005.txt", gold_dir / "HDLD005.gold_privacy.json"]:
+        assert _run_t1(tmp_path, "HDLD005", ["--restricted-out", str(target)]) == 2
+        assert not (tmp_path / "t1/out.json").exists()
+        assert (text_dir / "HDLD005.txt").read_bytes() == raw
+
+
+def test_diagnostic_privacy_report_is_distinct_from_locked_gold(tmp_path):
+    case = _case()
+    raw = case["canonical_text"].encode()
+    for doc, kwargs in [("HDLD005", {}), ("HDLD006", {"status": "GOLD_ADJUDICATED",
+                                                       "sha": hashlib.sha256(raw).hexdigest()})]:
+        _put(tmp_path, "t1", doc, raw, _gold(case, **kwargs))
+    assert _run_t1(tmp_path, "HDLD005,HDLD006") == 0
+    assert _out(tmp_path)["sets"]["T1"]["all_sources_adjudicated_and_hashed"] is False
+    assert "DIAGNOSTIC" in (tmp_path / "t1/out.md").read_text("utf-8")
+    folder = tmp_path / "t1"
+    (folder / "out.json").unlink()
+    (folder / "out.md").unlink()
+    assert _run_t1(tmp_path, "HDLD006") == 0
+    assert _out(tmp_path)["sets"]["T1"]["all_sources_adjudicated_and_hashed"] is True
+
+
+def test_invalid_gold_schema_does_not_publish_empty_metrics(tmp_path):
+    case = _case()
+    _put(tmp_path, "t1", "HDLD005", case["canonical_text"].encode(), {})
+    assert _run_t1(tmp_path, "HDLD005") == 2
+    assert not (tmp_path / "t1/out.json").exists()
+
+
+def test_malformed_privacy_type_is_not_echoed(tmp_path, capsys):
+    case = _case()
+    gold = _gold(case)
+    gold["pii_spans"][0]["pii_type"] = "PRIVATE_CANARY"
+    _put(tmp_path, "t1", "HDLD005", case["canonical_text"].encode(), gold)
+    assert _run_t1(tmp_path, "HDLD005") == 2
+    assert "PRIVATE_CANARY" not in capsys.readouterr().err
+
+
+def test_explicit_synthetic_control_is_distinguished(tmp_path):
+    case = _case()
+    _put(tmp_path, "t1", "HDLD014", case["canonical_text"].encode(), _gold(case))
+    assert _run_t1(tmp_path, "HDLD014") == 0
+    assert _out(tmp_path)["sets"]["T1"]["synthetic_controls"] == 1
+    assert "1 đối chứng tổng hợp" in (tmp_path / "t1/out.md").read_text("utf-8")

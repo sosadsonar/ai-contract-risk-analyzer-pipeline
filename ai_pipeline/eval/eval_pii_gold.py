@@ -18,6 +18,7 @@ Nguồn (khớp scripts/evaluate_t1_t2_equivalent_gate.py của N2):
 
 Đầu ra công khai (--out-json, --out-md): đếm, tỉ lệ, khoảng tin cậy, trạng thái, phiên bản masker,
 sha256 của gold, hash_basis. Không có văn bản và không có offset.
+Chọn tệp đầu ra mới và riêng biệt cho mỗi báo cáo. Thiếu trạng thái phân xử hoặc hash chỉ được dùng chẩn đoán.
 Đầu ra hạn chế (--restricted-out): offset span gold bị sót. Không được nằm trong reports/.
 
 Mã thoát: 0 chạy xong (kể cả có FAIL); 2 thiếu dữ liệu, gold sai schema/status/sha, hoặc đường dẫn không hợp lệ.
@@ -52,6 +53,7 @@ from ai_pipeline.evaluation.metrics.privacy import (  # noqa: E402
 EXIT_OK, EXIT_DATA = 0, 2
 D1_DOCS = ("HDLD001", "HDLD002", "HDLD003", "HDLD004")
 T1_DOCS = tuple(f"HDLD{i:03}" for i in range(5, 14))
+T1_CONTROL = "HDLD014"
 GOLD_STATUS = "GOLD_ADJUDICATED"
 GROUP_KEYS = ("high_sensitivity", "standard_sensitivity")
 BOOT_ITERATIONS, BOOT_SEED = 1000, 0
@@ -75,9 +77,18 @@ def _read_gold(path: Path, text: str, canonical: bool) -> tuple[dict, str, str]:
         raise DataError(f"thiếu gold: {path.name}")
     gold_raw = path.read_bytes()
     gold = json.loads(gold_raw.decode("utf-8"))
+    if not isinstance(gold, dict) or not isinstance(gold.get("pii_spans"), list) or not isinstance(gold.get("preserve_spans", []), list):
+        raise DataError("gold thiếu hoặc sai cấu trúc danh sách span")
+    for kind in ("pii_spans", "preserve_spans"):
+        for row in gold.get(kind, []):
+            if (not isinstance(row, dict) or type(row.get("start_char")) is not int
+                    or type(row.get("end_char")) is not int
+                    or not 0 <= row["start_char"] < row["end_char"] <= len(text)
+                    or (kind == "pii_spans" and not isinstance(row.get("pii_type"), str))):
+                raise DataError("gold có span không hợp lệ")
     status = gold.get("status")
     if status is not None and status != GOLD_STATUS:
-        raise DataError(f"{path.name}: status={status!r}, cần {GOLD_STATUS}")
+        raise DataError(f"{path.name}: cần {GOLD_STATUS}")
     basis = "canonical" if canonical else "text"
     if "source_sha256" in gold:
         if gold["source_sha256"] != hashlib.sha256(text.encode("utf-8")).hexdigest():
@@ -104,7 +115,7 @@ def _evaluate_doc(doc_id: str, text: str, gold: dict):
             text, result.masked_text, predicted_spans=predicted, gold_pii_spans=gold_spans, preserve_spans=preserve
         )
     except ValueError as exc:  # loại PII lạ, span ngoài biên, v.v.
-        raise DataError(f"{doc_id}: gold không hợp lệ ({exc})") from exc
+        raise DataError(f"{doc_id}: gold không hợp lệ") from exc
     pred_ranges = [(s.start, s.end) for s in result.pii_spans]
     missed, flags = [], []
     for g in gold_spans:
@@ -162,6 +173,7 @@ def _aggregate(rows, clusters) -> dict:
 def _run_set(name: str, docs, text_dir: Path, gold_dir: Path, canonical: bool, missed_out: list) -> dict:
     if not docs:
         raise DataError(f"{name}: không có tài liệu")
+    verified = True
     rows, shas, bases = [], {}, {}
     clusters = {key: {} for key in GROUP_KEYS}
     for doc in docs:
@@ -170,13 +182,16 @@ def _run_set(name: str, docs, text_dir: Path, gold_dir: Path, canonical: bool, m
             raise DataError(f"{name}: thiếu văn bản {doc}")
         text = _read_text(path, canonical)
         gold, sha, basis = _read_gold(gold_dir / f"{doc}.gold_privacy.json", text, canonical)
+        verified = verified and gold.get("status") == GOLD_STATUS and basis != "absent"
         shas[doc], bases[doc] = sha, basis
         metric, missed, flags = _evaluate_doc(doc, text, gold)
         rows.append(metric)
         missed_out.extend(missed)
         for key in GROUP_KEYS:
             clusters[key][doc] = [ok for g, ok in flags if g == key]
-    return {"docs": list(docs), "gold_sha256": shas, "hash_basis": bases, **_aggregate(rows, clusters)}
+    return {"docs": list(docs), "all_sources_adjudicated_and_hashed": verified,
+            "synthetic_controls": int(name == "T1" and T1_CONTROL in docs),
+            "gold_sha256": shas, "hash_basis": bases, **_aggregate(rows, clusters)}
 
 
 def _pct(x) -> str:
@@ -194,7 +209,9 @@ def _render_md(report: dict) -> str:
         "",
     ]
     for name, s in report["sets"].items():
-        lines += [f"## {name} ({len(s['docs'])} tài liệu, hash_basis: {sorted(set(s['hash_basis'].values()))})", "",
+        evidence = "GOLD_ADJUDICATED + SHA256" if s["all_sources_adjudicated_and_hashed"] else "DIAGNOSTIC"
+        lines += [f"## {name} · {evidence} ({len(s['docs'])} tài liệu, {s['synthetic_controls']} đối chứng tổng hợp, "
+                  f"hash_basis: {sorted(set(s['hash_basis'].values()))})", "",
                   "| Nhóm | Gold | Đã che | Recall | CI 95% | Ngưỡng | Kết quả |",
                   "| :--- | ---: | ---: | ---: | :--- | ---: | :--- |"]
         for key, g in s["groups"].items():
@@ -219,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data-root", type=Path, required=True, help="gốc repo dữ liệu (chứa data/intake/restricted)")
     ap.add_argument("--sets", default="d1,t1", help="d1,t1 (mặc định cả hai)")
-    ap.add_argument("--t1-docs", default=None, help="danh sách T1 ngăn cách bằng dấu phẩy (mặc định HDLD005..013)")
+    ap.add_argument("--t1-docs", default=None, help="danh sách T1 ngăn cách bằng dấu phẩy (mặc định HDLD005..013, HDLD014 là đối chứng tùy chọn)")
     ap.add_argument("--d1-text-dir", type=Path, default=None)
     ap.add_argument("--d1-gold-dir", type=Path, default=None, help="thư mục gold D1 (chưa xác nhận đường dẫn)")
     ap.add_argument("--t1-text-dir", type=Path, default=None)
@@ -238,6 +255,14 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_DATA
     t1_docs = tuple(d.strip() for d in args.t1_docs.split(",")) if args.t1_docs else T1_DOCS
 
+    if "t1" in sets and (len(set(t1_docs)) != len(t1_docs) or not set(t1_docs) <= {*T1_DOCS, T1_CONTROL}):
+        print("ERROR: cần mã T1 hợp lệ và không lặp", file=sys.stderr)
+        return EXIT_DATA
+    outputs = [path for path in (args.out_json, args.out_md, args.restricted_out) if path is not None]
+    if len({p.resolve() for p in outputs}) != len(outputs) or any(p.exists() or p.is_symlink() for p in outputs):
+        print("ERROR: chọn các tệp đầu ra mới và riêng biệt", file=sys.stderr)
+        return EXIT_DATA
+
     restricted = args.data_root / "data" / "intake" / "restricted"
     t1_text = args.t1_text_dir or restricted / "T1_segmentation_candidate_v01"
     t1_gold = args.t1_gold_dir or restricted / "T1_privacy_gold_v01"
@@ -255,15 +280,22 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return EXIT_DATA
 
-    if args.out_json:
-        args.out_json.parent.mkdir(parents=True, exist_ok=True)
-        args.out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if args.out_md:
-        args.out_md.parent.mkdir(parents=True, exist_ok=True)
-        args.out_md.write_text(_render_md(report), encoding="utf-8")
-    if args.restricted_out:
-        args.restricted_out.parent.mkdir(parents=True, exist_ok=True)
-        args.restricted_out.write_text(json.dumps(missed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        print("ERROR: không đọc được đầu vào privacy", file=sys.stderr)
+        return EXIT_DATA
+
+    try:
+        for path in outputs:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("x", encoding="utf-8") as stream:
+                if path == args.out_md:
+                    stream.write(_render_md(report))
+                else:
+                    data = missed if path == args.restricted_out else report
+                    stream.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    except OSError:
+        print("ERROR: không tạo được tệp mới cho báo cáo", file=sys.stderr)
+        return EXIT_DATA
     if not (args.out_json or args.out_md):
         sys.stdout.write(_render_md(report))
     return EXIT_OK
