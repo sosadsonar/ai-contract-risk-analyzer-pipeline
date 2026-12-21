@@ -85,7 +85,7 @@ _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
         # 0312345678 trùng dạng số di động; cả hai cùng high-precision nên khi hai span trùng
         # nhau _resolve_overlaps giữ ứng viên đứng trước trong danh sách này.
         PiiType.TAX_ID,
-        re.compile(r"(?i:mst|mã[ \t]+số[ \t]+thuế)[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?(?P<v>\d{10}(?:-?\d{3})?)(?!\d)"),
+        re.compile(r"(?i:mst|mã[ \t]+số[ \t]+thuế)[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?(?P<v>(?:\d{10}|\d{3}(?:[ \t]\d{3}){2}[ \t]\d)(?:-?\d{3})?)(?!\d)"),
     ),
     (
         PiiType.SOCIAL_INSURANCE_ID,
@@ -158,7 +158,8 @@ _PATTERNS_HEURISTIC: list[tuple[PiiType, re.Pattern[str]]] = [
         re.compile(
             r"(?i:họ[ \t]+(?:và[ \t]+)?tên(?:[ \t]+người[ \t]+lao[ \t]+động)?)"
             + _SEP
-            + rf"(?:{_HONORIFIC}[ \t]+)?(?P<v>{_name(1)})"
+            # A first token such as Ông can be a surname inside a full-name field.
+            + rf"(?:(?:ông|bà|anh|chị|ông/bà)[ \t]+)?(?P<v>{_name(1)})"
         ),
     ),
     (  # Anchor vai trò + ':' : cần >= 2 từ để không bắt "Người lao động: Có quyền ...".
@@ -521,6 +522,36 @@ def _table_fields(text):
         yield PiiSpan(kind, start, start + len(value)), False
 
 
+# Only join a labelled, broken numeric field when the next line consists
+# entirely of the remaining digits. A line starting a clause or amount is not a continuation.
+_WRAPPED_ID = re.compile(
+    r"(?im)\b(?P<label>(?:mst|mã[ \t]+số[ \t]+thuế|cccd|cmnd|cmt|căn[ \t]+cước(?:[ \t]+công[ \t]+dân)?|"
+    r"hộ[ \t]+chiếu|sđt|đt|điện[ \t]+thoại|liên[ \t]+hệ|"
+    r"(?:stk|tài[ \t]+khoản|tk)(?:[ \t]+(?:ngân[ \t]+hàng|nhận[ \t]+lương))?)(?:[ \t]+số)?[ \t]*[:：][ \t]*)"
+    r"(?P<left>\d(?:[ .-]?\d){1,17})[ \t]*\r?\n[ \t]*(?P<right>\d(?:[ .-]?\d){1,17})[ \t]*\r?$"
+)
+
+
+def _wrapped_fields(text):
+    for match in _WRAPPED_ID.finditer(text):
+        label, left, right = match.groups()
+        digits = re.sub(r"[ .-]", "", left + right)
+        joined = label + digits
+        for kind, pattern in _PATTERNS_HIGH:
+            if kind is PiiType.PHONE:
+                if not re.match(r"(?i:sđt|đt|điện|liên)", label):
+                    continue
+                value = pattern.fullmatch(joined, len(label))
+            elif kind in (PiiType.TAX_ID, PiiType.NATIONAL_ID_OR_PASSPORT, PiiType.BANK_ACCOUNT):
+                value = pattern.fullmatch(joined)
+            else:
+                continue
+            if value and value["v"] == digits:
+                for part in ("left", "right"):
+                    yield PiiSpan(kind, *match.span(part)), True
+                break
+
+
 def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> list[PiiSpan]:
     """Phát hiện PII trên canonical_text (đã NFC): high-precision, heuristic, rồi resolve."""
     _require_nfc(canonical_text)
@@ -531,6 +562,8 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
             if "|" in canonical_text:
                 found.extend(_table_fields(canonical_text))
                 found.extend(_column_fields(canonical_text))
+            if "\n" in canonical_text:
+                found.extend(_wrapped_fields(canonical_text))
             found.extend(_issue_candidates(canonical_text))
             found.extend(_address_candidates(canonical_text))
         else:
@@ -566,6 +599,11 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
     names = {canonical_text[span.start:span.end] for span, _ in found
              if span.type is PiiType.PERSON_NAME
              and len(canonical_text[span.start:span.end].split()) >= 2}
+    # Preserve repeats without a title even when the declaration included one.
+    for name in tuple(names):
+        parts = name.split(maxsplit=1)
+        if re.fullmatch(_HONORIFIC, parts[0]) and len(parts[1].split()) >= 2:
+            names.add(parts[1])
     for name in sorted(names):
         # Match each capitalized or uppercase token, never arbitrary lowercase prose.
         words = ["(?:" + "|".join(map(re.escape, sorted({w, w.title(), w.upper()}))) + ")"

@@ -28,7 +28,7 @@ def test_tk_inside_word_is_not_anchor():
 
 
 def test_version_bumped():
-    assert PII_MASKING_VERSION == "pii_draft_0.11"
+    assert PII_MASKING_VERSION == "pii_draft_0.12"
 
 
 @pytest.mark.parametrize("bank", ["Ngoại thương", "Công thương", "Thương mại cổ phần"])
