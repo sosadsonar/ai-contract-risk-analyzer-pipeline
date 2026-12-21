@@ -1,5 +1,4 @@
 import pytest
-
 from app.privacy.detector import detect
 
 
