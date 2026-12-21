@@ -63,6 +63,7 @@ def annex_matches(payload, manifest: bytes) -> bool:
     return digest in payload["manifests"] or digest in {
         "7f35bf1abea3119febca68b7095404dd7f7408d36f8c2c868529ebec0050e618",
         "d5a33f3ed87172b9082bd1415e5b7cb8340b510d334d1c75214bcbb36a78747d",
+        "1d1918be2083b11912fe60ba33dc3e7daf3a03f4f54e099dd32342f0affd84ad",
     }
 
 

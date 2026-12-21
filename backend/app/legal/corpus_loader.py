@@ -148,6 +148,16 @@ class LegalCorpus:
 
     def require_runtime(self, day: date) -> None:
         """Keep archived snapshots readable for offline audits, never serve them outside their window."""
+        # NQ 66.18/2026/NQ-CP, Appendix I.4 C.II, effective 2026-07-01.
+        # Reject a known retired text while it is still declared current. Archive loading stays available.
+        if day >= date(2026, 7, 1) and any(
+            p.citation_id == "BLLD2019:art53:cl4" and p.effective_from <= day
+            and (p.effective_to is None or day <= p.effective_to)
+            and hashlib.sha256(" ".join(p.content.split()).encode()).hexdigest()
+            == "a45c71d46d7f2caf08b8b6c785a1581c607c6f145cb4865328114eab1f3e631c"
+            for p in self.provisions
+        ):
+            raise LegalCorpusConflict("Legal snapshot contains an unreviewed retired labour-subleasing rule")
         if self.research_only or (self.analysis_until and day > self.analysis_until) or (self.analysis_from and day < self.analysis_from):
             raise LegalCorpusConflict("Legal snapshot not cleared for runtime on the analysis date")
 
