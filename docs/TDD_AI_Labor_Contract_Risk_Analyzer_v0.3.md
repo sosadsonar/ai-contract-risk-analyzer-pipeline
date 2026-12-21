@@ -733,7 +733,7 @@ Decision default: ACCEPT nếu có strong title + ít nhất một employment si
 | PHONE | P | \<PHONE\> | Số điện thoại |
 | EMAIL | E | \<EMAIL\> | Email |
 | BANK\_ACCOUNT | B | \<BANK\> | Số tài khoản |
-| LEGAL\_ENTITY | O | \<ORG\> | Tên pháp nhân (che nguyên cụm) |
+| LEGAL\_ENTITY | O | \<ORG\> | Chỉ che tên riêng của pháp nhân, giữ loại hình như TNHH, Cổ phần |
 | TAX\_ID | T | \<TAX\> | Mã số thuế |
 | ID\_ISSUE | S | \<ISSUE\> | Ngày và nơi cấp giấy tờ |
 | BUSINESS\_ADDRESS | A | \<BADDR\> | Địa chỉ trụ sở |

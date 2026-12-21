@@ -231,3 +231,85 @@ def test_explicit_synthetic_control_is_distinguished(tmp_path):
     assert _run_t1(tmp_path, "HDLD014") == 0
     assert _out(tmp_path)["sets"]["T1"]["synthetic_controls"] == 1
     assert "1 đối chứng tổng hợp" in (tmp_path / "t1/out.md").read_text("utf-8")
+
+
+def test_n6_32_prediction_only_types_do_not_change_gold_taxonomy(tmp_path):
+    from app.privacy.masker import mask
+    from app.privacy.pii_types import PiiType
+
+    from ai_pipeline.evaluation.metrics.privacy import KNOWN_PII_TYPES
+
+    text = "Mã NV: NV-888\nSố BHXH: 1234567890\nTK ngân hàng: 123456789123"
+    extra = {"EMPLOYEE_ID", "SOCIAL_INSURANCE_ID"}
+    assert {kind.value for kind in PiiType} - KNOWN_PII_TYPES == extra
+    assert {s.type.value for s in mask(text).pii_spans} == extra | {"BANK_ACCOUNT"}
+    gold = {"pii_spans": [{"pii_type": "BANK_ACCOUNT", "start_char": len(text) - 12, "end_char": len(text)}]}
+    _put(tmp_path, "t1", "HDLD005", text.encode(), gold)
+    assert _run_t1(tmp_path, "HDLD005") == 0
+    assert _out(tmp_path)["measurement_scope"] == "OFFLINE_MASKER"
+    groups = _out(tmp_path)["sets"]["T1"]["groups"]
+    assert groups["high_sensitivity"]["masked"] == groups["high_sensitivity"]["gold"] == 1
+    assert groups["standard_sensitivity"]["status"] == "NOT_ESTIMABLE"
+    for kind in extra:
+        gold["pii_spans"][0]["pii_type"] = kind
+        folder = tmp_path / kind
+        _put(folder, "t1", "HDLD005", text.encode(), gold)
+        assert _run_t1(folder, "HDLD005") == 2
+
+
+def test_n6_32_control_cannot_inflate_sample_or_be_labeled_gold(tmp_path):
+    text = b"TK: 123456789123"
+    gold = {"status": "GOLD_ADJUDICATED", "source_sha256": hashlib.sha256(text).hexdigest(), "pii_spans": []}
+    for doc in ("HDLD005", "HDLD014"):
+        _put(tmp_path, "t1", doc, text, gold)
+    assert _run_t1(tmp_path, "HDLD005,HDLD014") == 2
+    assert _run_t1(tmp_path, "HDLD014") == 0
+    assert "DIAGNOSTIC" in (tmp_path / "t1/out.md").read_text("utf-8")
+
+
+def test_n6_32_reject_ambiguous_annotations(tmp_path, capsys):
+    span = {"pii_type": "EMAIL", "start_char": 0, "end_char": 6}
+    for i, gold in enumerate((
+        {"pii_spans": [span, span]},
+        {"pii_spans": [], "preserve_spans": [span, span]},
+        {"pii_spans": [span], "offset_unit": "utf8_byte"},
+    )):
+        root = tmp_path / str(i)
+        _put(root, "t1", "HDLD005", b"a@b.co", gold)
+        assert _run_t1(root, "HDLD005") == 2
+    _, folder = _put(tmp_path, "t1", "HDLD005", b"a@b.co", {})
+    (folder / "HDLD005.gold_privacy.json").write_text(
+        '{"PRIVATE_CANARY":1,"PRIVATE_CANARY":2,"pii_spans":[]}', encoding="utf-8"
+    )
+    assert _run_t1(tmp_path, "HDLD005") == 2
+    assert "PRIVATE_CANARY" not in capsys.readouterr().err
+
+
+def test_n6_32_missed_and_ci_follow_actual_mask(monkeypatch):
+    from app.privacy.pii_types import MaskResult, PiiSpan, PiiType
+
+    from ai_pipeline.eval import eval_pii_gold as runner
+
+    text = "a@b.co"
+    gold = {"pii_spans": [{"pii_type": "EMAIL", "start_char": 0, "end_char": 6}]}
+    monkeypatch.setattr(runner, "mask", lambda _: MaskResult(text, [PiiSpan(PiiType.EMAIL, 0, 6)]))
+    metric, missed, flags = runner._evaluate_doc("HDLD005", text, gold)
+    assert metric.high_sensitivity.masked_count == 0
+    assert flags == [("high_sensitivity", 0)]
+    assert len(missed) == 1
+
+
+def test_n6_control_paths_follow_equivalent_gate(tmp_path, monkeypatch):
+    from ai_pipeline.eval import eval_pii_gold as runner
+
+    paths = []
+
+    def capture_dirs(name, docs, text_dir, gold_dir, canonical, missed_out):
+        paths.append((text_dir, gold_dir))
+        return {}
+
+    monkeypatch.setattr(runner, "_run_set", capture_dirs)
+    assert main(["--data-root", str(tmp_path), "--sets", "t1", "--t1-docs", "HDLD014",
+                 "--out-json", str(tmp_path / "check.json")]) == 0
+    assert paths == [(tmp_path / "data/processed/raw_text",
+                      tmp_path / "data/intake/restricted/HDLD014_synthetic_control_gold_v01")]
