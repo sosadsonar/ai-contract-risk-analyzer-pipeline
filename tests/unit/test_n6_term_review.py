@@ -110,3 +110,10 @@ def test_short_pair_refuses_context_override_and_stale_related_text():
     [row] = c.resolve(True, b)
     [bad], _ = validate_citations([row], {B: []}, LAW, masked_clause_texts={A: DAYS, B: TRIAL}, role="EMPLOYEE", local_scope=True)
     assert bad.need_review and not bad.citation_ids
+
+
+def test_mixed_term_and_trial_citations_are_not_an_independent_second_risk():
+    issue = RiskItemOut(B, "LEGAL_VIOLATION", ["CONTRACT_TERM_TYPE"], [SHORT, TERM], "SUPPORTED",
+                        "19 tháng vượt quá mức tối đa 36 tháng, nhưng không thuộc trường hợp miễn áp dụng thử việc.")
+    assert not validated(issue, DAYS.replace("ngày", "tháng"))
+    assert validated(replace(issue, citation_ids=[SHORT, TERM, LIMIT]), DAYS.replace("ngày", "tháng"))

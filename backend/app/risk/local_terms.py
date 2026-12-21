@@ -69,10 +69,15 @@ def confirmed_pair(item, texts, role, allowed, effective):
 
 def disproved_duration_or_delay(item, source, texts, effective):
     """Reject a specific unsupported allegation, never certify an entire contract."""
-    if (item.related_clause_ids or item.need_review or item.labels_dropped or item.evidence_status != "SUPPORTED"
-            or len(item.citation_ids) != 1):
+    if item.related_clause_ids or item.need_review or item.labels_dropped or item.evidence_status != "SUPPORTED":
         return False
-    key = item.citation_ids[0]
+    if (set(item.citation_ids) == {SHORT, TERM} and item.risk_labels == ["CONTRACT_TERM_TYPE"]
+            and _rule(effective.get(SHORT)) and "thử việc" in norm(item.explanation)):
+        key = TERM
+    elif len(item.citation_ids) == 1:
+        key = item.citation_ids[0]
+    else:
+        return False
     rule = norm(getattr(effective.get(key), "content", ""))
     claim = norm(item.explanation)
     if item.risk_labels == ["PAYMENT_TIMING_METHOD"] and item.basis_type == "UNFAVORABLE" and key == DELAY:
