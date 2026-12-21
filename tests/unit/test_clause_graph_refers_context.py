@@ -122,3 +122,88 @@ def test_graph_disabled_returns_no_context(built):
     _, _, _, by_text, masked = built
     items, trace = resolve_risk_context(_id(by_text, "Điều 3"), None, masked, {})
     assert items == [] and trace.included_in_risk_request is False
+
+
+def test_standalone_decimal_reference_uses_exact_number_and_mention_order():
+    text = (
+        "Điều 8. Công việc\n8.12. Vị trí công việc.\n"
+        "Điều 9. Điều kiện\n9.2. Xem khoản 14.3, Mục 8.12 và khoản 14.3.\n"
+        "Điều 14. Tiền lương\n14.3. Lương chính theo khoản 14.3."
+    )
+    clauses = segment(text, text, []).clauses
+    graph, diags = build_clause_graph(clauses, text)
+    ids = {c.structure.number: c.clause_id for c in clauses}
+    assert [(e.src, e.dst) for e in graph.edges_of(ClauseEdgeType.REFERS_TO)] == [
+        (ids["9.2"], ids["14.3"]), (ids["9.2"], ids["8.12"]),
+    ]
+    assert diags == []
+
+
+def test_duplicate_and_missing_decimal_targets_are_diagnostic_only():
+    text = (
+        "Điều 8. Công việc\n8.2. Nội dung A.\n8.2. Nội dung B.\n"
+        "Điều 9. Theo khoản 8.2, khoản 8.2 và khoản 8.3."
+    )
+    clauses = segment(text, text, []).clauses
+    graph, diags = build_clause_graph(clauses, text)
+    assert graph.edges_of(ClauseEdgeType.REFERS_TO) == []
+    assert [(d.clause_id, d.code) for d in diags] == [
+        (clauses[-1].clause_id, "AMBIGUOUS_REFERENCE"),
+        (clauses[-1].clause_id, "UNRESOLVED_REFERENCE"),
+    ]
+
+
+@pytest.mark.parametrize("mention", [
+    "khoản 8.2 Điều 8 của Bộ luật Lao động",
+    "khoản 8.2, Điều 8 Bộ luật Lao động",
+    "khoản 8.2 của Điều 8 Bộ luật Lao động",
+    "khoản 8.2\ncủa Nghị định 145",
+    "khoản 8.2 của Nghị định 145",
+    "khoản 8.2 theo Thông tư 01",
+    "tài khoản 8.2",
+    "khoản 8.000.000 đồng",
+    "khoản 8.2%",
+    "khoản 8.2.1",
+    "8.2",
+])
+def test_legal_text_and_numbers_are_not_standalone_references(mention):
+    text = f"Điều 8. Công việc\n8.2. Nội dung.\nĐiều 9. Ghi nhận {mention}."
+    graph, diags = build_clause_graph(segment(text, text, []).clauses, text)
+    assert graph.edges_of(ClauseEdgeType.REFERS_TO) == []
+    assert diags == []
+
+
+@pytest.mark.parametrize("external", [
+    "khoản 8.2 tại Điều 8 Bộ luật Lao động",
+    "khoản 8.2 và khoản 8.3 của Nghị định 145",
+    "khoản 8.2, khoản 8.3 hoặc khoản 8.4 theo Điều 8 của Bộ luật Lao động",
+])
+def test_external_qualifier_applies_to_entire_list_but_not_separate_contract_reference(external):
+    text = (
+        "Điều 8. Công việc\n8.1. Nội dung A.\n8.2. Nội dung B.\n8.3. Nội dung C.\n"
+        f"Điều 9. Xem khoản 8.1 của hợp đồng này và {external}."
+    )
+    clauses = segment(text, text, []).clauses
+    graph, diags = build_clause_graph(clauses, text)
+    assert [(e.src, e.dst) for e in graph.edges_of(ClauseEdgeType.REFERS_TO)] == [
+        (clauses[-1].clause_id, clauses[1].clause_id)
+    ]
+    assert diags == []
+
+
+def test_decimal_reference_only_uses_masked_text():
+    text = "Điều 8. Công việc\n8.2. Nội dung.\nĐiều 9. Xem khoản 8.2."
+    masked = text.replace("khoản 8.2", "khoản ***")
+    graph, diags = build_clause_graph(segment(text, masked, []).clauses, masked)
+    assert graph.edges_of(ClauseEdgeType.REFERS_TO) == []
+    assert diags == []
+
+
+def test_decimal_qualified_by_article_identifies_the_child_only():
+    text = "Điều 8. Công việc\n8.2. Nội dung.\nĐiều 9. Xem khoản 8.2 của Điều 8."
+    clauses = segment(text, text, []).clauses
+    graph, diags = build_clause_graph(clauses, text)
+    assert [(e.src, e.dst) for e in graph.edges_of(ClauseEdgeType.REFERS_TO)] == [
+        (clauses[-1].clause_id, clauses[1].clause_id)
+    ]
+    assert diags == []

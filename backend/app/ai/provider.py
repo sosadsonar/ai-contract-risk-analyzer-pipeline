@@ -5,7 +5,7 @@ Quy tắc cứng:
     `ledger.after_call()` đúng một lần sau response/lỗi/hủy (kể cả output sai schema).
   * Retry tự động tối đa `max_retries` (≤1) cho MỘT lần gọi, tính chung mọi loại lỗi:
     timeout/mạng, 429 (backoff + jitter), 5xx, response sai schema (kèm phản hồi lỗi validate).
-    400/401/403 và các 4xx khác KHÔNG retry.
+    Không lặp 4xx với cùng cấu hình. Riêng Dev cục bộ có thể đổi cửa sổ cho một điều khoản quá dài.
   * Không bao giờ đưa nội dung prompt/response, API key vào message lỗi hoặc log.
 """
 
@@ -17,7 +17,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Optional, Protocol
 
-from app.domain.errors import AiOutputInvalid, AiProviderError, AiTimeout
+from app.domain.errors import AiOutputInvalid, AiProviderError, AiTimeout, StageCancelled
 
 MAX_AUTO_RETRY = 1  # TDD §4.1: LLM_AUTO_RETRY không vượt 1
 BACKOFF_BASE_S = 1.0
@@ -37,7 +37,7 @@ class LLMResponse:
 
 
 class ProviderFailure(Exception):
-    """Lỗi tầng provider (chưa phân loại theo domain). `kind` ∈ timeout|network|http|invalid_json."""
+    """Lỗi tầng provider (chưa phân loại theo domain). `kind` ∈ timeout|network|http|invalid_json|local_context."""
 
     def __init__(self, kind: str, *, status: Optional[int] = None, detail: str = "",
                  in_tokens: Optional[int] = None, out_tokens: Optional[int] = None,
@@ -69,6 +69,14 @@ class LLMProvider(Protocol):
     async def generate_structured(
         self, *, model_id: str, messages: list[dict], response_schema: dict, timeout_s: int
     ) -> LLMResponse: ...
+
+
+class LocalWindowAvailable(ProviderFailure):
+    """Local runtime rejected a prompt before inference and offered a bounded larger window."""
+
+    def __init__(self, larger: LLMProvider):
+        super().__init__("local_context", status=400)
+        self.larger = larger
 
 
 class CallLedger(Protocol):
@@ -103,7 +111,13 @@ class InMemoryLedger:
             self.errors.append(error_code)
 
 
+class LocalContextExceeded(AiProviderError):
+    """No output was generated. Only a smaller group of whole clauses can be attempted."""
+
+
 def _domain_error(f: ProviderFailure) -> Exception:
+    if f.kind == "local_context":
+        return LocalContextExceeded(f.kind, status=f.status)
     if f.kind == "timeout":
         return AiTimeout()
     if f.kind == "invalid_json":
@@ -124,6 +138,8 @@ async def call_with_retry(
     max_retries: int = MAX_AUTO_RETRY,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: Callable[[], float] = random.random,
+    allow_context_growth: bool = False,
+    cancel: Optional[Callable[[], bool]] = None,
 ) -> tuple[LLMResponse, Any]:
     """Gọi provider theo retry matrix. Trả (response, kết quả `validate`).
 
@@ -132,7 +148,8 @@ async def call_with_retry(
     """
     max_retries = min(max(max_retries, 0), MAX_AUTO_RETRY)
     attempt = 0
-    stage = "risk" if "schema_version" in response_schema.get("required", []) else "clause"
+    required = response_schema.get("required", [])
+    stage = "risk" if any(k in required for k in ("schema_version", "quote", "evidence")) else "clause"
 
     def record_invalid(reason):
         logging.getLogger(__name__).warning(
@@ -142,6 +159,8 @@ async def call_with_retry(
 
     msgs = list(messages)
     while True:
+        if attempt and cancel is not None and cancel():
+            raise StageCancelled()
         ledger.before_call()  # kể cả retry; có thể raise (quota) → không gửi
         try:
             resp = await provider.generate_structured(
@@ -152,6 +171,10 @@ async def call_with_retry(
                               error_code=f"{f.kind}:{f.status}" if f.status else f.kind)
             if f.kind == "invalid_json":
                 record_invalid("invalid_json")
+            if isinstance(f, LocalWindowAvailable) and allow_context_growth and attempt < max_retries:
+                provider = f.larger
+                attempt += 1
+                continue
             if f.retryable and attempt < max_retries:
                 attempt += 1
                 if f.status == 429:  # backoff + jitter

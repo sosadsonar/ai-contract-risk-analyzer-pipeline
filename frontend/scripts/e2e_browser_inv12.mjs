@@ -54,7 +54,7 @@ async function runRoleFlow(page, baseUrl, role, docxPath, screenshotPath, docxOu
   await page.locator('input[type="file"]').setInputFiles(docxPath);
   await page.locator('button[type="submit"]').click();
 
-  await page.locator("h1", { hasText: "Báo cáo phân tích rủi ro hợp đồng" }).waitFor({ timeout: 30000 });
+  await page.locator("h1", { hasText: "Kết quả rà soát" }).waitFor({ timeout: 30000 });
   await page.locator(".canonical-box").waitFor({ timeout: 15000 });
 
   const domCheck = await page.evaluate(() => {
@@ -111,8 +111,12 @@ async function runRoleFlow(page, baseUrl, role, docxPath, screenshotPath, docxOu
     downloadedBytes = fs.statSync(docxOutPath).size;
   }
 
-  await page.getByRole("button", { name: "Kết thúc phiên" }).click();
-  await page.locator("h1", { hasText: "Phân tích rủi ro hợp đồng lao động" }).waitFor({ timeout: 15000 });
+  page.once("dialog", dialog => dialog.accept());
+  await Promise.all([
+    page.waitForResponse(res => res.request().method() === "DELETE" && res.url().endsWith("/sessions/" + lastSessionId) && res.ok()),
+    page.getByRole("button", { name: "Kết thúc phiên" }).click(),
+  ]);
+  await page.locator("h1", { hasText: "Đọc rõ hợp đồng." }).waitFor({ timeout: 15000 });
   page.off("response", onResponse);
 
   return {

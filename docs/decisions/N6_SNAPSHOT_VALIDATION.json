@@ -1,0 +1,52 @@
+{
+  "status": "DRAFT",
+  "pre": {
+    "manifest": "d5a33f3ed87172b9082bd1415e5b7cb8340b510d334d1c75214bcbb36a78747d",
+    "db": "9dadae9349b3b0a3a8ae13614b9dfc8b37c16c85a9793fccb65ba42365a0e7ba",
+    "version": "dev_law_317c6c86851b"
+  },
+  "post": {
+    "manifest": "70557d7657fb0bbb53a254b9115af53a2af0bd30d8ad5e3569178e68e15dbc87",
+    "db": "b4b4891eb0701e276262a8eb254eff4e1afcb415fc39f5d3d179875c10eb467f",
+    "version": "dev_law_25cf7436c0d2"
+  },
+  "base_pins_unchanged": true,
+  "pre_index_text_and_vectors_equal": 498,
+  "post_reused": 491,
+  "post_new": 7,
+  "graph_and_index": {
+    "2026-12-21": {
+      "active": 485,
+      "source_24_11": "NQ28_2026:art2:cl1",
+      "july27": false,
+      "art92_3": true
+    },
+    "2026-12-31": {
+      "active": 485,
+      "source_24_11": "NQ28_2026:art2:cl1",
+      "july27": false,
+      "art92_3": true
+    },
+    "2027-01-01": {
+      "active": 483,
+      "source_24_11": "NQ28_2026:art2:cl1",
+      "july27": false,
+      "art92_3": true
+    },
+    "2027-02-28": {
+      "active": 483,
+      "source_24_11": "NQ28_2026:art2:cl1",
+      "july27": false,
+      "art92_3": true
+    },
+    "2027-03-01": {
+      "active": 483,
+      "source_24_11": "BLLD2019:art112:cl1:pth",
+      "july27": true,
+      "art92_3": false
+    }
+  },
+  "wrong_db_rejected": 2,
+  "cutoff_count": 13,
+  "new_version_count": 14
+}

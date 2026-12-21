@@ -18,19 +18,30 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import Iterable, Mapping
 
+from app.ai.local_review import false_comparison
 from app.legal.corpus_loader import LegalCorpus, LegalProvision
 from app.risk.closed_clause_controls import (
+    assigns_payroll_fees,
     contradicts_warning,
     denies_pay_delay,
+    employer_fee_basis,
     grounded_probation_compliance,
     grounded_probation_pay_comparison,
+    holds_diploma_until_exit,
     is_demo_diploma_retention_only,
     is_demo_job_description_only,
     is_isolated_task_at_site,
     isolated_disciplinary_fine,
     isolated_probation_pay,
+    possible_short_contract,
     probation_duration_citation_id,
+    probation_negotiation,
+    probation_shortfall,
+    single_lateness_fine,
 )
+from app.risk.local_contradictions import contradicted as disproved
+from app.risk.local_contradictions import invalid_trial_claim
+from app.risk.regional import wrong_regional_rate
 
 CITATION_VALIDATOR_VERSION = "citation_validator_v2"
 
@@ -362,7 +373,46 @@ def _local_scope(item, source, valid, effective, role):
     claim = " ".join(unicodedata.normalize("NFC", item.explanation).casefold().split())
     labels = set(item.risk_labels)
     from app.legal.data_graph import _dev_wage_exit_query, _invokes_force_majeure
+    from app.risk.local_bounds import BOUND_KEYS, bound
+    from app.risk.local_obligations import obligation, target_key
 
+    # The free-form fallback after a failed span must not bypass the same proof.
+    for key in BOUND_KEYS:
+        fact = bound(source, key, getattr(effective.get(key), "content", ""))
+        if fact is not None and (
+            not fact.violation or valid != [key] or item.citation_ids != [key] or labels != {fact.label}
+            or item.basis_type != "LEGAL_VIOLATION" or item.explanation != fact.reason or item.related_clause_ids
+        ):
+            return None
+
+    key = target_key(source)
+    if key:
+        duty = obligation(source, key, getattr(effective.get(key), "content", ""))
+        if duty is None:
+            return None
+        if (not duty.violation or valid != [key] or item.citation_ids != [key] or labels != {duty.label}
+                or item.basis_type != "LEGAL_VIOLATION" or item.related_clause_ids or item.need_review
+                or item.evidence_status != "SUPPORTED" or not item.sanitized or item.explanation != duty.reason):
+            return None
+        return item
+
+    # A duration cap does not establish whether an amendment by annex is lawful.
+    if ("phụ lục" in claim and "thời hạn" in claim and "BLLD2019:art20:cl1:ptb" in valid
+            and re.search(r"sửa|đổi|gia hạn", claim)):
+        return None
+
+    # A delay measured in days cannot establish a calendar deadline for monthly wages.
+    payment = "PAYMENT_TIMING_METHOD"
+    if (payment in labels and item.basis_type == "LEGAL_VIOLATION" and assigns_payroll_fees(source)):
+        fee = "BLLD2019:art96:cl2"
+        if (item.need_review or item.related_clause_ids or item.evidence_status != "SUPPORTED"
+                or not labels <= {payment, "WAGE_AMOUNT_COMPONENTS", "DEPOSIT_DOCUMENT_HELD"} or fee not in valid or "phí" not in claim
+                or not employer_fee_basis(getattr(effective.get(fee), "content", ""))):
+            return None
+        return replace(item, risk_labels=[payment], citation_ids=[fee], sanitized=True,
+                       labels_dropped=[*item.labels_dropped, *sorted(labels - {payment})],
+                       explanation="Điều khoản giao cho người lao động cả phí mở tài khoản và phí chuyển tiền lương. "
+                                   "Căn cứ được dẫn quy định người sử dụng lao động trả hai khoản phí này.")
     # A second label must not bypass the prohibition check on a payment claim.
     if (item.evidence_status == "SUPPORTED" and "PAYMENT_TIMING_METHOD" in labels
             and "BLLD2019:art97:cl4" in valid and denies_pay_delay(text)):
@@ -391,14 +441,53 @@ def _local_scope(item, source, valid, effective, role):
             neutral = re.sub(r"^Điều khoản số \d+ của hợp đồng ", "Điều khoản ", item.explanation, flags=re.I)
             if neutral != item.explanation:
                 item = replace(item, explanation=neutral, sanitized=True)
+    if (labels == {"PROBATION", "WAGE_AMOUNT_COMPONENTS"} and valid == ["BLLD2019:art26"]
+            and item.evidence_status == "SUPPORTED" and item.basis_type == "LEGAL_VIOLATION"
+            and not item.related_clause_ids and not item.need_review
+            and probation_shortfall(source, getattr(effective.get(valid[0]), "content", ""))):
+        return replace(item, risk_labels=["PROBATION"], citation_ids=valid,
+                       labels_dropped=[*item.labels_dropped, "WAGE_AMOUNT_COMPONENTS"])
+    if (labels == {"PENALTY_DEDUCTION_DAMAGES", "DISCIPLINE_OBLIGATION"}
+            and item.evidence_status == "SUPPORTED" and item.basis_type == "LEGAL_VIOLATION"
+            and valid == ["BLLD2019:art127:cl2"] and not item.related_clause_ids and not item.need_review
+            and single_lateness_fine(source)):
+        return replace(item, risk_labels=["PENALTY_DEDUCTION_DAMAGES"], citation_ids=valid,
+                       labels_dropped=[*item.labels_dropped, "DISCIPLINE_OBLIGATION"])
+    # Article 17 lists prohibited conduct. A detached clause omits that heading.
+    deposit = "BLLD2019:art17:cl2"
+    if labels == {"DEPOSIT_DOCUMENT_HELD"} and deposit in item.citation_ids:
+        rule = " ".join(getattr(effective.get(deposit), "content", "").casefold().split())
+        if (valid == [deposit] and item.evidence_status == "SUPPORTED" and item.basis_type == "LEGAL_VIOLATION"
+                and not item.need_review and not item.related_clause_ids and not item.labels_dropped
+                and "yêu cầu người lao động phải thực hiện biện pháp bảo đảm bằng tiền" in rule
+                and "cho việc thực hiện hợp đồng lao động" in rule
+                and re.fullmatch(
+                    r"(?:\d+(?:\.\d+)*[.:] )?(?:trước (?:ngày |khi )?nhận việc, )?(?:bên b|người lao động) phải "
+                    r"(?:đặt cọc|ký quỹ|nộp tiền bảo đảm) [1-9]\d*(?:\.\d{3})* đồng để bảo đảm thực hiện hợp đồng(?: lao động)?\.?"
+                    r"(?: (?:bên a|công ty|người sử dụng lao động) hoàn trả khoản tiền này sau khi "
+                    r"(?:bên b|người lao động) làm đủ thời hạn đã cam kết\.)?", text)):
+            return replace(item, citation_ids=valid, sanitized=True, explanation=(
+                "Điều khoản buộc người lao động nộp tiền để bảo đảm thực hiện hợp đồng. "
+                "Theo khoản 2 Điều 17 Bộ luật Lao động, người sử dụng lao động không được yêu cầu biện pháp bảo đảm này."
+            ))
+        # A detached prohibition cannot support a free-form permission or exception.
+        # Other affirmative cases must pass the grounded span check above.
+        return None
     held = "BLLD2019:art17:cl1"
     debt = "BLLD2019:art17:cl3"
     if labels == {"DEPOSIT_DOCUMENT_HELD"} and re.search(r"bản chính|bản gốc", text):
         # Only render a bounded fact on a single affirmative retention clause.
-        single = _single_document_retention(text)
+        single = _single_document_retention(text) or holds_diploma_until_exit(source)
         if (single and held in valid and item.evidence_status == "SUPPORTED"
                 and item.basis_type == "LEGAL_VIOLATION" and not item.related_clause_ids
                 and not item.need_review):
+            if "chứng chỉ" in text:
+                if "chứng chỉ" not in getattr(effective[held], "content", "").casefold():
+                    return None
+                return replace(item, citation_ids=[held], sanitized=True, explanation=(
+                    "Điều khoản yêu cầu giữ bản chính chứng chỉ của người lao động. "
+                    "Khoản 1 Điều 17 Bộ luật Lao động cấm người sử dụng lao động giữ bản chính chứng chỉ."
+                ))
             return replace(item, citation_ids=[held], sanitized=True, explanation=(
                 "Điều khoản nêu việc giữ bản chính bằng tốt nghiệp của người lao động. "
                 "Khoản 1 Điều 17 Bộ luật Lao động 2019 cấm giữ bản chính văn bằng của người lao động."
@@ -430,6 +519,39 @@ def _local_scope(item, source, valid, effective, role):
     return replace(item, citation_ids=valid)
 
 
+def _next_month_payday(value):
+    text = " ".join(unicodedata.normalize("NFC", value).casefold().split())
+    if len(re.findall(r"\bngày \d", text)) != 1:
+        return None
+    match = re.search(r"\b(?:trả|chuyển) lương\b[^.!?;]{0,100}?\bvào ngày "
+                      r"(0?[1-9]|[12]\d|3[01]) của tháng kế tiếp(?=[.,;]|$| và )", text)
+    if not match or re.search(r"\b(?:không|chưa|nếu|hoặc|trừ|tạm ứng|đợt|có thể|thử việc|dự kiến)\b", text):
+        return None
+    return int(match[1])
+
+
+def _payday_conflict(item, texts):
+    """Only test a claim about conflicting numeric next-month paydays, never a fee claim."""
+    if item.risk_labels != ["PAYMENT_TIMING_METHOD"] or item.basis_type != "AMBIGUOUS" or item.need_review:
+        return None
+    claim = " ".join(unicodedata.normalize("NFC", item.explanation).casefold().split())
+    if (not re.search(r"\b(?:mâu thuẫn|nhưng|khác nhau|không thống nhất|lại ghi|hai mốc)\b", claim)
+            or "phí" in claim
+            or re.search(r"\b(?:không|chưa) (?:có )?mâu thuẫn", claim)):
+        return None
+    days = re.findall(r"\bngày (\d{1,2})\b", claim)
+    if len(days) != 2:
+        return None
+    if len(item.related_clause_ids) != 1 or item.clause_id in item.related_clause_ids:
+        return "review"
+    a, b = (_next_month_payday(texts.get(key, "")) for key in (item.clause_id, item.related_clause_ids[0]))
+    if a is None or b is None:
+        return "review"
+    if a == b:
+        return "same"
+    return "linked" if {a, b} == set(map(int, days)) else "review"
+
+
 def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str]],
                        effective: Mapping[str, LegalProvision], *,
                        clause_texts: Mapping[str, str] | None = None,
@@ -441,18 +563,31 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
     """
     outside = not_eff = downgraded = out_of_scope = contradicted = ppe_downgraded = 0
     result = []
-    context_compatible = True
-    for source in (masked_clause_texts or {}).values():
-        normalized = " ".join(unicodedata.normalize("NFC", source).casefold().split())
-        if re.search(r"\b(?:hợp đồng|hđlđ)[^.!?]{0,100}(?:\d+\s*ngày|"
-                     r"(?:dưới|ít hơn|không đủ)\s*(?:0?1|một)\s*tháng)", normalized):
-            context_compatible = False
-            break
+    context_compatible = not any(possible_short_contract(source) for source in (masked_clause_texts or {}).values())
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
         ppe_clause = masked_clause_texts.get(it.clause_id) if masked_clause_texts is not None else clause
         upload_text = masked_clause_texts.get(it.clause_id) if masked_clause_texts else None
+        if (local_scope and upload_text and context_compatible and it.risk_labels == ["PROBATION"]
+                and not it.need_review and not it.related_clause_ids and not it.labels_dropped
+                and it.evidence_status == "SUPPORTED"):
+            # Normalize the boundary between two complete sentences only for this check.
+            trial = re.sub(r"(?i)(đại học|cao đẳng|trung cấp)\. hai bên thỏa thuận thử việc ", r"\1 thử việc ", upload_text)
+            if (trial != upload_text and it.basis_type == "LEGAL_VIOLATION"
+                    and grounded_probation_compliance(trial,it.risk_labels,allowed,effective,it.citation_ids)):
+                contradicted += 1
+                continue
+            wage = "BLLD2019:art26"
+            if (role == "EMPLOYEE" and not it.sanitized and it.basis_type == "UNFAVORABLE" and it.citation_ids == [wage]
+                    and wage in allowed and wage in effective):
+                rates = probation_negotiation(upload_text, getattr(effective[wage], "content", ""))
+                if rates:
+                    actual, minimum = rates
+                    it = replace(it, sanitized=True, explanation=(
+                        f"Lương thử việc bằng {actual}% mức lương của công việc, đáp ứng mức tối thiểu {minimum}%. "
+                        f"Phần lương này thấp hơn {100 - actual}% so với mức hưởng đủ."
+                    ))
         if (not clause and upload_text and context_compatible and it.basis_type == "LEGAL_VIOLATION"
                 and not it.related_clause_ids
                 and grounded_probation_compliance(upload_text, it.risk_labels, allowed, effective, it.citation_ids)):
@@ -491,6 +626,49 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                 scope = _MIXED_PROBATION
         # Uploads receive masked text, without enabling fixture suppression or rewrites.
         upload_scope = None
+        if (local_scope and upload_text and it.citation_ids
+                and all(k in allowed and k in effective for k in it.citation_ids)
+                and invalid_trial_claim(it, upload_text, masked_clause_texts.values(), effective)):
+            contradicted += 1
+            continue
+        if (local_scope and ppe_clause and all(k in allowed for k in it.citation_ids)
+                and disproved(it, ppe_clause, effective)):
+            contradicted += 1
+            continue
+        # Dev permits cross-clause links only for ambiguity, never as legal proof.
+        # Local structured generation can terminate mid-word at the 600-character cap.
+        # The adapter strips whitespace, so reserve one trailing character.
+        if local_scope and (
+            false_comparison(it.explanation)
+            or wrong_regional_rate(it, effective)
+            or (it.related_clause_ids and it.basis_type != "AMBIGUOUS")
+            or (len(it.explanation) >= 599 and not it.explanation.rstrip().endswith((".", "!", "?", "…", "”", '"', ")")))
+        ):
+            downgraded += int(it.evidence_status == "SUPPORTED")
+            for cid in it.citation_ids:
+                if cid not in allowed:
+                    outside += 1
+                elif cid not in effective:
+                    not_eff += 1
+                else:
+                    out_of_scope += 1
+            result.append(replace(
+                it, related_clause_ids=[], citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
+                explanation=_OUT_OF_SCOPE_FALLBACK, sanitized=True, need_review=True,
+            ))
+            continue
+        conflict = _payday_conflict(it, masked_clause_texts) if upload_text else None
+        if conflict == "same":
+            contradicted += 1
+            continue
+        if conflict == "review":
+            out_of_scope += len(it.citation_ids)
+            downgraded += int(it.evidence_status == "SUPPORTED")
+            result.append(replace(it, evidence_status="INSUFFICIENT_EVIDENCE", citation_ids=[],
+                                  explanation=_OUT_OF_SCOPE_FALLBACK, sanitized=True, need_review=True))
+            continue
+        if conflict == "linked":
+            scope = ("art97:cl2",)
         labels = set(it.risk_labels)
         recognized_issue = (
             ("PROBATION" in labels and labels <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"})
@@ -507,6 +685,9 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                               normalized)
                         and not re.search(r"\b(?:nợ|đặt cọc|ký quỹ|bảo đảm bằng tiền)\b", normalized)):
                     upload_scope = ("art17:cl1",)
+                elif (re.search(r"\bphải đặt cọc\b[^!?;]{1,100}\bđồng để bảo đảm thực hiện hợp đồng lao động\b",
+                                normalized) and not re.search(r"không|miễn|bản chính|bản gốc|giấy tờ", normalized)):
+                    scope = ("art17:cl2",)
         duration_id = None
         if upload_scope is not None and "PROBATION" in labels and not it.related_clause_ids:
             duration_id = probation_duration_citation_id(upload_text)
@@ -573,7 +754,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             # The parser also counts preambles. Never present that index as a contract article.
             heading = re.match(r"^\s*Điều\s+(\d+)[.:]\s", ppe_clause, re.I)
             ordinal = re.match(r"^Điều khoản số (\d+) của hợp đồng\b", it.explanation)
-            if heading and ordinal and heading[1] != ordinal[1]:
+            if ordinal and (not heading or heading[1] != ordinal[1]):
                 it = replace(it, explanation="Điều khoản này" + it.explanation[ordinal.end():], sanitized=True)
         status = it.evidence_status
         if not valid and status == "SUPPORTED":

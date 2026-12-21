@@ -16,8 +16,9 @@ def make_provider(cfg) -> LLMProvider:
     if cfg.APP_ENV == "dev" and cfg.DEV_LLM_PROVIDER == "local":
         return DevLocalClient(
             app_env=cfg.APP_ENV,
-            base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+            base_url=getattr(cfg, "OLLAMA_BASE_URL", os.getenv("OLLAMA_BASE_URL")) or "http://localhost:11434",
             temperature=cfg.TEMPERATURE,
+            low_memory=getattr(cfg, "DEV_QWEN_LOW_MEMORY", False),
         )
     return GeminiProductClient(cfg.GEMINI_API_KEY, temperature=cfg.TEMPERATURE, price=price_from(cfg))
 

@@ -1,12 +1,15 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { Citation, Clause, RiskResult, StatusResponse } from "../api/types";
+import type { Citation, Clause, FinalResult, RiskResult, StatusResponse } from "../api/types";
 import { citationHeading, clauseDisplayMap, relatedLine } from "../lib/display";
 import { messageFor } from "../lib/messages";
 import { DATA_NOTICE, DISCLAIMER } from "../lib/notices";
 import { buildSegments } from "../lib/segments";
 import Upload from "./Upload";
+import Result from "./Result";
+import { Notices, RuntimeContext } from "./Common";
+import fixture from "../../../backend/app/session/fixtures/mock_final_result_v1.json";
 
 let mockPollState: {
   status: StatusResponse | null;
@@ -26,7 +29,7 @@ import Progress from "./Progress";
 
 describe("Upload page SSR contract", () => {
   it("renders mandatory role choices, file limit, and BRD Appendix A notices", () => {
-    const html = renderToStaticMarkup(createElement(Upload, { onCreated: () => {} }));
+    const html = renderToStaticMarkup(createElement(Upload, { onStart: () => {} }));
     expect(html).toContain('value="EMPLOYEE"');
     expect(html).toContain('value="EMPLOYER"');
     expect(html).toContain('accept=".pdf,.docx"');
@@ -205,4 +208,81 @@ describe("Result highlight & display helpers (INV-12 non-BMP + X-23)", () => {
     };
     expect(citationHeading(cit)).toBe("Khoản 1 Điều 17 Bộ luật Lao động 2019");
   });
+});
+
+
+describe("NHÓM 6", () => {
+  it("starts without a role or file and disables submit", () => {
+    const html = renderToStaticMarkup(<Upload onStart={() => {}} />);
+    expect(html).toContain("Bắt đầu kiểm tra");
+    expect(html).not.toContain("checked=");
+    expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
+    expect(html).toContain("30 trang");
+    expect(html).toContain("100.000");
+  });
+
+  it("shows a plain filename and indeterminate progress without a total", () => {
+    mockPollState = { status: null, pollError: null, restartPolling: () => {} };
+    const html = renderToStaticMarkup(<Progress sessionId="s" fileName="<a>.pdf" role="EMPLOYEE"
+      onCompleted={() => {}} onReset={() => {}} />);
+    expect(html).toContain("&lt;a&gt;.pdf");
+    expect(html).toContain("<progress");
+    expect(html).not.toContain("%");
+  });
+
+  const data = fixture as FinalResult;
+  function render(result = data) {
+    return renderToStaticMarkup(<Result data={result} sessionId={data.session_id} role="EMPLOYEE"
+      fileName="<b>.pdf" onReset={() => {}} onSwitch={() => {}} onExport={() => {}} />);
+  }
+
+  it("locks report and text if id, version or role differs", () => {
+    for (const edit of [{session_id:"older"}, {role:"EMPLOYER"}, {schema_version:"v2"}]) {
+      const html = render({...data, ...edit} as FinalResult);
+      expect(html).toContain("không khớp");
+      expect(html).not.toContain("Xuất báo cáo");
+      expect(html).not.toContain(data.risks[0].explanation);
+    }
+  });
+
+  it("shows the current role, verified citation, both full notices and disabled arrows for 1 item", () => {
+    const html = render();
+    for (const value of ["Đang xem theo vai", "Đổi vai", "Văn bản trích xuất", "Xuất báo cáo DOCX",
+      "&lt;b&gt;.pdf", data.risks[0].explanation, data.citations[0].content, DISCLAIMER, DATA_NOTICE])
+      expect(html).toContain(value);
+    expect(html.match(/<button[^>]*disabled/g)).toHaveLength(2);
+    expect(html).not.toContain("Đề xuất sửa");
+  });
+
+  it("does not label a review item or display an invented severity", () => {
+    const html = render({...data, citations: [], risks: [{...data.risks[0], severity:null,
+      citation_ids: [], evidence_status:"INSUFFICIENT_EVIDENCE", needs_review:true}]});
+    expect(html).toContain("Cần xem xét");
+    expect(html).not.toContain("Đặt cọc, giữ giấy tờ");
+    expect(html).not.toContain("Trái quy định pháp luật");
+  });
+
+  it("distinguishes zero findings from no matches", () => {
+    const html = render({...data, risks:[]});
+    expect(html).toContain("Không phát hiện rủi ro trong phạm vi phân tích");
+    expect(html).not.toContain("an toàn");
+  });
+});
+
+describe("deployment notices", () => {
+  it("keeps unknown configuration explicit", () => {
+    const html = renderToStaticMarkup(<Notices/>);
+    expect(html).toContain("Chưa xác định");
+    expect(html).not.toContain("60 phút");
+  });
+
+  it.each([["sample","dữ liệu mẫu"],["fake","mô phỏng"],["local","cục bộ"],["gemini","Gemini"]] as const)
+    ("states actual %s mode and server TTL", (mode,label) => {
+      const html = renderToStaticMarkup(<RuntimeContext.Provider value={{mode,ttl_minutes:9}}>
+        <Notices/>
+      </RuntimeContext.Provider>);
+      expect(html).toContain(label);
+      expect(html).toContain("9 phút");
+      expect(html).not.toContain("60 phút");
+    });
 });

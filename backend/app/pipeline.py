@@ -30,7 +30,7 @@ from app.ai.provider import CallLedger, LLMProvider
 from app.ai.risk_adapter import LegalCandidate, RelatedClause, RiskItemIn, RiskOutput, analyze_risks
 from app.clause.context_resolver import build_masked_clause_map, resolve_risk_context
 from app.clause.graph_builder import ClauseGraph, build_clause_graph
-from app.clause.segmenter import BLANK_PARAGRAPH_SEGMENTATION_VERSION, SegmentationResult, segment
+from app.clause.segmenter import BLANK_PARAGRAPH_SEGMENTATION_VERSION, IRREGULAR_NUMBER_VERSION, SegmentationResult, segment
 from app.clause.taxonomy import DATA_TAXONOMY_VERSION
 from app.core.enums import Role, Stage
 from app.document.extractor import ExtractionResult, detect_kind_bytes, extract_bytes
@@ -66,6 +66,7 @@ class PipelineDeps:
     data_graph: Optional[DataGraph] = None
     app_commit: str = "unknown"
     synthetic_fixture_hashes: frozenset[str] | None = None
+    wage_annex: dict | None = None
 
 
 @dataclass
@@ -99,12 +100,17 @@ class ResumeState:
         return self.pins == _resume_pins(deps)
 
 
+def _local_numbering(cfg):
+    return getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"
+
+
 def _resume_pins(deps: PipelineDeps) -> tuple:
     cfg = deps.cfg
     return (getattr(cfg, "GEMINI_MODEL_ID", None), getattr(cfg, "CLAUSE_GRAPH_ENABLED", True),
             deps.corpus.corpus_version if deps.corpus else None, DATA_TAXONOMY_VERSION, RISK_TAXONOMY_VERSION,
             deps.synthetic_fixture_hashes is not None,
-            BLANK_PARAGRAPH_SEGMENTATION_VERSION, CITATION_VALIDATOR_VERSION)
+            IRREGULAR_NUMBER_VERSION if _local_numbering(cfg) else BLANK_PARAGRAPH_SEGMENTATION_VERSION,
+            CITATION_VALIDATOR_VERSION)
 
 
 def _cancel_point(check_cancel: Optional[Callable[[], bool]]) -> None:
@@ -176,6 +182,21 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
             or getattr(cfg, "DEV_LLM_PROVIDER", None) not in ("local", "gemini")
             or not can_extend_query_labels(labels)):
         return text, labels, False
+    if cfg.DEV_LLM_PROVIDER == "local":
+        from app.risk.local_bounds import weekly_day_rate
+        from app.risk.regional import hourly_target
+
+        if hourly_target(text):
+            # The offered amount is evidence for comparison, not a search term for the statutory table.
+            return (
+                "Mức lương tối thiểu tháng và mức lương tối thiểu giờ theo vùng. "
+                "Áp dụng mức lương tối thiểu giờ đối với người lao động hưởng lương theo giờ.",
+                labels, False,
+            )
+
+        if "ngày nghỉ hàng tuần" in text.casefold() and weekly_day_rate(text):
+            # Match the consolidated text's spelling and search for the day-specific pay point.
+            return "vào ngày nghỉ hằng tuần ít nhất bằng", labels, False
     focus_weekday_pay = False
     expanded = _document_query_labels(text, labels)
     q = " ".join(unicodedata.normalize("NFC", text).casefold().split())
@@ -249,6 +270,8 @@ async def analyze(
     """`into`: đối tượng artifact do caller giữ, để khi stage AI lỗi vẫn lấy được artifact cục bộ (resume)."""
     role = Role(role)
     cfg = deps.cfg
+    if isinstance(deps.corpus, LegalCorpus):
+        deps.corpus.require_runtime(analysis_date)
     fixture_hashes = deps.synthetic_fixture_hashes
     synthetic_demo = fixture_hashes is not None
     if synthetic_demo and (getattr(cfg, "APP_ENV", None) != "dev" or sha256(data).hexdigest() not in fixture_hashes):
@@ -294,7 +317,7 @@ async def analyze(
         # dòng trống. Cấu hình này là cấu hình đã đo M1/M2 Dev (merge 14/11, sửa OI-11 §2).
         art.segmentation = await asyncio.to_thread(
             segment, canonical, art.masking.masked_text, art.masking.pii_spans, max_clauses=cfg.MAX_CLAUSES,
-            enable_plus_lists=True, enable_blank_line_paragraphs=True)
+            enable_plus_lists=True, enable_blank_line_paragraphs=True, enable_irregular_numbers=_local_numbering(cfg))
         if done(Stage.SEGMENTATION, art):
             return art
 
@@ -323,7 +346,13 @@ async def analyze(
 
     enter(Stage.LEGAL_RETRIEVAL)
     effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
-    local_dev = getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"
+    local_dev = _local_numbering(cfg)
+    area = None
+    if local_dev and deps.wage_annex:
+        from app.legal.workplace import locate
+        from app.risk.regional import inferred_unit
+
+        area = locate(deps.wage_annex, effective, analysis_date, art.extraction.canonical_text)
     catalog: dict[str, LegalCandidate] = {}
     provision_clause: dict[str, Optional[str]] = {}
     retrieval_cfg = cfg
@@ -347,6 +376,16 @@ async def analyze(
                 ranker, deps.data_graph, masked_by_id[c.clause_id], query, analysis_date, retrieval_cfg, focus,
             )
             art.graph_fallbacks += int(fallback)
+            if local_dev:
+                from app.risk.local_bounds import refine
+
+                pool = refine(pool, masked_by_id[c.clause_id], effective)
+            if area and area.get("region") and (unit := inferred_unit(masked_by_id[c.clause_id])):
+                # Exact statutory joins for a resolved worksite. Keep semantic candidates in their relative order.
+                key = area["ids"][0].split(":")[0] + (":art4:cl2" if unit == "giờ" else ":art4:cl1")
+                keys = [*area["ids"], key]
+                if len(pool) >= len(keys) and all(k in effective for k in keys):
+                    pool = [effective[k] for k in keys] + [p for p in pool if p.citation_id not in keys][:len(pool)-len(keys)]
             for cand in pool:
                 ids.append(cand.citation_id)
                 expanded = _pay_point_text(cand, effective, masked_by_id[c.clause_id]) if local_dev else cand.content
@@ -363,6 +402,11 @@ async def analyze(
 
     enter(Stage.RISK_ANALYSIS)
     items: list[RiskItemIn] = []
+    qualified = set()
+    if local_dev:
+        from app.ai.local_review import dependent_children
+
+        qualified = dependent_children(clauses, masked_by_id)
     for c in analyzed:
         context, trace = resolve_risk_context(
             c.clause_id, art.clause_graph, masked_by_id, labels_by_id,
@@ -370,7 +414,8 @@ async def analyze(
         art.traces.append(trace.to_dict())
         items.append(RiskItemIn(
             c.clause_id, masked_by_id[c.clause_id], labels_by_id[c.clause_id], art.candidates[c.clause_id],
-            [RelatedClause(x.clause_id, x.relation, x.masked_text) for x in context]))
+            [RelatedClause(x.clause_id, x.relation, x.masked_text) for x in context],
+            qualified_parent=c.clause_id in qualified, wage_area=area))
     art.risk_output = await analyze_risks(role.value, items, catalog, deps.provider, deps.ledger, cfg,
                                           cancel=check_cancel)
     if done(Stage.RISK_ANALYSIS, art):
@@ -426,10 +471,35 @@ async def analyze(
                        "graph_fallbacks": art.graph_fallbacks,
                        "embedding_fallbacks": embedding_fallbacks,
                        "sanitized": sum(i.sanitized for i in cleaned)}
+    if area:
+        art.diagnostics["wage_area"] = area
     art.diagnostics["ineligible_clauses"] = len(clauses) - len(analyzed)
     art.final_result = _final_result(art, assembled.merged, role, session_id, analysis_date, deps, result_labels)
     done(Stage.ASSEMBLY, art)
     return art
+
+
+def _result_clauses(clauses, canonical, labels):
+    """Project whitespace separators into the v1 partition, leaving model spans untouched."""
+    result = []
+    for c in clauses:
+        start, end = c.start_char, c.end_char
+        cursor = result[-1]["end_char"] if result else 0
+        if (not cursor <= start < end <= len(canonical)
+                or canonical[start:end] != c.original_text or canonical[cursor:start].strip()):
+            raise ValueError("Invalid source partition")
+        if result:
+            result[-1]["end_char"] = start
+            result[-1]["original_text"] = canonical[result[-1]["start_char"]:start]
+        else:
+            start = 0
+        result.append(dict(clause_id=c.clause_id, start_char=start, end_char=end,
+                           original_text=canonical[start:end], clause_labels=labels[c.clause_id]))
+    if not result or canonical[result[-1]["end_char"]:].strip():
+        raise ValueError("Incomplete source partition")
+    result[-1]["end_char"] = len(canonical)
+    result[-1]["original_text"] = canonical[result[-1]["start_char"]:]
+    return result
 
 
 def _final_result(art: PipelineArtifacts, merged: dict, role: Role, session_id: str, analysis_date: date,
@@ -446,9 +516,7 @@ def _final_result(art: PipelineArtifacts, merged: dict, role: Role, session_id: 
         "status": "COMPLETED",
         "analysis_date": analysis_date.isoformat(),
         "canonical_text": art.extraction.canonical_text,
-        "clauses": [{"clause_id": c.clause_id, "original_text": c.original_text, "start_char": c.start_char,
-                     "end_char": c.end_char, "clause_labels": labels_by_id[c.clause_id]}
-                    for c in art.segmentation.clauses],
+        "clauses": _result_clauses(art.segmentation.clauses, art.extraction.canonical_text, labels_by_id),
         "risks": risks,
         "citations": merged["citations"],
         "disclaimer": DISCLAIMER,

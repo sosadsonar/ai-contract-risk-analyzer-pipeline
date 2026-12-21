@@ -142,6 +142,24 @@ class LegalCorpus:
     provisions: tuple[LegalProvision, ...]
     edges: tuple[LegalEdge, ...]
     label_map: dict[str, dict[str, float]]
+    analysis_from: date | None = None
+    analysis_until: date | None = None
+    research_only: bool = False
+
+    def require_runtime(self, day: date) -> None:
+        """Keep archived snapshots readable for offline audits, never serve them outside their window."""
+        if self.research_only or (self.analysis_until and day > self.analysis_until) or (self.analysis_from and day < self.analysis_from):
+            raise LegalCorpusConflict("Legal snapshot not cleared for runtime on the analysis date")
+
+
+# Legacy development snapshots predate the explicit validity field. Bind limits to file
+# contents so renaming a release cannot silently extend the evidence window.
+_RESEARCH_ONLY = frozenset({"25cf7436c0d2be7fde023f332d3f41877e7d0178c344419ceef69822698a6331"})
+_LEGACY_CUTOFF = {
+    "317c6c86851b9fa63fb428bb03c67fb3578553477c05879a3ffcd2ef8937083c": date(2027, 2, 28),
+    "209e74b7151c5944cd764ea786a7d007498bbb3d82998956b3c3aca005f15d24": date(2027, 2, 28),
+    "efb4dbc68d0935d45a2da488beb870e95007e3ff8b52f9b3f147657174bfc2c5": date(2027, 2, 28),
+}
 
 
 def _fail(message: str) -> None:
@@ -636,7 +654,26 @@ def _load_corpus(folder: Path, *, allow_draft: bool = False) -> LegalCorpus:
     label_map = yaml.load(
         (folder / "label_map.yaml").read_text(encoding="utf-8"), Loader=_UniqueKeyLoader
     )
+    policy = manifest.get("runtime_policy", "standard")
+    if policy not in ("standard", "research_only"):
+        _fail("manifest.yaml: unknown runtime policy")
+    until = _LEGACY_CUTOFF.get(checksums["provisions.jsonl"])
+    start = None
+    if "analysis_from" in manifest:
+        start = _parse_date(manifest["analysis_from"], "analysis_from")
+        if start.isoformat() != manifest["analysis_from"]:
+            _fail("manifest.yaml: expected calendar date")
+    if "analysis_until" in manifest:
+        declared = _parse_date(manifest["analysis_until"], "analysis_until")
+        if declared.isoformat() != manifest["analysis_until"]:
+            _fail("manifest.yaml: expected calendar date")
+        until = min(until, declared) if until else declared
+    if start and until and start > until:
+        _fail("manifest.yaml: reversed analysis window")
     corpus = LegalCorpus(
+        analysis_from=start,
+        analysis_until=until,
+        research_only=policy == "research_only" or checksums["provisions.jsonl"] in _RESEARCH_ONLY,
         corpus_version=version_str,
         graph_version=manifest.get("graph_version", ""),
         timezone=manifest.get("timezone", ""),

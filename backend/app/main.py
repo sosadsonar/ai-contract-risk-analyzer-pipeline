@@ -11,7 +11,9 @@ import asyncio
 import logging
 import secrets
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
 
@@ -22,7 +24,7 @@ from app.api.routes.sessions import router as sessions_router
 from app.core.config import Settings, load_settings, validate_for_env
 from app.domain.errors import LegalCorpusConflict
 from app.legal.baseline_retriever import BaselineRetriever
-from app.legal.corpus_loader import load_corpus
+from app.legal.corpus_loader import LegalCorpus, load_corpus
 from app.legal.data_graph import DataGraph
 from app.legal.protected_retriever import ProtectedRetriever
 from app.ops.metadata_db import init_db
@@ -52,19 +54,26 @@ def pipeline_enabled(cfg: Settings) -> bool:
 
 def load_legal(cfg: Settings):
     """(corpus, retriever, data_graph). demo/eval: lỗi corpus ⇒ không khởi động (fail-fast)."""
-    gemini = cfg.DEV_LLM_PROVIDER == "gemini"
-    root = Path(cfg.LEGAL_CORPUS_DIR or ("data/legal_corpus_v3_draft" if gemini else "data/legal_corpus"))
+    protected = cfg.DEV_LLM_PROVIDER == "gemini" or (
+        cfg.APP_ENV == "dev" and cfg.DEV_LLM_PROVIDER == "local" and getattr(cfg, "DEV_LOCAL_PROTECTED", False)
+    )
+    root = Path(cfg.LEGAL_CORPUS_DIR or ("data/legal_corpus_v3_draft" if protected else "data/legal_corpus"))
     root = root if root.is_absolute() else _ROOT / root
     allow_draft = cfg.APP_ENV == "dev"
+    require_protected = allow_draft and cfg.DEV_LLM_PROVIDER == "local" and protected
     try:
         corpus = load_corpus(root, allow_draft=allow_draft)
     except LegalCorpusConflict:
-        if cfg.APP_ENV != "dev":
+        if not allow_draft or require_protected:
             raise
         log.warning("legal corpus unavailable in dev; risks will be INSUFFICIENT_EVIDENCE")
         return None, None, None
-    if gemini:
+    if isinstance(corpus, LegalCorpus):
+        corpus.require_runtime(datetime.now(ZoneInfo(corpus.timezone)).date())
+    if protected:
         retriever = ProtectedRetriever(corpus, cfg, _ROOT)
+        if require_protected and getattr(retriever, "error", None):
+            raise LegalCorpusConflict("Protected local retrieval requires matching embeddings and encoder")
     else:
         retriever = BaselineRetriever(corpus, final_k=cfg.RETRIEVAL_FINAL_K, seed_k=cfg.RETRIEVAL_SEED_K,
                                       allow_draft=allow_draft)
@@ -81,11 +90,16 @@ def build_runner(cfg: Settings, quota: DailyQuota, runlog: RunLogWriter, *,
     if cfg.APP_ENV == "dev" and cfg.DEV_LLM_PROVIDER == "fake" and not cfg.GEMINI_MODEL_ID:
         run_cfg = cfg.model_copy(update={"GEMINI_MODEL_ID": FAKE_MODEL_ID})
     corpus, retriever, graph = load_legal(cfg)
+    annex = None
+    if corpus and cfg.APP_ENV == "dev" and cfg.DEV_LLM_PROVIDER == "local" and cfg.LEGAL_CORPUS_DIR:
+        from app.legal.workplace import load_annex
+
+        annex = load_annex(_ROOT / cfg.LEGAL_CORPUS_DIR)
     app_commit = resolve_app_commit(cfg)  # EV-07, tính một lần lúc khởi động
 
     def deps_for(session):
         return PipelineDeps(run_cfg, provider, SessionLedger(quota, runlog, session.session_id), corpus,
-                            retriever, graph, app_commit, synthetic_fixture_hashes=synthetic_fixture_hashes)
+                            retriever, graph, app_commit, synthetic_fixture_hashes=synthetic_fixture_hashes, wage_annex=annex)
 
     return make_pipeline_runner(deps_for)
 
@@ -95,7 +109,7 @@ async def lifespan(app: FastAPI):
     db = init_db(settings.OPS_DB_PATH)
     app.state.settings = settings
     app.state.db = db
-    app.state.store = InMemorySessionStore(db)
+    app.state.store = InMemorySessionStore(db, receipt_seconds=settings.EXPIRED_TOMBSTONE_HOURS * 3600)
     app.state.lease = ProcessingLease()
     app.state.quota = DailyQuota(db, settings.DAILY_LLM_CALL_QUOTA, settings.SESSION_CALL_RESERVE)
     runner = build_runner(settings, app.state.quota, RunLogWriter(db))

@@ -7,5 +7,5 @@ export const DISCLAIMER =
 
 export const DATA_NOTICE =
   "Hệ thống tự động ẩn thông tin cá nhân nhận dạng được (họ tên, số giấy tờ, địa chỉ, thông tin liên lạc) " +
-  "trước khi gửi nội dung đi phân tích. Dữ liệu được xóa khi kết thúc phiên. " +
+  "trước khi gửi nội dung đi phân tích. Khi kết thúc phiên, ứng dụng yêu cầu máy chủ xóa dữ liệu. " +
   "Việc ẩn tự động có thể không đạt tuyệt đối.";

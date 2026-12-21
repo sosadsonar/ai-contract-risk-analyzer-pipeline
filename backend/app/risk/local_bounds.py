@@ -1,0 +1,152 @@
+"""Dev local only. Compare a single explicit measure with its active statutory bound."""
+
+import re
+from dataclasses import dataclass
+from unicodedata import normalize
+
+
+def norm(text):
+    return " ".join(normalize("NFC", text).casefold().split())
+
+
+def body(text):
+    return re.sub(r"^\d+(?:\.\d+)*[.:)] ", "", norm(text)).removesuffix(".")
+
+
+def single_term(text, titles):
+    """A sole numbered term can share a segment with its neutral, standalone article title."""
+    first, newline, tail = text.strip().partition("\n")
+    if newline and re.match(r"^\d+(?:\.\d+)*[.:)] ", norm(tail)):
+        heading = re.fullmatch(r"điều \d+[a-zđ]?[.:] (.+)", norm(first))
+        if heading and heading[1] in titles:
+            return body(tail)
+    return body(text)
+
+
+def returned(text):
+    return bool(
+        re.fullmatch(
+            r"(?:người sử dụng lao động|bên a|công ty) chỉ (?:kiểm tra|đối chiếu) "
+            r"(?:chứng chỉ(?: nghề)?|văn bằng|bằng tốt nghiệp|giấy tờ tùy thân) (?:và|rồi|sau đó) "
+            r"(?:trả lại|hoàn trả) bản chính ngay cho (?:người lao động|bên b)",
+            body(text),
+        )
+    )
+
+
+@dataclass(frozen=True)
+class Measure:
+    label: str
+    subject: str
+    value: str
+    limit: int
+    unit: str
+    wording: str
+    maximum: bool = False
+
+    @property
+    def violation(self):
+        n = int(re.match(r"\d+", self.value)[0])
+        return n > self.limit if self.maximum else n < self.limit
+
+    @property
+    def reason(self):
+        relation = "vượt giới hạn" if self.maximum else "thấp hơn mức tối thiểu"
+        return f"{self.subject} là {self.value}, {relation} {self.limit}{self.unit}."
+
+    def matches(self, text, data):
+        if not isinstance(data, dict) or set(data) != {"quote", "previous"} or data["previous"] != "" or not isinstance(data["quote"], str):
+            return False
+        span = norm(data["quote"])
+        return span in norm(text) and self.value in span
+
+
+_PARENT = "BLLD2019:art98:cl1"
+_WEEKEND = _PARENT + ":ptb"
+BOUND_KEYS = ("BLLD2019:art105:cl1", "BLLD2019:art110", _WEEKEND)
+
+
+def weekly_day_rate(text):
+    return re.fullmatch(
+        r"(?:mỗi )?giờ làm thêm ban ngày (?:vào |trong )?ngày nghỉ h[ằà]ng tuần được (?:trả|thanh toán)(?: bằng)? "
+        r"(\d{1,3} ?%) tiền lương giờ thực trả của công việc đang làm vào ngày (?:làm việc bình )?thường",
+        body(text),
+    )
+
+
+def bound(text, key, content):
+    if key not in BOUND_KEYS:
+        return None
+    clause, law = body(text), norm(content)
+    if key == "BLLD2019:art105:cl1":
+        fact = re.fullmatch(
+            r"(?:tổng )?thời (?:gian|giờ) làm việc bình thường(?: là|:)? (\d{1,3} giờ)(?: ?/ ?| (?:mỗi|một|trong một) )tuần"
+            r"(?:, (?:chưa kể|không bao gồm|không tính) (?:(?:giờ|thời gian) )?làm thêm(?: giờ)?)?",
+            clause,
+        )
+        if not fact:
+            fact = re.fullmatch(
+                r"(?:tổng )?thời (?:gian|giờ) làm việc bình thường (?:mỗi|một|trong một) tuần(?: là|:)? (\d{1,3} giờ)"
+                r"(?:, (?:chưa kể|không bao gồm|không tính) (?:(?:giờ|thời gian) )?làm thêm(?: giờ)?)?",
+                clause,
+            )
+        cap = re.fullmatch(r"(?:1\. )?thời giờ làm việc bình thường không quá \d+ giờ trong 0?1 ngày và không quá (\d+) giờ trong 0?1 tuần\.?", law)
+        if fact and cap and int(cap[1]) and int(fact[1].split()[0]):
+            return Measure(
+                "WORKING_HOURS_OVERTIME",
+                "Thời giờ làm việc bình thường mỗi tuần",
+                fact[1],
+                int(cap[1]),
+                " giờ",
+                f"Thời giờ làm việc bình thường không quá {cap[1]} giờ mỗi tuần và tuân thủ giới hạn theo ngày áp dụng.",
+                True,
+            )
+    if key == "BLLD2019:art110":
+        fact = re.fullmatch(
+            r"(?:người lao động|bên b|nhân viên|công nhân)(?: làm việc theo ca)? được (?:bố trí )?nghỉ (\d{1,3} giờ) "
+            r"trước khi chuyển (?:sang )?ca(?: làm việc)?(?: khác)?",
+            clause,
+        )
+        floor = re.fullmatch(
+            r"(?:điều 110\. nghỉ chuyển ca )?người lao động làm việc theo ca được nghỉ ít nhất (\d+) giờ trước khi chuyển sang ca làm việc khác\.?",
+            law,
+        )
+        if fact and floor and int(floor[1]):
+            return Measure(
+                "REST_AND_LEAVE",
+                "Thời gian nghỉ trước khi chuyển ca",
+                fact[1],
+                int(floor[1]),
+                " giờ",
+                f"Người lao động làm việc theo ca được nghỉ ít nhất {floor[1]} giờ trước khi chuyển sang ca làm việc khác.",
+            )
+    if key == _WEEKEND:
+        fact = weekly_day_rate(text)
+        floor = re.fullmatch(r"(?:b\) )?vào ngày nghỉ hằng tuần, ít nhất bằng (\d{1,3})%[;. ]?", law)
+        if fact and floor and int(floor[1]):
+            return Measure(
+                "WAGE_AMOUNT_COMPONENTS",
+                "Mức trả mỗi giờ làm thêm ban ngày vào ngày nghỉ hằng tuần",
+                fact[1],
+                int(floor[1]),
+                "%",
+                f"Mỗi giờ làm thêm ban ngày vào ngày nghỉ hằng tuần được trả ít nhất {floor[1]}% tiền lương giờ thực trả "
+                "của công việc đang làm vào ngày làm việc bình thường.",
+            )
+    return None
+
+
+def refine(pool, text, active):
+    """Keep the rank and size of the original pool. Only specialize a retrieved parent."""
+    child = active.get(_WEEKEND)
+    if not child or any(c.citation_id == _WEEKEND for c in pool) or not bound(text, _WEEKEND, child.content):
+        return pool
+    parent = active.get(_PARENT)
+    if (
+        not parent
+        or child.document_id != parent.document_id
+        or child.version != parent.version
+        or "người lao động làm thêm giờ được trả lương" not in norm(parent.content)
+    ):
+        return pool
+    return tuple(child if c.citation_id == _PARENT and c.version == parent.version and c.content == parent.content else c for c in pool)

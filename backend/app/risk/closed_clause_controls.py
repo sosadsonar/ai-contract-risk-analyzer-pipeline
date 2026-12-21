@@ -93,18 +93,29 @@ def probation_duration_citation_id(clause):
     return "BLLD2019:art25:cl3" if duration["qualification"] == "trung cấp" else "BLLD2019:art25:cl2"
 
 
+def possible_short_contract(source):
+    """A potentially short term blocks an isolated probation check."""
+    text = " ".join(unicodedata.normalize("NFC", source).casefold().split())
+    return bool(re.search(
+        r"\b(?:hợp đồng|hđlđ)\b[^.!?]{0,100}(?:\d+\s*ngày|"
+        r"(?:\d+|một|hai|ba|bốn)\s*tuần|(?:dưới|ít hơn|không đủ)\s*(?:0?1|một)\s*tháng)\b", text
+    ))
+
+
 def grounded_probation_pay_comparison(clause, allowed, effective):
-    match = _PAY_FACT.fullmatch(_grounded_body(clause))
+    body = re.sub(r"^\d+(?:\.\d+)*[.:)] ", "", _grounded_body(clause))
+    match = _PAY_FACT.fullmatch(body)
     cid = "BLLD2019:art26"
     if not match or cid not in allowed or cid not in effective:
         return None
     content = unicodedata.normalize("NFC", getattr(effective[cid], "content", "")).casefold()
     content = " ".join(content.split())
-    floor = re.search(r"ít nhất[^.!?]{0,60}?(\d+(?:[,.]\d+)?)\s*%", content)
-    if not floor or "mức lương của" not in content or "công việc" not in content:
+    floor = re.search(r"ít nhất (?:phải )?bằng (\d{1,3}(?:[,.]\d+)?)\s*% mức lương của công việc\b", content)
+    if not floor or content.count("%") != 1:
         return None
     value = Decimal(match["value"].replace(",", "."))
-    return (value, Decimal(floor[1].replace(",", "."))) if 0 < value <= 999 else None
+    minimum = Decimal(floor[1].replace(",", "."))
+    return (value, minimum) if 0 < value <= 999 and 0 < minimum <= 100 else None
 
 
 def grounded_probation_compliance(clause, labels, allowed, effective, claim_ids):
@@ -150,6 +161,50 @@ def isolated_probation_pay(clause: str) -> int | None:
     return None
 
 
+def probation_shortfall(clause: str, content: str) -> int | None:
+    """Read an explicit ratio against the job wage. Never infer it from a cash amount."""
+    text = re.sub(r"^\d+(?:\.\d+)*[.:] ", "", _grounded_body(clause))
+    ratio = _PAY_FACT.fullmatch(text) or re.fullmatch(
+        r"trong (?:thời gian|giai đoạn) thử việc, (?:bên b|người lao động|nhân viên) (?:chỉ )?nhận "
+        r"(?P<value>\d{1,3}(?:[,.]\d{1,2})?)\s*% mức lương của (?:chính )?công việc"
+        r"(?: quy định tại (?:khoản|điều) \d+(?:\.\d+)*)?(?:, tương ứng [1-9]\d*(?:\.\d{3})* đồng/tháng)?[.]?",
+        text,
+    )
+    basis = " ".join(unicodedata.normalize("NFC", content).casefold().split())
+    floor = re.search(r"ít nhất (?:phải )?bằng (\d{1,3})\s*% mức lương của công việc", basis)
+    if ratio and floor and "thử việc" in basis and basis.count("%") == 1:
+        if 0 < Decimal(ratio["value"].replace(",", ".")) < int(floor[1]) <= 100:
+            return int(floor[1])
+    return None
+
+
+def holds_diploma_until_exit(clause: str) -> bool:
+    """Only affirmative employer custody for the full term, never a short verification."""
+    text = _grounded_body(clause)
+    return bool(re.fullmatch(
+        r"(?:\d+(?:\.\d+)*[.:] )?"
+        r"(?:để (?:phục vụ )?(?:các đợt )?kiểm tra hồ sơ(?: nhân sự)?, )?(?:phòng nhân sự|bộ phận nhân sự|công ty|bên a|người sử dụng lao động) "
+        r"(?:nhận và )?(?:lưu )?giữ bản chính (?:bằng tốt nghiệp(?: đại học| cao đẳng)?|chứng chỉ(?: nghề)?) "
+        r"của (?:bên b|người lao động) (?:trong (?:suốt )?(?:thời hạn hợp đồng(?: lao động)?|thời gian làm việc)|"
+        r"(?:cho )?đến khi hợp đồng(?: lao động)? chấm dứt)[.]?"
+        r"(?: (?:bên a|công ty|phòng nhân sự) (?:hoàn trả|trả lại) (?:văn bằng|bản chính) khi hợp đồng chấm dứt[.]?)?",
+        text,
+    )) and not re.search(r"\b(?:không|chưa|nếu|cấm|ví dụ|giả sử|tránh|phủ nhận)\b", text)
+
+
+def single_lateness_fine(clause: str) -> bool:
+    """Allow just a bare pair of signature headings on a separate final line."""
+    clause = re.sub(
+        r"(?i)\n\s*người lao động[ \t]+người sử dụng lao động\s*\Z", "", unicodedata.normalize("NFC", clause)
+    )
+    return bool(re.fullmatch(
+        r"(?:\d+(?:\.\d+)*[.:] )?(?:đối với )?mỗi lần (?:người lao động )?đi (?:làm )?(?:muộn|trễ)"
+        r"(?: quá \d{1,3} phút)?(?: không có lý do chính đáng)?, (?:bên a|công ty|người sử dụng lao động) "
+        r"(?:áp dụng hình thức )?phạt tiền [1-9]\d*(?:\.\d{3})* đồng thay (?:cho )?(?:việc )?xử lý kỷ luật(?: lao động)?[.]?",
+        _grounded_body(clause),
+    ))
+
+
 def isolated_disciplinary_fine(clause: str) -> tuple[str, str] | None:
     """Read the stated trigger and amount if there are no other remedies."""
     fine = _DISCIPLINARY_FINE.fullmatch(_clause_body(clause))
@@ -172,3 +227,34 @@ def contradicts_warning(clause: str, risk_labels: list[str]) -> bool:
     if labels and labels <= {"PENALTY_DEDUCTION_DAMAGES", "WORKING_HOURS_OVERTIME"}:
         return _REMINDER_ONLY.fullmatch(text) is not None
     return False
+
+
+def assigns_payroll_fees(clause: str) -> bool:
+    """A fixed payday followed by employee liability for both account fees."""
+    return bool(re.fullmatch(
+        r"(?:\d+(?:\.\d+)*[.:] )?(?:bên a|công ty|người sử dụng lao động) chuyển lương (?:hằng|hàng) tháng "
+        r"vào tài khoản cá nhân của (?P<worker>bên b|người lao động) vào ngày (?:0?[1-9]|[12]\d|3[01]) của tháng kế tiếp\. "
+        r"(?P=worker) chịu toàn bộ phí mở tài khoản nhận lương và phí chuyển tiền lương(?: (?:hằng|hàng) tháng)?[.]?",
+        _grounded_body(clause),
+    ))
+
+
+def employer_fee_basis(content: str) -> bool:
+    text = " ".join(unicodedata.normalize("NFC", content).casefold().split())
+    return "người sử dụng lao động phải trả các loại phí liên quan đến việc mở tài khoản và chuyển tiền lương" in text
+
+
+def probation_negotiation(clause, content):
+    """Single agreed percentage between the active floor and full job pay."""
+    text = re.sub(r"^\d+(?:\.\d+)*[.:] ", "", _grounded_body(clause))
+    ratio = _PAY_FACT.fullmatch(text.replace("thử việc, ", "thử việc ")) or re.fullmatch(
+        r"(?:bên b|người lao động) thử việc một lần trong \d+ ngày kể từ ngày nhận việc, "
+        r"hưởng (?P<value>\d{1,3})% mức lương theo chức danh(?: tại khoản \d+(?:\.\d+)*)?"
+        r"(?: và nhận đủ các khoản hỗ trợ tại khoản này)?\.?",
+        text,
+    )
+    law = " ".join(unicodedata.normalize("NFC", content).casefold().split())
+    floor = re.search(r"ít nhất phải bằng (\d{1,3})% mức lương của công việc", law)
+    if ratio and ratio["value"].isdigit() and floor and "thử việc" in law and law.count("%") == 1 and 0 < int(floor[1]) <= int(ratio["value"]) < 100:
+        return int(ratio["value"]), int(floor[1])
+    return None

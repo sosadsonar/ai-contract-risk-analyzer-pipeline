@@ -238,3 +238,27 @@ def test_runner_uses_legal_graph_when_enabled(monkeypatch):
     assert called and all(graph is not None for graph in called)
     assert all("BLLD2019:art17" in item["candidate_ids"]
                for request in risk.requests for item in request["items"])
+
+
+def test_injected_runner_keeps_backend_review_flag_after_serializing_provider_items():
+    from app.result.notices import DATA_NOTICE, DISCLAIMER
+
+    class ConflictingProvider(FakeProvider):
+        async def generate_structured(self, *, model_id, messages, response_schema, timeout_s):
+            request = json.loads(messages[1]["content"])
+            return LLMResponse({"schema_version": "risk_output_v2", "items": [
+                {"clause_id": item["clause_id"], "basis_type": "LEGAL_VIOLATION",
+                 "risk_labels": ["DEPOSIT_DOCUMENT_HELD"], "citation_ids": [],
+                 "evidence_status": "INSUFFICIENT_EVIDENCE",
+                 "explanation": "Đây là ví dụ tổng hợp nên không vi phạm."}
+                for item in request["items"]]}, model_id)
+
+    session = InMemorySessionStore().create(Role.EMPLOYEE)
+    cfg = SimpleNamespace(GEMINI_MODEL_ID="fake-model", CLAUSE_BATCH_SIZE=20, RISK_BATCH_SIZE=6,
+                          LLM_PARALLELISM=1, LLM_TIMEOUT_SECONDS=5, LLM_AUTO_RETRY=0,
+                          CLAUSE_GRAPH_MAX_RELATED=3, CLAUSE_GRAPH_MAX_CONTEXT_CHARS=6000)
+    runner = make_pipeline_runner("Điều 8. Bàn giao:\n8.1 Thủ tục bàn giao thiết bị làm việc được ghi nhận bằng biên bản.",
+                                  FakeProvider("clause"), ConflictingProvider("risk"), {}, InMemoryLedger(), cfg)
+    _drive(session, runner)
+    assert session.result["risks"] and all(risk.get("needs_review") is True for risk in session.result["risks"])
+    assert (session.result["disclaimer"], session.result["data_notice"]) == (DISCLAIMER, DATA_NOTICE)

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from app.result.notices import DATA_NOTICE, DISCLAIMER
 from app.session.store import Session
 
 # X-20: fixture nằm cạnh runner dev (không đọc từ tests/), để app chạy được khi không có thư mục tests.
@@ -14,6 +15,8 @@ def sample_result(session: Session) -> dict:
     result["session_id"] = str(session.session_id)
     result["role"] = session.role.value
     result["analysis_date"] = session.analysis_date
+    result["disclaimer"] = DISCLAIMER
+    result["data_notice"] = DATA_NOTICE
     if session.mock_variant == "norisk":
         ordinary_clause = result["clauses"][1]
         ordinary_clause["clause_id"] = "cl_0001"

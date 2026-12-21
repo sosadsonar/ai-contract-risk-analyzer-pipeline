@@ -56,6 +56,7 @@ export interface RiskResult {
   related_clause_ids?: string[];
   // Tùy chọn: X-22 / TDD §15.5 — bản ghi "nghi ngờ, cần xem xét" (luôn INSUFFICIENT_EVIDENCE, severity null).
   // UI hiện thẻ nét đứt, KHÔNG hiện nhãn hay mức độ.
+  recommendation?: {action:string; suggested_text:string};
   needs_review?: true;
 }
 
@@ -70,7 +71,7 @@ export interface Citation {
 
 /** GET /sessions/{id}/result (chỉ khi COMPLETED) */
 export interface FinalResult {
-  schema_version: "final_result_v1";
+  schema_version: "final_result_v1" | "final_result_v2";
   offset_unit: "unicode_code_point";
   session_id: string;
   role: Role;
@@ -82,7 +83,7 @@ export interface FinalResult {
   citations: Citation[];
   disclaimer: string;
   data_notice: string;
-  version_pins: Record<string, string>;
+  version_pins: Record<string, string | number> & { temperature: number };
 }
 
 /** Body lỗi: {error:{code,message,retryable,details?}} */

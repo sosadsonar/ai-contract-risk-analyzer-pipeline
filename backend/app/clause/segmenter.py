@@ -39,6 +39,8 @@ from app.privacy.pii_types import PiiSpan
 SEGMENTATION_VERSION = "rules_v1.1"
 PLUS_SEGMENTATION_VERSION = "rules_v1.2"
 BLANK_PARAGRAPH_SEGMENTATION_VERSION = "rules_v1.5"
+REPEATED_NUMBER_VERSION = "rules_v1.6_dev"
+IRREGULAR_NUMBER_VERSION = "rules_v1.7_dev"
 LIST_RESET_SEGMENTATION_VERSION = "rules_v1.4"
 SEGMENTATION_SCHEMA_VERSION = "segmentation_v1"
 OFFSET_UNIT = "unicode_code_point"
@@ -226,6 +228,8 @@ def segment(
     enable_plus_lists: bool = False,
     enable_blank_line_paragraphs: bool = False,
     enable_list_resets: bool = False,
+    enable_repeated_numbers: bool = False,
+    enable_irregular_numbers: bool = False,
 ) -> SegmentationResult:
     """Cắt hợp đồng thành clause. Chạy trên `masked_text`, span tính trên `canonical_text`.
 
@@ -244,7 +248,8 @@ def segment(
     if enable_plus_lists:
         baseline = segment(
             canonical_text, masked_text, pii_spans,
-            max_clauses=max_clauses, enable_list_resets=enable_list_resets,
+            max_clauses=max_clauses, enable_list_resets=enable_list_resets, enable_repeated_numbers=enable_repeated_numbers,
+            enable_irregular_numbers=enable_irregular_numbers,
         )
         # The parent block is the unsplit rules_v1.1 segment on the same source.
         allowed_plus_positions = {
@@ -255,7 +260,8 @@ def segment(
     marks: list[HeadingMark] = parse_structure(
         masked_text, guard, allow_plus=enable_plus_lists,
         allowed_plus_positions=allowed_plus_positions,
-        allow_list_resets=enable_list_resets)
+        allow_list_resets=enable_list_resets, allow_repeated_numbers=enable_repeated_numbers,
+        allow_irregular_numbers=enable_irregular_numbers)
 
     # (start, end, mark_index | None): None = vùng paragraph không thuộc heading nào.
     pieces: list[tuple[int, int, Optional[int]]] = []
@@ -326,7 +332,9 @@ def segment(
 
     _assert_invariants(canonical_text, clauses, pii_spans)
     version = (
-        LIST_RESET_SEGMENTATION_VERSION if enable_list_resets
+        IRREGULAR_NUMBER_VERSION if enable_irregular_numbers
+        else REPEATED_NUMBER_VERSION if enable_repeated_numbers
+        else LIST_RESET_SEGMENTATION_VERSION if enable_list_resets
         else BLANK_PARAGRAPH_SEGMENTATION_VERSION if enable_blank_line_paragraphs
         else PLUS_SEGMENTATION_VERSION if enable_plus_lists
         else SEGMENTATION_VERSION

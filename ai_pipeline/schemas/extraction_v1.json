@@ -15,7 +15,7 @@
     "char_count": {"type": "integer", "minimum": 1}
   },
   "allOf": [
-    {"if": {"properties": {"extraction_version": {"const": "extract_pdf_v1"}}},
+    {"if": {"properties": {"extraction_version": {"enum": ["extract_pdf_v1", "extract_pdf_v2"]}}},
      "then": {"required": ["page_count"]}}
   ]
 }

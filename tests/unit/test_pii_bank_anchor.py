@@ -28,4 +28,4 @@ def test_tk_inside_word_is_not_anchor():
 
 
 def test_version_bumped():
-    assert PII_MASKING_VERSION == "pii_draft_0.6"
+    assert PII_MASKING_VERSION == "pii_draft_0.10"

@@ -3,6 +3,8 @@
 from fastapi.responses import JSONResponse
 
 MESSAGES = {
+    "INVALID_IDEMPOTENCY_KEY": "Khóa gửi lại không hợp lệ.",
+    "IDEMPOTENCY_CONFLICT": "Yêu cầu gửi lại không khớp với lần tải lên trước.",
     "ROLE_REQUIRED": "Vui lòng chọn vai trò hợp lệ.",
     "SESSION_NOT_FOUND": "Không tìm thấy phiên phân tích.",
     "SESSION_EXPIRED": "Phiên đã hết hạn.",

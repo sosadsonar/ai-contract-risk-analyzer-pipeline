@@ -36,7 +36,7 @@ export interface PollerController {
  * - Poll lần đầu sau initialDelayMs (500ms).
  * - Chu kỳ lặp theo nextPollDelay (1500ms -> 2500ms sau 60s).
  * - Dừng polling khi nhận trạng thái kết thúc (COMPLETED, FAILED, REJECTED, EXPIRED).
- * - Dừng polling vĩnh viễn khi gặp SESSION_NOT_FOUND.
+ * - Dừng polling khi phiên không còn tồn tại hoặc hết hạn (404/410).
  * - Thử lại sau networkRetryDelayMs (2500ms) nếu gặp lỗi mạng tạm thời hoặc lỗi khác.
  * - Hỗ trợ hủy ngay lập tức qua cancel().
  */
@@ -76,8 +76,9 @@ export function createPoller(options: PollerOptions): PollerController {
             ? (err as { code: string }).code
             : "NETWORK_ERROR";
       onError(code);
-      if (code !== "SESSION_NOT_FOUND") {
-        timer = setTimeout(tick, networkRetryDelayMs);
+      if (code !== "SESSION_NOT_FOUND" && code !== "SESSION_EXPIRED") {
+        const delay = err instanceof ApiError ? err.retryAfterMs : 0;
+        timer = setTimeout(tick, Math.max(delay, networkRetryDelayMs));
       }
     }
   }

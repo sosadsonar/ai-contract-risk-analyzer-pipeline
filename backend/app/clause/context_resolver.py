@@ -11,6 +11,7 @@
 Chỉ đọc masked text (INV-04). `ContextResolutionTrace` chỉ có ID, quan hệ và số ký tự (TDD-24).
 """
 
+import re
 from dataclasses import dataclass
 from typing import Mapping, Optional, Sequence
 
@@ -112,6 +113,30 @@ COMMON_PREFIX = "COMMON_"
 ContextItem = ContextClause
 
 
+def _time_anchor(chosen, graph, masked):
+    """One-hop anaphora only. This is context, never a new contradiction edge."""
+    refs = [c for c in chosen if c.relation == "REFERS_TO"]
+    if len(refs) != 1:
+        return None
+    ref = refs[0]
+    text = " ".join(ref.masked_text.casefold().split())
+    if "làm thêm" not in text or not re.search(r"\b(?:ngày đó|cùng ngày)\b", text):
+        return None
+    previous = graph.prev_of(ref.clause_id)
+    if previous not in masked:
+        return None
+    before = " ".join(masked[previous].casefold().split())
+    heading = r"^(\d{1,5})\.(\d{1,3})\.?\s"
+    a, b = re.match(heading, before), re.match(heading, text)
+    if not a or not b or a[1] != b[1] or int(a[2]) + 1 != int(b[2]):
+        return None
+    if re.search(r"\b(?:lương|mức trả|tiền công|đơn giá|cơ sở tính)\b", before):
+        return None
+    if re.search(r"\b(?:vào|trong) ngày (?:làm việc bình thường|thường|nghỉ|lễ)\b", before):
+        return previous
+    return None
+
+
 def resolve_risk_context(
     target_id: str,
     graph: Optional[ClauseGraph],
@@ -148,6 +173,14 @@ def resolve_risk_context(
             seen.add(clause_id)
             used += len(text)
             break
+    anchor = _time_anchor(chosen, graph, masked_clauses)
+    if anchor and anchor not in seen:
+        text = masked_clauses[anchor]
+        if used + len(text) <= max_context_chars:
+            chosen.append(ContextClause(anchor, "COMMON_TIME_ANCHOR", text))
+            used += len(text)
+        else:
+            truncated = True
     trace = ContextResolutionTrace(target_id, tuple((c.clause_id, c.relation) for c in chosen),
                                    True, used, truncated)
     return chosen, trace

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from docx import Document
@@ -26,7 +27,7 @@ _VERSION_KEYS = ("extraction_version", "clause_taxonomy_version", "risk_taxonomy
                  "risk_prompt_version", "model_id", "app_commit")
 
 
-def export_docx(model: ReportModel) -> bytes:
+def export_docx(model: ReportModel, *, processing_notice: str | None = None, completed_at: datetime | None = None) -> bytes:
     doc = Document()
     doc.styles["Normal"].font.size = Pt(11)
     doc.add_heading(model.title, 0)
@@ -34,6 +35,8 @@ def export_docx(model: ReportModel) -> bytes:
     info = model.general_info
     doc.add_paragraph(f"Vai trò phân tích: {info.role_label}")
     doc.add_paragraph(f"Ngày phân tích: {info.analysis_date}")
+    if completed_at is not None:
+        doc.add_paragraph(f"Hoàn tất phân tích: {completed_at.astimezone(timezone.utc):%H:%M:%S %d/%m/%Y} UTC")
     pins = ", ".join(f"{k}={info.version_pins[k]}" for k in _VERSION_KEYS if k in info.version_pins)
     if pins:
         doc.add_paragraph(f"Phiên bản: {pins}").runs[0].font.size = Pt(8)
@@ -41,6 +44,8 @@ def export_docx(model: ReportModel) -> bytes:
     doc.add_heading("Lưu ý", level=1)
     doc.add_paragraph(model.disclaimer)
     doc.add_paragraph(model.data_notice)
+    if processing_notice:
+        doc.add_paragraph(processing_notice)
 
     if model.summary is not None:
         s = model.summary
@@ -55,7 +60,7 @@ def export_docx(model: ReportModel) -> bytes:
         doc.add_paragraph(model.no_risk_message)
     for risk in model.risks:
         doc.add_heading(risk.clause_display, level=2)
-        doc.add_paragraph(risk.clause_quote.strip(), style="Quote")
+        doc.add_paragraph(risk.clause_quote, style="Quote")
         if risk.needs_review:
             doc.add_paragraph(risk.status_message or "")
         else:
@@ -76,6 +81,11 @@ def export_docx(model: ReportModel) -> bytes:
                 continue
             doc.add_paragraph(f"Căn cứ: {c.heading}")
             doc.add_paragraph(c.content).runs[0].italic = True
+
+        if risk.recommendation:
+            doc.add_paragraph("Đề xuất sửa tham khảo")
+            doc.add_paragraph(risk.recommendation["action"])
+            doc.add_paragraph(risk.recommendation["suggested_text"], style="Quote")
 
     buf = io.BytesIO()
     doc.save(buf)

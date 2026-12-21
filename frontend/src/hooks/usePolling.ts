@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { getStatus } from "../api/client";
 import type { StatusResponse } from "../api/types";
-import { createPoller } from "../lib/poller";
+import { createPoller, TERMINAL_STATUSES } from "../lib/poller";
 
 export function usePolling(sessionId: string) {
     const [status, setStatus] = useState<StatusResponse | null>(null);
     const [pollError, setPollError] = useState<string | null>(null);
-    const [epoch, setEpoch] = useState(0); // tăng khi bấm Retry để khởi động lại chu kỳ poll
+    const [cycle, setCycle] = useState<{delay?: number; stopped?: boolean}>({});
 
     useEffect(() => {
+        if (!sessionId || cycle.stopped) return;
+        const controller = new AbortController();
         const poller = createPoller({
-            getStatus: () => getStatus(sessionId),
+            initialDelayMs: cycle.delay,
+            getStatus: () => getStatus(sessionId,controller.signal),
             onStatus: (res) => {
                 setStatus(res);
                 setPollError(null);
@@ -22,13 +25,17 @@ export function usePolling(sessionId: string) {
 
         return () => {
             poller.cancel();
+            controller.abort();
         };
-    }, [sessionId, epoch]);
+    }, [sessionId, cycle]);
 
-    function restartPolling(initialStatus?: StatusResponse) {
-        if (initialStatus) setStatus(initialStatus);
+    function restartPolling(initialStatus?: StatusResponse, retryAfterMs = 0) {
+        setStatus(initialStatus ?? null);
         setPollError(null);
-        setEpoch((n) => n + 1);
+        setCycle({
+            delay: Math.max(500, retryAfterMs),
+            stopped: initialStatus && TERMINAL_STATUSES.has(initialStatus.status),
+        });
     }
 
     return { status, pollError, restartPolling };

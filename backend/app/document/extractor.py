@@ -11,7 +11,8 @@ from app.document.pdf_extractor import extract_pdf
 from app.document.quality import run_quality_gates
 from app.domain.errors import ValidationReject
 
-PDF_EXTRACTION_VERSION = "extract_pdf_v1"
+# v2 normalizes repeated headers and removes page/total footers before computing offsets.
+PDF_EXTRACTION_VERSION = "extract_pdf_v2"
 # v2 (OI-11): effective lvlOverride, lvlRestart, no duplicated typed marker. Canonical text may
 # differ from v1, so spans/offsets computed on v1 must not be reused.
 DOCX_EXTRACTION_VERSION = "extract_docx_v2"

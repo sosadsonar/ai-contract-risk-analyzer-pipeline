@@ -118,7 +118,10 @@ def make_pipeline_runner(
         provisions = {p.citation_id: p for p in corpus.provisions} if corpus else {}
         validated = output.to_dict()
         used: set[str] = set()
-        for item in validated["items"]:
+        for item, analyzed in zip(validated["items"], output.items, strict=True):
+            # This backend flag is deliberately excluded from the provider schema by to_dict().
+            if analyzed.need_review:
+                item["need_review"] = True
             selected_before_filter = list(item["citation_ids"])
             valid = []
             for cid in item["citation_ids"]:

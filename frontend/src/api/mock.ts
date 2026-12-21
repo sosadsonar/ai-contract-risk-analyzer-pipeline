@@ -154,6 +154,7 @@ function buildSample(id: string, role: Role, fileName: string): FinalResult {
     disclaimer: DISCLAIMER,
     data_notice: DATA_NOTICE,
     version_pins: {
+      temperature: 0,
       extraction_version: "extract_v1.1",
       clause_taxonomy_version: "clause_taxonomy_v03",
       risk_taxonomy_version: "risk_taxonomy_v01",
@@ -179,7 +180,7 @@ export async function retry(id: string): Promise<StatusResponse> {
 
 export async function endSession(id: string): Promise<EndSessionResponse> {
   await wait();
-  need(id).ended = true;
+  sessions.delete(id);
   return { session_id: id, status: "EXPIRED", message: "Phiên đã kết thúc và dữ liệu phiên đã được xóa." };
 }
 

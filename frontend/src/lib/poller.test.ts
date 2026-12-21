@@ -198,3 +198,26 @@ describe("createPoller", () => {
   });
 });
 
+
+it("stops on HTTP 410 as well as a missing session", async () => {
+  vi.useFakeTimers();
+  try {
+    const getStatus = vi.fn().mockRejectedValue(new ApiError("SESSION_EXPIRED",410));
+    const p = createPoller({ getStatus, onStatus: vi.fn(), onError: vi.fn() });
+    await vi.advanceTimersByTimeAsync(4000);
+    p.cancel();
+    expect(getStatus).toHaveBeenCalledTimes(1);
+  } finally { vi.useRealTimers(); }
+});
+
+it("waits for Retry-After before resuming status requests",async()=>{
+  vi.useFakeTimers();
+  const getStatus = vi.fn().mockRejectedValue(Object.assign(new ApiError("RATE_LIMITED",429),{retryAfterMs:12000}));
+  const poller=createPoller({getStatus,onStatus:vi.fn(),onError:vi.fn()});
+  try {
+    await vi.advanceTimersByTimeAsync(12499);
+    expect(getStatus).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(getStatus).toHaveBeenCalledTimes(2);
+  } finally { poller.cancel();vi.useRealTimers(); }
+});

@@ -12,3 +12,17 @@ DATA_NOTICE = (
     "trước khi gửi nội dung đi phân tích. Dữ liệu được xóa khi kết thúc phiên. "
     "Việc ẩn tự động có thể không đạt tuyệt đối."
 )
+
+
+def processing_notice(mode: str, ttl_minutes: int) -> str:
+    """Supplement the two fixed FR-25 notices with the actual API configuration."""
+    if mode == "sample":
+        route = "Chế độ mẫu trả kết quả có sẵn, không phân tích nội dung tệp."
+    else:
+        destination = {"gemini": "Gemini", "local": "Ollama", "fake": "bộ phân tích giả lập"}[mode]
+        route = f"Hệ thống chuyển nội dung đã che thông tin nhận dạng được tới {destination} để phân tích."
+    return (
+        f"Tệp được tải lên máy chủ. {route} "
+        f"Phiên hết hạn sau {ttl_minutes} phút không hoạt động. "
+        "Kết thúc phiên không xóa báo cáo đã tải hoặc nội dung đã sao chép."
+    )
