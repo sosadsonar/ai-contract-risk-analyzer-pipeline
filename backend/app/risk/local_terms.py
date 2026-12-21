@@ -2,6 +2,7 @@
 
 import re
 
+from app.risk.closed_clause_controls import probation_pay_fact
 from app.risk.local_bounds import norm, single_term
 
 SHORT = "BLLD2019:art24:cl3"
@@ -43,7 +44,7 @@ def short_reason(target, linked, others, role, law):
         return None
     if role not in {"EMPLOYEE", "EMPLOYER"} or any(
         term_value(t) or re.search(r"thử việc|thời hạn (?:hợp đồng|hđlđ)|(?:hợp đồng|hđlđ).{0,60}thời hạn|phụ lục|gia hạn|thay thế|hủy bỏ", norm(t))
-        for t in others
+        for t in others if not probation_pay_fact(t)
     ):
         return None
     subject = "Bạn bị yêu cầu" if role == "EMPLOYEE" else "Doanh nghiệp yêu cầu người lao động"
@@ -120,7 +121,8 @@ def disproved_duration_or_delay(item, source, texts, effective):
         trial = trial_value(source)
         terms = [v for t in texts.values() if (v := term_value(t))]
         if (not trial or len(terms) != 1 or terms[0][2] != "tháng" or not int(terms[0][1])
-                or any(re.search(r"thử việc|gia hạn|phụ lục", norm(t)) for k, t in texts.items() if k != item.clause_id)):
+                or any(re.search(r"thử việc|gia hạn|phụ lục", norm(t)) for k, t in texts.items()
+                       if k != item.clause_id and not probation_pay_fact(t))):
             return False
         cap = re.search(r"không quá (\d+) ngày", rule)
         other = norm(getattr(effective.get("BLLD2019:art25:cl4"), "content", ""))

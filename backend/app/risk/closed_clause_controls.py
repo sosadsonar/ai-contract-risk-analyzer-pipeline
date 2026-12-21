@@ -161,15 +161,20 @@ def isolated_probation_pay(clause: str) -> int | None:
     return None
 
 
-def probation_shortfall(clause: str, content: str) -> int | None:
+def probation_pay_fact(clause: str):
     """Read an explicit ratio against the job wage. Never infer it from a cash amount."""
     text = re.sub(r"^\d+(?:\.\d+)*[.:] ", "", _grounded_body(clause))
-    ratio = _PAY_FACT.fullmatch(text) or re.fullmatch(
+    return _PAY_FACT.fullmatch(text) or re.fullmatch(
         r"trong (?:thời gian|giai đoạn) thử việc, (?:bên b|người lao động|nhân viên) (?:chỉ )?nhận "
         r"(?P<value>\d{1,3}(?:[,.]\d{1,2})?)\s*% mức lương của (?:chính )?công việc"
         r"(?: quy định tại (?:khoản|điều) \d+(?:\.\d+)*)?(?:, tương ứng [1-9]\d*(?:\.\d{3})* đồng/tháng)?[.]?",
         text,
     )
+
+
+def probation_shortfall(clause: str, content: str) -> int | None:
+    """Compare a separately documented probation wage with the cited floor."""
+    ratio = probation_pay_fact(clause)
     basis = " ".join(unicodedata.normalize("NFC", content).casefold().split())
     floor = re.search(r"ít nhất (?:phải )?bằng (\d{1,3})\s*% mức lương của công việc", basis)
     if ratio and floor and "thử việc" in basis and basis.count("%") == 1:

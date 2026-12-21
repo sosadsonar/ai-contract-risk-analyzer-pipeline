@@ -191,3 +191,23 @@ def test_a_single_duration_does_not_establish_repeated_trials():
     assert validated(issue, TRIAL, term=long_term, extra={"c": "Bên B đã thử việc 04 ngày."})
     assert validated(issue, TRIAL, term=DAYS)
     assert validated(issue, TRIAL+" Lần thứ hai.", term=long_term)
+
+
+@pytest.mark.parametrize("pay", [
+    "8.2. Trong thời gian thử việc, người lao động nhận 78% mức lương của công việc.",
+    "Tiền lương thử việc bằng 93,5% mức lương của công việc.",
+])
+def test_separate_pay_fact_is_not_a_second_trial(pay):
+    control = RiskItemOut(B, "LEGAL_VIOLATION", ["PROBATION"], [LIMIT], "SUPPORTED", "05 ngày vượt quá 60 ngày.")
+    context = {"cl_0009": pay}
+    assert not validated(control, TRIAL, term=DAYS.replace("ngày", "tháng"), extra=context)
+    a, b = pair()
+    pay_item = RiskItemIn("cl_0009", pay, [])
+    check = evidence_check(b, "EMPLOYEE", LAW, contract=[a, b, pay_item])
+    assert check is not None
+    [item] = check.resolve(True, b)
+    assert validated(item, TRIAL, extra=context)[0].citation_ids == [SHORT]
+    for conflict in (" Thử việc thêm một lần.", " Thời hạn HĐLĐ là 15 tháng.", " Nếu được gia hạn."):
+        extra = {"cl_0009": pay + conflict}
+        assert validated(control, TRIAL, term=DAYS.replace("ngày", "tháng"), extra=extra)
+        assert validated(item, TRIAL, extra=extra)[0].need_review
