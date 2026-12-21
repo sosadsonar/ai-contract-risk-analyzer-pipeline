@@ -1,6 +1,29 @@
 # NHÓM 6 · Bàn giao sản phẩm ngày 21/12/2026
 
-Nhánh `n6/product-integration-20261221` để nhóm xem xét. Mốc nền `f98caa6`. Đã gom trạng thái mã tại `261c131` ở máy tích hợp thành một bản chung. Không cần áp thêm patch giao diện. Nhóm chưa chốt phát hành.
+## Theo dõi hiện tại · đợt 16
+
+Mã tích hợp ở nhánh review/n6-product-followup14, nền main f98caa6. Video và ma trận v1.0 được giữ nguyên. Các đợt cũ bên dưới là lịch sử. Xem [kế hoạch hiện hành](docs/superpowers/plans/2026-12-21-n6-followup14.md) để chọn việc tiếp theo.
+
+### Ước lượng công việc theo [phân công](PROGRESS.md)
+
+Mỗi mảng có năm mục ngang trọng số. 2 là đã có minh chứng trong phạm vi nêu, 1 là đã làm một phần, 0 là chưa có kết quả chốt. Đây là cách ước lượng nội bộ theo đầu việc, không quy đổi thành điểm học phần hoặc tỷ lệ đóng góp cá nhân. Chỉ thay số khi có bằng chứng mới.
+
+| Mảng | Hạng mục đã có minh chứng (2 mỗi mục) | Hạng mục còn một phần (1 mỗi mục) | Chưa có kết quả chốt (0) | Tổng |
+|---|---|---|---|---|
+| N1 | Tách khoản và số lặp · phân loại đa nhãn · cấp ngữ cảnh Clause Graph | Đánh giá M1/M7 · D3/M10 trên bản chốt | — | 8/10 |
+| N2 | Kiểm nguồn và phiên bản Dev · đối chiếu hạng Data Graph | Chốt phạm vi luật và địa bàn · tập gold cùng quyền sử dụng · M3a/M4/M5/M8 chính thức | — | 7/10 |
+| N3 | Chặn nguồn ngoài ứng viên · đo PII tổng hợp | Sáu ca BO-3 · đo M2/FN/FP và rò PII trên tập độc lập · giải thích đúng vai và chấm độc lập | — | 7/10 |
+| N4 | Trích DOCX/PDF · API tạo, lấy, xóa phiên · tích hợp Ollama thật | Đo tải, khôi phục và chi phí · môi trường tái lập cùng CI | — | 8/10 |
+| N5 | Chọn vai và tải tệp · duyệt thẻ và nguồn · xuất Word và kết thúc | Chốt đề xuất, sao chép Δ1 · đối chiếu máy thật, bàn phím và Word nhiều trang | — | 8/10 |
+
+Tổng 38/50 (76%). Đủ các chức năng để diễn tập. Chưa nghiệm thu chính thức. Hai lỗi cùng ca kiểm tỷ lệ trên hai phiên bản Python tại [CI 54e8941](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/actions/runs/50741709222) tính một lỗi. Bản sửa fe4438e đã qua kiểm cục bộ.
+
+### Yêu cầu và cách chốt
+
+- [BRD §1 và §8](docs/BRD_AI_Labor_Contract_Risk_Analyzer_v0.6.md) ghi rõ giảng viên yêu cầu Data Graph và Clause Graph. Đã có cả hai. Báo M8 cùng K, cùng đầu vào, bật và tắt Graph, M10 phải có cả liên kết đúng và đối chứng nhất quán. 21 lượt giảm của bảng V2/V3 đã có dấu hiệu từ trước Graph. Chẩn đoán Dev có câu lặp không thay thế T2.
+- [BRD §3.3](docs/splitted_docs/BRD/03_3-ben-lien-quan-va-dinh-nghia-rui-ro.md) có sáu tình huống hai vai. BO-3 là tiêu chí riêng cần người phụ trách dữ liệu xác minh. 042/043 là ma trận sản phẩm. Tại fe4438e, 247 lượt gọi mới qua 5 phiên gồm một đối chứng. Bốn phiên chính đúng nhãn, mức, loại căn cứ và có/vắng thẻ trên 24/24 dòng, đúng mã căn cứ trên 22/24. Khác độ chi tiết ở Điều 104 cả hai vai. Cần duyệt trước khi chốt.
+- [SRS §12](docs/splitted_docs/SRS/15_12-tieu-chi-nghiem-thu-he-thong.md) và [ngưỡng BRD](docs/splitted_docs/BRD/11_8-3-cac-chi-so.md) là tiêu chí nhóm. Cần ghép minh chứng BR-01–18, FR-01–33, hiệu năng, bảo mật, đánh giá T1/T2 có quyền sử dụng và giải trình giới hạn. Tách mức đồng thuận hai AI khỏi M6 đối chiếu người chấm. Chưa xác minh rubric chấm điểm và quy cách nộp chính thức.
+- Chỉ đo lại phép thử có thay đổi đầu vào, mã xử lý hoặc cấu hình liên quan. Lưu mã phiên bản, dấu băm tài liệu, kho luật và model kèm vai và trạng thái tái dùng. Dùng chung một lượt chạy cho kiểm thẻ, nguồn, PII, Word và xóa phiên. Phần đọc lại kết quả chạy ngoại tuyến. Tách đối chứng tổng hợp, Dev và tập kín.
 
 ## Đợt 15 · nhánh review/n6-product-followup14
 
@@ -23,20 +46,6 @@ Bản Admin đi đúng hướng của đặc tả, tách kết quả thử, ngu�
 - 146 ca kiểm tra chọn lọc đạt. Chưa phải toàn bộ CI. Ollama thật kiểm hai vai trên bảng định danh với 92%/72%, hợp đồng mới 91% cùng đặt cọc và PDF lương. Có dùng phản hồi lưu theo digest ở lượt sửa. Không suy ra mức che mọi PII.
 - [Snapshot 14](docs/decisions/N6_SNAPSHOT_VALIDATION_14.json) giữ 498 mục, 484 mục trong cửa sổ hiệu lực khai báo tại 21/12/2026. Câu cũ khoản 4 Điều 53 đóng ngày 30/06/2026 theo [NQ 66.18, PL I.4 C.II](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/66.18-3.pdf#page=15) và [Điều 7](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/66.18-nqcp-1.signed.pdf#page=4). Runtime từ chối snapshot còn khai báo câu cũ này hiện hành. Chưa nạp căn cứ thay thế, ca thuê lại lao động cần xem xét. Vẫn đọc được bản cũ ngoại tuyến.
 - Trong dữ liệu thử, khoản 5 Điều 177 gắn lại tiêu đề điều, tạo một vector, giữ 497 vector nguyên byte. Trên 71 câu có nhãn cho trước, đích từ 70/71 lên 71/71 Top 8. Khoản 5 Điều 177 lên hạng 2, khoản 12 Điều 34 từ hạng 1 xuống hạng 2. Không dùng thay D1/D2 hoặc điểm chính thức.
-
-Chờ hạng ghép cặp của Tú, duyệt Δ1, thẩm định nguồn và quyền dùng. Dữ liệu, chỉ mục, model và log giữ ngoài Git. Chưa đủ điều kiện phát hành.
-
-## Việc còn lại theo phân công
-
-| Người | Đã đưa lên nhánh | P0 cần xử lý hoặc xác nhận | P1 tiếp theo |
-|---|---|---|---|
-| N1 · Clause AI | Tách số khoản lặp, kiểm tiêu đề và ngữ cảnh của điều khoản liên quan | Kiểm điều khoản ghép, thời hạn ngắn và dẫn chiếu qua nhiều khoản trên cấu hình chung | Chốt phiên bản phân đoạn, số đo M1/M7 và giới hạn nhận dạng |
-| N2 · Dữ liệu và truy xuất | Kiểm phiên bản nguồn, thời gian được dùng, phụ lục vùng lương và công cụ nhận hạng Dev | Đã đối chiếu hạng V2/V3. Cần kiểm các ca mất Top 5 từ bước trước Graph. Cần người duyệt dữ liệu, pháp lý và quyền dùng xác nhận bộ nguồn | Rà các địa bàn chưa chắc chắn, khoản 5 Điều 177 và dẫn chiếu thiếu trước khi mở rộng |
-| N3 · Risk AI và dữ liệu cá nhân | Che tên, địa chỉ, hộ chiếu và mã nhân viên theo cột. Kiểm lại câu thử việc có tiêu đề, đặt cọc và sửa thời hạn qua phụ lục | Kiểm mới bằng mô hình thật ở hai vai với bảng định danh, tỷ lệ lương thử việc và ngoại lệ. Kiểm riêng cảnh báo sai, bỏ sót và lọt thông tin | Mở rộng biến thể diễn đạt, rà căn cứ và theo dõi M2/M6 trên bộ được phép |
-| N4 · Hệ thống | Khôi phục phiên khi mất phản hồi, chặn chỉ mục lỗi lúc khởi động cấu hình local có truy xuất bảo vệ, kiểm ngày mỗi phiên | Chốt provider, model, hạn mức và cấu hình máy nghiệm thu. Kiểm lại toàn luồng trên một commit và corpus đã duyệt | Kiểm đồng thời, mất kết nối, hiệu năng và khôi phục sau khởi động lại |
-| N5 · Giao diện và Word | Giao diện di động, giữ phiên khi đổi vai, giải thích, nguồn, đề xuất và xuất Word. Sửa Enter gọi nhầm thao tác xóa | Đối chiếu giao diện và Word sau đợt sửa mới, kiểm đúng phiên và vai. Nhóm cần chốt thay đổi Δ1 trong BRD/SRS | Kiểm bố cục báo cáo nhiều trang, khả năng tiếp cận và tài liệu người dùng |
-
-Phân công tham chiếu [PROGRESS.md](PROGRESS.md). Nhóm đã quay video. Mục tiêu còn lại là hoàn thiện và nghiệm thu sản phẩm.
 
 ## Phần cần phối hợp
 
