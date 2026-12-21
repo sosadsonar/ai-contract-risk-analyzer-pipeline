@@ -106,3 +106,27 @@ def test_multiple_numbered_references_leave_amount_open():
 def test_allow_specific_salary_reference_before_non_salary_support():
     msg = explain(TITLE[:-1] + " và nhận đủ các khoản hỗ trợ tại khoản này.", SALARY)
     assert "13.600.000" in msg
+
+
+@pytest.mark.parametrize("label", ["PROBATION", "WAGE_AMOUNT_COMPONENTS"])
+@pytest.mark.parametrize("change", ["none", "wrong_amount", "unverified", "extra", "changed_rate"])
+def test_repeated_rate_with_exact_amount_requires_verified_primary(label, change):
+    from app.risk.citation_validator import validate_citations
+
+    text = {"c1": PAY, "c2": BASE}
+    target = NS(clause_id="c1", masked_text=PAY, related_clauses=[], qualified_parent=False, candidate_ids=[ID])
+    cat = {ID: NS(content=LAW)}
+    trial, = evidence_check(target, "EMPLOYEE", cat).resolve(True, target)
+    message = "Lương thử việc bằng 70% (12.600.000 đồng) thấp hơn mức tối thiểu 85%."
+    if change == "wrong_amount":
+        message = message.replace("600", "610")
+    if change == "changed_rate":
+        message = message.replace("70%", "79%")
+    if change == "extra":
+        message += " Bên B phải nộp thêm phí."
+    copied = RiskItemOut("c2", "LEGAL_VIOLATION", [label], [ID], "SUPPORTED", message)
+    results, _ = validate_citations(
+        [copied] if change == "unverified" else [trial, copied],
+        {"c1": [ID], "c2": [ID]}, cat, masked_clause_texts=text, local_scope=True, role="EMPLOYEE",
+    )
+    assert any(r.clause_id == "c2" for r in results) == (change != "none")

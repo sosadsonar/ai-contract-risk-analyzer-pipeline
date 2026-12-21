@@ -31,12 +31,12 @@ def test_no_fine_inference(text):
 
 
 @pytest.mark.parametrize(("clause", "unsupported"), [
-    ("Mức lương của công việc kế toán là 19.000.000 đồng/tháng.", True),
-    ("5.2. Mức lương của công việc kiểm toán là 18.000.000 đồng/tháng (mười tám triệu đồng).", True),
+    ("Mức lương của công việc kế toán là 19.000.000 đồng/tháng.", False),
+    ("5.2. Mức lương của công việc kiểm toán là 18.000.000 đồng/tháng (mười tám triệu đồng).", False),
     ("Mức lương của công việc thử việc là 18.000.000 đồng/tháng.", False),
     ("Mức lương của công việc kế toán là 19.000.000 đồng/tháng. Thử việc nhận 40%.", False),
 ])
-def test_ordinary_salary_does_not_state_a_trial_rate(clause, unsupported):
+def test_ordinary_salary_alone_cannot_suppress_a_finding(clause, unsupported):
     from types import SimpleNamespace
 
     from app.risk.local_contradictions import contradicted

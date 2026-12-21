@@ -42,18 +42,6 @@ def contradicted(item, source, effective):
     def law(key):
         return norm(getattr(effective.get(key), "content", "")) if key in item.citation_ids else ""
 
-    # A stand-alone job salary is a possible comparator, not a probation offer.
-    # Keep cross-clause evidence, qualifiers and actual trial terms for review.
-    if (label == "PROBATION" and not item.labels_dropped and item.basis_type == "LEGAL_VIOLATION"
-            and item.evidence_status == "SUPPORTED" and item.citation_ids == ["BLLD2019:art26"]
-            and "thử việc" in claim and "85%" in claim and "thấp hơn" in claim
-            and not re.search(r"thử|tập sự|học việc|giai đoạn|đào tạo|tạm thời|tháng đầu", text)
-            and re.fullmatch(
-                r"(?:\d+(?:\.\d+)*[.:] )?mức lương của công việc [^\W\d_]+(?: [^\W\d_]+){0,9} "
-                r"là [1-9]\d*(?:\.\d{3})* đồng/tháng(?: \([^\W\d_]+(?: [^\W\d_]+){0,16} đồng\))?\.?", text,
-            )):
-        return True
-
     # Local analysis covers stated terms, not omitted provisions. A clause on
     # electronic execution alone gives no evidence of the number of copies.
     if (label == "CONTRACT_FORM_RULES" and not item.labels_dropped

@@ -37,16 +37,31 @@ class SalaryComparison:
     rate: Decimal
     floor: int
     explanation: str
+    actual: int
 
 
 def repeated_salary_claim(original, source, comparison):
     """Match only a second assertion of the same two rates on the plain, linked base salary."""
-    if (original.risk_labels != ["WAGE_AMOUNT_COMPONENTS"] or original.basis_type != "LEGAL_VIOLATION"
+    if (original.risk_labels not in (["WAGE_AMOUNT_COMPONENTS"], ["PROBATION"]) or original.basis_type != "LEGAL_VIOLATION"
             or original.need_review or original.related_clause_ids or original.labels_dropped
             or original.citation_ids != ["BLLD2019:art26"] or original.evidence_status != "SUPPORTED"):
         return False
     ref = comparison.reference
     if not re.match(rf"^{re.escape(ref)}[.):] ", norm(source)) or "hỗ trợ" in norm(source):
+        return False
+    # An amount-bearing restatement must agree with all three verified values.
+    paid = re.fullmatch(
+        r"(?:điều khoản (?:quy định|ghi) )?(?:mức )?lương thử việc (?:là|bằng) "
+        r"(\d{1,3}(?:[.,]\d{1,2})?)%(?: mức lương (?:của )?công việc)? "
+        rf"\(({_MONEY}) đồng\),? (?:thấp hơn|trái với quy định pháp luật yêu cầu) "
+        r"(?:mức )?tối thiểu (?:bằng )?(\d{1,3})%(?: theo bộ luật lao động(?: 2019)?)?\.?"
+        r"(?: đây là vi phạm rõ ràng về tỷ lệ lương thử việc\.)?",
+        norm(original.explanation),
+    )
+    if paid:
+        return (Decimal(paid[1].replace(",", ".")) == comparison.rate
+                and int(paid[2].replace(".", "")) == comparison.actual and int(paid[3]) == comparison.floor)
+    if original.risk_labels != ["WAGE_AMOUNT_COMPONENTS"]:
         return False
     claim = re.fullmatch(
         r"(?:điều khoản (?:quy định|ghi) )?(?:mức )?lương thử việc (?:là|bằng) "
@@ -121,4 +136,4 @@ def salary_effect(item, masked, law):
     else:
         message = (f"Mức thử việc {_format(actual)} đồng/tháng thấp hơn mức tối thiểu {_format(minimum)} đồng/tháng "
                    f"một khoản {_format(minimum - actual)} đồng/tháng.")
-    return SalaryComparison(ref, percent, int(floor), prefix + message)
+    return SalaryComparison(ref, percent, int(floor), prefix + message, int(actual))

@@ -880,7 +880,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                    and any(repeated_salary_claim(row, masked_clause_texts.get(row.clause_id, ""), c) for c in salary_comparisons)}
         if repeats:
             survivors = [row for row in result if not (row.clause_id in repeats and row.need_review
-                         and row.risk_labels == ["WAGE_AMOUNT_COMPONENTS"] and not row.citation_ids)]
+                           and row.risk_labels in (["WAGE_AMOUNT_COMPONENTS"], ["PROBATION"]) and not row.citation_ids)]
             contradicted += len(result) - len(survivors)
             result = survivors
     return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted, ppe_downgraded)
