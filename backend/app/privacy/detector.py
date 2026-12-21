@@ -39,6 +39,13 @@ _LO = "a-zàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềế�
 # Một từ trong tên người: Viết-hoa-đầu ("Nguyễn", "A") hoặc TOÀN CHỮ HOA ("NGUYỄN").
 _NAME_TOKEN = rf"(?:[{_UP}]{{2,}}|[{_UP}][{_LO}]*)\b"
 _BANK_WORD = rf"[{_UP}][{_UP}{_LO}]*\b"  # Tên viết hoa xen kẽ, ví dụ VPBank.
+# A lowercase connector is part of a bank name only with a following proper name.
+# Do not emit just the first word of an incomplete designation.
+_BANK_CONNECTOR = r"(?:thương|mại(?:[ \t]+cổ[ \t]+phần)?)"
+_BANK_NAME = (
+    rf"{_BANK_WORD}(?![ \t]+{_BANK_CONNECTOR}[ \t]*(?:$|[.,;:|\r\n]))"
+    rf"(?:[ \t]+(?:{_BANK_CONNECTOR}[ \t]+)?{_BANK_WORD}){{0,8}}"
+)
 _HONORIFIC = r"(?i:ông/bà|ông|bà|anh|chị)"
 _SEP = r"[ \t]*[:：][ \t]*"  # dấu hai chấm bắt buộc
 
@@ -171,7 +178,7 @@ _PATTERNS_HEURISTIC: list[tuple[PiiType, re.Pattern[str]]] = [
         PiiType.LEGAL_ENTITY,
         re.compile(
             rf"(?i:\btại[ \t]+ngân[ \t]+hàng)[ \t]+"
-            rf"(?P<v>{_BANK_WORD}(?:[ \t]+(?:thương[ \t]+)?{_BANK_WORD}){{0,6}})"
+            rf"(?P<v>{_BANK_NAME})"
         ),
     ),
     (  # Công ty/Tập đoàn + tên riêng; giá trị phải bắt đầu bằng chữ hoa hoặc số,
@@ -502,7 +509,7 @@ def _table_fields(text):
         if " ".join(value.casefold().split()) in _TABLE_HEADERS or _is_preserved(value):
             continue
         if label == "ngân hàng":
-            if not re.fullmatch(rf"{_BANK_WORD}(?:[ \t]+(?:thương[ \t]+)?{_BANK_WORD}){{0,8}}", value):
+            if not re.fullmatch(_BANK_NAME, value):
                 continue
             kind = PiiType.LEGAL_ENTITY
         else:

@@ -28,4 +28,24 @@ def test_tk_inside_word_is_not_anchor():
 
 
 def test_version_bumped():
-    assert PII_MASKING_VERSION == "pii_draft_0.10"
+    assert PII_MASKING_VERSION == "pii_draft_0.11"
+
+
+@pytest.mark.parametrize("bank", ["Ngoại thương", "Công thương", "Thương mại cổ phần"])
+def test_incomplete_bank_designation_does_not_mask_one_fragment(bank):
+    text = f"Số TK: 0023456798 tại Ngân hàng {bank}. Lương 12 triệu."
+    assert [(s.type, text[s.start:s.end]) for s in detect(text)] == [
+        (PiiType.BANK_ACCOUNT, "0023456798"),
+    ]
+
+
+@pytest.mark.parametrize("prefix", ["tại Ngân hàng ", "Ngân hàng | "])
+@pytest.mark.parametrize("bank", ["Ngoại thương Đông Hà", "Thương mại cổ phần Mây Tím", "VPBank"])
+def test_complete_bank_designation_keeps_payment_terms(prefix, bank):
+    text = prefix + bank + (" | " if "|" in prefix else " ") + "vào ngày 7."
+    assert [(s.type, text[s.start:s.end]) for s in detect(text)] == [(PiiType.LEGAL_ENTITY, bank)]
+
+
+def test_bank_label_does_not_consume_negotiation_verb():
+    text = "Bên mở tài khoản tại Ngân hàng VPBank thương lượng lại ngày nhận lương."
+    assert [text[s.start:s.end] for s in detect(text)] == ["VPBank"]
