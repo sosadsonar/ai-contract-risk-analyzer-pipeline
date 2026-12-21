@@ -603,6 +603,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
     result = []
     context_compatible = not any(possible_short_contract(source) for source in (masked_clause_texts or {}).values())
     verified_trials = {}
+    salary_comparisons = []
     if local_scope and masked_clause_texts:
         from app.risk.local_terms import confirmed_pair
 
@@ -865,6 +866,22 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
 
             extra = salary_effect(it, masked_clause_texts, getattr(effective[valid[0]], "content", ""))
             if extra:
-                it = replace(it, explanation=it.explanation + extra)
+                it = replace(it, explanation=it.explanation + extra.explanation)
+                if it.basis_type == "LEGAL_VIOLATION":
+                    salary_comparisons.append(extra)
         result.append(_normalize_single_supported_issue(it, clause) if clause else it)
+    if salary_comparisons:
+        from collections import Counter
+
+        from app.risk.salary_effect import repeated_salary_claim
+
+        # A failed or absent pay card can never suppress evidence on a linked clause.
+        counts = Counter(row.clause_id for row in items)
+        repeats = {row.clause_id for row in items if counts[row.clause_id] == 1 and "BLLD2019:art26" in candidate_ids.get(row.clause_id, ())
+                   and any(repeated_salary_claim(row, masked_clause_texts.get(row.clause_id, ""), c) for c in salary_comparisons)}
+        if repeats:
+            survivors = [row for row in result if not (row.clause_id in repeats and row.need_review
+                         and row.risk_labels == ["WAGE_AMOUNT_COMPONENTS"] and not row.citation_ids)]
+            contradicted += len(result) - len(survivors)
+            result = survivors
     return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted, ppe_downgraded)

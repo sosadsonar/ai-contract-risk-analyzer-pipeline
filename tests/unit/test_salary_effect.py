@@ -1,7 +1,9 @@
+from dataclasses import replace
 from types import SimpleNamespace as NS
 
 import pytest
 from app.ai.local_review import evidence_check
+from app.ai.risk_adapter import RiskItemOut
 from app.risk.lint import lint_explanation
 
 ID = "BLLD2019:art26"
@@ -60,3 +62,32 @@ def test_no_unsupported_amounts(lines):
 
 def test_disagreeing_stated_pay_never_used_for_arithmetic():
     assert "đồng" not in explain(PAY.replace("12.600", "12.800"), BASE)
+
+
+@pytest.mark.parametrize("case", ["base_first", "trial_first", "review", "other", "mixed", "wrong", "missing", "extra"])
+def test_salary_reference_is_not_a_second_probation(case):
+    from app.risk.citation_validator import validate_citations
+    text = {"c1": PAY, "c2": BASE}
+    cat = {ID: NS(content=LAW)}
+    target = NS(clause_id="c1", masked_text=PAY, related_clauses=[], qualified_parent=False, candidate_ids=[ID])
+    check = evidence_check(target, "EMPLOYEE", cat)
+    trial, = check.resolve(True, target)
+    claim = "Lương thử việc là 70% mức lương công việc, thấp hơn mức tối thiểu 85%."
+    if case == "other":
+        text["c2"] = BASE.replace("8.4", "8.6")
+    if case == "wrong":
+        claim = claim.replace("70%", "71%")
+    if case == "mixed":
+        claim += " Người lao động phải chịu thêm phí chuyển tiền."
+    if case == "extra":
+        text["c2"] += " Bên B phải tự trả phí tài khoản."
+    copied = RiskItemOut("c2", "LEGAL_VIOLATION", ["WAGE_AMOUNT_COMPONENTS"], [ID], "SUPPORTED", claim)
+    if case == "review":
+        trial = replace(trial, need_review=True)
+    rows = [trial, copied] if case != "base_first" else [copied, trial]
+    if case == "missing":
+        rows = [copied]
+    result, _ = validate_citations(rows, {"c1": [ID], "c2": [ID]}, cat,
+                                   masked_clause_texts=text, local_scope=True, role="EMPLOYEE")
+    assert any(row.clause_id == "c2" for row in result) == (case not in {"base_first", "trial_first"})
+
