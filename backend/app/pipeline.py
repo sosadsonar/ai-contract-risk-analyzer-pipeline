@@ -184,8 +184,15 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
         return text, labels, False
     if cfg.DEV_LLM_PROVIDER == "local":
         from app.risk.local_bounds import weekly_day_rate
+        from app.risk.local_obligations import target_key
         from app.risk.regional import hourly_target
 
+        if target_key(text) == "BLLD2019:art17:cl2":
+            return (
+                "Yêu cầu người lao động phải thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác "
+                "cho việc thực hiện hợp đồng lao động.",
+                labels, False,
+            )
         if hourly_target(text):
             # The offered amount is evidence for comparison, not a search term for the statutory table.
             return (
