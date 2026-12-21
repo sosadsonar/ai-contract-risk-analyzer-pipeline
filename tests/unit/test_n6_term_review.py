@@ -169,3 +169,14 @@ def test_fixed_term_compares_both_complete_numbers(claim):
 
     issue = RiskItemOut(B, "LEGAL_VIOLATION", ["CONTRACT_TERM_TYPE"], [TERM], "SUPPORTED", claim)
     assert contradicted(issue, "Hợp đồng xác định thời hạn 6 tháng.", LAW) == (claim == "6 tháng vượt 36 tháng.")
+
+
+@pytest.mark.parametrize("basis", ["LEGAL_VIOLATION", "UNFAVORABLE"])
+def test_normal_monthly_date_alone_never_establishes_late_payment(basis):
+    issue = RiskItemOut(B, basis, ["PAYMENT_TIMING_METHOD"], [DELAY], "SUPPORTED",
+                        "Ngày 09 vi phạm quy định về thời hạn trả lương chậm nhất là ngày 26.")
+    assert bool(validated(issue, PAY)) == (basis == "UNFAVORABLE")
+    assert validated(issue, PAY, extra={"c": "Công ty trả lương chậm 40 ngày."})
+    assert validated(issue, PAY.replace("09", "31"))
+    assert validated(issue, PAY.replace("hàng tháng", "của tháng sau"))
+    assert validated(issue, PAY+" Người lao động chịu phí.")

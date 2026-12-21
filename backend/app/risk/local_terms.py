@@ -85,14 +85,20 @@ def disproved_duration_or_delay(item, source, texts, effective):
         return False
     rule = norm(getattr(effective.get(key), "content", ""))
     claim = norm(item.explanation)
-    if item.risk_labels == ["PAYMENT_TIMING_METHOD"] and item.basis_type == "UNFAVORABLE" and key == DELAY:
+    if item.risk_labels == ["PAYMENT_TIMING_METHOD"] and item.basis_type in {"UNFAVORABLE", "LEGAL_VIOLATION"} and key == DELAY:
         pay = single_term(source, {"thanh toán", "trả lương", "phương thức trả lương"})
         return bool(
             re.fullmatch(r"(?:bên a|công ty|người sử dụng lao động) trả lương vào ngày (?:0?[1-9]|1\d|2[0-8]) "
                          r"h[àằ]ng tháng qua số tài khoản <bank>_* tại ngân hàng <org>_*", pay)
             and "bất khả kháng" in rule and "không thể trả lương đúng hạn" in rule
-            and re.search(r"\bnếu\b", claim) and not re.search(r"mâu thuẫn|không thống nhất|phí", claim)
-            and not any(re.search(r"trả lương|chuyển lương|chậm lương", norm(t)) for k, t in texts.items() if k != item.clause_id)
+            and (
+                (item.basis_type == "UNFAVORABLE" and re.search(r"\bnếu\b", claim))
+                or (item.basis_type == "LEGAL_VIOLATION" and "trả lương" in claim and "vi phạm" in claim
+                    and re.search(r"chậm|thời hạn|đúng hạn", claim))
+            )
+            and not re.search(r"mâu thuẫn|không thống nhất|phí", claim)
+            and not any(re.search(r"trả lương|chuyển lương|chậm lương|thanh toán lương|kỳ lương|nợ lương|chậm trả", norm(t))
+                        for k, t in texts.items() if k != item.clause_id)
         )
     if item.basis_type != "LEGAL_VIOLATION":
         return False
