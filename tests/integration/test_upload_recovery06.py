@@ -303,3 +303,32 @@ async def test_recovery_outside_dev_requires_explicit_enablement(env, mode):
     conflict = await send(client, key, role="EMPLOYER")
     assert conflict.status_code == 409 and conflict.json()["error"]["code"] == "IDEMPOTENCY_CONFLICT"
     assert state.admissions == ["rate", "quota"]
+
+async def test_retry_burst_preserves_one_upload_and_discloses_no_session_to_conflicts(env):
+    s, client = env
+    key = str(uuid4())
+    first = await send(client, key)
+    assert first.status_code == 201
+    sid = first.json()["session_id"]
+    for _ in range(8):
+        replies = await asyncio.gather(
+            *(send(client, key) for _ in range(8)),
+            *(send(client, key, role="EMPLOYER") for _ in range(8)),
+        )
+        for response in replies[:8]:
+            assert response.status_code == 201
+            assert response.json() == first.json()
+            assert response.headers["Idempotency-Replayed"] == "true"
+        for response in replies[8:]:
+            assert response.status_code == 409
+            assert "IDEMPOTENCY_CONFLICT" in response.text
+            assert sid not in response.text
+    s.gate.set()
+    (session,) = s.store.sessions.values()
+    await session.task
+    assert session.upload is None
+    assert s.calls == [session.session_id]
+    assert s.admissions == ["rate", "quota"]
+    assert (await client.delete(f"{PATH}/{sid}")).status_code == 200
+    assert (await send(client, key)).status_code == 410
+    assert not s.store.sessions

@@ -232,6 +232,14 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
 
 async def _prepare_retrieval(retriever, texts, day, check_cancel):
     """Keep per-clause rankers in this analysis only, with cancellation between batches."""
+    try:
+        return await _prepare_batches(retriever, texts, day, check_cancel)
+    finally:
+        if getattr(retriever, "release_between_stages", False):
+            await asyncio.to_thread(retriever.release_cpu_encoder)
+
+
+async def _prepare_batches(retriever, texts, day, check_cancel):
     prepared = []
     counts = Counter()
     for start in range(0, len(texts), retriever.batch_size):

@@ -30,3 +30,32 @@ class StopIterationCheck(Exception):
 def test_batch_limit():
     with pytest.raises(ValidationError):
         Settings(DEV_QWEN_BATCH=513)
+
+
+def test_release_before_risk_and_reload_for_next_session(monkeypatch):
+    from threading import Lock
+    from types import SimpleNamespace
+
+    from app.legal import protected_retriever as runtime
+    from app.pipeline import _prepare_retrieval
+
+    engine = object.__new__(runtime.ProtectedRetriever)
+    engine._lock = Lock()
+    engine._encoder = SimpleNamespace(encode=lambda batch: batch)
+    engine.device = "cpu"
+    engine.error = None
+    engine.batch_size = 1
+    engine.release_between_stages = True
+    engine.prepare = lambda texts, day: (engine._encode(texts), {})
+    reloads = []
+
+    def reload(cuda):
+        reloads.append(cuda)
+        engine._encoder = SimpleNamespace(encode=lambda batch: batch)
+        return True
+
+    monkeypatch.setattr(engine, "_load", reload)
+    for _ in range(2):
+        assert asyncio.run(_prepare_retrieval(engine, ["a", "b"], None, lambda: False)) == (["a", "b"], {})
+        assert engine._encoder is None
+    assert reloads == [False]
