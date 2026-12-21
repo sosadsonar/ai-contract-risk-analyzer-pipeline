@@ -36,6 +36,8 @@ Dev Qwen3.5:4b, CPU protected retrieval, kho 498 DRAFT, một phiên. Tùy chọ
 
 ### Cách tiếp tục
 
+[Phân công và phản hồi #69](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/issues/69) · [Tệp giả lập](docs/acceptance/synthetic). Dùng variant.docx cho ca 74%, đối chiếu EMPLOYEE.docx và EMPLOYER.docx với audit.json. Dùng limit.docx cho biên 50.000 ký tự. Tạo PDF bằng script để dùng font tại máy. Không đưa mẫu hay đáp án vào runtime.
+
 1. Đọc [ma trận yêu cầu](docs/acceptance/N6_TRACEABILITY.csv), [số đo](docs/acceptance/N6_EVIDENCE.json) và [slide nội bộ](docs/acceptance/N6_DEFENSE.html). Mở slide trong trình duyệt và in sang PDF khi cần. Chưa chốt rubric cuối của thầy.
 2. Cài môi trường theo README. Đặt PYTHONPATH trỏ đến backend và gốc checkout. Chạy `python scripts/n6_boundary_inputs.py ../n6-inputs --font <font.ttf>` với font hỗ trợ tiếng Việt và thư mục mới. Dùng lock.json để kiểm sau phân tích, không đưa đáp án vào pipeline. Mã băm tệp có thể khác do metadata. So văn bản chuẩn hóa.
 3. Cấu hình Dev đã đo nằm trong N6_EVIDENCE.json. Cần model, embedding khớp phiên bản, kho luật và chỉ mục do người có quyền cung cấp riêng. Kiểm /api/v1/runtime-info trước khi thử, không dùng fake để nghiệm thu. Đo từ POST đến trạng thái cuối, giữ cả lỗi. Không bật draft cho người dùng thật. Khi lỗi, lưu mã lỗi đã che, kiểm RAM và dịch vụ, thử lại đúng phiên theo FR-21, kết thúc và kiểm 410.

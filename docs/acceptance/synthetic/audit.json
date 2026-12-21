@@ -1,0 +1,24 @@
+[
+  {
+    "role": "EMPLOYEE",
+    "report": "1b4325023f33393f9b2a29d1bfed2637445fa884a6fefc883a6f93b944445d97",
+    "cards": 2,
+    "progress": {
+      "ms": 812,
+      "states": [
+        "PROCESSING"
+      ]
+    }
+  },
+  {
+    "role": "EMPLOYER",
+    "report": "c87eb37facb5db9bef3fc0f89c2540c01ca571c87032f71545ede5d7ef3e8b42",
+    "cards": 2,
+    "progress": {
+      "ms": 817,
+      "states": [
+        "PROCESSING"
+      ]
+    }
+  }
+]
