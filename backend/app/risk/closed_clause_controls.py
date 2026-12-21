@@ -246,6 +246,12 @@ def employer_fee_basis(content: str) -> bool:
 
 def probation_negotiation(clause, content):
     """Single agreed percentage between the active floor and full job pay."""
+    from types import SimpleNamespace
+
+    key = "BLLD2019:art26"
+    pair = grounded_probation_pay_comparison(clause, [key], {key: SimpleNamespace(content=content)})
+    if pair and pair[1] <= pair[0] < 100:
+        return pair
     text = re.sub(r"^\d+(?:\.\d+)*[.:] ", "", _grounded_body(clause))
     ratio = _PAY_FACT.fullmatch(text.replace("thử việc, ", "thử việc ")) or re.fullmatch(
         r"(?:bên b|người lao động) thử việc một lần trong \d+ ngày kể từ ngày nhận việc, "

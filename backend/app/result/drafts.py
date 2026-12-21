@@ -128,7 +128,7 @@ def _draft(role, risk, clause, sources, clauses=None, area=None):
     text = " ".join(normalize("NFC", clause).lower().split())
     basis = " ".join(normalize("NFC", law["content"]).lower().split())
     if negotiation:
-        if key != "BLLD2019:art26" or not probation_negotiation(text, basis):
+        if key != "BLLD2019:art26" or not probation_negotiation(clause, basis):
             return None
         return {
             "action": "Bạn có thể thương lượng để hưởng đủ lương trong thời gian thử việc.",
