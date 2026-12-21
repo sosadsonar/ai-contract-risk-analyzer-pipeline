@@ -1,4 +1,23 @@
-# NHÓM 6 · Bàn giao sản phẩm ngày 21/12/2026
+# NHÓM 6 · Tiến độ theo Rubric19 · 21/12/2026
+
+**Chưa đủ bằng chứng đạt tiêu chí môn học.** Mốc mã nguồn là `d47f505` trên `review/n6-handoff18`. [Kế hoạch và phân công](docs/superpowers/plans/2026-12-21-n6-followup14.md) cập nhật thứ tự ưu tiên của [#69](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/issues/69). Chưa có phản hồi nhận việc trên issue. Không dùng CI của 89e68f9 cho đợt này.
+
+Căn cứ là bản tổng hợp đề bài trên Personal, `N6_Rubric19/00_CHOT.md` trùng `N6_SCOPE_TODAY.md` (SHA-256 `3be4e8057b96dc867b79a614f62bf75af791f51aaa4966e145fbca5a3fb9be4`). Các quy ước đo của nhóm cần được ghi riêng khi nộp.
+
+| Tiêu chí | Bằng chứng hiện có | Việc còn thiếu và đầu mối |
+|---|---|---|
+| Đọc tài liệu → tách điều khoản → phân loại rủi ro → LLM giải thích kèm đề xuất | Tại 38ab215, một DOCX giả lập mới, 26 lượt gọi Ollama thật cho hai vai, mỗi vai 2 thẻ. [Tệp và báo cáo](docs/acceptance/synthetic/) | N4 và N5 gắn bằng chứng với bản nộp. N3 kiểm đúng nội dung. Luồng DOCX dài còn lỗi cần xác minh. |
+| F1 tách điều khoản ≥ 0,85 | Dev với tùy chọn thử nghiệm, D1 0,5866 dưới ngưỡng, D2 0,9066 trên ngưỡng | N1 xử lý lỗi ranh giới, N2 đo độc lập. Không gộp D1 và D2. |
+| F1 phân loại rủi ro ≥ 0,80 | Chưa có kết quả độc lập đủ điều kiện | N3 chốt dự đoán theo vai. N2 báo macro, micro, từng nhãn và số mẫu. |
+| Tỷ lệ bỏ sót từng tác vụ, đề không đặt trần | Tách khoản Dev thử nghiệm D1 163/329 = 49,54%, D2 22/250 = 8,80% | N2 và N3 bổ sung FN của phân loại, mẫu số và ca đại diện. Không suy FNR từ số nguồn trích đúng. |
+| Human agreement ≥ 80% | Chưa đo. Hai bộ chấm AI đã khớp băm, mỗi bộ 7 khoản × 2 vai, chưa có phiếu trả lời | N2 tổ chức chấm mù. AI agreement là chỉ số riêng. Cần người chấm để xác nhận tiêu chí gốc hoặc xác nhận của giảng viên về phương án thay thế. |
+| Expert review | Chưa có xác nhận của chuyên gia | N3 tổng hợp bất đồng, lỗi bỏ sót, lý do và hướng sửa. N2 ghi rõ người hoặc mô hình đánh giá, phạm vi và giới hạn. |
+
+**Theo dõi riêng.** [127 dòng đối chiếu nội bộ](docs/acceptance/N6_TRACEABILITY.csv), mốc 120 giây cho 50.000 ký tự, tải, mở rộng corpus và tinh chỉnh UI thuộc kế hoạch sản phẩm. Lỗi bỏ sót trên hợp đồng dài vẫn ưu tiên cao. Duy trì hai vai, Graph, bảo vệ PII và kiểm chứng nguồn. #32 đã đóng trên GitHub, phép đo PII Gold D1 vẫn chưa được xác nhận.
+
+Các mục dưới đây giữ nguyên theo thời điểm ghi nhận, gồm cả các yêu cầu chờ quyết định cũ.
+
+## Lịch sử · NHÓM 6 · Bàn giao sản phẩm ngày 21/12/2026
 
 ## Đợt 18 · Admin · đánh giá nội bộ ngày 21/12/2026
 
