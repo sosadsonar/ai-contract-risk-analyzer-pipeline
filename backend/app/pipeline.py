@@ -401,6 +401,7 @@ async def analyze(
         rankers, embedding_fallbacks = await _prepare_retrieval(deps.retriever, texts, analysis_date, check_cancel)
         if needs_focus:
             focus = rankers.pop()
+    schedule_results = None
     for c, query, ranker in zip(analyzed, queries, rankers, strict=True):
         ids: list[str] = []
         if ranker is not None:
@@ -409,9 +410,18 @@ async def analyze(
             )
             art.graph_fallbacks += int(fallback)
             if local_dev:
+                from app.ai.schedule_query import SCHEDULE_QUERY, include_schedule, schedule_topic
                 from app.risk.local_bounds import refine
 
                 pool = refine(pool, masked_by_id[c.clause_id], effective)
+                if (not fallback and not embedding_fallbacks and isinstance(deps.retriever, ProtectedRetriever)
+                        and schedule_topic(masked_by_id[c.clause_id], labels_by_id[c.clause_id])):
+                    if schedule_results is None:
+                        schedule_results = deps.retriever.base.retrieve(
+                            SCHEDULE_QUERY, ["WORKING_TIME"], as_of=analysis_date,
+                        ).baseline_pool
+                    if schedule_results:
+                        pool = include_schedule(pool, schedule_results[0], effective)
             if area and area.get("region") and (unit := inferred_unit(masked_by_id[c.clause_id])):
                 # Exact statutory joins for a resolved worksite. Keep semantic candidates in their relative order.
                 key = area["ids"][0].split(":")[0] + (":art4:cl2" if unit == "giờ" else ":art4:cl1")
