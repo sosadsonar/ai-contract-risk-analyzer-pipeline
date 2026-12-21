@@ -333,7 +333,6 @@ def evidence_check(item, role, catalog, *, contract=()):
 
     key = "BLLD2019:art26"
     from app.risk.closed_clause_controls import probation_shortfall
-    from app.risk.salary_effect import salary_effect
 
     floor_value = probation_shortfall(item.masked_text, law(key))
     ratio = re.search(r"(?<![\d.,])(\d{1,3}(?:[,.]\d{1,2})?)\s*%", text)
@@ -342,8 +341,7 @@ def evidence_check(item, role, catalog, *, contract=()):
             "Mức lương thử việc tính theo tỷ lệ của lương công việc có thấp hơn mức sàn trong nguồn không?",
             "PROBATION", "LEGAL_VIOLATION", (key,),
             ("Bạn nhận lương thử việc bằng " if role == "EMPLOYEE" else "Doanh nghiệp trả lương thử việc bằng ")
-            + f"{ratio[1]}% mức lương của công việc, thấp hơn mức tối thiểu {floor_value}%."
-            + salary_effect(item, contract, ratio[1], floor_value),
+            + f"{ratio[1]}% mức lương của công việc, thấp hơn mức tối thiểu {floor_value}%.",
         )
     if role == "EMPLOYEE":
         from app.risk.closed_clause_controls import grounded_probation_pay_comparison
@@ -378,8 +376,7 @@ def evidence_check(item, role, catalog, *, contract=()):
             "PROBATION",
             "UNFAVORABLE",
             (key,),
-            f"Lương thử việc bằng mức sàn {match[1]}% lương theo chức danh. Phần lương này thấp hơn {100 - int(match[1])}% so với mức hưởng đủ."
-            + salary_effect(item, contract, match[1], floor[1]),
+            f"Lương thử việc bằng mức sàn {match[1]}% lương theo chức danh. Phần lương này thấp hơn {100 - int(match[1])}% so với mức hưởng đủ.",
         )
     return None
 

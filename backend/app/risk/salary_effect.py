@@ -30,9 +30,24 @@ def _format(value):
     return f"{int(value):,}".replace(",", ".")
 
 
-def salary_effect(item, contract, rate, floor):
-    """Caller has checked the percentage and effective trial-pay floor."""
-    text = body(item.masked_text)
+def salary_effect(item, masked, law):
+    """Append a derived comparison only after checking the actual pay claim and citation."""
+    from app.risk.closed_clause_controls import probation_negotiation, probation_pay_fact, probation_shortfall
+
+    source = masked[item.clause_id]
+    text = body(source)
+    if item.basis_type == "LEGAL_VIOLATION":
+        floor = probation_shortfall(source, law)
+        if not floor:
+            return ""
+        rate = probation_pay_fact(source)["value"]
+    elif item.basis_type == "UNFAVORABLE":
+        pair = probation_negotiation(source, law)
+        if not pair or pair[0] != pair[1]:
+            return ""
+        rate, floor = pair
+    else:
+        return ""
     links = re.findall(r"\btại khoản (\d{1,3}\.\d{1,3})\b", text)
     if len(links) != 1 or text.count("%") != 1 or re.search(r"không|ngoại trừ|trừ khi|điều chỉnh|tùy|theo sản lượng", text):
         return ""
@@ -40,9 +55,8 @@ def salary_effect(item, contract, rate, floor):
     kind = re.search(r"mức lương (theo chức danh|của công việc)(?: quy định)? tại khoản ", text)
     if not kind:
         return ""
-    lines = [norm(c.masked_text) for c in contract if c.clause_id != item.clause_id]
-    if any(re.search(r"(?:^|\n)\s*" + re.escape(ref) + r"[.):] ", c.masked_text.strip(), re.M)
-           and not norm(c.masked_text).startswith(ref) for c in contract):
+    lines = [norm(line) for cid, line in masked.items() if cid != item.clause_id]
+    if sum(len(re.findall(r"^\s*" + re.escape(ref) + r"[.):] ", line, re.M)) for line in masked.values()) != 1:
         return ""
     numbered = re.compile(rf"^{re.escape(ref)}[.):] ")
     matches = [line for line in lines if numbered.match(line)]

@@ -838,5 +838,15 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             if pay is not None and pay[0] < pay[1]:
                 dropped = list(dict.fromkeys([*it.labels_dropped, "WAGE_AMOUNT_COMPONENTS"]))
                 it = replace(it, risk_labels=["PROBATION"], labels_dropped=dropped)
+        if (local_scope and upload_text and role in {"EMPLOYEE", "EMPLOYER"} and it.sanitized
+                and not it.need_review and not it.related_clause_ids and not it.labels_dropped
+                and it.risk_labels == ["PROBATION"] and it.evidence_status == "SUPPORTED"
+                and valid == ["BLLD2019:art26"]):
+            # Monthly units in derived arithmetic are not duration claims by the LLM.
+            from app.risk.salary_effect import salary_effect
+
+            extra = salary_effect(it, masked_clause_texts, getattr(effective[valid[0]], "content", ""))
+            if extra:
+                it = replace(it, explanation=it.explanation + extra)
         result.append(_normalize_single_supported_issue(it, clause) if clause else it)
     return result, CitationStats(outside, not_eff, downgraded, out_of_scope, contradicted, ppe_downgraded)

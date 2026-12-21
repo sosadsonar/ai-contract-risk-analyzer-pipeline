@@ -18,8 +18,16 @@ def explain(text=PAY, *lines, role="EMPLOYEE", law=LAW):
     contract = [entry(i, s) for i, s in enumerate((text, *lines))]
     check = evidence_check(contract[0], role, {ID: NS(content=law)}, contract=contract)
     if check:
-        assert not lint_explanation(check.reason, [ID])
-        return check.reason
+        from app.risk.citation_validator import validate_citations
+        catalog = {ID: NS(content=law)}
+        verified, _ = validate_citations(
+            check.resolve(True, contract[0]), {"0": [ID]}, catalog,
+            masked_clause_texts={c.clause_id: c.masked_text for c in contract}, local_scope=True, role=role,
+        )
+        result, = verified
+        assert result.evidence_status == "SUPPORTED"
+        assert not lint_explanation(result.explanation, [ID])
+        return result.explanation
     return ""
 
 
