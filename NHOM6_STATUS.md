@@ -1,6 +1,59 @@
 # NHÓM 6 · Bàn giao sản phẩm ngày 21/12/2026
 
-## Theo dõi hiện tại · đợt 16
+## Đợt 18 · Admin · đánh giá nội bộ ngày 21/12/2026
+
+**Chưa đủ điều kiện phát hành.** Nền 89e68f9, CI trên GitHub 5 job đạt, job mô hình thủ công bỏ qua. Các thay đổi dưới đây ở local. [Kế hoạch](docs/superpowers/plans/2026-12-21-n6-followup14.md) và bảng này là hai nơi cập nhật. Các đợt bên dưới là lịch sử.
+
+| Phần | Đã xác minh | Còn mở |
+|---|---|---|
+| N1 · Tách khoản | Tùy chọn `scripts/dev_span_audit.py --letter-restarts` thử trên 4 họ Dev với IoU 0,8. D1 TP/FP/FN từ 155/71/174 thành 166/71/163, F1 0,5866. D2 giữ 228/25/22, F1 0,9066. | 43 FN điều khoản, 46 ngữ cảnh có nội dung và 74 ký hiệu vẫn nằm trong mẫu số. Chỉ 1/8 bản thay đổi. Chờ phân xử ranh giới, M1/M7 và M10 trên tập độc lập trước khi bật mặc định. |
+| N2 · Căn cứ | Kho Dev 498 và nghiên cứu 532 trùng cả 498 bản ghi chung. Cả hai có 12 nhóm ánh xạ, 90 cạnh, không thiếu đầu mút. 484 và 518 mục trong cửa sổ 21/12. Tại 01/01 và 28/02/2027 là 482 và 516. | Kiểm cấu trúc chưa xác nhận độ bao phủ 21 nhãn hoặc hiệu lực pháp lý. Giữ 532 ngoài runtime. Không ngoại suy 21 lượt giảm hạng đã nhận từ Tú sang hai kho này. |
+| N2 · Địa bàn | 34 tỉnh/thành mỗi bảng. 246 và 247 tên trùng giữa các tỉnh. 1.479 tình huống thiếu hoặc sai thông tin tỉnh đều không tự gán vùng. Trong các cặp có tỉnh, 567 khớp mã và vùng, 584 cần xác minh đơn vị, 3 cần xem thủ công. | Không suy địa bàn từ nơi cư trú. Xác minh ngoại lệ với người có thẩm quyền. |
+| N3 · Risk | Chặn suy diễn về bản hợp đồng khi chỉ nêu giao kết điện tử. Yêu cầu mô hình trích đúng hành động và số tiền với câu phạt đi muộn có điều kiện. Phân biệt lương công việc với lương thử việc. Bốn thẻ giữ bằng cũ giữ nguyên đề xuất khi kiểm riêng bước dựng câu. | Đo FN/FP, giải thích và độ liên quan trên tập độc lập. Giữ 22/24 mã nguồn ở mốc video đến khi duyệt hai trường hợp Điều 104. |
+| N2/N3 · #32 | [Ghi chú phép đo](docs/PII_MEASUREMENT_2026-12-21.md). 14 ca tổng hợp mới hoặc chịu ảnh hưởng đạt. Kiểm loại định danh, phạm vi ký tự, dữ liệu trùng và cách ly đối chứng. | Chưa có Gold D1 được xác nhận. Cần đo trước và sau X-17, đối chiếu payload phát đi theo quyền. |
+| N4 · Phiên | 8 đợt × 16 yêu cầu lặp và xung đột trên API với runner kiểm thử. Một lần nhận việc, không trả mã phiên cho bên sai vai, sau xóa trả 410. Kiểm thêm 10 ca ảnh hưởng truy xuất và hủy. | Tải dài, an ninh triển khai, chi phí điện và cấu hình nghiệm thu chưa xác nhận. Không gọi dịch vụ tính phí. |
+| N5 · Giao diện | 16 tệp trùng, đã so 7 delta, giữ xử lý mới. Khôi phục tiêu điểm, giữ khóa gửi lại theo vai và thời hạn gốc. Chromium giả lập 390/1366 px, 6 Vitest chọn lọc, TypeScript và build draft đạt. 35 kiểm thử Word đạt sau khi giữ tiêu đề cùng trích dẫn. | Kiểm máy thật và bản in. Δ1 chỉ ở draft, chờ chốt BRD/SRS. |
+
+### Lượt chạy thật và giới hạn đo
+
+Dev Qwen3.5:4b, CPU protected retrieval, kho 498 DRAFT, một phiên. Tùy chọn `DEV_QWEN_BATCH=256` cùng `DEV_QWEN_LOW_MEMORY=true`, `EMBEDDING_DEVICE=cpu` giữ runner 180 giây và giải phóng encoder sau truy xuất. Mặc định 128 và 45 giây vẫn giữ như cũ. Không đổi thuật toán xếp hạng. Máy dùng chung GPU, không so tốc độ trực tiếp với máy rảnh.
+
+- Hai lượt đầu tại 79c5d8b và 83652b0 dừng ở ngưỡng RAM của bộ đo, sau 25 và 12 lần gọi. Tính là lỗi. Lỗi khởi động trước upload ghi riêng.
+- Tại 65ac2ff, vai doanh nghiệp, PDF 15 trang 113,48 giây, đạt 2/2 nguồn. DOCX 50.000 ký tự 276,17 giây, đúng 1/2 nguồn, thừa 1 thẻ và thiếu 1 thẻ. Trong 276,17 giây có 125,90 giây xử lý prompt, 82,31 giây sinh token và 17,08 giây nạp. Tính từ POST đến trạng thái cuối, chưa gồm xuất và xóa. 1/2 lượt trong 120 giây, chưa đạt NFR-PERF-01.
+- Sau sửa tại e39e69a, DOCX doanh nghiệp đúng 2/2 nguồn và hai đề xuất trong Word. Phát lại 72 phản hồi có cùng digest, 2 yêu cầu mới gồm 1 lần từ chối độ dài và 1 lần xác nhận thành công. Không dùng thời gian phát lại để xét hiệu năng.
+
+
+- Biến thể DOCX mới đặt lương thử việc 80%. Tại e39e69a, lần gọi đầu của Chromium gặp HTTP 500 khi runner CUDA khởi động. Cơ chế thử lại phục hồi. Thu được 25 phản hồi thành công, màn hình tiến trình xuất hiện 837/831 ms sau phản hồi tạo phiên, trên 2 kích thước cửa sổ. Có thêm một thẻ cần xem xét ở vai doanh nghiệp vì mô hình lặp lại so sánh trên câu chỉ nêu lương công việc. Không tính đây là một lượt E2E đạt.
+- Tại 38ab215 chỉ gộp nhận định lặp sau khi thẻ chính đã xác minh và các số liệu liên kết trùng khớp. 42 kiểm thử số tiền và phạm vi liên quan đạt. Dùng lại 25 phản hồi trùng digest, không gọi mới. Chromium kiểm 390/1366 px, bôi sáng, căn cứ, sao chép, đổi vai, tạo mã phiên mới, xóa phiên cũ, xuất Word và kết thúc. Mỗi vai 2 thẻ, cùng phát hiện lương thử việc và phạt tiền. Đọc lại hai tệp Word, kiểm câu gốc, vai, nguồn, đề xuất và hai thông báo. Chưa đo E2E mới hoàn toàn trên bản chốt.
+
+### Hồ sơ nghiệm thu
+
+- Ma trận nội bộ 127 dòng khóa tại mốc 89e68f9 gồm 33 FR, 20 dòng BR kể cả nhánh, 13 chỉ số kể cả đối chứng, 2 mục môn học, 25 NFR, 11 EV, 5 BO và 17 mục SRS §12. Đọc cùng các bổ sung đợt 18. Không biến số dòng thành tỷ lệ hoàn thành.
+- Chốt với nhóm cấu hình Gemini trong SRS hay thay đổi sang Ollama, phạm vi đề xuất sửa, rubric gốc và điều kiện chấm. Ngưỡng đồng thuận 32/40 là yêu cầu số học của giao thức AI. M6 còn cần đối chiếu người chấm và κ. Không gộp kết quả ở các SHA, hai vai hoặc bản chuẩn bị khác nhau thành mẫu độc lập.
+
+- Tại 38ab215, DOCX người lao động có đúng hai thẻ và hai căn cứ trong 146,92 giây với 73 lượt thật. Vẫn chậm hơn mục tiêu 26,92 giây. Bản mới 74% qua Chromium và API với 26 lượt gọi mới, không phát lại, không lỗi HTTP, không fallback đồ thị hay embedding. Cả hai vai có 2 thẻ. Đổi vai tạo phiên mới, phiên cũ trả 410. Hiện trạng thái sau phản hồi tạo phiên 812/817 ms. Đã kiểm lại hai báo cáo Word và xóa phiên.
+- Sau 38ab215, thêm 7 kiểm thử chấm PII và giới hạn xuất dữ liệu. Thử nghiệm DEV_QWEN_COMPACT tắt mặc định. Tại 64f4c94, thử lô 4, prefill 512, KV f16 và JSON gọn, DOCX người lao động đạt 2/2 nguồn trong 156,64 giây. Giữ thử nghiệm tắt vì chưa cải thiện độ trễ.
+
+### Cách tiếp tục
+
+1. Đọc [ma trận yêu cầu](docs/acceptance/N6_TRACEABILITY.csv), [số đo](docs/acceptance/N6_EVIDENCE.json) và [slide nội bộ](docs/acceptance/N6_DEFENSE.html). Mở slide trong trình duyệt và in sang PDF khi cần. Chưa chốt rubric cuối của thầy.
+2. Cài môi trường theo README. Đặt PYTHONPATH trỏ đến backend và gốc checkout. Chạy `python scripts/n6_boundary_inputs.py ../n6-inputs --font <font.ttf>` với font hỗ trợ tiếng Việt và thư mục mới. Dùng lock.json để kiểm sau phân tích, không đưa đáp án vào pipeline. Mã băm tệp có thể khác do metadata. So văn bản chuẩn hóa.
+3. Cấu hình Dev đã đo nằm trong N6_EVIDENCE.json. Cần model, embedding khớp phiên bản, kho luật và chỉ mục do người có quyền cung cấp riêng. Kiểm /api/v1/runtime-info trước khi thử, không dùng fake để nghiệm thu. Đo từ POST đến trạng thái cuối, giữ cả lỗi. Không bật draft cho người dùng thật. Khi lỗi, lưu mã lỗi đã che, kiểm RAM và dịch vụ, thử lại đúng phiên theo FR-21, kết thúc và kiểm 410.
+
+
+### Đầu mối tiếp nhận
+
+@sosadsonar (Nhật, N1) Ô kiểm giúp tôi ranh giới danh sách a), b) lặp, các đoạn chỉ có ký hiệu và chốt mẫu độc lập cho M1/M7, Clause Graph và M10.
+
+@AnhTuHoangPahm (Tú, N3) Tôi đã nhận đủ 21 lượt tụt hạng. Ô kiểm giúp hai mã Điều 104, đối chiếu giải thích và FN/FP theo vai, cùng tôi xác nhận Gold D1 cho #32. Không đăng dữ liệu riêng vào issue.
+
+@ghoulixia (Minh, N4) Ô chốt giúp cấu hình nghiệm thu Ollama hay Gemini theo SRS, kiểm độ trễ DOCX, phục hồi lỗi CUDA, tải dài và chi phí.
+
+@ckpsang06 (Sang, N5) Ô kiểm giúp đổi vai, hết hạn, bố cục in Word và máy thật. Nhóm cần chốt phạm vi đề xuất sửa Δ1 và rubric cuối của thầy.
+
+@24021368-DucAnh (Đức Anh, N2) Tôi phụ trách kho luật, đối chiếu nguồn, quyền dùng dữ liệu và các phép đo Gold. Nhóm cần người duyệt hiệu lực và người chấm độc lập trước khi chốt.
+
+## Lịch sử · đợt 16
 
 Mã tích hợp ở nhánh review/n6-product-followup14, nền main f98caa6. Video và ma trận v1.0 được giữ nguyên. Các đợt cũ bên dưới là lịch sử. Xem [kế hoạch hiện hành](docs/superpowers/plans/2026-12-21-n6-followup14.md) để chọn việc tiếp theo.
 

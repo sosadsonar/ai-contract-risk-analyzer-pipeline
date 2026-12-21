@@ -169,8 +169,8 @@ def evaluate_privacy(
             raise ValueError("preserve spans must be PreserveSpan values")
         _validate_span(span, text_length=len(canonical_text))
 
-    for annotations in (gold, preserve):
-        if len({(row.start, row.end) for row in annotations}) != len(annotations):
+    for spans in (gold, preserve):
+        if len({(row.start, row.end) for row in spans}) != len(spans):
             raise ValueError("duplicate privacy annotation range")
 
     scored = tuple(
