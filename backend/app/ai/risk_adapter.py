@@ -682,7 +682,9 @@ async def analyze_risks(
                     resp_model[idx] = verification.model_id
                     return
                 check = evidence_check(item, role, candidates, contract=items)
-                if check and check.label == "PROBATION" and check.basis == "UNFAVORABLE":
+                from app.risk.local_terms import SHORT
+
+                if check and check.label == "PROBATION" and (check.basis == "UNFAVORABLE" or check.ids == (SHORT,)):
                     from app.ai.local_review import SPAN_SCHEMA, confirms_span, span_messages
 
                     verification, confirmed = await call_with_retry(
@@ -789,6 +791,6 @@ async def analyze_risks(
     return RiskOutput(
         items=merged,
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin() + ("+local-evidence-v24" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
+        prompt_version=prompt_pin() + ("+local-evidence-v25" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
         citations_outside_candidate=outside,
     )

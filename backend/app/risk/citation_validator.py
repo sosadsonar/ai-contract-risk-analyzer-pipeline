@@ -503,7 +503,7 @@ def _local_scope(item, source, valid, effective, role):
         return None
     # A probation limit cannot support a finding solely about the contract's duration.
     if (labels == {"CONTRACT_TERM_TYPE"} and "thử việc" not in text
-            and any(cid.split(":")[:2] == ["BLLD2019", "art25"] for cid in valid)):
+            and any(cid.split(":")[:2] in (["BLLD2019", "art24"], ["BLLD2019", "art25"]) for cid in valid)):
         return None
     if "PROBATION" in labels or "thử việc" in claim:
         if "thử việc" not in text or not valid:
@@ -643,7 +643,18 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                 and disproved(it, ppe_clause, effective)):
             contradicted += 1
             continue
-        # Dev permits cross-clause links only for ambiguity, never as legal proof.
+        # A short-term trial requires the two masked facts, exact explanation
+        # and the active, retrieved legal source. Other legal links still fail closed.
+        if local_scope and upload_text:
+            from app.risk.local_terms import confirmed_pair, disproved_duration_or_delay
+
+            if confirmed_pair(it, masked_clause_texts, role, allowed, effective):
+                result.append(it)
+                continue
+            if (all(key in allowed for key in it.citation_ids)
+                    and disproved_duration_or_delay(it, upload_text, masked_clause_texts, effective)):
+                contradicted += 1
+                continue
         # Local structured generation can terminate mid-word at the 600-character cap.
         # The adapter strips whitespace, so reserve one trailing character.
         if local_scope and (

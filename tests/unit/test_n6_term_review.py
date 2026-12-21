@@ -1,0 +1,112 @@
+"""Regression on anonymous, unseen contract terms, never file IDs."""
+from dataclasses import replace
+from types import SimpleNamespace
+
+import pytest
+from app.ai.local_review import confirms_span, evidence_check, span_messages
+from app.ai.risk_adapter import RelatedClause, RiskItemIn, RiskItemOut
+from app.risk.citation_validator import validate_citations
+
+TERM = "BLLD2019:art20:cl1:ptb"
+SHORT = "BLLD2019:art24:cl3"
+LIMIT = "BLLD2019:art25:cl2"
+DELAY = "BLLD2019:art97:cl4"
+LAW = {
+    SHORT: SimpleNamespace(content="3. Không áp dụng thử việc đối với người lao động giao kết hợp đồng lao động có thời hạn dưới 01 tháng."),
+    TERM: SimpleNamespace(content="b) Hợp đồng lao động xác định thời hạn là hợp đồng mà trong đó hai bên xác định thời hạn, "
+                          "thời điểm chấm dứt hiệu lực của hợp đồng trong thời gian không quá 36 tháng kể từ thời điểm có hiệu lực của hợp đồng."),
+    LIMIT: SimpleNamespace(content="2. Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ cao đẳng trở lên;"),
+    "BLLD2019:art25:cl4": SimpleNamespace(content="4. Không quá 06 ngày làm việc đối với công việc khác."),
+    DELAY: SimpleNamespace(content="4. Trường hợp vì lý do bất khả kháng không thể trả lương đúng hạn thì không được chậm quá 30 ngày."),
+}
+DAYS = "Điều 7. Thời hạn hợp đồng\n1. Hợp đồng lao động có thời hạn 19 ngày."
+TRIAL = "Điều 8. Thử việc\n1. Bên B phải thử việc 05 ngày."
+PAY = "Điều 9. Thanh toán\n1. Bên A trả lương vào ngày 09 hàng tháng qua số tài khoản <BANK>______ tại Ngân hàng <ORG>____."
+A, B = "cl_0007", "cl_0008"
+
+
+def pair(term=DAYS, target=TRIAL):
+    source = RiskItemIn(A, term, ["CONTRACT_TERM"], [TERM])
+    item = RiskItemIn(B, target, ["CONTRACT_TERM"], [SHORT, LIMIT], [RelatedClause(A, "PREVIOUS", term)])
+    return source, item
+
+
+def validated(issue, source, term=DAYS, law=LAW, role="EMPLOYEE", extra=None):
+    texts = {A: term, B: source, **(extra or {})}
+    return validate_citations([issue], {B: list(LAW)}, law, masked_clause_texts=texts, role=role, local_scope=True)[0]
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
+def test_short_contract_requires_two_real_spans_and_current_source(role):
+    a, b = pair()
+    check = evidence_check(b, role, LAW, contract=[a, b])
+    assert check and check.ids == (SHORT,) and check.link == A
+    assert "19 ngày" in str(span_messages(check, b))
+    assert confirms_span(check, b, {"quote": "thử việc 05 ngày", "previous": "19 ngày"})
+    for wrong in ("", "19", "9 ngày", "19 tháng", "20 ngày"):
+        assert not confirms_span(check, b, {"quote": "05 ngày", "previous": wrong})
+    assert not confirms_span(check, b, {"quote": "5 ngày", "previous": "19 ngày"})
+    [issue] = check.resolve(True, b)
+    [row] = validated(issue, TRIAL, role=role)
+    assert row.evidence_status == "SUPPORTED" and row.citation_ids == [SHORT] and row.related_clause_ids == [A]
+    assert "19 ngày" in row.explanation and "05 ngày" in row.explanation
+    for bad in (replace(issue, explanation="Phạt 90 triệu."), replace(issue, sanitized=False), replace(issue, related_clause_ids=[B])):
+        assert validated(bad, TRIAL, role=role)[0].need_review
+    for options in (dict(term=DAYS.replace("ngày", "tháng")), dict(law={}), dict(extra={"cl_0009": "Hợp đồng có thời hạn 12 tháng."})):
+        assert validated(issue, TRIAL, role=role, **options)[0].need_review
+
+
+@pytest.mark.parametrize("term", ["28 ngày", "01 tháng", "21 tháng", "04 tuần", "00 ngày", "13 ngày nếu cần thiết"])
+def test_uncertain_or_longer_duration_is_not_proof(term):
+    a, b = pair(DAYS.replace("19 ngày", term))
+    assert evidence_check(b, "EMPLOYEE", LAW, contract=[a, b]) is None
+
+
+def test_exception_source_and_context_required():
+    a, b = pair()
+    for bad in (replace(b, candidate_ids=[]), replace(b, related_clauses=[]), replace(b, qualified_parent=True),
+                replace(b, masked_text=TRIAL.replace("phải", "không phải")), replace(b, masked_text=TRIAL+" Có thể gia hạn.")):
+        assert evidence_check(bad, "EMPLOYEE", LAW, contract=[a, bad]) is None
+    for law in ({}, {SHORT: SimpleNamespace(content="Không có dữ kiện.")}):
+        assert evidence_check(b, "EMPLOYEE", law, contract=[a, b]) is None
+
+
+@pytest.mark.parametrize("source,label,key,claim", [
+    (DAYS, "CONTRACT_TERM_TYPE", TERM, "19 ngày vi phạm quy định về giới hạn tối đa 36 tháng."),
+    (DAYS.replace("ngày", "tháng"), "CONTRACT_TERM_TYPE", SHORT, "19 tháng vi phạm quy định về thử việc dưới 01 tháng."),
+    (TRIAL, "PROBATION", LIMIT, "05 ngày vi phạm quy định không quá 60 ngày."),
+    (PAY, "PAYMENT_TIMING_METHOD", DELAY, "Ngày 09 có thể gây bất lợi nếu ngân hàng chậm chuyển tiền."),
+])
+def test_no_spurious_maximum_or_speculative_pay_delay(source, label, key, claim):
+    basis = "UNFAVORABLE" if key == DELAY else "LEGAL_VIOLATION"
+    issue = RiskItemOut(B, basis, [label], [key], "SUPPORTED", claim)
+    assert not validated(issue, source, term=DAYS.replace("ngày", "tháng"))
+    assert validated(issue, source+" Bên B chịu phí và phải thử việc lần thứ hai.")
+
+
+def test_do_not_suppress_long_term_or_ambiguous_trial():
+    issue = RiskItemOut(B, "LEGAL_VIOLATION", ["CONTRACT_TERM_TYPE"], [TERM], "SUPPORTED", "40 tháng vượt giới hạn tối đa 36 tháng.")
+    assert validated(issue, DAYS.replace("19 ngày", "40 tháng"))
+    issue = replace(issue, risk_labels=["PROBATION"], citation_ids=[LIMIT], explanation="05 ngày vượt giới hạn 60 ngày.")
+    assert validated(issue, TRIAL)[0].need_review
+
+
+@pytest.mark.parametrize("term,trial", [("40 tháng", "05 ngày"), ("12 tháng", "20 ngày")])
+def test_wrong_citation_must_not_hide_potential_violation(term, trial):
+    if term.startswith("40"):
+        row = RiskItemOut(B, "LEGAL_VIOLATION", ["CONTRACT_TERM_TYPE"], [SHORT], "SUPPORTED", "40 tháng vi phạm điều kiện thử việc.")
+        source = DAYS.replace("19 ngày", term)
+    else:
+        row = RiskItemOut(B, "LEGAL_VIOLATION", ["PROBATION"], [LIMIT], "SUPPORTED", "20 ngày vượt mức tối đa 60 ngày.")
+        source = TRIAL.replace("05 ngày", trial)
+    assert validated(row, source, term=DAYS.replace("19 ngày", term))[0].need_review
+
+
+def test_short_pair_refuses_context_override_and_stale_related_text():
+    a, b = pair()
+    assert not evidence_check(b, "EMPLOYEE", LAW, contract=[replace(a, masked_text="Đã thay thế."), b])
+    assert not evidence_check(b, "EMPLOYEE", LAW, contract=[a, b, RiskItemIn("c", "Phụ lục điều chỉnh.", [])])
+    c = evidence_check(b, "EMPLOYEE", LAW, contract=[a, b])
+    [row] = c.resolve(True, b)
+    [bad], _ = validate_citations([row], {B: []}, LAW, masked_clause_texts={A: DAYS, B: TRIAL}, role="EMPLOYEE", local_scope=True)
+    assert bad.need_review and not bad.citation_ids
