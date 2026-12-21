@@ -794,6 +794,6 @@ async def analyze_risks(
     return RiskOutput(
         items=merged,
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin() + ("+local-evidence-v28" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
+        prompt_version=prompt_pin() + ("+local-evidence-v29" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
         citations_outside_candidate=outside,
     )

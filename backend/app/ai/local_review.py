@@ -208,7 +208,8 @@ def evidence_check(item, role, catalog, *, contract=()):
                     "AMBIGUOUS",
                     (key,),
                     f"Điều khoản trước hẹn ngày {prev}, còn điều khoản này hẹn ngày {day} của tháng kế tiếp. "
-                    "Hai mốc khác nhau khiến các bên khó xác định ngày đến hạn cho cùng kỳ lương.",
+                    + ("Hai mốc khác nhau khiến bạn khó xác định lúc được nhận lương cho cùng kỳ."
+                       if role == "EMPLOYEE" else "Hai mốc khác nhau khiến doanh nghiệp khó xác định hạn chuyển lương cho cùng kỳ."),
                     other.clause_id,
                 )
     annual = _annual_days(item.masked_text)
@@ -239,7 +240,9 @@ def evidence_check(item, role, catalog, *, contract=()):
             "REST_AND_LEAVE",
             "AMBIGUOUS",
             (key,),
-            "Cụm “thời gian hợp lý” chưa cho biết phải báo lịch nghỉ trước bao lâu. Hai bên có thể hiểu khác nhau khi sắp xếp bàn giao.",
+            "Cụm “thời gian hợp lý” chưa cho biết phải báo lịch nghỉ trước bao lâu. "
+            + ("Bạn khó lên kế hoạch nghỉ và bàn giao công việc." if role == "EMPLOYEE"
+               else "Doanh nghiệp khó thống nhất thời điểm báo lịch và bố trí người thay ca."),
         )
     key = "BLLD2019:art104:cl1"
     if (
@@ -254,7 +257,9 @@ def evidence_check(item, role, catalog, *, contract=()):
             "BONUS_BENEFITS",
             "AMBIGUOUS",
             (key,),
-            "Tiêu chí thưởng dựa vào kỳ vọng của doanh nghiệp chưa có thước đo rõ ràng. Hai bên có thể đánh giá khác nhau cùng một kết quả.",
+            "Việc xét thưởng dựa vào kỳ vọng nhưng thiếu thước đo rõ ràng. "
+            + ("Bạn khó biết kết quả nào đủ để được xét thưởng." if role == "EMPLOYEE"
+               else "Doanh nghiệp khó giải thích vì sao hai kết quả tương tự lại được đánh giá khác nhau."),
         )
     key = "BLLD2019:art17:cl2"
     if (
@@ -293,12 +298,18 @@ def evidence_check(item, role, catalog, *, contract=()):
         and "ngày làm việc bình thường" in text
         and not re.search(r"đêm|lễ|tết|ngày nghỉ|không|cộng thêm|phụ cấp|ít nhất|thưởng", text)
     ):
+        example_hourly = 100_000
+        gap = (int(floor[1]) - int(rates[0])) * example_hourly // 100
+        difference = f"{gap:,}".replace(",", ".")
         return Check(
             "Có phải tổng tiền trả mỗi giờ làm thêm ngày thường thấp hơn sàn trong nguồn, chứ không chỉ là khoản cộng thêm?",
             "WAGE_AMOUNT_COMPONENTS",
             "LEGAL_VIOLATION",
             (key,),
-            f"Mỗi giờ làm thêm ngày thường chỉ được trả {rates[0]}% tiền lương giờ thực trả, thấp hơn mức tối thiểu {floor[1]}% trong căn cứ.",
+            f"Mỗi giờ làm thêm ngày thường chỉ được trả {rates[0]}% tiền lương giờ thực trả, thấp hơn mức tối thiểu {floor[1]}%. "
+            "Ví dụ, nếu lương giờ là 100.000 đồng, "
+            + ("bạn sẽ nhận thiếu " if role == "EMPLOYEE" else "doanh nghiệp sẽ trả thiếu ")
+            + f"{difference} đồng cho mỗi giờ làm thêm.",
         )
     consent = "BLLD2019:art107:cl2:pta"
     exception = "BLLD2019:art108"
@@ -315,11 +326,14 @@ def evidence_check(item, role, catalog, *, contract=()):
             "WORKING_HOURS_OVERTIME",
             "LEGAL_VIOLATION",
             (consent, exception),
-            "Điều khoản buộc tham gia làm thêm dù người lao động từ chối. Chưa thấy căn cứ cho ngoại lệ trong tình huống nêu trên.",
+            ("Bạn vẫn phải làm thêm dù đã từ chối. " if role == "EMPLOYEE"
+             else "Doanh nghiệp buộc người lao động làm thêm dù họ từ chối. ")
+            + "Làm thêm thông thường cần sự đồng ý của người lao động. Chưa thấy căn cứ áp dụng ngoại lệ ở đây.",
         )
 
     key = "BLLD2019:art26"
     from app.risk.closed_clause_controls import probation_shortfall
+    from app.risk.salary_effect import salary_effect
 
     floor_value = probation_shortfall(item.masked_text, law(key))
     ratio = re.search(r"(?<![\d.,])(\d{1,3}(?:[,.]\d{1,2})?)\s*%", text)
@@ -327,7 +341,9 @@ def evidence_check(item, role, catalog, *, contract=()):
         return Check(
             "Mức lương thử việc tính theo tỷ lệ của lương công việc có thấp hơn mức sàn trong nguồn không?",
             "PROBATION", "LEGAL_VIOLATION", (key,),
-            f"Lương thử việc bằng {ratio[1]}% mức lương của công việc, thấp hơn mức tối thiểu {floor_value}%.",
+            ("Bạn nhận lương thử việc bằng " if role == "EMPLOYEE" else "Doanh nghiệp trả lương thử việc bằng ")
+            + f"{ratio[1]}% mức lương của công việc, thấp hơn mức tối thiểu {floor_value}%."
+            + salary_effect(item, contract, ratio[1], floor_value),
         )
     if role == "EMPLOYEE":
         from app.risk.closed_clause_controls import grounded_probation_pay_comparison
@@ -362,7 +378,8 @@ def evidence_check(item, role, catalog, *, contract=()):
             "PROBATION",
             "UNFAVORABLE",
             (key,),
-            f"Lương thử việc bằng mức sàn {match[1]}% lương theo chức danh. Phần lương này thấp hơn {100 - int(match[1])}% so với mức hưởng đủ.",
+            f"Lương thử việc bằng mức sàn {match[1]}% lương theo chức danh. Phần lương này thấp hơn {100 - int(match[1])}% so với mức hưởng đủ."
+            + salary_effect(item, contract, match[1], floor[1]),
         )
     return None
 

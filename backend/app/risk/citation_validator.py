@@ -419,8 +419,10 @@ def _local_scope(item, source, valid, effective, role):
             return None
         return replace(item, risk_labels=[payment], citation_ids=[fee], sanitized=True,
                        labels_dropped=[*item.labels_dropped, *sorted(labels - {payment})],
-                       explanation="Điều khoản giao cho người lao động cả phí mở tài khoản và phí chuyển tiền lương. "
-                                   "Căn cứ được dẫn quy định người sử dụng lao động trả hai khoản phí này.")
+                       explanation=("Bạn phải chịu phí mở tài khoản và phí chuyển tiền lương dù hai khoản này do doanh nghiệp trả."
+                                    if role == "EMPLOYEE" else
+                                    "Doanh nghiệp chuyển cả phí mở tài khoản và phí chuyển tiền lương cho người lao động. "
+                                    "Căn cứ được dẫn quy định doanh nghiệp phải trả cả hai khoản."))
     # A second label must not bypass the prohibition check on a payment claim.
     if (item.evidence_status == "SUPPORTED" and "PAYMENT_TIMING_METHOD" in labels
             and "BLLD2019:art97:cl4" in valid and denies_pay_delay(text)):
@@ -455,12 +457,24 @@ def _local_scope(item, source, valid, effective, role):
             and probation_shortfall(source, getattr(effective.get(valid[0]), "content", ""))):
         return replace(item, risk_labels=["PROBATION"], citation_ids=valid,
                        labels_dropped=[*item.labels_dropped, "WAGE_AMOUNT_COMPONENTS"])
-    if (labels == {"PENALTY_DEDUCTION_DAMAGES", "DISCIPLINE_OBLIGATION"}
+    if ("PENALTY_DEDUCTION_DAMAGES" in labels and labels <= {"PENALTY_DEDUCTION_DAMAGES", "DISCIPLINE_OBLIGATION"}
             and item.evidence_status == "SUPPORTED" and item.basis_type == "LEGAL_VIOLATION"
             and valid == ["BLLD2019:art127:cl2"] and not item.related_clause_ids and not item.need_review
             and single_lateness_fine(source)):
-        return replace(item, risk_labels=["PENALTY_DEDUCTION_DAMAGES"], citation_ids=valid,
-                       labels_dropped=[*item.labels_dropped, "DISCIPLINE_OBLIGATION"])
+        fine = "PENALTY_DEDUCTION_DAMAGES"
+        result = replace(item, risk_labels=[fine], citation_ids=valid,
+                         labels_dropped=[*item.labels_dropped, *sorted(labels - {fine})])
+        law = getattr(effective.get(valid[0]), "content", "").casefold()
+        if role in {"EMPLOYEE", "EMPLOYER"} and "phạt tiền, cắt lương thay việc xử lý kỷ luật" in law:
+            trigger = re.search(r"đi (?:làm )?(?:muộn|trễ).*?(?=,)", text)
+            amount = re.search(r"phạt tiền ([1-9]\d*(?:\.\d{3})* đồng)", text)
+            if trigger and amount:
+                impact = ("Bạn bị phạt " if role == "EMPLOYEE" else "Doanh nghiệp áp dụng mức phạt ")
+                return replace(result, sanitized=True, explanation=(
+                    f"{impact}{amount[1]} mỗi lần {trigger[0]}. "
+                    "Căn cứ được dẫn cấm dùng tiền phạt thay việc xử lý kỷ luật lao động."
+                ))
+        return result
     # Article 17 lists prohibited conduct. A detached clause omits that heading.
     deposit = "BLLD2019:art17:cl2"
     if labels == {"DEPOSIT_DOCUMENT_HELD"} and deposit in item.citation_ids:
@@ -475,8 +489,10 @@ def _local_scope(item, source, valid, effective, role):
                     r"(?: (?:bên a|công ty|người sử dụng lao động) hoàn trả khoản tiền này sau khi "
                     r"(?:bên b|người lao động) làm đủ thời hạn đã cam kết\.)?", text)):
             return replace(item, citation_ids=valid, sanitized=True, explanation=(
-                "Điều khoản buộc người lao động nộp tiền để bảo đảm thực hiện hợp đồng. "
-                "Theo khoản 2 Điều 17 Bộ luật Lao động, người sử dụng lao động không được yêu cầu biện pháp bảo đảm này."
+                ("Bạn phải nộp " if role == "EMPLOYEE" else "Doanh nghiệp buộc người lao động nộp ")
+                + re.search(r"\b[1-9]\d*(?:\.\d{3})* đồng\b", text)[0] + " để bảo đảm thực hiện hợp đồng. "
+                + ("Dù có cam kết hoàn tiền, " if "hoàn trả khoản tiền này" in text else "Theo căn cứ được dẫn, ")
+                + "người sử dụng lao động không được yêu cầu biện pháp bảo đảm này."
             ))
         # A detached prohibition cannot support a free-form permission or exception.
         # Other affirmative cases must pass the grounded span check above.
@@ -497,8 +513,9 @@ def _local_scope(item, source, valid, effective, role):
                     "Khoản 1 Điều 17 Bộ luật Lao động cấm người sử dụng lao động giữ bản chính chứng chỉ."
                 ))
             return replace(item, citation_ids=[held], sanitized=True, explanation=(
-                "Điều khoản nêu việc giữ bản chính bằng tốt nghiệp của người lao động. "
-                "Khoản 1 Điều 17 Bộ luật Lao động 2019 cấm giữ bản chính văn bằng của người lao động."
+                ("Bạn có thể không sử dụng được bản chính bằng tốt nghiệp khi cần vì doanh nghiệp giữ bằng. "
+                 if role == "EMPLOYEE" else "Doanh nghiệp giữ bản chính bằng tốt nghiệp của người lao động. ")
+                + "Khoản 1 Điều 17 Bộ luật Lao động 2019 cấm giữ bản chính văn bằng của người lao động."
             ))
         return None
     if debt in valid and not re.search(r"trả nợ|trừ nợ|gán nợ", text):

@@ -259,6 +259,8 @@ def obligation(text, key, content):
                 True,
                 "Điều khoản buộc người lao động giao tiền để bảo đảm thực hiện hợp đồng. Đây là yêu cầu người sử dụng lao động không được đặt ra.",
                 "Người lao động không phải giao tiền hoặc tài sản để bảo đảm việc thực hiện hợp đồng lao động.",
+                employee_reason="Bạn phải giao tiền để bảo đảm thực hiện hợp đồng. Doanh nghiệp không được yêu cầu bạn giao khoản tiền này.",
+                employer_reason="Doanh nghiệp buộc người lao động giao tiền để bảo đảm thực hiện hợp đồng. Đây là yêu cầu bị cấm.",
             )
         if key == _CUSTODY and re.fullmatch(
             r"(?:1[.] )?giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động[.]?",
