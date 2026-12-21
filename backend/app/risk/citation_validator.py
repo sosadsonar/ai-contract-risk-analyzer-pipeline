@@ -556,7 +556,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                        effective: Mapping[str, LegalProvision], *,
                        clause_texts: Mapping[str, str] | None = None,
                        masked_clause_texts: Mapping[str, str] | None = None,
-                       local_scope: bool = False, role: str | None = None):
+                       local_scope: bool = False, role: str | None = None, wage_area: dict | None = None):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
@@ -566,6 +566,14 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
     context_compatible = not any(possible_short_contract(source) for source in (masked_clause_texts or {}).values())
     for it in items:
         allowed = set(candidate_ids.get(it.clause_id, ()))
+        if (local_scope and wage_area and wage_area.get("status") not in {"table_only", "no_site"}
+                and it.risk_labels == ["WAGE_AMOUNT_COMPONENTS"] and it.basis_type == "LEGAL_VIOLATION"
+                and any(k.startswith(("ND293_2025:", "ND399_2026:")) for k in it.citation_ids)):
+            downgraded += int(it.evidence_status == "SUPPORTED")
+            result.append(replace(it, need_review=True, sanitized=True, citation_ids=[], related_clause_ids=[],
+                                  evidence_status="INSUFFICIENT_EVIDENCE", explanation=_OUT_OF_SCOPE_FALLBACK))
+            continue
+
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
         ppe_clause = masked_clause_texts.get(it.clause_id) if masked_clause_texts is not None else clause
         upload_text = masked_clause_texts.get(it.clause_id) if masked_clause_texts else None

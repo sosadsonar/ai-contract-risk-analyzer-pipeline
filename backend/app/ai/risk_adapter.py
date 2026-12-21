@@ -681,7 +681,7 @@ async def analyze_risks(
                     )]
                     resp_model[idx] = verification.model_id
                     return
-                check = evidence_check(item, role, candidates)
+                check = evidence_check(item, role, candidates, contract=items)
                 if check and check.label == "PROBATION" and check.basis == "UNFAVORABLE":
                     from app.ai.local_review import SPAN_SCHEMA, confirms_span, span_messages
 

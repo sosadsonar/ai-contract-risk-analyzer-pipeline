@@ -52,8 +52,8 @@ def _prior_hire(line):
     line = norm(line)
     # ND293 art. 5(5). A hire date alone cannot prove a reduction in the local floor.
     assertion = re.search(
-        r"(?:ngày|thời điểm|thời gian|năm) (?:tuyển dụng|nhận việc|vào làm|bắt đầu làm việc)"
-        r"|(?:đã |được )?(?:tuyển dụng|vào làm|nhận việc|bắt đầu làm việc|làm việc) (?:từ|trước|kể từ|vào)"
+        r"(?:ngày|thời điểm|thời gian|năm) (?:được )?(?:tuyển dụng|nhận việc|vào làm|bắt đầu làm việc)"
+        r"|(?:đã |được )?(?:tuyển dụng|vào làm|nhận việc|bắt đầu làm việc|làm việc) (?:từ|trước|kể từ|vào|năm)"
         r"|thâm niên",
         line,
     )

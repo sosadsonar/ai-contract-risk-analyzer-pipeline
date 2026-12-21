@@ -145,7 +145,7 @@ class Check:
         ]
 
 
-def evidence_check(item, role, catalog):
+def evidence_check(item, role, catalog, *, contract=()):
     from app.risk.citation_validator import _next_month_payday
     from app.risk.closed_clause_controls import holds_diploma_until_exit
 
@@ -288,6 +288,13 @@ def evidence_check(item, role, catalog):
 
         pair = grounded_probation_pay_comparison(item.masked_text, item.candidate_ids, catalog)
         context = any(r.relation in {"PARENT_OF", "REFERS_TO", "REFERRED_BY"} for r in item.related_clauses)
+        from app.risk.closed_clause_controls import possible_short_contract
+
+        context |= any(
+            other.clause_id != item.clause_id
+            and (possible_short_contract(other.masked_text) or re.search(r"thử\s+việc", other.masked_text, re.I))
+            for other in contract
+        )
         if pair and pair[1] <= pair[0] < 100 and not item.qualified_parent and not context:
             return Check(
                 "Mức lương thử việc ghi trong target có thấp hơn mức hưởng đủ của công việc không?",
