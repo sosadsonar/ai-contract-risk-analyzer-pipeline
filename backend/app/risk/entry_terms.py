@@ -29,15 +29,16 @@ _RETENTION = re.compile(
 )
 _TRANSFER = re.compile(
     rf"(?P<actor>{_EMPLOYER}) yêu cầu (?:{_WORKER} )?(?P<action>(?:nộp|giao) bản (?:chính|gốc) "
-    r"(?P<document>chứng chỉ(?: nghề)?|văn bằng|bằng tốt nghiệp) để (?P=actor) giữ) (?:cho )?đến khi nghỉ việc"
+    r"(?P<document>chứng chỉ(?: nghề)?|văn bằng|bằng tốt nghiệp) để (?P=actor) giữ) "
+    r"(?:(?:cho )?đến khi nghỉ việc|trong (?:suốt )?thời gian thực hiện hợp đồng(?: lao động)?)"
 )
 
 
 def _entry_body(text):
     header, nl, tail = text.strip().partition("\n")
-    if nl and re.fullmatch(r"điều \d+[.:] (?:điều khoản thỏa thuận|thỏa thuận chung|hồ sơ nhân sự|điều kiện nhận việc)", norm(header)):
+    if nl and re.fullmatch(r"điều \d+[.:] (?:điều khoản thỏa thuận|thỏa thuận chung|hồ sơ nhân sự|giấy tờ|điều kiện nhận việc)", norm(header)):
         return body(tail)
-    return body(text)
+    return re.sub(r"^điều \d+[.:] ", "", body(text))
 
 
 def worker_keeps_originals(text):

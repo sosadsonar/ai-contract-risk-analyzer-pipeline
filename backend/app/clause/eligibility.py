@@ -28,6 +28,25 @@ _HEADING = re.compile(r"(?i)^(?:chương|mục|điều|dieu)\s+(?:\d+[a-z]?|[ivx
 _CONTRACT_TITLE = re.compile(r"(?i)^(?:hợp\s+đồng|cộng\s+hòa|độc\s+lập|số\s*:)\b")
 
 
+def _inline_article(text: str) -> bool:
+    """An article number may introduce operative text without a separate title."""
+    heading = _ARTICLE_HEADING.match(text)
+    if not heading:
+        return False
+    rest = text[heading.end():].lstrip(" .:–—-").casefold()
+    if not rest or rest.endswith(":"):
+        return False
+    if len(rest) >= 60 and re.search(r"\w[.;]\s+\w", rest):
+        return True
+    if re.search(r"\d\s*(?:%|(?:giờ|ngày|tháng|năm|đồng|phút|tuần|triệu)\b)", rest):
+        return True
+    if re.search(r"\b(?:phải|được|không|có trách nhiệm|có nghĩa vụ|cam kết|bị|thực hiện|giao kết)\s+\w", rest):
+        return True
+    return bool(re.match(
+        r"(?:bên [ab]|hai bên|công ty|doanh nghiệp|nhân viên|người (?:sử dụng )?lao động)\s+\w", rest
+    ))
+
+
 def is_eligible_clause_for_classification(span_text: str, structure_meta: Mapping) -> bool:
     """Decide from source text and document position, never Gold or predicted labels.
 
@@ -48,8 +67,8 @@ def is_eligible_clause_for_classification(span_text: str, structure_meta: Mappin
         return False
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if len(lines) == 1 and (_HEADING.match(lines[0]) or _CONTRACT_TITLE.match(lines[0])):
-        # A heading with only a title has no independent normative content.
-        return False
+        # A single line can contain both an article number and an obligation.
+        return _inline_article(lines[0])
     if (
         len(lines) >= 2
         and (_HEADING.match(lines[0]) or _CONTRACT_TITLE.match(lines[0]))

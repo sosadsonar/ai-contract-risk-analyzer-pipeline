@@ -46,3 +46,15 @@ def test_fine_with_indirect_object_does_not_invent_second_disciplinary_measure()
     item = RiskItemOut("c", "LEGAL_VIOLATION", labels, [FINE], "SUPPORTED", "Phạt tiền và áp dụng đồng thời hai biện pháp kỷ luật.")
     result = _local_scope(item, text, [FINE], {FINE: NS(content=SOURCE[FINE])}, "EMPLOYER")
     assert result.risk_labels == labels[:1] and "120.000" in result.explanation and "đồng thời" not in result.explanation
+
+
+@pytest.mark.parametrize("title", ["Điều 3. Hồ sơ nhân sự\n", "Điều 4. Giấy tờ\n", "Điều 8: "])
+def test_explicit_retention_for_contract_duration(title):
+    text = title + ("Công ty yêu cầu nhân viên giao bản gốc chứng chỉ để công ty giữ "
+                    "trong suốt thời gian\nthực hiện hợp đồng lao động.")
+    assert target_key(text) == HELD
+    assert obligation(text, HELD, SOURCE[HELD])
+    for changed in (text.replace("để công ty", "để nhân viên"), text.replace("giữ", "đối chiếu"),
+                    text.replace("bản gốc", "bản sao"), text.replace("yêu cầu", "không yêu cầu"),
+                    text + " Sau đó trả ngay trong ngày."):
+        assert not obligation(changed, HELD, SOURCE[HELD])

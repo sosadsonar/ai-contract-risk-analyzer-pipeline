@@ -137,3 +137,30 @@ def test_standalone_witness_label_only_starts_signature_tail_after_last_article(
     assert [p["in_signature_block"] for p in source_position_metadata(clauses)] == [
         False, False, False, True, True,
     ]
+
+
+@pytest.mark.parametrize("line", [
+    "Điều 2. Công ty giữ bản gốc hộ chiếu của người lao động.",
+    "ĐIỀU 7: Bên B làm việc tại Hà Nội",
+    "Điều 3. Thời gian làm việc 48 giờ/tuần",
+    "Điều 5. Mỗi lần đi trễ, nhân viên bị trừ tiền lương.",
+    "Điều 6: Khi bàn giao, người lao động phải hoàn trả thiết bị",
+    "Điều 10. Việc nhận hàng thực hiện theo biên bản kèm theo hợp đồng này.",
+])
+def test_article_with_inline_obligation_survives(line):
+    assert is_eligible_clause_for_classification(line, {})
+
+
+@pytest.mark.parametrize("line", [
+    "Điều 2. Nghĩa vụ của người lao động.", "Điều 5: Hình thức trả lương",
+    "Điều 1. Bên A:", "Điều 3. Tiền lương, tiền thưởng và các khoản phụ cấp khác.",
+    "Điều 4. ........................", "Điều 7. Quyền và nghĩa vụ của Bên B",
+])
+def test_inline_titles_remain_excluded(line):
+    assert not is_eligible_clause_for_classification(line, {})
+
+
+def test_inline_prose_with_multiple_sentences_is_not_a_heading():
+    line = ("Điều 11. Đối với mỗi ca, thủ kho kiểm tra số lượng hàng và lập phiếu bàn giao. "
+            "Trưởng ca ký phiếu và lưu tại phòng trực.")
+    assert is_eligible_clause_for_classification(line, {})
