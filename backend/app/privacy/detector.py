@@ -312,6 +312,9 @@ _ISSUE_SAME_LINE = re.compile(
 )
 
 
+_ISSUE_END = re.compile(r"(?<!\bTP)(?<!\bQ)(?<!\bP)(?<!\bH)\.(?=\s|$)", re.I)
+
+
 def _issue_candidates(text: str) -> list[tuple[PiiSpan, bool]]:
     """Giá trị ngày/nơi cấp đứng sau nhãn. Bỏ giá trị không có chữ hoặc số (biểu mẫu trống "……")."""
     out: list[tuple[PiiSpan, bool]] = []
@@ -319,6 +322,8 @@ def _issue_candidates(text: str) -> list[tuple[PiiSpan, bool]]:
         for m in pattern.finditer(text):
             start, end = m.span("v")
             value = text[start:end].rstrip()
+            if pattern is not _ISSUE_DATE:
+                value = _ISSUE_END.split(value, 1)[0].rstrip()
             if any(ch.isalnum() for ch in value):
                 out.append((PiiSpan(PiiType.ID_ISSUE, start, start + len(value)), True))
     return out
@@ -555,6 +560,56 @@ def _wrapped_fields(text):
                 break
 
 
+# Form labels may occupy their own line. Never consume a second value row.
+_FORM_FIELD = re.compile(
+    r"(?im)^[ \t]*(?=(?P<label>họ (?:và )?tên(?: người lao động)?|chữ ký|đã ký|ký và ghi rõ họ tên|"
+    r"trụ sở chính|địa chỉ (?:doanh nghiệp|trụ sở|thường trú|tạm trú)|nơi ở hiện tại|"
+    r"ngày sinh|(?:số )?(?:cccd|cmnd|căn cước công dân)|mã số thuế(?: cá nhân)?|mst|"
+    r"(?:tk|tài khoản)(?: ngân hàng| nhận lương)?|nơi cấp)"
+    r"(?:[ \t]*[:：–—-][ \t]*(?:\r?\n)?|[ \t]*\r?\n| {2,}|\t)[ \t]*(?P<value>[^\s;|][^\r\n;|]*))"
+)
+_FORM_ADDRESS = re.compile(_ADDRESS_VALUE, re.I)
+
+
+def _form_fields(text: str):
+    for match in _FORM_FIELD.finditer(text):
+        label = match['label'].casefold()
+        start = match.start('value')
+        value = match['value'].rstrip()
+        if _FORM_FIELD.match(value):
+            continue
+        if re.match(r"(?i)^(?:điều|chương|mục|phụ lục|người lao động|bên [ab])\b", value):
+            continue
+        if label.startswith(('họ ', 'chữ ký', 'đã ký', 'ký ')):
+            if not re.fullmatch(_name(2), value) or _is_job_title(value, ''):
+                continue
+            kind = PiiType.PERSON_NAME if label.startswith('họ ') else PiiType.SIGNATURE
+        elif label.startswith(('trụ sở', 'địa chỉ', 'nơi ở')):
+            address = _FORM_ADDRESS.match(value)
+            if not address:
+                continue
+            value = address['v'].rstrip()
+            if not (_DISTRICT_ABBR.search(value) or (_ADDRESS_HINT.search(value) and _has_address_detail(value))):
+                continue
+            kind = _address_type(label, text, start)
+        elif label == 'nơi cấp':
+            value = _ISSUE_END.split(value, 1)[0].rstrip()
+            if not any(c.isalpha() for c in value) or ':' in value:
+                continue
+            kind = PiiType.ID_ISSUE
+        else:
+            # Validate against the same formats as inline IDs, keeping original offsets.
+            row = label.removeprefix('số ').removesuffix(' cá nhân') + ': ' + value
+            for kind, pattern in _PATTERNS_HIGH:
+                parsed = pattern.fullmatch(row)
+                if parsed and parsed['v'] == value:
+                    break
+            else:
+                continue
+        if value and not _is_preserved(value):
+            yield PiiSpan(kind, start, start + len(value)), True
+
+
 def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> list[PiiSpan]:
     """Phát hiện PII trên canonical_text (đã NFC): high-precision, heuristic, rồi resolve."""
     _require_nfc(canonical_text)
@@ -567,6 +622,7 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
                 found.extend(_column_fields(canonical_text))
             if "\n" in canonical_text:
                 found.extend(_wrapped_fields(canonical_text))
+            found.extend(_form_fields(canonical_text))
             found.extend(_issue_candidates(canonical_text))
             found.extend(_address_candidates(canonical_text))
         else:

@@ -21,7 +21,7 @@ from app.privacy.pii_types import TYPE_SHORT_CODE, TYPE_TAG, MaskResult, PiiType
 # 0.8: bảng thông tin, mã BHXH và thời lượng sau tài khoản.
 # 0.7: giữ offset tên trước nhãn kế tiếp, mở rộng mẫu STK, điện thoại, CCCD/CMND và địa chỉ.
 # Số đo các bản cũ không tự nghiệm thu bản này (OI-12 §5.3).
-PII_MASKING_VERSION = "pii_draft_0.13"
+PII_MASKING_VERSION = "pii_draft_0.14"
 
 
 # ==============================================================================
