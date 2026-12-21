@@ -1,7 +1,6 @@
 """Opt-in recovery of complete letter lists under the same heading."""
 
 import pytest
-
 from app.clause.segmenter import segment
 from app.privacy.masker import mask
 

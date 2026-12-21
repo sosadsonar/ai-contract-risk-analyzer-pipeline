@@ -1,10 +1,9 @@
 import asyncio
 
 import pytest
-from pydantic import ValidationError
-
 from app.ai.factory import make_provider
 from app.core.config import Settings
+from pydantic import ValidationError
 
 
 @pytest.mark.parametrize("override, expected", [({}, 128), ({"DEV_QWEN_BATCH": 512}, 512)])
@@ -16,6 +15,7 @@ def test_local_prefill_keeps_full_input(override, expected):
         assert body["options"]["num_batch"] == expected
         assert body["options"]["num_ctx"] == 6144
         assert body["truncate"] is False
+        assert body["keep_alive"] == ("45s" if expected == 128 else "180s")
         raise StopIterationCheck
 
     provider._transport = inspect_request

@@ -97,7 +97,8 @@ class DevLocalClient:
             "options": {"temperature": self.temperature},
         }
         if self.low_memory:
-            body.update(think=False, keep_alive="45s", truncate=False)
+            # Avoid reloading between clause and risk calls during CPU retrieval on long inputs.
+            body.update(think=False, keep_alive="180s" if self.prefill_batch > 128 else "45s", truncate=False)
             body["options"].update(num_ctx=self.context_size, num_batch=self.prefill_batch)
             if self.output_limit is not None:
                 body["options"]["num_predict"] = self.output_limit
