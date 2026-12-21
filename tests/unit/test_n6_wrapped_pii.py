@@ -37,3 +37,15 @@ def test_next_line_is_not_part_of_complete_identifier(tail):
 def test_explicit_full_name_and_repeated_identity():
     text = "Họ và tên: Ông Minh Tuấn\nChủ tài khoản: Minh Tuấn\nÔng được nghỉ 12 ngày."
     assert mask(text).masked_text.splitlines() == ["Họ và tên: <NAME>_______", "Chủ tài khoản: <NAME>___", "Ông được nghỉ 12 ngày."]
+
+
+@pytest.mark.parametrize("label", ["Mã số doanh nghiệp ", "MSDN: ", "MÃ SỐ DOANH NGHIỆP | "])
+def test_business_identifier_anchor(label):
+    text = label+"0741234567. Lương 17.500.000 đồng."
+    assert [(s.type, text[s.start:s.end]) for s in mask(text).pii_spans] == [(PiiType.TAX_ID, "0741234567")]
+
+
+def test_company_number_column_and_wrapped_number():
+    text = "Mã số doanh nghiệp | Lương\n0412345678 | 17000000\nMSDN: 04387\n37251"
+    assert [text[s.start:s.end] for s in mask(text).pii_spans] == ["0412345678", "04387", "37251"]
+    assert "17000000" in mask(text).masked_text

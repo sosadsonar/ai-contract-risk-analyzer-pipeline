@@ -14,11 +14,14 @@ from app.clause.segmenter import adjust_boundary, boundary_guard  # noqa: F401  
 from app.privacy.detector import detect
 from app.privacy.pii_types import TYPE_SHORT_CODE, TYPE_TAG, MaskResult, PiiType
 
+# 0.13: mã số doanh nghiệp ở dòng, cột và giá trị xuống dòng.
+# 0.12: định danh bị ngắt dòng và tên khai báo đầy đủ.
+# 0.11: tên ngân hàng có từ nối.
 # 0.9: cột người lao động, địa chỉ, năm sinh và số tài khoản ngân hàng.
 # 0.8: bảng thông tin, mã BHXH và thời lượng sau tài khoản.
 # 0.7: giữ offset tên trước nhãn kế tiếp, mở rộng mẫu STK, điện thoại, CCCD/CMND và địa chỉ.
 # Số đo các bản cũ không tự nghiệm thu bản này (OI-12 §5.3).
-PII_MASKING_VERSION = "pii_draft_0.12"
+PII_MASKING_VERSION = "pii_draft_0.13"
 
 
 # ==============================================================================

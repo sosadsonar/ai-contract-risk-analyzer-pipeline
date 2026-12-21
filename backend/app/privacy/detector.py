@@ -85,7 +85,10 @@ _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
         # 0312345678 trùng dạng số di động; cả hai cùng high-precision nên khi hai span trùng
         # nhau _resolve_overlaps giữ ứng viên đứng trước trong danh sách này.
         PiiType.TAX_ID,
-        re.compile(r"(?i:mst|mã[ \t]+số[ \t]+thuế)[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?(?P<v>(?:\d{10}|\d{3}(?:[ \t]\d{3}){2}[ \t]\d)(?:-?\d{3})?)(?!\d)"),
+        re.compile(
+            r"(?i:mst|msdn|mã[ \t]+số[ \t]+(?:thuế|doanh[ \t]+nghiệp))[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?"
+            r"(?P<v>(?:\d{10}|\d{3}(?:[ \t]\d{3}){2}[ \t]\d)(?:-?\d{3})?)(?!\d)"
+        ),
     ),
     (
         PiiType.SOCIAL_INSURANCE_ID,
@@ -444,7 +447,7 @@ _TABLE_VALUE = re.compile(
     r"người[ \t]+lao[ \t]+động|nlđ|đại[ \t]+diện|ngân[ \t]+hàng)[ \t]*[:：]?[ \t]*[|][ \t]*"
     r"(?P<v>[^|\r\n]{1,100})(?=[|\r\n]|$)"
 )
-_ID_COLUMNS = {"mã nv", "mã nhân viên", "mã số nhân viên", "mã số nv",
+_ID_COLUMNS = {"mã nv", "mã nhân viên", "mã số nhân viên", "mã số nv", "mã số doanh nghiệp", "msdn",
                "mã số bhxh", "số sổ bảo hiểm xã hội", "mã số thuế", "mst", "hộ chiếu", "số hộ chiếu", "số cccd", "cccd",
                "số cmnd", "cmnd", "số tài khoản", "số tài khoản ngân hàng", "stk", "ngày sinh", "năm sinh", "ngày cấp", "nơi cấp"}
 _NAME_COLUMNS = {"họ tên", "họ và tên", "họ tên người lao động", "họ và tên người lao động", "đại diện", "người lao động", "nlđ"}
@@ -525,7 +528,7 @@ def _table_fields(text):
 # Only join a labelled, broken numeric field when the next line consists
 # entirely of the remaining digits. A line starting a clause or amount is not a continuation.
 _WRAPPED_ID = re.compile(
-    r"(?im)\b(?P<label>(?:mst|mã[ \t]+số[ \t]+thuế|cccd|cmnd|cmt|căn[ \t]+cước(?:[ \t]+công[ \t]+dân)?|"
+    r"(?im)\b(?P<label>(?:mst|msdn|mã[ \t]+số[ \t]+(?:thuế|doanh[ \t]+nghiệp)|cccd|cmnd|cmt|căn[ \t]+cước(?:[ \t]+công[ \t]+dân)?|"
     r"hộ[ \t]+chiếu|sđt|đt|điện[ \t]+thoại|liên[ \t]+hệ|"
     r"(?:stk|tài[ \t]+khoản|tk)(?:[ \t]+(?:ngân[ \t]+hàng|nhận[ \t]+lương))?)(?:[ \t]+số)?[ \t]*[:：][ \t]*)"
     r"(?P<left>\d(?:[ .-]?\d){1,17})[ \t]*\r?\n[ \t]*(?P<right>\d(?:[ .-]?\d){1,17})[ \t]*\r?$"
