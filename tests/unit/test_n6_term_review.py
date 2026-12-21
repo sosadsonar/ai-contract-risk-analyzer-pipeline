@@ -161,3 +161,11 @@ def test_distinct_term_or_limit_must_not_be_consumed_as_a_numeric_suffix(claim):
 def test_trial_duration_is_not_a_suffix_of_a_longer_duration():
     issue = RiskItemOut(B, "LEGAL_VIOLATION", ["PROBATION"], [LIMIT], "SUPPORTED", "25 ngày vượt mức tối đa 60 ngày.")
     assert validated(issue, TRIAL.replace("05 ngày", "5 ngày"), term=DAYS.replace("ngày", "tháng"))
+
+
+@pytest.mark.parametrize("claim", ["16 tháng vượt 36 tháng.", "6 tháng vượt 136 tháng.", "6 tháng vượt 36 tháng."])
+def test_fixed_term_compares_both_complete_numbers(claim):
+    from app.risk.local_contradictions import contradicted
+
+    issue = RiskItemOut(B, "LEGAL_VIOLATION", ["CONTRACT_TERM_TYPE"], [TERM], "SUPPORTED", claim)
+    assert contradicted(issue, "Hợp đồng xác định thời hạn 6 tháng.", LAW) == (claim == "6 tháng vượt 36 tháng.")

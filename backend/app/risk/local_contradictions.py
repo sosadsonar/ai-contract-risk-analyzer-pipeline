@@ -57,7 +57,7 @@ def contradicted(item, source, effective):
                 and item.basis_type == "LEGAL_VIOLATION"
                 and item.evidence_status == "SUPPORTED"
                 and 0 < int(term[1]) <= int(limit[1])
-                and re.search(rf"(?<!\d){term[1]} tháng vượt (?:quá )?(?:mức |giới hạn )?(?:tối đa )?{limit[1]} tháng\b", claim)
+                and re.search(rf"(?<![\w.,/]){term[1]} tháng vượt (?:quá )?(?:mức |giới hạn )?(?:tối đa )?{limit[1]} tháng\b", claim)
             )
         fact = re.search(r"xác định thời hạn (\d+) tháng", text)
         ceiling = re.search(r"không quá (\d+) tháng", law("BLLD2019:art20:cl1:ptb"))
@@ -65,8 +65,10 @@ def contradicted(item, source, effective):
             fact
             and ceiling
             and 0 < int(fact[1]) <= int(ceiling[1])
-            and f"{fact[1]} tháng" in claim
-            and f"{ceiling[1]} tháng" in claim
+            and re.search(
+                rf"(?<![\w.,/]){fact[1]} tháng vượt (?:quá )?(?:mức |giới hạn )?(?:tối đa )?{ceiling[1]} tháng\b",
+                claim,
+            )
             and not re.search(r"gia hạn|lần thứ|thử việc|ngắn hơn|chấm dứt|tái ký", text)
         )
     if label == "WAGE_AMOUNT_COMPONENTS":
