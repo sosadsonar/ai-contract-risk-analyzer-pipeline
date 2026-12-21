@@ -35,6 +35,8 @@ def test_onboarding_is_not_a_historic_hire(text):
     "Ngày nhận việc chưa xác định.",
     "Người lao động được tuyển dụng năm 2025.",
     "Ngày được tuyển dụng: 01/01/2025.",
+    "Người lao động đã nhận việc ngày 20/12/2025.",
+    "Người lao động được tuyển từ năm 2025.",
 ])
 def test_prior_or_undetermined_hire_stays_review(text):
     assert _prior_hire(text)
