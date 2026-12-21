@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     DEV_LLM_PROVIDER: Literal["gemini", "local", "fake"] = "gemini"
     OLLAMA_BASE_URL: str | None = Field(default=None, repr=False)
     DEV_QWEN_LOW_MEMORY: bool = False
+    DEV_QWEN_BATCH: int = Field(default=128, ge=128, le=512, multiple_of=128)
     DEV_LOCAL_PROTECTED: bool = False
     LLM_TIMEOUT_SECONDS: int = Field(default=30, gt=0)
     LLM_AUTO_RETRY: int = Field(default=1, ge=0, le=1)

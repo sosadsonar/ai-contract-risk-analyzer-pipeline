@@ -66,6 +66,7 @@ class DevLocalClient:
         temperature: float = 0.0,
         transport: Optional[Transport] = None,
         low_memory: bool = False,
+        prefill_batch: int = 128,
     ) -> None:
         if app_env != "dev":
             raise ValueError("DevLocalClient chỉ được dùng khi APP_ENV=dev")
@@ -75,6 +76,7 @@ class DevLocalClient:
         self.base_url = base_url.rstrip("/")
         self.temperature = temperature
         self.low_memory = low_memory
+        self.prefill_batch = prefill_batch
         self.context_size = 6144
         self.output_limit = None
         self._isolated_window = False
@@ -96,7 +98,7 @@ class DevLocalClient:
         }
         if self.low_memory:
             body.update(think=False, keep_alive="45s", truncate=False)
-            body["options"].update(num_ctx=self.context_size, num_batch=128)
+            body["options"].update(num_ctx=self.context_size, num_batch=self.prefill_batch)
             if self.output_limit is not None:
                 body["options"]["num_predict"] = self.output_limit
         try:
