@@ -211,3 +211,17 @@ def test_separate_pay_fact_is_not_a_second_trial(pay):
         extra = {"cl_0009": pay + conflict}
         assert validated(control, TRIAL, term=DAYS.replace("ngày", "tháng"), extra=extra)
         assert validated(item, TRIAL, extra=extra)[0].need_review
+
+
+def test_standalone_neutral_article_headings_are_not_independent_facts():
+    other = {"cl_0001": "Điều 2. Thời hạn hợp đồng", "cl_0003": "Điều 4. Thử việc",
+             "cl_0010": "4.3. Trong thời gian thử việc, nhân viên nhận 80% mức lương của công việc."}
+    issue = RiskItemOut(B, "LEGAL_VIOLATION", ["PROBATION"], [LIMIT], "SUPPORTED", "05 ngày vi phạm quy định không quá 60 ngày.")
+    assert not validated(issue, TRIAL, term=DAYS.replace("ngày", "tháng"), extra=other)
+    a, b = pair()
+    [row] = evidence_check(b, "EMPLOYEE", LAW, contract=[a, b]).resolve(True, b)
+    assert validated(row, TRIAL, extra=other)[0].citation_ids == [SHORT]
+    for competing in ("Điều 4. Thử việc lần thứ hai", "Điều 5. Thử việc 20 ngày", "Điều 6. Gia hạn thử việc"):
+        context = {**other, "cl_0003": competing}
+        assert validated(issue, TRIAL, term=DAYS.replace("ngày", "tháng"), extra=context)
+        assert validated(row, TRIAL, extra=context)[0].need_review

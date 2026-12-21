@@ -38,13 +38,22 @@ def _rule(law):
     )
 
 
+def _neutral_trial_context(text):
+    # The segmenter may retain a heading as its own clause. Never ignore a
+    # duration, qualifier, negation or amendment following that heading.
+    return bool(re.fullmatch(
+        r"điều \d+[a-zđ]?[.:] (?:thử việc|thời gian thử việc|lương thử việc|thời hạn (?:hợp đồng(?: lao động)?|hđlđ))[.:]?",
+        norm(text),
+    ) or probation_pay_fact(text))
+
+
 def short_reason(target, linked, others, role, law):
     trial, term = trial_value(target), term_value(linked)
     if not trial or not int(trial[1]) or not _short(term) or not _rule(law):
         return None
     if role not in {"EMPLOYEE", "EMPLOYER"} or any(
         term_value(t) or re.search(r"thử việc|thời hạn (?:hợp đồng|hđlđ)|(?:hợp đồng|hđlđ).{0,60}thời hạn|phụ lục|gia hạn|thay thế|hủy bỏ", norm(t))
-        for t in others if not probation_pay_fact(t)
+        for t in others if not _neutral_trial_context(t)
     ):
         return None
     subject = "Bạn bị yêu cầu" if role == "EMPLOYEE" else "Doanh nghiệp yêu cầu người lao động"
@@ -122,7 +131,7 @@ def disproved_duration_or_delay(item, source, texts, effective):
         terms = [v for t in texts.values() if (v := term_value(t))]
         if (not trial or len(terms) != 1 or terms[0][2] != "tháng" or not int(terms[0][1])
                 or any(re.search(r"thử việc|gia hạn|phụ lục", norm(t)) for k, t in texts.items()
-                       if k != item.clause_id and not probation_pay_fact(t))):
+                       if k != item.clause_id and not _neutral_trial_context(t))):
             return False
         cap = re.search(r"không quá (\d+) ngày", rule)
         other = norm(getattr(effective.get("BLLD2019:art25:cl4"), "content", ""))
