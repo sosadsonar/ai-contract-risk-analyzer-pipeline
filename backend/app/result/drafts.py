@@ -31,6 +31,19 @@ def _draft(role, risk, clause, sources, clauses=None, area=None):
         and risk["severity"] == "LOW"
         and risk["risk_basis"] == [dict(label=label, basis_type="UNFAVORABLE")]
     )
+    if (not negotiation and risk["risk_basis"] == [dict(label=label, basis_type="UNFAVORABLE")]
+            and len(risk["citation_ids"]) == 1 and not risk.get("related_clause_ids") and risk["severity"] == "MEDIUM"):
+        from app.risk.local_obligations import perspective
+
+        key = risk["citation_ids"][0]
+        law = sources.get(key, {})
+        comparison = perspective(clause, key, law.get("content", ""), role)
+        if (comparison and comparison.is_finding and comparison.label == label and comparison.reason == risk.get("explanation")
+                and law.get("article") == key.split(":")[1][3:] and law.get("clause") == "1"
+                and law.get("document_name") in {"Bộ luật Lao động 2019", "Bộ luật Lao động số 45/2019/QH14"}):
+            action = "Đề nghị thương lượng lịch làm việc." if role == "EMPLOYEE" else "Làm rõ thời gian bàn giao."
+            return {"action": action, "suggested_text": comparison.wording}
+        return None
     if not negotiation and not ambiguous and risk["risk_basis"] != [dict(label=label, basis_type="LEGAL_VIOLATION")]:
         return None
     links = risk.get("related_clause_ids", [])

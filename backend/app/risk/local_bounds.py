@@ -136,8 +136,38 @@ def bound(text, key, content):
     return None
 
 
+NOTICE = "BLLD2019:art35:cl1:ptb"
+
+
+def reduced_notice(text, content):
+    """Match a shorter voluntary notice arrangement, not an employer dismissal or an exception."""
+    fact = re.fullmatch(
+        r"hợp đồng(?: lao động)?(?: xác định thời hạn)?(?: có thời hạn)? (?P<months>[1-9]\d? tháng)[;,] "
+        r"(?:nlđ|bên b|người lao động|nhân viên) chỉ cần báo trước (?P<notice>0?[1-9]\d? ngày(?: làm việc)?) khi nghỉ việc",
+        body(text),
+    )
+    rule = re.fullmatch(
+        r"(?:b\) )?ít nhất (\d+) ngày nếu làm việc theo hợp đồng lao động xác định thời hạn có thời hạn từ "
+        r"(\d+) tháng đến (\d+) tháng[;.]?", norm(content),
+    )
+    if fact and rule and int(rule[2]) <= int(fact["months"].split()[0]) <= int(rule[3]):
+        days = int(fact["notice"].split()[0])
+        # Screen for potential disadvantage, never convert working days to calendar days.
+        if days < int(rule[1]):
+            return fact, rule[1]
+    return None
+
+
 def refine(pool, text, active):
     """Keep the rank and size of the original pool. Only specialize a retrieved parent."""
+    point = active.get(NOTICE)
+    if point and reduced_notice(text, point.content):
+        key = NOTICE.rsplit(":", 1)[0]
+        root = active.get(key)
+        if (root and root.version == point.version and root.document_id == point.document_id
+                and "người lao động có quyền đơn phương chấm dứt hợp đồng lao động" in norm(root.content)
+                and all(c.citation_id != NOTICE for c in pool)):
+            return tuple(point if c.citation_id == key and c.version == root.version and c.content == root.content else c for c in pool)
     child = active.get(_WEEKEND)
     if not child or any(c.citation_id == _WEEKEND for c in pool) or not bound(text, _WEEKEND, child.content):
         return pool

@@ -373,11 +373,19 @@ def _local_scope(item, source, valid, effective, role):
     claim = " ".join(unicodedata.normalize("NFC", item.explanation).casefold().split())
     labels = set(item.risk_labels)
     from app.legal.data_graph import _dev_wage_exit_query, _invokes_force_majeure
-    from app.risk.local_bounds import BOUND_KEYS, bound
-    from app.risk.local_obligations import obligation, target_key
 
     # The free-form fallback after a failed span must not bypass the same proof.
-    for key in BOUND_KEYS:
+    from app.risk.local_bounds import BOUND_KEYS, NOTICE, bound
+    from app.risk.local_obligations import obligation, perspective, target_key
+
+    for key in (*BOUND_KEYS, NOTICE):
+        comparison = perspective(source, key, getattr(effective.get(key), "content", ""), role)
+        if comparison:
+            if (comparison.is_finding and valid == item.citation_ids == [key] and labels == {comparison.label}
+                    and item.basis_type == comparison.basis and item.explanation == comparison.reason
+                    and item.sanitized and not item.need_review and not item.related_clause_ids and item.evidence_status == "SUPPORTED"):
+                return item
+            return None
         fact = bound(source, key, getattr(effective.get(key), "content", ""))
         if fact is not None and (
             not fact.violation or valid != [key] or item.citation_ids != [key] or labels != {fact.label}

@@ -598,7 +598,7 @@ async def analyze_risks(
 
                 item = batch[0]
                 from app.risk.local_bounds import bound
-                from app.risk.local_obligations import obligation
+                from app.risk.local_obligations import obligation, perspective
                 from app.risk.regional import explicit_regional_pay, hourly_comparison, monthly_comparison
 
                 pay = monthly_comparison(item.masked_text, item.candidate_ids, candidates)
@@ -619,7 +619,7 @@ async def analyze_risks(
                     return
                 for key in item.candidate_ids:
                     content = candidates[key].content
-                    duty = obligation(item.masked_text, key, content)
+                    duty = perspective(item.masked_text, key, content, role) or obligation(item.masked_text, key, content)
                     measure = pay or duty or bound(item.masked_text, key, content)
                     if not measure:
                         continue
@@ -794,6 +794,6 @@ async def analyze_risks(
     return RiskOutput(
         items=merged,
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin() + ("+local-evidence-v27" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
+        prompt_version=prompt_pin() + ("+local-evidence-v28" if bounded_local else "") + ("+local-pay-delay-v3" if pay_prompt_used else ""),
         citations_outside_candidate=outside,
     )

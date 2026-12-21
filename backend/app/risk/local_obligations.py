@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.risk.entry_terms import entry_document, required_deposit
-from app.risk.local_bounds import body, norm, single_term
+from app.risk.local_bounds import NOTICE, body, bound, norm, reduced_notice, single_term
 
 _CULTURE = "NQ28_2026:art2:cl1"
 _PERIOD = "BLLD2019:art61:cl2"
@@ -31,6 +31,14 @@ _WORKER = r"(?:bên b|người lao động|nhân viên)"
 
 _PURPOSE = r"để bảo đảm (?:việc )?thực hiện hợp đồng lao động"
 _DOCUMENT = r"(?:văn bằng|bằng tốt nghiệp|chứng chỉ(?: nghề)?)"
+_HANDOVER = re.compile(
+    rf"(?:nlđ|{_WORKER}) (?P<action>giao bản chính (?P<document>{_DOCUMENT}) để {_EMPLOYER} giữ) "
+    r"trong (?:suốt )?thời gian làm việc"
+)
+_DEDUCTION = re.compile(
+    rf"mỗi lần đi (?:làm )?(?:trễ|muộn), (?:nlđ|{_WORKER}) "
+    r"(?P<action>bị phạt (?P<amount>[1-9]\d*(?:\.\d{3})* đồng)), trừ trực tiếp vào lương tháng"
+)
 _TARGETS = {
     _CULTURE: re.compile(
         rf"(?:vào )?ngày (?:24 tháng 11|24/11) (?:hằng|hàng) năm, {_WORKER} được "
@@ -51,8 +59,8 @@ _TARGETS = {
         r"|(?:áp dụng (?:hình thức )?)?(?P<fine>phạt tiền)) thay (?:(?:vì|cho) )?(?:việc )?xử lý kỷ luật(?: lao động)?"
     ),
     _TRIAL_RATE: re.compile(
-        r"(?:mức |tiền )?lương trong (?:thời gian|giai đoạn) thử việc (?:là|bằng) "
-        r"(\d{1,3}(?:[.,]\d{1,2})? ?%) mức lương của (?:chính )?công việc(?: đó| này)?"
+        r"(?:mức |tiền )?lương(?:(?: trong (?:thời gian|giai đoạn))|(?=.* mức lương chính thức$)) thử việc (?:là|bằng) "
+        r"(\d{1,3}(?:[.,]\d{1,2})? ?%) mức lương (?:của (?:chính )?công việc(?: đó| này)?|chính thức)"
     ),
     _PERIOD: re.compile(rf"(?:thời (?:hạn|gian) )?tập nghề để làm việc cho {_EMPLOYER} (?:là|trong|kéo dài) (\d{{1,3}} tháng)"),
     _TUITION: re.compile(
@@ -104,7 +112,9 @@ def _annex_term(text):
 def target_key(text):
     if _annex_term(text):
         return _ANNEX
-    if entry_document(text):
+    if _DEDUCTION.fullmatch(body(text)):
+        return _FINE
+    if entry_document(text) or _HANDOVER.fullmatch(body(text)):
         return _CUSTODY
     if required_deposit(text) or _TARGETS[_SECURITY].fullmatch(_security_text(text)):
         return _SECURITY
@@ -125,10 +135,11 @@ class Obligation:
     basis: str = "LEGAL_VIOLATION"
     employee_reason: str = ""
     employer_reason: str = ""
+    disadvantage: bool = False
 
     @property
     def is_finding(self):
-        return self.violation or self.basis == "AMBIGUOUS"
+        return self.violation or self.basis == "AMBIGUOUS" or self.disadvantage
 
     def explanation(self, role):
         if role == "EMPLOYEE" and self.employee_reason:
@@ -150,6 +161,38 @@ class Obligation:
             return False
         quote = norm(data["quote"])
         return bool(quote and quote in norm(text) and self.evidence in quote)
+
+
+def perspective(text, key, content, role):
+    """Only a verified fact at a role-specific boundary, never a legal violation."""
+    if role not in {"EMPLOYEE", "EMPLOYER"} or not content:
+        return None
+    if key == NOTICE and (notice := reduced_notice(text, content)):
+        fact, days = notice
+        reason = (
+            f"Hợp đồng {fact['months']} chỉ yêu cầu báo trước {fact['notice']}. "
+            f"Mốc thông thường khi người lao động đơn phương chấm dứt là ít nhất {days} ngày, trừ trường hợp ngoại lệ. "
+            "Doanh nghiệp có thể có ít thời gian chuẩn bị bàn giao."
+        )
+        if "làm việc" in fact["notice"]:
+            reason += " Số ngày làm việc còn phụ thuộc lịch làm việc thực tế."
+        return Obligation(
+            "TERMINATION_GROUNDS_NOTICE", "Cả thời hạn hợp đồng và thời gian báo trước trong cùng một câu",
+            fact[0], False, reason if role == "EMPLOYER" else "",
+            "Hai bên ghi rõ thời hạn báo trước theo trường hợp áp dụng và cách thỏa thuận bàn giao khi nghỉ sớm.",
+            basis="UNFAVORABLE", disadvantage=role == "EMPLOYER",
+        )
+    if key == "BLLD2019:art105:cl1":
+        week = bound(text, key, content)
+        if week and int(week.value.split()[0]) == week.limit:
+            return Obligation(
+                week.label, week.subject, week.value, False,
+                (f"Bạn làm việc {week.value} mỗi tuần, đúng bằng giới hạn giờ làm việc bình thường theo tuần. "
+                 "Lịch này có thể khiến bạn có ít thời gian nghỉ hơn so với một tuần làm việc ngắn hơn.") if role == "EMPLOYEE" else "",
+                "Hai bên thỏa thuận lịch làm việc ngắn hơn trong tuần và ghi rõ thời gian nghỉ.",
+                basis="UNFAVORABLE", disadvantage=role == "EMPLOYEE",
+            )
+    return None
 
 
 def obligation(text, key, content):
@@ -188,8 +231,9 @@ def obligation(text, key, content):
     if key in {_SECURITY, _CUSTODY, _FINE, _TRIAL_RATE}:
         claim = _TARGETS[key].fullmatch(target)
         deposit = required_deposit(text) if key == _SECURITY else None
-        custody = entry_document(text) if key == _CUSTODY else None
-        if not (claim or deposit or custody):
+        custody = (entry_document(text) or _HANDOVER.fullmatch(target)) if key == _CUSTODY else None
+        deduction = _DEDUCTION.fullmatch(target) if key == _FINE else None
+        if not (claim or deposit or custody or deduction):
             return None
         if key == _SECURITY and re.fullmatch(
             r"(?:2[.] )?yêu cầu người lao động phải thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác "
@@ -241,6 +285,16 @@ def obligation(text, key, content):
                 "Người lao động giữ bản chính. Khi cần đối chiếu, người sử dụng lao động hoàn trả bản chính ngay sau khi đối chiếu.",
             )
         if key == _FINE and re.fullmatch(r"(?:2[.] )?phạt tiền, cắt lương thay việc xử lý kỷ luật lao động[.]?", law):
+            if deduction:
+                amount = deduction["amount"]
+                return Obligation(
+                    "PENALTY_DEDUCTION_DAMAGES", "Khoản phạt tiền khi đi muộn", deduction["action"], True,
+                    f"Điều khoản phạt {amount} mỗi lần đi muộn và trừ vào lương.",
+                    "Doanh nghiệp xử lý việc đi muộn theo nội quy và quy định pháp luật, không phạt tiền hoặc cắt lương thay kỷ luật.",
+                    employee_reason=f"Bạn bị trừ {amount} vào lương mỗi lần đi muộn. Căn cứ được dẫn cấm dùng tiền phạt thay kỷ luật.",
+                    employer_reason=f"Doanh nghiệp ấn định phạt {amount} và trừ vào lương khi đi muộn. "
+                                    "Đây là cách xử lý kỷ luật bị cấm.",
+                )
             return Obligation(
                 "PENALTY_DEDUCTION_DAMAGES",
                 "Việc phạt tiền thay cho kỷ luật",
@@ -264,6 +318,9 @@ def obligation(text, key, content):
                     actual < int(minimum[1]),
                     f"Lương thử việc bằng {claim[1]} mức lương của công việc, thấp hơn mức tối thiểu {minimum[1]}% trong căn cứ.",
                     f"Tiền lương thử việc do hai bên thỏa thuận và ít nhất bằng {minimum[1]}% mức lương của công việc đó.",
+                    employee_reason=f"Bạn nhận {claim[1]} khi thử việc. Nếu căn cứ tính là lương của công việc thì mức này dưới sàn {minimum[1]}%.",
+                    employer_reason=f"Doanh nghiệp ấn định lương thử việc {claim[1]}. Nếu tính trên lương của công việc, "
+                                    f"mức trả này chưa đạt tối thiểu {minimum[1]}%.",
                 )
         return None
     if key == _PERIOD:
