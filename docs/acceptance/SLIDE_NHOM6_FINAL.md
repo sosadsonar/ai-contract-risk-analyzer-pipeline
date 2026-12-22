@@ -25,13 +25,76 @@
 
 ---
 
-## SLIDE 3 · Kiến trúc hệ thống & Quy trình 2 tầng kiểm chứng (N4 + N3 + N2)
-- **Tầng cục bộ (Validating)**: Extract → Scope Precheck → PII Masking → Segmentation → Clause Graph.
-- **Tầng AI & Kiểm chứng (Processing)**:
-  1. **Clause Classification** (LLM #1) → gán nhãn chủ đề điều khoản.
-  2. **Protected Retrieval + Data Graph** → Hybrid BM25 + Embedding (`Vietnamese_Embedding` ONNX) + `label_map` có trọng số + 1-hop Graph → Top 8 căn cứ.
-  3. **Risk Analysis** (LLM #2, `Gemini 3.5 Flash-Lite` / `3 Flash` hoặc `Qwen 3.5 4B` local offline) → nhận diện rủi ro, mức độ, giải thích.
-  4. **Citation Validator & Drafts**: Cấm bịa mã luật ngoài Top 8; tách rõ **`SUPPORTED`** (đủ căn cứ) vs **`INSUFFICIENT_EVIDENCE`** (*"Nhận định cần kiểm chứng"* trên cả UI & Word, ẩn đề xuất sửa khi thiếu nguồn).
+## SLIDE 3 · Kiến trúc Tổng thể Hệ thống (Architecture)
+
+```mermaid
+flowchart LR
+  UI["Frontend React + Vite<br/>Upload · Progress · Result · DOCX"] <-->|REST API / Polling| API["FastAPI Orchestrator<br/>session/ · api/ · ops/"]
+  subgraph LOCAL["Tầng Xử lý Cục bộ (Không gửi dữ liệu thô ra ngoài)"]
+    DOC["document/<br/>Extract DOCX/PDF · Scope Precheck"] --> PII["privacy/<br/>Che PII cục bộ (pii_draft_0.14)"]
+    PII --> SEG["clause/<br/>Segmenter · Eligibility · Clause Graph"]
+  end
+  subgraph LEGAL["Tầng Kho Luật & Truy xuất (N2 + N3)"]
+    CORP["data/ & legal/<br/>376 mục luật + Data Graph"]
+    RET["ProtectedRetriever<br/>BM25 + Vietnamese_Embedding + RRF + 1-hop Graph"]
+    CORP --> RET
+  end
+  subgraph AI["Tầng LLM & Kiểm chứng (N3 + N4 + N2)"]
+    PROV["ai/<br/>Gemini / OpenRouter / Qwen 3.5 4B"]
+    VAL["risk/ & result/<br/>Citation Validator · Claim Checks · Drafts · Word"]
+    PROV --> VAL
+  end
+  API --> DOC
+  SEG --> RET
+  SEG --> PROV
+  RET --> PROV
+  VAL --> API
+```
+
+- **Nguyên tắc bất biến (Invariants)**:
+  - Chỉ **văn bản đã che PII** được gửi tới LLM; không lưu nội dung hợp đồng xuống đĩa (`OPS_DB_PATH` chỉ giữ metadata/tombstone).
+  - Mọi trích dẫn đều phải nằm trong Top 8 ứng viên còn hiệu lực từ kho luật đóng; `DELETE /sessions/{id}` trả `200`, đọc lại trả `410`.
+
+---
+
+## SLIDE 3B · Workflow End-to-End chi tiết (Pipeline 10 bước)
+
+```mermaid
+flowchart TD
+  S1["1. Upload DOCX/PDF + Chọn vai<br/>(EMPLOYEE / EMPLOYER)"] --> S2["2. EXTRACTION & SCOPE_PRECHECK<br/>Kiểm tra định dạng, trang, phạm vi HĐLĐ"]
+  S2 --> S3["3. PII_MASKING (pii_draft_0.14)<br/>Che tên, CCCD, SĐT, email, STK"]
+  S3 --> S4["4. SEGMENTATION & CLAUSE_GRAPH<br/>Cắt điều khoản + gắn quan hệ cha-con"]
+  S4 --> S5["5. CLAUSE_CLASSIFICATION (LLM #1)<br/>Gán nhãn chủ đề cho từng điều khoản đủ điều kiện"]
+  S5 --> S6["6. LEGAL_RETRIEVAL (Top 8)<br/>Hybrid BM25 + Embedding + label_map 376 + Data Graph"]
+  S6 --> S7["7. RISK_ANALYSIS (LLM #2)<br/>Nhận diện rủi ro, mức độ, giải thích theo vai"]
+  S7 --> S8["8. EVIDENCE_FOLLOWUP (tuỳ chọn)<br/>Bổ sung căn cứ trực tiếp cho thẻ còn thiếu"]
+  S8 --> S9["9. CITATION_VALIDATION & ASSEMBLY<br/>Lọc nguồn sai/hết hiệu lực · Tách SUPPORTED vs INSUFFICIENT_EVIDENCE"]
+  S9 --> S10["10. UI Result & Word Export (.docx)<br/>Highlight · Đề xuất sửa · Đổi vai · Xóa phiên (410)"]
+```
+
+---
+
+## SLIDE 3C · Cấu trúc Mã nguồn Dự án (Project Structure)
+
+```mermaid
+flowchart TD
+  ROOT["ACRA17 (ai-contract-risk-analyzer-pipeline)"]
+  ROOT --> BE["backend/app/"]
+  ROOT --> FE["frontend/src/"]
+  ROOT --> DATA["data/ (Kho luật & Graph)"]
+  ROOT --> EVAL["evaluation/ & scripts/"]
+
+  BE --> BE1["document/ · privacy/ · clause/<br/>(N1, N2: Extract, PII, Segmenter)"]
+  BE --> BE2["legal/ · ai/ · risk/<br/>(N2, N3: Retrieval, Prompts, Validator, Drafts)"]
+  BE --> BE3["session/ · api/ · result/ · ops/<br/>(N4, N5: Orchestrator, Word Export, Quota)"]
+
+  FE --> FE1["pages/: Upload · Progress · Result"]
+  FE --> FE2["api/ · hooks/ · lib/<br/>(Polling, RiskView, Segments, Messages)"]
+
+  DATA --> D1["legal_corpus/ (APPROVED)"]
+  DATA --> D2["legal_corpus_n2_372_draft/ · legal_corpus_v3_draft/"]
+  EVAL --> E1["evaluation/nhom6/gemini376/ (Profile 376 + Số liệu)<br/>scripts/local376.py · dev_span_audit.py"]
+```
 
 ---
 
