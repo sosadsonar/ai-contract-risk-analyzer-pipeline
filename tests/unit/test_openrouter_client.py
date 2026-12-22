@@ -80,3 +80,58 @@ def test_openrouter_normalizes_clause_quirks_and_retry_temp():
     )
     assert seen["temp"] == 0.15
     assert resp.data == {"items": [{"clause_id": "cl_0001", "clause_labels": ["TERMINATION", "LEAVE", "TRAINING"]}]}
+
+
+def test_openrouter_normalizes_risk_output_v2_quirks():
+    from app.ai.prompts.risk_v1 import RESPONSE_SCHEMA as RISK_SCHEMA
+    from app.ai.risk_adapter import LegalCandidate, RiskItemIn, validate_batch_response
+
+    def transport(url, headers, body, timeout_s):
+        return 200, {
+            "choices": [{
+                "message": {
+                    "content": (
+                        '{"extra_root": 1, "items": [{'
+                        '"clause_id": "cl_0001",'
+                        '"basis_type": "LEGAL_VIOLATION",'
+                        '"risk_labels": ["PROBATION", "PROBATION", "INVALID_TAG", "WAGE_AMOUNT_COMPONENTS"],'
+                        '"citation_ids": ["BLLD2019:art25:cl1", "BLLD2019:art25:cl1", ""],'
+                        '"evidence_status": "SUPPORTED",'
+                        '"explanation": "  Thời gian thử việc vượt giới hạn theo luật định.  ",'
+                        '"related_clause_ids": null,'
+                        '"severity": "HIGH"'
+                        '}, {'
+                        '"clause_id": "cl_0002",'
+                        '"basis_type": "AMBIGUOUS",'
+                        '"risk_labels": ["BONUS_BENEFITS"],'
+                        '"citation_ids": ["BLLD2019:art104:cl1"],'
+                        '"evidence_status": "INSUFFICIENT_EVIDENCE",'
+                        '"explanation": "Tiêu chí xét thưởng chưa định lượng rõ ràng.",'
+                        '"related_clause_ids": []'
+                        '}]}'
+                    )
+                },
+                "finish_reason": "stop",
+            }],
+        }
+
+    client = OpenRouterClient("sk-or-test", transport=transport)
+    resp = asyncio.run(
+        client.generate_structured(
+            model_id="google/gemini-3-flash-preview",
+            messages=[{"role": "system", "content": "s"}, {"role": "user", "content": "u"}],
+            response_schema=RISK_SCHEMA,
+            timeout_s=30,
+        )
+    )
+    batch = [
+        RiskItemIn("cl_0001", "a", ["PROBATION"], ["BLLD2019:art25:cl1"]),
+        RiskItemIn("cl_0002", "b", ["COMPENSATION_BENEFITS"], ["BLLD2019:art104:cl1"]),
+    ]
+    parsed = validate_batch_response(resp.data, batch)
+    assert len(parsed) == 2
+    assert parsed[0].risk_labels == ["PROBATION", "WAGE_AMOUNT_COMPONENTS"]
+    assert parsed[0].citation_ids == ["BLLD2019:art25:cl1"]
+    assert parsed[0].related_clause_ids == []
+    assert parsed[1].evidence_status == "INSUFFICIENT_EVIDENCE"
+    assert parsed[1].citation_ids == []
