@@ -161,7 +161,7 @@ def _annual_days(text):
 
 def evidence_check(item, role, catalog, *, contract=()):
     from app.risk.citation_validator import _next_month_payday
-    from app.risk.closed_clause_controls import holds_diploma_until_exit
+    from app.risk.closed_clause_controls import holds_diploma_until_exit, subjective_bonus
 
     text = " ".join(normalize("NFC", item.masked_text).casefold().split())
 
@@ -253,9 +253,7 @@ def evidence_check(item, role, catalog, *, contract=()):
         )
     key = "BLLD2019:art104:cl1"
     if (
-        "thưởng" in text
-        and re.search(r"kỳ vọng (?:của )?(?:công ty|bên a|doanh nghiệp)", text)
-        and not re.search(r"quy chế|chỉ tiêu|phụ lục|được xác định|được hiểu|theo khoản|%|không", text)
+        subjective_bonus(item.masked_text)
         and "thưởng" in law(key)
         and "hoàn thành công việc" in law(key)
     ):

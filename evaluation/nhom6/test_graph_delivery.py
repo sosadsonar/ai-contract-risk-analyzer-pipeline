@@ -35,7 +35,16 @@ def test_machine_summary_preserves_slices_without_ids():
     for g in GROUPS:
         assert stats[g] == dict(n=2, improved=1, declined=1, both_out=0, stable_in_top8=0,
                                 saved5=1, lost5=1, saved8=1, lost8=0,
-                                already_lower_off=0, worse_after_graph_v3=1)
+                                already_lower_off=0, lost8_off=0, worse_after_graph_v3=1)
+
+
+def test_off_loss_is_a_subset_of_declines_even_when_graph_restores_target():
+    sample, ref = fixture()
+    row = sample["regressions"][0]
+    row["V3"]["graph_off"][3] = "other"
+    stats = summarize(sample, ref)[row["dataset"]]
+    assert stats["declined"] == stats["already_lower_off"] == stats["lost8_off"] == 1
+    assert stats["worse_after_graph_v3"] == 0
 
 
 @pytest.mark.parametrize("problem", [
