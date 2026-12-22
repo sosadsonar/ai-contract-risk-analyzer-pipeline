@@ -133,6 +133,18 @@ class LegalEdge:
     origin: str
 
 
+_TEXT_CUTOFFS = json.loads(Path(__file__).with_name("text_cutoffs.json").read_bytes())
+
+
+def _text_cutoff(citation_id: str, content: str) -> date | None:
+    versions = _TEXT_CUTOFFS.get(citation_id)
+    if not versions:
+        return None
+    digest = hashlib.sha256(" ".join(content.split()).encode()).hexdigest()
+    rule = versions.get(digest)
+    return date.fromisoformat(rule["last_applicable"]) if rule else None
+
+
 @dataclass(frozen=True)
 class LegalCorpus:
     corpus_version: str
@@ -148,16 +160,11 @@ class LegalCorpus:
 
     def require_runtime(self, day: date) -> None:
         """Keep archived snapshots readable for offline audits, never serve them outside their window."""
-        # NQ 66.18/2026/NQ-CP, Appendix I.4 C.II, effective 2026-07-01.
-        # Reject a known retired text while it is still declared current. Archive loading stays available.
-        if day >= date(2026, 7, 1) and any(
-            p.citation_id == "BLLD2019:art53:cl4" and p.effective_from <= day
-            and (p.effective_to is None or day <= p.effective_to)
-            and hashlib.sha256(" ".join(p.content.split()).encode()).hexdigest()
-            == "a45c71d46d7f2caf08b8b6c785a1581c607c6f145cb4865328114eab1f3e631c"
-            for p in self.provisions
-        ):
-            raise LegalCorpusConflict("Legal snapshot contains an unreviewed retired labour-subleasing rule")
+        for p in self.provisions:
+            if p.effective_from <= day <= (p.effective_to or date.max):
+                cutoff = _text_cutoff(p.citation_id, p.content)
+                if cutoff and day > cutoff:
+                    raise LegalCorpusConflict(f"Retired provision text: {p.citation_id}")
         if self.research_only or (self.analysis_until and day > self.analysis_until) or (self.analysis_from and day < self.analysis_from):
             raise LegalCorpusConflict("Legal snapshot not cleared for runtime on the analysis date")
 
@@ -633,6 +640,12 @@ def _load_corpus(folder: Path, *, allow_draft: bool = False) -> LegalCorpus:
             if raw_p["effective_to"] is not None
             else None
         )
+        # Opt-in drafts project narrower applicability into the common retrieval
+        # interval. Preserve the formal end date in the original source file.
+        if status == "DRAFT" and manifest.get("apply_text_cutoffs") is True:
+            cutoff = _text_cutoff(raw_p["citation_id"], raw_p["content"])
+            if cutoff:
+                eff_to = min(eff_to or date.max, cutoff)
         provisions_list.append(LegalProvision(
             citation_id=raw_p["citation_id"],
             document_id=raw_p["document_id"],

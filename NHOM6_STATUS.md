@@ -1,5 +1,7 @@
 # NHÓM 6 · Tiến độ theo Rubric19 · 21/12/2026
 
+**N3 cập nhật 22/12/2026.** [Data23 Dev, N3-lite-B → N3-lite-C](docs/acceptance/N3_DEV.md) đạt macro-F1 actual 64,92% → 87,49%, FN NSDLĐ 69 → 23. Chốt [D làm mốc chính cho N2](docs/acceptance/N3_FINAL_N2.md). D chạy đủ 36 phiên, macro-F1 actual 85,03%, FN NSDLĐ 29. Trên cùng dự đoán D, bổ sung nguồn tăng macro-F1 supported từ 43,47% lên 50,28%, giảm thẻ thiếu nguồn từ 89 xuống 78/176. Đã hoàn thành cải thiện trên Dev kết quả không như mong đợi. Chưa chấm M3b và nghiệm thu T1/T2 độc lập.
+
 **Chưa đủ bằng chứng đạt tiêu chí môn học.** Mốc mã nguồn là `d47f505` trên `review/n6-handoff18`. [Kế hoạch và phân công](docs/superpowers/plans/2026-12-21-n6-followup14.md) cập nhật thứ tự ưu tiên của [#69](https://github.com/sosadsonar/ai-contract-risk-analyzer-pipeline/issues/69). Chưa có phản hồi nhận việc trên issue. Không dùng CI của 89e68f9 cho đợt này.
 
 Căn cứ là bản tổng hợp đề bài trên Personal, `N6_Rubric19/00_CHOT.md` trùng `N6_SCOPE_TODAY.md` (SHA-256 `3be4e8057b96dc867b79a614f62bf75af791f51aaa4966e145fbca5a3fb9be4`). Các quy ước đo của nhóm cần được ghi riêng khi nộp.

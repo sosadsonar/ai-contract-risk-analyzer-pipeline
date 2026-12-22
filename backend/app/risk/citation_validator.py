@@ -39,6 +39,7 @@ from app.risk.closed_clause_controls import (
     probation_shortfall,
     single_document_retention,
     single_lateness_fine,
+    subjective_bonus,
 )
 from app.risk.local_contradictions import contradicted as disproved
 from app.risk.local_contradictions import invalid_trial_claim
@@ -750,6 +751,12 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
             continue
         if conflict == "linked":
             scope = ("art97:cl2",)
+        # A vague performance standard alone says nothing about publication of a bonus policy.
+        if (ppe_clause and it.risk_labels == ["BONUS_BENEFITS"] and it.basis_type == "AMBIGUOUS"
+                and not it.related_clause_ids and subjective_bonus(ppe_clause)):
+            scope = ("art104:cl1",)
+            if re.search(r"(?:chưa|không)\s+(?:được\s+)?(?:công bố|công khai)", it.explanation.casefold()):
+                scope = ()
         labels = set(it.risk_labels)
         recognized_issue = (
             ("PROBATION" in labels and labels <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"})

@@ -365,6 +365,7 @@ async def analyze(
     enter(Stage.LEGAL_RETRIEVAL)
     effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
     local_dev = _local_numbering(cfg)
+    gemini_dev = getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "gemini"
     area = None
     if local_dev and deps.wage_annex:
         from app.legal.workplace import locate
@@ -395,6 +396,11 @@ async def analyze(
                 ranker, deps.data_graph, masked_by_id[c.clause_id], query, analysis_date, retrieval_cfg, focus,
             )
             art.graph_fallbacks += int(fallback)
+            if (gemini_dev
+                    and getattr(deps.corpus, "corpus_version", None) == "n2_guidance_graph_20261219"):
+                from app.legal.topic_candidates import focus_topics
+
+                pool = focus_topics(pool, masked_by_id[c.clause_id], effective)
             if local_dev:
                 from app.ai.schedule_query import SCHEDULE_QUERY, include_schedule, schedule_topic
                 from app.risk.local_bounds import refine
@@ -446,6 +452,11 @@ async def analyze(
             qualified_parent=c.clause_id in qualified, wage_area=area))
     art.risk_output = await analyze_risks(role.value, items, catalog, deps.provider, deps.ledger, cfg,
                                           cancel=check_cancel)
+    if gemini_dev and getattr(cfg, "DEV_EVIDENCE_FOLLOWUP", False):
+        from app.risk.evidence_followup import supplement
+
+        revised = await supplement(art.risk_output.items, masked_by_id, effective, art.candidates, catalog, role.value, deps, check_cancel)
+        art.risk_output = replace(art.risk_output, items=revised, prompt_version=art.risk_output.prompt_version + "+evidence-v1")
     if done(Stage.RISK_ANALYSIS, art):
         return art
 

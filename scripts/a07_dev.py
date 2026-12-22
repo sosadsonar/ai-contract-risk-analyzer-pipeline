@@ -113,7 +113,12 @@ def measure(package):
             source = m._source(root / folder / f"{doc}.{suffix}", geom["source_sha256"])
             masked = m.mask(source)
             require(len(source) == len(masked.masked_text) and unicodedata.is_normalized("NFC", source), "MASK")
-            seg = segment(source, masked.masked_text, masked.pii_spans, enable_plus_lists=True, enable_blank_line_paragraphs=True)
+            # The A07 receipt was locked with rules_v1.3, before single-line splitting.
+            seg = segment(
+                source, masked.masked_text, masked.pii_spans,
+                enable_plus_lists=True, enable_blank_line_paragraphs=True,
+                enable_single_line_paragraphs=False,
+            )
             eligible = {x.clause_id for x in masked_items_from_segmentation(seg, masked.masked_text)}
             clauses = seg.clauses
             spans = {s["gold_clause_ref"]: (s["start_char"], s["end_char"]) for s in geom["segments"]}

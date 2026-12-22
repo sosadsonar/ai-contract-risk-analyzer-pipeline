@@ -23,16 +23,18 @@ def _table_lines(page) -> tuple[list[_Line], list[tuple[float, float, float, flo
     rows: list[_Line] = []
     bounds: list[tuple[float, float, float, float]] = []
     for table in page.find_tables():
-        cells = table.extract()
-        if len(cells) < 2 or max((len(row) for row in cells), default=0) < 2:
+        cells = table.rows
+        if len(cells) < 2 or table.col_count < 2:
             continue
         x0, y0, x1, y1 = table.bbox
         bounds.append(table.bbox)
         row_height = (y1 - y0) / len(cells)
         for index, cells_in_row in enumerate(cells):
             text = " | ".join(
-                value for cell in cells_in_row if cell is not None
-                if (value := " ".join(str(cell).split()))
+                # Use the same text layer as the body. Table.extract() can
+                # insert spaces inside Vietnamese words after accented glyphs.
+                value for cell in cells_in_row.cells if cell is not None
+                if (value := " ".join(page.get_textbox(cell).split()))
             )
             if text:
                 rows.append(_Line(x0, y0 + index * row_height, x1,
