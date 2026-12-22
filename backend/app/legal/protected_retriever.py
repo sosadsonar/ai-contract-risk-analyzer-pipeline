@@ -91,6 +91,10 @@ class ProtectedRetriever:
                 self.error = None
             try:
                 return self._encoder.encode(texts)
+            except ValueError as exc:
+                # Over-length input is a batch-level limit, not a CUDA session fault.
+                if str(exc) == "TOKEN_LIMIT" or self.device != "cuda" or not self._auto:
+                    return None
             except Exception:
                 if self.device != "cuda" or not self._auto:
                     return None

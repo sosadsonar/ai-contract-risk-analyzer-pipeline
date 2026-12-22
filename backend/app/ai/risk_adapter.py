@@ -694,6 +694,7 @@ async def analyze_risks(
                         provider, ledger, model_id=model_id, messages=span_messages(check, item),
                         response_schema=SPAN_SCHEMA, timeout_s=cfg.LLM_TIMEOUT_SECONDS,
                         validate=lambda data: confirms_span(check, item, data),
+                        allow_context_growth=len(batch) == 1,
                         max_retries=cfg.LLM_AUTO_RETRY, cancel=cancel,
                     )
                     if cancel is not None and cancel():
