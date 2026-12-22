@@ -23,6 +23,10 @@ _SIGNING_PARTY_COLUMNS = re.compile(
     r"(?i)người\s+(?:sử\s+dụng\s+)?lao\s+động[ \t\n]+"
     r"người\s+(?:sử\s+dụng\s+)?lao\s+động:?"
 )
+# An all-caps signing-party line that opens a span after the last article (rules_v1.9_dev block).
+_SIGNING_PARTY_LINE = re.compile(
+    r"^(?:NGƯỜI\s+(?:SỬ\s+DỤNG\s+)?LAO\s+ĐỘNG|ĐẠI\s+DIỆN|BÊN\s+[AB]\b)[^\n]*$", re.M
+)
 _PLACEHOLDER_ONLY = re.compile(r"^[\s.\u2026_\-–—]+$")
 _HEADING = re.compile(r"(?i)^(?:chương|mục|điều|dieu)\s+(?:\d+[a-z]?|[ivxlcdm]+)\b")
 _CONTRACT_TITLE = re.compile(r"(?i)^(?:hợp\s+đồng|cộng\s+hòa|độc\s+lập|số\s*:)\b")
@@ -100,6 +104,11 @@ def source_position_metadata(clauses: list) -> list[dict[str, bool]]:
         if last_article is not None and i < last_article:
             continue
         source = clause.original_text.lstrip()
+        opening = _SIGNING_PARTY_LINE.match(source)
+        if (last_article is not None and i > last_article and opening
+                and all(c.isupper() for c in opening.group() if c.isalpha())):
+            signature = i
+            break
         if _SIGNATURE.match(source) or (
             first_article is not None and i > first_article and _WITNESS.match(source)
         ):

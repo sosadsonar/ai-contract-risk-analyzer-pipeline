@@ -9,7 +9,9 @@ def test_separator_fn_kept_and_same_threshold():
     result = summarize([("Kín\n- ví dụ", [(0, 3), (3, 6), (6, 11)], [(0, 3), (4, 11)]),
                         ("Ví dụ", [(0, 5)], [(0, 4)])])
     assert result == {"documents": 2, "tp": 2, "fp": 1, "fn": 2, "gold": 4, "predicted": 3, "iou": 0.80,
-                      "f1": 4 / 7, "fnr": 0.5, "no_alnum": 1, "no_alnum_fn": 1}
+                      "f1": 4 / 7, "fnr": 0.5, "no_alnum": 1, "no_alnum_fn": 1,
+                      "content_only_secondary": {"gold": 3, "marker_or_label_gold": 1, "marker_or_label_fn": 1,
+                                                 "tp": 2, "fp": 1, "fn": 1, "f1": 4 / 6, "fnr": 1 / 3}}
     assert "Kín" not in json.dumps(result, ensure_ascii=False)
 
 
@@ -63,3 +65,20 @@ def test_dev_breakdown_conserves_misses_and_never_changes_matching():
     assert sum(p["gold"] for p in parts.values()) == scored["gold"]
     assert sum(p["fn"] for p in parts.values()) == scored["fn"]
     assert parts["clause_text"] == {"gold": 3, "fn": 2}
+
+
+@pytest.mark.parametrize("part,expected", [("-", True), ("  +  ", True), ("a)", True), ("đ)", True), ("(b)", True),
+                                           ("2.", True), ("iv)", True), (",", True), ("…", True),
+                                           ("Nghĩa vụ", False), ("a) Lương", False), ("2. Quyền lợi:", False)])
+def test_marker_only_rows_for_secondary_view(part, expected):
+    from scripts.dev_span_audit import marker_only
+    assert marker_only(part) is expected
+
+
+def test_secondary_view_moves_a_matched_marker_to_fp_and_keeps_primary():
+    from scripts.dev_span_audit import summarize
+
+    result = summarize([("a) Lương", [(0, 2), (3, 8)], [(0, 2), (3, 8)])])
+    assert (result["tp"], result["fp"], result["fn"], result["f1"]) == (2, 0, 0, 1.0)
+    content = result["content_only_secondary"]
+    assert (content["tp"], content["fp"], content["fn"], content["gold"]) == (1, 1, 0, 1)
