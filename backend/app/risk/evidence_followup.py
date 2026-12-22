@@ -68,7 +68,7 @@ async def supplement(rows, texts, active, pools, catalog, role, deps, cancel):
                 {"role": "user", "content": json.dumps(dict(role=role, items=list(requests.values())), ensure_ascii=False)}]
     response, accepted = await call_with_retry(
         deps.provider, deps.ledger, model_id=cfg.GEMINI_MODEL_ID, messages=messages, response_schema=SCHEMA,
-        timeout_s=cfg.LLM_TIMEOUT_SECONDS, validate=validate, max_retries=0, cancel=cancel)
+        timeout_s=cfg.LLM_TIMEOUT_SECONDS, validate=validate, max_retries=getattr(cfg, "LLM_AUTO_RETRY", 0), cancel=cancel)
     if response.model_id != cfg.GEMINI_MODEL_ID:
         raise ValueError("review model mismatch")
     out = []
