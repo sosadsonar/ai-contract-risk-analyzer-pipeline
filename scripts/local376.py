@@ -19,10 +19,11 @@ def configure():
     encoder = Path(os.getenv("EMBEDDING_MODEL_DIR", ROOT / "runtime" / f"ait-{REV}")).resolve()
     ref = ROOT / "evaluation/nhom6/gemini376"
     if not (folder / "manifest.yaml").is_file():
-        raise SystemExit("Supply the private 376 corpus as described in evaluation/nhom6/gemini376")
-    for filename in ("manifest.yaml", "label_map.yaml"):
-        if (folder / filename).read_bytes() != (ref / filename).read_bytes():
-            raise SystemExit(f"Profile mismatch: {filename}")
+        raise SystemExit("Supply the private 376/380 corpus as described in evaluation/nhom6/gemini376")
+    if os.getenv("N6_ALLOW_CUSTOM_CORPUS", "").strip().lower() not in {"1", "true", "yes"}:
+        for filename in ("manifest.yaml", "label_map.yaml"):
+            if (folder / filename).read_bytes() != (ref / filename).read_bytes():
+                raise SystemExit(f"Profile mismatch: {filename} (set N6_ALLOW_CUSTOM_CORPUS=1 for candidate380)")
     corpus = load_corpus(folder, allow_draft=True)
     corpus.require_runtime(date.today())
     Index(cache, corpus)

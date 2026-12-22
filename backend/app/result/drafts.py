@@ -16,6 +16,16 @@ from app.risk.closed_clause_controls import (
 
 
 def _draft(role, risk, clause, sources, clauses=None, area=None):
+    return _draft_strict(role, risk, clause, sources, clauses, area) or _fallback(role, risk, clause, sources)
+
+
+def _fallback(role, risk, clause, sources):
+    from app.result.draft_templates import fallback_template
+
+    return fallback_template(role, risk, clause, sources)
+
+
+def _draft_strict(role, risk, clause, sources, clauses=None, area=None):
     if (
         role not in {"EMPLOYEE", "EMPLOYER"}
         or risk.get("needs_review")
