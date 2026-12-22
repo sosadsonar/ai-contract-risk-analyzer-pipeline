@@ -133,12 +133,13 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
       (e.currentTarget.children[target] as HTMLElement).focus({preventScroll:true});
     }}>
       {items.map(r => {
-        const name = display.get(r.clause_id)!;
+        const name = display.get(r.clause_id) ?? r.clause_id;
         const title = r.needs_review ? FILTERS.REVIEW : r.risk_labels.map(labelName).join(", ");
+        const splitAt = name.lastIndexOf(" ");
         return <button key={r.clause_id} tabIndex={activeId===r.clause_id ? 0 : -1} aria-current={activeId===r.clause_id} data-tone={group(r)}
           aria-label={name + ", " + title + ", " + FILTERS[group(r)]} onClick={() => choose(r.clause_id)}>
-          <small>{name.slice(0,name.lastIndexOf(" "))}</small>
-          <b>{name.slice(name.lastIndexOf(" ")+1)}</b><span>{title}</span>
+          <small>{splitAt > 0 ? name.slice(0,splitAt) : ""}</small>
+          <b>{splitAt > 0 ? name.slice(splitAt+1) : name}</b><span>{title}</span>
         </button>;
       })}
     </nav>
@@ -199,16 +200,17 @@ const ClauseText = memo(function ClauseText({segment,related,active,filter,choos
 function Card({risk,data,display,locate}: {
   risk: RiskResult; data: FinalResult; display: Map<string,string>; locate: (id:string)=>void;
 }) {
-  const clause = data.clauses.find(c => c.clause_id === risk.clause_id)!;
+  const clause = data.clauses.find(c => c.clause_id === risk.clause_id);
   const topics = risk.risk_labels.map(labelName);
   const bases = [...new Set(risk.risk_basis.map(b => labelName(b.basis_type)))];
   return <article aria-live="polite" tabIndex={0}>
     <div className="details">
-      <button className="link" onClick={() => locate(risk.clause_id)}>{display.get(risk.clause_id)}</button>
-      {!risk.needs_review && <> · {clause.clause_labels.map(labelName).join(", ")}
+      <button className="link" onClick={() => locate(risk.clause_id)}>{display.get(risk.clause_id) ?? risk.clause_id}</button>
+      {!risk.needs_review && <>
+        {clause ? <> · {clause.clause_labels.map(labelName).join(", ")}</> : null}
         {risk.severity && " · " + bases.join(", ")}</>}
       {risk.related_clause_ids?.map(id => <button key={id} className="link" onClick={() => locate(id)}>
-        Liên quan {display.get(id)?.toLocaleLowerCase("vi")}
+        Liên quan {(display.get(id) ?? id).toLocaleLowerCase("vi")}
       </button>)}
     </div>
     <h3>{risk.needs_review ? FILTERS.REVIEW : topics.join(" · ")}</h3>
@@ -216,11 +218,11 @@ function Card({risk,data,display,locate}: {
     <strong>{!risk.severity && !risk.needs_review ? "Nhận định cần kiểm chứng" : "Vì sao cần lưu ý?"}</strong>
     <p>{risk.explanation}</p>
     {risk.citation_ids.map(id => {
-      const source = data.citations.find(c => c.citation_id===id)!;
-      return <Source key={id} source={source}/>;
+      const source = data.citations.find(c => c.citation_id===id);
+      return source ? <Source key={id} source={source}/> : null;
     })}
     {risk.recommendation && <Draft value={risk.recommendation}/>}
-    <details><summary>Trích nguyên văn</summary><blockquote>{clause.original_text}</blockquote></details>
+    {clause && <details><summary>Trích nguyên văn</summary><blockquote>{clause.original_text}</blockquote></details>}
   </article>;
 }
 

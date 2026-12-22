@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Component, type ErrorInfo, type ReactNode, useEffect, useRef, useState } from "react";
 import * as api from "./api/client";
 import type { Role } from "./api/types";
 import { initialState, SessionFlow } from "./lib/sessionFlow";
@@ -16,7 +16,31 @@ function download(blob: Blob, id: string, role: Role) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+class AppErrorBoundary extends Component<{children: ReactNode}, {error: Error | null}> {
+  state: {error: Error | null} = {error: null};
+  static getDerivedStateFromError(error: Error) { return {error}; }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("ACRA UI render error:", error, info.componentStack);
+  }
+  render() {
+    if (this.state.error) {
+      return <main className="progress wrap"><section className="card" role="alert">
+        <h1>Giao diện gặp lỗi hiển thị</h1>
+        <p>{this.state.error.message || "Không thể hiển thị kết quả phân tích."}</p>
+        <div className="actions">
+          <button onClick={() => window.location.reload()}>Tải lại trang</button>
+        </div>
+      </section></main>;
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
+  return <AppErrorBoundary><AppInner/></AppErrorBoundary>;
+}
+
+function AppInner() {
   const [state, setState] = useState(initialState);
   const [flow] = useState(() => new SessionFlow(api, setState, download));
   const help = useRef<HTMLDialogElement>(null);
