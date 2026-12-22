@@ -104,19 +104,43 @@ So sánh [risk_v1.py](../../backend/app/ai/prompts/risk_v1.py) ở `bc80bc8` và
 2. F2 thêm vào F1 ranh giới lương. Kỳ hạn, điều kiện chi trả, quyền thay đổi hoặc mốc tính thuộc vấn đề tương ứng. Chỉ thêm nhãn lương khi chính mức tiền, tỷ lệ trả hoặc cấu phần có vấn đề độc lập. Tách tỷ lệ trả thêm khỏi yêu cầu làm thêm. F3 thử riêng ranh giới phạt và kỷ luật trên nền F1 để đo hiệu quả từng thay đổi.
 3. So sánh theo cùng vị trí–vai, theo dõi nhãn thừa, FP trên NONE, FN từng vai, precision và Macro-F1 supported. Kiểm tra có giữ được mức 14 FN actual NSDLĐ của E và giảm FP về gần D hay không. Chạy lặp cấu hình tốt nhất và đối chứng để đo dao động. Trước khi chốt, kiểm tra trên dữ liệu độc lập có cả điều khoản thực sự chứa hai rủi ro. Không ép một nhãn trong adapter hoặc viết quy tắc theo mã tài liệu.
 
-## N3-lite-D-368 · Thử nghiệm retrieval đã lưu riêng
+## N3-lite-F1 · Kiểm tra quy tắc mặc định một nhãn
 
-Giữ prompt Risk bfc935ab và cache phân loại B. Đổi đồng thời kho sang V3 DRAFT 368 mục và bổ sung ứng viên theo chủ đề sau ba seed, vẫn giới hạn 8 nguồn. Không quy toàn bộ thay đổi cho thuật toán. Chạy thử 4 DOCX hai vai (32 → 21 thẻ thiếu nguồn), tái sử dụng 8 phiên này rồi hoàn tất 28 phiên còn lại. 54 lượt gọi, loại 17 lỗi 503 và 1 lỗi mạng.
+**F1 đạt cả hai mục tiêu trên actual.** So với E, số FP do gắn thừa nhãn giảm 35 → 23 (−34,29%) và FN của NSDLĐ giảm 14 → 12. Tuy nhiên, FN của NLĐ tăng 12 → 21. Khi chỉ tính supported, FN của NSDLĐ cũng tăng 54 → 58.
 
-| Chỉ số | C | D cũ · 368 |
-|---|---:|---:|
-| Macro-F1 actual | 87,49% | 86,26% |
-| Macro-F1 supported | 47,67% | 56,58% |
-| TP/FP/FN supported | 91/7/119 | 112/10/98 |
-| FN actual NSDLĐ | 23 | 29 |
-| Thẻ thiếu nguồn | 87/180 | 61/180 |
+Cả ba lượt hoàn tất cùng 36 phiên Data23, dùng cùng cache phân loại B. F1 dùng prompt `2e8ad4e0`, yêu cầu kiểm tra xem vấn đề thứ hai còn tồn tại nếu vấn đề chính đã được khắc phục. Cấu hình lưu của E và F1 chỉ khác mã băm nguồn. F1 ghi nhận 57 phản hồi HTTP 200 và 12 lỗi 503. Các chỉ số dưới đây tính sau bước bổ sung căn cứ, theo thứ tự **D → E → F1**.
 
-Trong 87 vị trí khoản–vai thiếu nguồn, 23 nay có nguồn, 56 vẫn thiếu, 8 mất thẻ. Có thêm 5 vị trí thiếu nguồn (2 mất nguồn và 3 mới). 128 lượt trích dẫn đều nằm trong ứng viên còn hiệu lực. Chưa chấm M3b. Cần kiểm phạm vi 10 vị trí dẫn Điều 20, 8 vị trí dẫn Điều 105 và trường hợp dẫn Điều 21 về hình thức hợp đồng. Kết quả này chỉ áp dụng cho bản thử 368 mục đã lưu riêng.
+| Vai · chế độ | TP/FP/FN | Macro-F1 | Micro-F1 | FNR |
+|---|---|---:|---:|---:|
+| NLĐ · actual | 94/10/11 → 93/23/12 → 84/17/21 | 89,95 → 85,78 → 81,76% | 89,95 → 84,16 → 81,55% | 10,48 → 11,43 → 20,00% |
+| NSDLĐ · actual | 76/7/29 → 91/19/14 → 93/13/12 | 78,55 → 85,15 → 88,76% | 80,85 → 84,65 → 88,15% | 27,62 → 13,33 → 11,43% |
+| Gộp · actual | 170/17/40 → 184/42/26 → 177/30/33 | 85,03 → 85,63 → 85,39% | 85,64 → 84,40 → 84,89% | 19,05 → 12,38 → 15,71% |
+| NLĐ · supported | 52/7/53 → 43/17/62 → 46/14/59 | 53,50 → 41,61 → 47,45% | 63,41 → 52,12 → 55,76% | 50,48 → 59,05 → 56,19% |
+| NSDLĐ · supported | 43/6/62 → 51/14/54 → 47/10/58 | 45,83 → 50,67 → 48,49% | 55,84 → 60,00 → 58,02% | 59,05 → 51,43 → 55,24% |
+| Gộp · supported | 95/13/115 → 94/31/116 → 93/24/117 | 50,28 → 46,89 → 48,31% | 59,75 → 56,12 → 56,88% | 54,76 → 55,24 → 55,71% |
+
+### FP giảm ở đâu?
+
+| Chỉ số actual | D | E | F1 |
+|---|---:|---:|---:|
+| Nhãn thừa khi đã có nhãn đúng | 11 | 35 | 23 |
+| Trong đó, NLĐ | 7 | 19 | 11 |
+| Trong đó, NSDLĐ | 4 | 16 | 12 |
+| Sai nhãn và bỏ mất nhãn đúng | 4 | 2 | 7 |
+| Báo sai trên NONE | 2 | 5 | 0 |
+| Tổng FP | 17 | 42 | 30 |
+| Precision gộp | 90,91% | 81,42% | 85,51% |
+
+Nhãn lương thừa giảm 14 → 5, đóng góp 9/12 mức giảm ròng. Nhãn kỷ luật thừa chỉ giảm 10 → 9, nhãn giờ làm thừa giữ nguyên 3. F1 vẫn còn hơn gấp đôi số nhãn thừa của D. Trên supported, FP do nhãn thừa lần lượt là 10, 25 và 18.
+
+Ghép theo tài liệu, vai, vị trí và nhãn cho thấy trong 35 nhãn thừa của E, F1 giữ lại 16, loại đúng 14 mà vẫn giữ nhãn chính, còn 5 trường hợp mất nhãn chính. Trong 5 trường hợp đó, 4 vẫn giữ nhãn sai và 1 mất cả cảnh báo. F1 cũng phát sinh 7 nhãn thừa mới. Vì vậy, mức giảm ròng 12 không đồng nghĩa với 12 thẻ được sửa đúng.
+
+### FN có được giữ ở từng vai?
+
+- **NSDLĐ.** Trong 14 FN actual của E, F1 tìm lại 7 và vẫn bỏ sót 7. F1 phát sinh 5 FN mới, mỗi nhóm một trường hợp về kỷ luật, phạt/khấu trừ, lương, giờ làm và phân biệt đối xử. Tổng còn 12 FN, thấp nhất trong ba lượt. Số TP supported lại giảm từ 51 xuống 47, nên cần rà riêng căn cứ.
+- **NLĐ.** F1 tìm lại 2 trường hợp nhưng bỏ sót thêm 11, trong đó có 2 về căn cứ chấm dứt/báo trước và 2 về hạn chế sau nghỉ việc. Sáu trong 7 FP sai nhãn của F1 thuộc NLĐ. Gộp hai vai, số FN actual tăng 26 → 33 dù NSDLĐ cải thiện.
+
+**Đề xuất tiếp theo.** Giữ F1 làm mốc cho NSDLĐ trên actual. Trước khi áp dụng cho cả hai vai, rà 11 FN mới của NLĐ và thử tách bước phát hiện rủi ro chính khỏi bước kiểm tra nhãn phụ. Chỉ áp dụng câu hỏi giả định đã khắc phục cho nhãn phụ. Chạy lặp đối chứng E và F1 để kiểm tra độ ổn định, đồng thời kiểm tra điều khoản có hai rủi ro thực sự trên bộ độc lập vì Data23 chỉ có một nhãn tham chiếu mỗi vị trí–vai.
 
 ## N3-Q · Data23
 
