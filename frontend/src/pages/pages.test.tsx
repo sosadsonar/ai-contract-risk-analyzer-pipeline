@@ -40,6 +40,32 @@ describe("Upload page SSR contract", () => {
 });
 
 describe("Progress page SSR contract (VALIDATING / REJECTED / FAILED / SESSION_NOT_FOUND)", () => {
+  it("renders COMPLETED with null progress without crashing", () => {
+    mockPollState = {
+      status: {
+        session_id: "sess-done",
+        status: "COMPLETED",
+        stage: "ASSEMBLY",
+        manual_retry_count: 0,
+        progress: null,
+        error_code: null,
+        updated_at: "2026-12-22T08:00:00Z",
+      },
+      pollError: null,
+      restartPolling: () => {},
+    };
+    const html = renderToStaticMarkup(
+      createElement(Progress, {
+        sessionId: "sess-done",
+        role: "EMPLOYEE",
+        onCompleted: () => {},
+        onReset: () => {},
+      }),
+    );
+    expect(html).toContain("Đang tải kết quả");
+    expect(html).not.toContain("đơn vị");
+  });
+
   it("renders VALIDATING stage without exposing raw internal error codes", () => {
     mockPollState = {
       status: {

@@ -35,9 +35,9 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
     : missing ? messageFor(pollError) : failed || rejected ? messageFor(status?.error_code) : "";
   const count = status?.manual_retry_count ?? 0;
   const progress = status?.progress;
-  const targetPercent = state === "COMPLETED" ? 100
-    : progress && progress.total_units > 0
-      ? Math.max(0, Math.min(100, Math.round(progress.completed_units / progress.total_units * 100))) : null;
+  const percent = progress && progress.total_units > 0
+    ? Math.max(0, Math.min(100, Math.round(progress.completed_units / progress.total_units * 100))) : null;
+  const targetPercent = state === "COMPLETED" ? 100 : percent;
   const [smoothPercent, setSmoothPercent] = useState<number>(targetPercent ?? 4);
 
   useEffect(() => {
@@ -56,7 +56,6 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
     }, 120);
     return () => clearInterval(id);
   }, [targetPercent, state, failed, rejected, expired, missing]);
-  const percent = targetPercent;
 
   useEffect(() => {
     if (!wrong && state === "COMPLETED" && !completed.current) {
@@ -118,7 +117,7 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
         <div className={percent === null ? "progress-track indeterminate" : "progress-track"} aria-hidden="true">
           <div className="progress-fill" style={{transform: `scaleX(${Math.max(0.04, Math.min(1, smoothPercent / 100))})`}}/>
         </div>
-        {percent !== null && <small>{progress!.completed_units} / {progress!.total_units} đơn vị ({percent}%)</small>}
+        {progress && percent !== null && <small>{progress.completed_units} / {progress.total_units} đơn vị ({percent}%)</small>}
         {pollError && <p role="alert">{messageFor(pollError)}</p>}
       </>}
       {error && (!status || failed) && <p role="alert">{error}</p>}
