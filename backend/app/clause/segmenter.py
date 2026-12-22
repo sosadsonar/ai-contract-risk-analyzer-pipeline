@@ -460,6 +460,7 @@ def segment(
     enable_repeated_numbers: bool = False,
     enable_irregular_numbers: bool = False,
     enable_letter_restarts: bool = False,
+    enable_single_line_paragraphs: bool = True,
 ) -> SegmentationResult:
     """Cắt hợp đồng thành clause. Chạy trên `masked_text`, span tính trên `canonical_text`.
 
@@ -510,7 +511,7 @@ def segment(
 
     if enable_blank_line_paragraphs:
         body_start = next((mark.start for mark in marks if mark.kind == ARTICLE), first)
-        body_uses_lines = not _BLANK_LINE.search(masked_text, body_start, n)
+        body_uses_lines = enable_single_line_paragraphs and not _BLANK_LINE.search(masked_text, body_start, n)
         split_pieces: list[tuple[int, int, Optional[int]]] = []
         for a, b, mi in pieces:
             single = body_uses_lines and not enable_list_resets and mi is not None and marks[mi].kind == ARTICLE
@@ -594,6 +595,7 @@ def segment(
         else IRREGULAR_NUMBER_VERSION if enable_irregular_numbers
         else REPEATED_NUMBER_VERSION if enable_repeated_numbers
         else LIST_RESET_SEGMENTATION_VERSION if enable_list_resets
+        else "rules_v1.3" if enable_blank_line_paragraphs and not enable_single_line_paragraphs
         else BLANK_PARAGRAPH_SEGMENTATION_VERSION if enable_blank_line_paragraphs
         else PLUS_SEGMENTATION_VERSION if enable_plus_lists
         else SEGMENTATION_VERSION

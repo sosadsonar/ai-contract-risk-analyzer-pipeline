@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_HMAC_SALT: str | None = None
     RATE_LIMIT_WINDOW_SECONDS: int = Field(default=600, gt=0)
     DATA_GRAPH_ENABLED: bool = True
+    DEV_EVIDENCE_FOLLOWUP: bool = False
     CLAUSE_GRAPH_ENABLED: bool = True
     RETRIEVAL_SEED_K: int = Field(default=3, gt=0)
     RETRIEVAL_FINAL_K: int = Field(default=8, gt=0)

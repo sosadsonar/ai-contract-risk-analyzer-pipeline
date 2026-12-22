@@ -43,6 +43,22 @@ def _clause_body(clause: str) -> str:
     return " ".join(_HEADING.sub("", text, count=1).split())
 
 
+def subjective_bonus(clause: str) -> bool:
+    """Narrow trigger for the discretionary performance criterion, never the publication procedure."""
+    text = _clause_body(clause)
+    return bool(
+        "thưởng" in text
+        and re.search(r"\bkỳ vọng (?:của )?(?:công ty|bên a|doanh nghiệp)\b", text)
+        and not re.search(
+            r"quy chế|chỉ tiêu|phụ lục|được xác định|được hiểu|theo khoản|%|không|công bố|công khai|"
+            r"ví dụ|giả sử|giả định|bãi bỏ|thay thế|hủy bỏ|hợp đồng cũ|"
+            r"\d+(?:[.,]\d+)?\s*(?:sản phẩm|đơn hàng|hợp đồng|khách hàng|điểm|dự án|giao dịch)\b|"
+            r"(?:đạt|vượt|ít nhất|tối thiểu|từ|bán đủ|hoàn thành)\s+(?:doanh số\s+)?\d",
+            text,
+        )
+    )
+
+
 _TASK_AT_SITE = re.compile(
     r"(?:điều \d+[.:] (?:công việc|mô tả công việc|vị trí công việc) )?"
     r"(?:người lao động|nlđ) làm công việc (?P<task>[^\W\d_]+(?: [^\W\d_]+){0,4}) "

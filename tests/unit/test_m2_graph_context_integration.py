@@ -234,7 +234,7 @@ class TestEndToEndMockProvider:
         items_with_context = attach_graph_context(ITEMS_BASE, GRAPH, MASKED)
         output = run(analyze_risks("EMPLOYEE", items_with_context, CANDS, provider, InMemoryLedger(), CFG))
         assert output.model_id == "mock-model"
-        assert output.prompt_version.startswith("risk_prompt_v2+")  # X-22
+        assert output.prompt_version.startswith("risk_prompt_v3+")  # X-22
 
     def test_end_to_end_output_schema_valid(self):
         provider = FakeProvider()

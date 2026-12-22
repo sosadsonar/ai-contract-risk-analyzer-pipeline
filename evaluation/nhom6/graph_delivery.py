@@ -59,7 +59,7 @@ def summarize(delivery, metrics):
             declined=sum(_bucket(a) < _bucket(b) for a, b in rows.values()),
             stable_in_top8=sum(a == b and a is not None for a, b in rows.values()),
             both_out=sum(a is None and b is None for a, b in rows.values()),
-            already_lower_off=0, worse_after_graph_v3=0,
+            already_lower_off=0, lost8_off=0, worse_after_graph_v3=0,
             **{name: len(keys) for name, keys in transitions.items()},
         )
 
@@ -76,6 +76,7 @@ def summarize(delivery, metrics):
         new_off, new_on = _positions(detail["V3"], target)
         require([old_on, new_on] == pairs[group][row["case_id"]])
         result[group]["already_lower_off"] += int(_bucket(old_off) < _bucket(new_off))
+        result[group]["lost8_off"] += int(old_off is not None and new_off is None)
         result[group]["worse_after_graph_v3"] += int(_bucket(new_off) < _bucket(new_on))
     return result
 

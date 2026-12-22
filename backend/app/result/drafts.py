@@ -11,6 +11,7 @@ from app.risk.closed_clause_controls import (
     probation_shortfall,
     single_document_retention,
     single_lateness_fine,
+    subjective_bonus,
 )
 
 
@@ -175,9 +176,7 @@ def _draft(role, risk, clause, sources, clauses=None, area=None):
             label == "BONUS_BENEFITS"
             and key == "BLLD2019:art104:cl1"
             and "hoàn thành công việc" in basis
-            and "thưởng" in text
-            and "kỳ vọng" in text
-            and "không" not in text
+            and subjective_bonus(clause)
         ):
             subject = "tiêu chí xét thưởng"
             wording = "Việc xét thưởng dựa trên các tiêu chí, cách đo kết quả và kỳ đánh giá được công bố trước trong quy chế thưởng."

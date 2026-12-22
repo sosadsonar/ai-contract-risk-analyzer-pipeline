@@ -1,17 +1,18 @@
 {
   "schema_version": "ms3_version_pins_v1",
   "milestone": "MS-3 (Week 8 technical freeze, EV-07)",
-  "data_submodule_commit": "34dea228500229f6f2b1c1d536cfd140e0da2a69",
+  "data_submodule_commit": "b81d03fc0b84ec88be838f9460127f4c3671052c",
   "runtime_versions": {
     "pipeline_version": "pipeline_v1",
-    "pdf_extraction_version": "extract_pdf_v1",
+    "pdf_extraction_version": "extract_pdf_v2",
     "docx_extraction_version": "extract_docx_v2",
     "scope_rule_version": "scope_rules_v3",
-    "pii_masking_version": "pii_draft_0.5",
+    "pii_masking_version": "pii_draft_0.13",
     "structure_parser_version": "structure_parser_v2",
     "segmentation_schema_version": "segmentation_v1",
     "segmentation_default_base_version": "rules_v1.1",
-    "segmentation_runtime_version": "rules_v1.3",
+    "segmentation_runtime_version": "rules_v1.5",
+    "citation_validator_version": "citation_validator_v2",
     "segmentation_opt_in_list_reset_version": "rules_v1.4",
     "clause_data_taxonomy_version": "clause_taxonomy_v03",
     "clause_definition_version": "v05",
@@ -19,8 +20,8 @@
     "clause_prompt_pin": "clause_prompt_v1+v05+fb57629b",
     "risk_taxonomy_version": "risk_taxonomy_v01",
     "severity_rubric_version": "severity_v01",
-    "risk_prompt_base_version": "risk_prompt_v2",
-    "risk_prompt_pin": "risk_prompt_v2+risk_taxonomy_v01+595827b6"
+    "risk_prompt_base_version": "risk_prompt_v3",
+    "risk_prompt_pin": "risk_prompt_v3+risk_taxonomy_v01+2e8ad4e0"
   },
   "corpora": {
     "runtime_v1_approved": {
@@ -55,8 +56,9 @@
   },
   "schemas_sha256": {
     "clause_output_v3.json": "33b643651f450d86db579aded614f3d42280e9e718ddce102668d86254b35266",
-    "extraction_v1.json": "f5e2be9167aaa8720b48da2cb6eb165bc6de173e5a68aa6dfd615a0af2b527b7",
+    "extraction_v1.json": "5d7e566dc72635e2e9000e8634c8f758320d0fb6e2ab8cfe74feca4fe6756bf1",
     "final_result_v1.json": "23c293a613f5327598ce74fe5e95d26236cb5459c19d6952f0effd337c7070d8",
+    "final_result_v2.json": "c573a37bb5dff441eabd5114db177f055b4174c73696171e9eef1e5d1da40375",
     "risk_output_v2.json": "4443bb65aae3d570e45ea33d959cde61de151a77274c496cc134380f99dc819a"
   },
   "notes": [
