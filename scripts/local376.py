@@ -1,0 +1,53 @@
+"""Run the opt-in Gemini D/376 Dev profile with separately supplied assets."""
+import getpass
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+
+
+def configure():
+    from app.legal.corpus_loader import load_corpus
+    from app.legal.semantic import REV, Index
+
+    assets = ROOT / "runtime/gemini376"
+    folder = Path(os.getenv("N6_CORPUS_DIR", assets)).resolve()
+    cache = Path(os.getenv("N6_EMBEDDINGS", assets / "legal.sqlite3")).resolve()
+    encoder = Path(os.getenv("EMBEDDING_MODEL_DIR", ROOT / "runtime" / f"ait-{REV}")).resolve()
+    ref = ROOT / "evaluation/nhom6/gemini376"
+    if not (folder / "manifest.yaml").is_file():
+        raise SystemExit("Supply the private 376 corpus as described in evaluation/nhom6/gemini376")
+    for filename in ("manifest.yaml", "label_map.yaml"):
+        if (folder / filename).read_bytes() != (ref / filename).read_bytes():
+            raise SystemExit(f"Profile mismatch: {filename}")
+    corpus = load_corpus(folder, allow_draft=True)
+    corpus.require_runtime(date.today())
+    Index(cache, corpus)
+    os.environ.update(
+        APP_ENV="dev", DEV_LLM_PROVIDER="gemini", DEV_EVIDENCE_FOLLOWUP="true",
+        GEMINI_MODEL_ID="gemini-3.5-flash-lite", DEV_LOCAL_PROTECTED="false", N2_FINAL_372="false",
+        DEV_QWEN_COMPACT="false", DEV_QWEN_LOW_MEMORY="false",
+        LEGAL_CORPUS_DIR=str(folder), EMBEDDING_CACHE_PATH=str(cache), EMBEDDING_DEVICE="cpu",
+        EMBEDDING_MODEL_DIR=str(encoder), DATA_GRAPH_ENABLED="true", CLAUSE_GRAPH_ENABLED="true",
+        GRAPH_MIN_BASELINE_BACKUPS="2", CLAUSE_BATCH_SIZE="50", RISK_BATCH_SIZE="15",
+        LLM_TIMEOUT_SECONDS="90", LLM_AUTO_RETRY="0", LLM_PARALLELISM="1", TEMPERATURE="0",
+        OPS_DB_PATH=":memory:", UPLOAD_REPLAY_ENABLED="true", RATE_LIMIT_UPLOADS="20",
+        HF_HUB_OFFLINE="1",
+    )
+
+
+if __name__ == "__main__":
+    os.chdir(ROOT)
+    configure()
+    if not os.getenv("GEMINI_API_KEY"):
+        if not sys.stdin.isatty():
+            raise SystemExit("Set GEMINI_API_KEY in the backend process")
+        os.environ["GEMINI_API_KEY"] = getpass.getpass("GEMINI_API_KEY (hidden): ").strip()
+    if not os.environ["GEMINI_API_KEY"]:
+        raise SystemExit("Missing Gemini API key")
+    import uvicorn
+
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8138, access_log=False)

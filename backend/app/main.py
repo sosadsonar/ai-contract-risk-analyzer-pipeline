@@ -61,7 +61,7 @@ def load_legal(cfg: Settings):
     default_dir = "data/legal_corpus_v3_draft" if (allow_draft and protected) else "data/legal_corpus"
     root = Path(cfg.LEGAL_CORPUS_DIR or default_dir)
     root = root if root.is_absolute() else _ROOT / root
-    require_protected = allow_draft and cfg.DEV_LLM_PROVIDER == "local" and protected
+    require_protected = allow_draft and protected and (cfg.DEV_LLM_PROVIDER == "local" or cfg.DEV_EVIDENCE_FOLLOWUP)
     try:
         corpus = load_corpus(root, allow_draft=allow_draft)
     except LegalCorpusConflict:
@@ -69,6 +69,10 @@ def load_legal(cfg: Settings):
             raise
         log.warning("legal corpus unavailable in dev; risks will be INSUFFICIENT_EVIDENCE")
         return None, None, None
+    if getattr(cfg, "N2_FINAL_372", False):
+        from app.legal.n2_profile import require_n2_372
+
+        require_n2_372(root, corpus)
     if isinstance(corpus, LegalCorpus):
         corpus.require_runtime(datetime.now(ZoneInfo(corpus.timezone)).date())
     if protected:

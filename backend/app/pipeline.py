@@ -30,7 +30,13 @@ from app.ai.provider import CallLedger, LLMProvider
 from app.ai.risk_adapter import LegalCandidate, RelatedClause, RiskItemIn, RiskOutput, analyze_risks
 from app.clause.context_resolver import build_masked_clause_map, resolve_risk_context
 from app.clause.graph_builder import ClauseGraph, build_clause_graph
-from app.clause.segmenter import BLANK_PARAGRAPH_SEGMENTATION_VERSION, IRREGULAR_NUMBER_VERSION, SegmentationResult, segment
+from app.clause.segmenter import (
+    ARTICLE_FIELDS_VERSION,
+    BLANK_PARAGRAPH_SEGMENTATION_VERSION,
+    IRREGULAR_NUMBER_VERSION,
+    SegmentationResult,
+    segment,
+)
 from app.clause.taxonomy import DATA_TAXONOMY_VERSION
 from app.core.enums import Role, Stage
 from app.document.extractor import ExtractionResult, detect_kind_bytes, extract_bytes
@@ -104,12 +110,18 @@ def _local_numbering(cfg):
     return getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"
 
 
+def _numbering_version(cfg):
+    if not _local_numbering(cfg):
+        return BLANK_PARAGRAPH_SEGMENTATION_VERSION
+    return ARTICLE_FIELDS_VERSION if getattr(cfg, "N2_FINAL_372", False) else IRREGULAR_NUMBER_VERSION
+
+
 def _resume_pins(deps: PipelineDeps) -> tuple:
     cfg = deps.cfg
     return (getattr(cfg, "GEMINI_MODEL_ID", None), getattr(cfg, "CLAUSE_GRAPH_ENABLED", True),
             deps.corpus.corpus_version if deps.corpus else None, DATA_TAXONOMY_VERSION, RISK_TAXONOMY_VERSION,
             deps.synthetic_fixture_hashes is not None,
-            IRREGULAR_NUMBER_VERSION if _local_numbering(cfg) else BLANK_PARAGRAPH_SEGMENTATION_VERSION,
+            _numbering_version(cfg),
             CITATION_VALIDATOR_VERSION)
 
 
@@ -335,7 +347,11 @@ async def analyze(
         # dòng trống. Cấu hình này là cấu hình đã đo M1/M2 Dev (merge 14/11, sửa OI-11 §2).
         art.segmentation = await asyncio.to_thread(
             segment, canonical, art.masking.masked_text, art.masking.pii_spans, max_clauses=cfg.MAX_CLAUSES,
-            enable_plus_lists=True, enable_blank_line_paragraphs=True, enable_irregular_numbers=_local_numbering(cfg))
+            enable_plus_lists=True, enable_blank_line_paragraphs=True, enable_irregular_numbers=_local_numbering(cfg),
+            enable_letter_restarts=_numbering_version(cfg) == ARTICLE_FIELDS_VERSION,
+            enable_article_body=_numbering_version(cfg) == ARTICLE_FIELDS_VERSION,
+            enable_list_prose=_numbering_version(cfg) == ARTICLE_FIELDS_VERSION,
+            enable_article_fields=_numbering_version(cfg) == ARTICLE_FIELDS_VERSION)
         if done(Stage.SEGMENTATION, art):
             return art
 
@@ -444,6 +460,7 @@ async def analyze(
     for c in analyzed:
         context, trace = resolve_risk_context(
             c.clause_id, art.clause_graph, masked_by_id, labels_by_id,
+            list_scope=_numbering_version(cfg) == ARTICLE_FIELDS_VERSION and c.structure.number is None,
             max_related=cfg.CLAUSE_GRAPH_MAX_RELATED, max_context_chars=cfg.CLAUSE_GRAPH_MAX_CONTEXT_CHARS)
         art.traces.append(trace.to_dict())
         items.append(RiskItemIn(
@@ -465,6 +482,7 @@ async def analyze(
         art.risk_output.items, art.candidates, effective,
         clause_texts=masked_by_id if synthetic_demo else None,
         masked_clause_texts=masked_by_id, role=role.value, wage_area=area,
+        n2_claim_checks=getattr(cfg, "N2_FINAL_372", False),
         local_scope=(getattr(cfg, "APP_ENV", None) == "dev"
                      and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local"),
     )

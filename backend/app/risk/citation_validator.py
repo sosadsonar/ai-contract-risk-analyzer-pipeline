@@ -594,7 +594,7 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
                        effective: Mapping[str, LegalProvision], *,
                        clause_texts: Mapping[str, str] | None = None,
                        masked_clause_texts: Mapping[str, str] | None = None,
-                       local_scope: bool = False, role: str | None = None, wage_area: dict | None = None):
+                       n2_claim_checks: bool = False, local_scope: bool = False, role: str | None = None, wage_area: dict | None = None):
     """Trả (items đã lọc citation + hạ INSUFFICIENT khi cần, CitationStats).
 
     `items` là `RiskItemOut` (dataclass có clause_id, citation_ids, evidence_status).
@@ -640,6 +640,35 @@ def validate_citations(items: Iterable, candidate_ids: Mapping[str, Iterable[str
         clause = clause_texts.get(it.clause_id) if clause_texts is not None else None
         ppe_clause = masked_clause_texts.get(it.clause_id) if masked_clause_texts is not None else clause
         upload_text = masked_clause_texts.get(it.clause_id) if masked_clause_texts else None
+        if (n2_claim_checks and local_scope and upload_text and not it.need_review
+                and not it.related_clause_ids and not it.labels_dropped and it.evidence_status == "SUPPORTED"
+                and it.risk_labels == ["PERSONAL_DATA_PRIVACY"]
+                and it.citation_ids and set(it.citation_ids) <= {"BVDLCN2025:art25:cl1", "BVDLCN2025:art25:cl2"}
+                and all(key in allowed and key in effective for key in it.citation_ids)):
+            from app.risk.claim_checks import unresolved_privacy_scope
+
+            if unresolved_privacy_scope(it, upload_text, [effective[k] for k in it.citation_ids]):
+                downgraded += 1
+                result.append(replace(it, basis_type="AMBIGUOUS", citation_ids=[], need_review=True,
+                                      evidence_status="INSUFFICIENT_EVIDENCE", sanitized=True,
+                                      explanation="Cần làm rõ mục đích hoặc thời hạn xử lý dữ liệu cá nhân và thỏa thuận áp dụng."))
+                continue
+        if (n2_claim_checks and local_scope and upload_text and not it.need_review and not it.related_clause_ids
+                and not it.labels_dropped and it.evidence_status == "SUPPORTED"
+                and len(it.risk_labels) == 1 and it.citation_ids
+                and (len(it.citation_ids) == 1 or it.risk_labels == ["DISCIPLINE_OBLIGATION"])
+                and all(key in allowed and key in effective for key in it.citation_ids)):
+            from app.risk.claim_checks import assess
+
+            decision = assess(it, upload_text, effective[it.citation_ids[0]], masked_clause_texts)
+            if decision == "drop":
+                contradicted += 1
+                continue
+            if decision == "review":
+                downgraded += 1
+                result.append(replace(it, citation_ids=[], evidence_status="INSUFFICIENT_EVIDENCE",
+                                      need_review=True, sanitized=True, explanation=_OUT_OF_SCOPE_FALLBACK))
+                continue
         if (local_scope and upload_text and context_compatible and it.risk_labels == ["PROBATION"]
                 and not it.need_review and not it.related_clause_ids and not it.labels_dropped
                 and it.evidence_status == "SUPPORTED"):

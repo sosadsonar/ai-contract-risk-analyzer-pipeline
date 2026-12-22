@@ -65,6 +65,7 @@ def resolve_context(
     *,
     max_related: int = 3,
     max_context_chars: int = 6000,
+    list_scope: bool = False,
 ) -> list[ContextClause]:
     """TDD §12.2 priority; include no source text outside the masked mapping."""
     if target_id not in graph.node_ids or target_id not in masked_clauses:
@@ -81,6 +82,17 @@ def resolve_context(
     parent = graph.parent_of(target_id)
     if parent:
         ordered.append((parent, "PARENT_OF"))
+        if list_scope and re.match(r"(?i)^(?:[a-zđ][.)]|[-–—•])\s", masked_clauses.get(parent, "")):
+            ancestor = graph.parent_of(parent)
+            visited = {target_id, parent}
+            while ancestor and ancestor not in visited:
+                visited.add(ancestor)
+                title = masked_clauses.get(ancestor, "")
+                if re.match(r"(?i)^điều\s+\d+", title):
+                    if re.search(r"(?i)\b(bên [ab]|người (?:sử dụng )?lao động|công ty|doanh nghiệp|nlđ|nsdlđ)\b", title):
+                        ordered.append((ancestor, "COMMON_ARTICLE_SCOPE"))
+                    break
+                ancestor = graph.parent_of(ancestor)
     ordered.extend((child, "CHILD_OF") for child in graph.children_of(target_id))
     previous = graph.prev_of(target_id)
     following = graph.next_of(target_id)
@@ -145,6 +157,7 @@ def resolve_risk_context(
     *,
     max_related: int = 3,
     max_context_chars: int = 6000,
+    list_scope: bool = False,
     common_labels: Sequence[str] = COMMON_CONTEXT_LABELS,
 ) -> tuple[list[ContextClause], ContextResolutionTrace]:
     """Ngữ cảnh graph (`resolve_context`) + ngữ cảnh chung FR-33. `graph=None` ⇒ không ngữ cảnh."""
@@ -153,12 +166,12 @@ def resolve_risk_context(
     if graph is None:
         return [], ContextResolutionTrace(target_id, (), False, 0)
     chosen = resolve_context(graph, target_id, masked_clauses, max_related=max_related,
-                             max_context_chars=max_context_chars)
+                             max_context_chars=max_context_chars, list_scope=list_scope)
     used = sum(len(c.masked_text) for c in chosen)
     seen = {target_id, *(c.clause_id for c in chosen)}
     neighbors = {e.dst if e.src == target_id else e.src for e in graph.edges
                  if target_id in (e.src, e.dst)} & set(masked_clauses)
-    truncated = len(chosen) < len(neighbors - {target_id})  # bị cắt bởi max_related / max_context_chars
+    truncated = bool(neighbors - seen)  # bị cắt bởi max_related / max_context_chars
     target_labels = set(labels_by_id.get(target_id, ()))
     for label in common_labels:
         if label in target_labels or any(label in labels_by_id.get(c.clause_id, ()) for c in chosen):

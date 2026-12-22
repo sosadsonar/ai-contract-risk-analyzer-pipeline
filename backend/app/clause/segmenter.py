@@ -48,6 +48,9 @@ SEGMENTATION_VERSION = "rules_v1.1"
 PLUS_SEGMENTATION_VERSION = "rules_v1.2"
 BLANK_PARAGRAPH_SEGMENTATION_VERSION = "rules_v1.5"
 REPEATED_NUMBER_VERSION = "rules_v1.6_dev"
+ARTICLE_FIELDS_VERSION = "rules_v1.12_dev"
+LIST_PROSE_VERSION = "rules_v1.10_dev"
+ARTICLE_BODY_VERSION = "rules_v1.9_dev"
 LETTER_RESTART_VERSION = "rules_v1.8_dev"
 LINE_ITEM_VERSION = "rules_v1.9_dev"
 IRREGULAR_NUMBER_VERSION = "rules_v1.7_dev"
@@ -192,6 +195,84 @@ def _merge_short(text: str, blocks: list[tuple[int, int]]) -> list[tuple[int, in
 
 def _paragraph_clauses(text: str, lo: int, hi: int) -> list[tuple[int, int]]:
     return _merge_short(text, _paragraph_blocks(text, lo, hi))
+
+
+def _signature_block(text: str, lo: int, hi: int) -> Optional[int]:
+    """Recognize a final two-party signature block, without discarding its text."""
+    lines = text[lo:hi].rsplit("\n", 2)
+    if len(lines) != 3:
+        return None
+    before, heading, actions = lines
+    if not before.strip() or not heading.isupper() or not re.search(r"\s{2,}", heading.strip()):
+        return None
+    parties = re.findall(r"\b(?:NGƯỜI (?:SỬ DỤNG )?LAO ĐỘNG|BÊN [AB])\b", heading)
+    if len(set(parties)) < 2 or len(re.findall(r"(?i)\bký\b", actions)) < 2:
+        return None
+    return lo + len(before) + 1
+
+
+def _article_fields(text: str, lo: int, hi: int, *, list_follows: bool) -> list[tuple[int, int]]:
+    """Recognize a dense, uninterrupted run of labelled fields below an article."""
+    lines = text[lo:hi].split("\n")
+    if len(lines) < 3 or not re.match(r"(?i)^điều\s+\d+[.:]\s+\S", lines[0]):
+        return []
+    spans = []
+    values = 0
+    cursor = lo
+    for i, line in enumerate(lines):
+        end = cursor + len(line)
+        span = _trim(text, cursor, end)
+        if not span:
+            return []
+        if i:
+            name, sep, value = line.strip().partition(":")
+            if (not sep or not name or not name[0].isupper() or len(name) > 40
+                    or re.search(r"(?i)\b(nếu|trừ|nhưng|không|phải|khi|với điều kiện)\b|[.;!?]", name)
+                    or (name[-1].isdigit() and value[:1].isdigit())
+                    or (not value.strip() and (i != len(lines) - 1 or not list_follows))):
+                return []
+            values += bool(value.strip())
+        spans.append(span)
+        cursor = end + 1
+    return spans if values >= 2 else []
+
+
+
+def _paired_fields(text: str, lo: int, hi: int) -> list[tuple[int, int]]:
+    """Separate two labelled values within a bullet, preserving a wrapped sentence."""
+    head, sep, tail = text[lo:hi].partition("\n")
+    if not sep or "\n" in tail or not head.rstrip().endswith("."):
+        return []
+    for line in (head.lstrip(" -–—•\t"), tail.strip()):
+        label, _, value = line.partition(":")
+        if (not value.strip() or not label or not label[0].isupper()
+                or not all(ch.isalpha() or ch.isspace() for ch in label)
+                or len(label) > 40 or re.search(
+                    r"(?i)\b(trừ|khi|nếu|nhưng|không|phải|với điều kiện|lưu ý|ví dụ)\b", label
+                )):
+            return []
+    cut = lo + len(head)
+    return [span for span in (_trim(text, lo, cut), _trim(text, cut + 1, hi)) if span]
+
+
+def _list_prose(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    """Keep an isolated wrapped line attached. Split only a run of complete paragraphs."""
+    first, *rest = text[start:end].split("\n")
+    if not first.rstrip().endswith(".") or len(rest) < 2:
+        return []
+    cuts = [start]
+    cursor = start + len(first) + 1
+    for line in rest:
+        value = line.strip()
+        if (len(value) < 60 or not value[0].isupper() or not value.endswith(".")
+                or re.match(r"(?i)(trừ|ngoại trừ|nếu|nhưng|tuy nhiên|với điều kiện|trong trường hợp)\b", value)):
+            break
+        cuts.append(cursor)
+        cursor += len(line) + 1
+    if len(cuts) < 3:
+        return []
+    cuts.append(end)
+    return [span for a, b in zip(cuts, cuts[1:]) if (span := _trim(text, a, b))]
 
 
 def _split_blank_line_tail(text: str, lo: int, hi: int, *, allow_single_line=False) -> list[tuple[int, int]]:
@@ -461,6 +542,9 @@ def segment(
     enable_irregular_numbers: bool = False,
     enable_letter_restarts: bool = False,
     enable_single_line_paragraphs: bool = True,
+    enable_article_body: bool = False,
+    enable_list_prose: bool = False,
+    enable_article_fields: bool = False,
 ) -> SegmentationResult:
     """Cắt hợp đồng thành clause. Chạy trên `masked_text`, span tính trên `canonical_text`.
 
@@ -509,14 +593,63 @@ def segment(
         if t:  # luôn có (mark.start trỏ vào ký tự không phải khoảng trắng) — phòng thủ
             pieces.append((t[0], t[1], i))
 
+    body_parents: dict[int, int] = {}
     if enable_blank_line_paragraphs:
         body_start = next((mark.start for mark in marks if mark.kind == ARTICLE), first)
         body_uses_lines = enable_single_line_paragraphs and not _BLANK_LINE.search(masked_text, body_start, n)
         split_pieces: list[tuple[int, int, Optional[int]]] = []
         for a, b, mi in pieces:
+            if enable_article_fields and mi is not None and marks[mi].kind == DASH:
+                pair = _paired_fields(masked_text, a, b)
+                if pair:
+                    split_pieces.append((*pair[0], mi))
+                    body_parents[len(split_pieces)] = mi
+                    split_pieces.append((*pair[1], None))
+                    continue
+            if (enable_list_prose and body_uses_lines and not enable_list_resets and mi is not None
+                    and a >= body_start and marks[mi].kind in (DASH, LETTERED)):
+                paragraphs = _list_prose(masked_text, a, b)
+                if paragraphs:
+                    split_pieces.append((*paragraphs[0], mi))
+                    for span in paragraphs[1:]:
+                        body_parents[len(split_pieces)] = mi
+                        split_pieces.append((*span, None))
+                    continue
             single = body_uses_lines and not enable_list_resets and mi is not None and marks[mi].kind == ARTICLE
-            for index, (start, end) in enumerate(_split_blank_line_tail(masked_text, a, b, allow_single_line=single)):
+            if enable_article_fields and single:
+                list_follows = mi + 1 < len(marks) and marks[mi + 1].kind != ARTICLE
+                fields = _article_fields(masked_text, a, b, list_follows=list_follows)
+                if fields:
+                    split_pieces.append((*fields[0], mi))
+                    for span in fields[1:]:
+                        body_parents[len(split_pieces)] = mi
+                        split_pieces.append((*span, None))
+                    continue
+            spans = _split_blank_line_tail(masked_text, a, b, allow_single_line=single)
+            for index, (start, end) in enumerate(spans):
+                if enable_article_body and single and index == 0:
+                    title, sep, tail = masked_text[start:end].partition("\n")
+                    prose = tail.strip()
+                    if (sep and "\n" not in tail and len(title) <= 100
+                            and re.match(r"(?i)^điều\s+\d+[.:]\s+\w", title)
+                            and not re.search(r"(?i)\b(không|chưa|sẽ|được|phải|yêu cầu|cấm|trừ|nếu|khi|cho phép)\b", title)
+                            and len(prose) >= 60 and prose[0].isupper() and prose.endswith(".")):
+                        cut = start + len(title)
+                        left, right = _trim(masked_text, start, cut), _trim(masked_text, cut + 1, end)
+                        if left and right:
+                            split_pieces.append((*left, mi))
+                            body_parents[len(split_pieces)] = mi
+                            split_pieces.append((*right, None))
+                            continue
                 split_pieces.append((start, end, mi if index == 0 else None))
+        if enable_article_fields and not enable_list_resets and split_pieces:
+            a, b, mi = split_pieces[-1]
+            cut = _signature_block(masked_text, a, b)
+            if cut is not None:
+                left, right = _trim(masked_text, a, cut), _trim(masked_text, cut, b)
+                if left and right:
+                    split_pieces[-1] = (*left, mi)
+                    split_pieces.append((*right, None))
         pieces = split_pieces
 
     refine = enable_line_items or enable_signature_block or enable_preamble_block
@@ -561,6 +694,10 @@ def segment(
             owner = marks[parents[ci]]
             structure = ClauseStructure(level=owner.level + 1, number=None,
                                         parent_clause_id=mark_to_clause.get(parents[ci]))
+        elif not refine and ci in body_parents:
+            parent_index = body_parents[ci]
+            structure = ClauseStructure(level=marks[parent_index].level + 1, number=None,
+                                        parent_clause_id=mark_to_clause[parent_index])
         elif mi is None:
             structure = ClauseStructure(level=1, number=None, parent_clause_id=None)
         else:
@@ -586,11 +723,15 @@ def segment(
         )
 
     _assert_invariants(canonical_text, clauses, pii_spans)
+    enable_list_prose = enable_list_prose and enable_blank_line_paragraphs and not enable_list_resets
     version = (
         LINE_ITEM_VERSION + "".join(
             tag for on, tag in ((enable_line_items, "+lines"), (enable_signature_block, "+signature"),
                                 (enable_preamble_block, "+preamble")) if on)
         if refine
+        else ARTICLE_FIELDS_VERSION if enable_article_fields and enable_blank_line_paragraphs and not enable_list_resets
+        else LIST_PROSE_VERSION if enable_list_prose
+        else ARTICLE_BODY_VERSION if enable_article_body
         else LETTER_RESTART_VERSION if enable_letter_restarts
         else IRREGULAR_NUMBER_VERSION if enable_irregular_numbers
         else REPEATED_NUMBER_VERSION if enable_repeated_numbers

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     DEV_QWEN_LOW_MEMORY: bool = False
     DEV_QWEN_COMPACT: bool = False
     DEV_QWEN_BATCH: int = Field(default=128, ge=128, le=512, multiple_of=128)
+    N2_FINAL_372: bool = False
     DEV_LOCAL_PROTECTED: bool = False
     LLM_TIMEOUT_SECONDS: int = Field(default=30, gt=0)
     LLM_AUTO_RETRY: int = Field(default=1, ge=0, le=1)
@@ -76,6 +77,17 @@ def load_settings() -> Settings:
 
 def validate_for_env(s: Settings) -> None:
     """Reject invalid deployment configuration before serving requests."""
+    if s.DEV_EVIDENCE_FOLLOWUP and not (
+        s.APP_ENV == "dev" and s.DEV_LLM_PROVIDER == "gemini"
+        and (s.GEMINI_API_KEY or "").strip() and (s.GEMINI_MODEL_ID or "").strip()
+    ):
+        raise ValueError("Evidence followup requires a configured Gemini provider in dev")
+    if s.N2_FINAL_372 and not (
+        s.APP_ENV == "dev" and s.DEV_LLM_PROVIDER == "local" and s.DEV_LOCAL_PROTECTED
+        and s.DEV_QWEN_LOW_MEMORY and s.DATA_GRAPH_ENABLED and s.CLAUSE_GRAPH_ENABLED
+        and s.GRAPH_MIN_BASELINE_BACKUPS == 2 and s.LEGAL_CORPUS_DIR
+    ):
+        raise ValueError("N2 372 requires protected local Qwen, both graphs and two baseline backups")
     if s.DEV_QWEN_COMPACT and not s.DEV_QWEN_LOW_MEMORY:
         raise ValueError("The compact clause prompt requires the local Qwen profile")
     if s.APP_ENV == "dev" and s.DEV_LLM_PROVIDER == "local" and not (s.GEMINI_MODEL_ID or "").strip():

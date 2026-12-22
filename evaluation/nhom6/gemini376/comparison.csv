@@ -1,0 +1,7 @@
+﻿role,metric,D_macro_pct,376_macro_pct,delta_pp,D_TP,D_FP,D_FN,376_TP,376_FP,376_FN
+all,actual,85.03,90.16,5.13,170,17,40,182,7,28
+all,supported,50.28,72.43,22.15,95,13,115,141,5,69
+EMPLOYEE,actual,89.95,92.27,2.31,94,10,11,95,4,10
+EMPLOYEE,supported,53.5,72.86,19.36,52,7,53,72,3,33
+EMPLOYER,actual,78.55,87.51,8.95,76,7,29,87,3,18
+EMPLOYER,supported,45.83,71.93,26.1,43,6,62,69,2,36
