@@ -55,3 +55,5 @@ CLAUDE.md
 /red_*.log
 /green_*.log
 /n2_*.log
+/runtime/legal_embeddings_372.sqlite3*
+/runtime/gemini376/
