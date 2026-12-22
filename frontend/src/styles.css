@@ -241,6 +241,22 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px }
   0% { transform: translateX(-100%) }
   100% { transform: translateX(220%) }
 }
+@keyframes loupeInspect {
+  0%   { transform: translate(-11px, -13px) scale(0.96) }
+  20%  { transform: translate(-6px, -11px) scale(1.12) }
+  42%  { transform: translate(12px, -3px) scale(1.02) }
+  62%  { transform: translate(8px, 14px) scale(1.13) }
+  82%  { transform: translate(-10px, 11px) scale(1.01) }
+  100% { transform: translate(-11px, -13px) scale(0.96) }
+}
+.scan-visual {
+  display: flex; justify-content: center; margin: 0 auto 10px;
+}
+.scan-visual svg { width: 120px; height: 108px; overflow: visible }
+.scan-loupe { transform-box: fill-box; transform-origin: center }
+.scan-visual.scanning .scan-loupe {
+  animation: loupeInspect 5.2s cubic-bezier(.42,0,.28,1) infinite;
+}
 
 main.landing .hero > div { animation: fadeSlideUp .45s cubic-bezier(.22,1,.36,1) both }
 main.landing .court { animation: softFade .6s ease .08s both }
@@ -317,99 +333,3 @@ button.read-analysis { display: none }
   background: #fcf6ea; color: #775228; font: 500 12px/1.5 "Be Vietnam Pro",sans-serif; letter-spacing: 0;
 }
 .draft-unavailable { margin-top: 8px; color: var(--muted); font-size: 13px }
-
-/* Visual & Role-Aware Polish */
-.site {
-  background: rgba(251, 250, 247, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 1px 0 rgba(25, 52, 62, 0.05);
-}
-main.landing {
-  background: radial-gradient(circle at 82% 18%, rgba(150, 85, 14, 0.06), transparent 44%), var(--paper);
-}
-.upload-stage {
-  background: linear-gradient(180deg, #f6f3ec 0%, #f1ede4 100%);
-}
-.card, .panel {
-  border-radius: 10px;
-  border-color: #e2e6e1;
-  box-shadow: 0 8px 28px rgba(24, 50, 58, 0.05), 0 1px 2px rgba(24, 50, 58, 0.04);
-}
-button:not(.link):not(.outline) {
-  background: linear-gradient(180deg, #1f424e 0%, #15303a 100%);
-  border-radius: 7px;
-  box-shadow: 0 2px 6px rgba(21, 48, 58, 0.16);
-}
-button:not(.link):not(.outline):hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 5px 14px rgba(21, 48, 58, 0.22);
-}
-button.outline { border-radius: 7px }
-button.outline:hover:not(:disabled) { background: #f4f6f5; border-color: #aebcb9; filter: none }
-.choice {
-  border-radius: 8px;
-  background: #ffffff;
-}
-.choice:has(:checked) {
-  background: linear-gradient(180deg, #fdfaf2 0%, #f9f3e4 100%);
-  border-color: #9b7a44;
-  box-shadow: 0 0 0 2px rgba(155, 122, 68, 0.14);
-}
-.drop { border-radius: 8px }
-.filters button { border-radius: 999px; padding: 6px 13px }
-.filters button:hover:not(:disabled) { transform: translateY(-1px); filter: none; box-shadow: 0 2px 6px rgba(24, 50, 58, 0.08) }
-.badge { border-radius: 999px; padding: 4px 10px }
-.panel-head { background: #fcfbf8 }
-button.link.law {
-  padding: 7px 10px;
-  border-radius: 7px;
-  background: #faf6ee;
-  border: 1px solid #e9dec8;
-  width: fit-content;
-}
-button.link.law:hover { background: #f4ecdc; text-decoration: none }
-.draft-copy {
-  background: #fcfaf4;
-  border: 1px solid #e7decb;
-  border-radius: 8px;
-  padding: 14px 16px;
-}
-dialog {
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(21, 48, 58, 0.18);
-}
-dialog::backdrop {
-  background: rgba(21, 48, 58, 0.42);
-  backdrop-filter: blur(2px);
-}
-
-/* Role-distinct accent on Result view */
-.result[data-role="EMPLOYEE"] {
-  --role-accent: #0d5c5c;
-  --role-bg: #e8f5f3;
-  --role-border: #b8ddd7;
-}
-.result[data-role="EMPLOYER"] {
-  --role-accent: #8f5310;
-  --role-bg: #fdf4e3;
-  --role-border: #e6cca0;
-}
-.role-pill {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--role-bg);
-  color: var(--role-accent) !important;
-  border: 1px solid var(--role-border);
-  font-weight: 600 !important;
-}
-.role-hint {
-  margin-top: 3px;
-  color: var(--role-accent);
-  font-size: 12px;
-  font-weight: 500;
-}
-.result .panel.analysis {
-  border-top: 3px solid var(--role-accent);
-}

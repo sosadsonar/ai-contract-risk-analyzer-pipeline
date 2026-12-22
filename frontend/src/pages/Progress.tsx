@@ -5,7 +5,7 @@ import { usePolling } from "../hooks/usePolling";
 import { messageFor } from "../lib/messages";
 import { getStageName } from "../lib/stages";
 import { mismatch } from "../lib/sessionFlow";
-import { Icon, roles } from "./Common";
+import { roles } from "./Common";
 
 interface Props {
   sessionId: string;
@@ -94,9 +94,31 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
     }
   }
 
+  const scanning = !readError && !problem;
+
   return <main className="progress wrap">
     <section className="card" aria-live="polite">
-    <Icon name="file"/>
+    <div className={scanning ? "scan-visual scanning" : "scan-visual"} aria-hidden="true">
+      <svg viewBox="0 0 128 116" width="128" height="116" fill="none">
+        <rect x="24" y="10" width="70" height="92" rx="5" fill="#fbfaf7" stroke="#c8d0cc" strokeWidth="1.4"/>
+        <path d="M74 10v16h20" stroke="#c8d0cc" strokeWidth="1.4" strokeLinejoin="round"/>
+        <line x1="36" y1="24" x2="64" y2="24" stroke="#96550e" strokeWidth="2.2" strokeLinecap="round" opacity="0.7"/>
+        <line x1="36" y1="36" x2="82" y2="36" stroke="#c7cfcb" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="36" y1="45" x2="76" y2="45" stroke="#d5dcd8" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="36" y1="54" x2="82" y2="54" stroke="#c7cfcb" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="36" y1="63" x2="70" y2="63" stroke="#d5dcd8" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="36" y1="72" x2="80" y2="72" stroke="#c7cfcb" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="36" y1="81" x2="62" y2="81" stroke="#d5dcd8" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="64" y1="92" x2="82" y2="92" stroke="#96550e" strokeWidth="1.4" strokeLinecap="round" opacity="0.55"/>
+        <g className="scan-loupe">
+          <circle cx="58" cy="54" r="16" fill="#96550e" fillOpacity="0.09" stroke="#19343e" strokeWidth="2"/>
+          <circle cx="58" cy="54" r="12.5" stroke="#96550e" strokeWidth="0.9" strokeOpacity="0.45"/>
+          <path d="M51 47a9 9 0 0 1 9-2" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" opacity="0.85"/>
+          <line x1="69.5" y1="65.5" x2="82" y2="78" stroke="#19343e" strokeWidth="3.2" strokeLinecap="round"/>
+          <line x1="72" y1="68" x2="80.5" y2="76.5" stroke="#96550e" strokeWidth="1.4" strokeLinecap="round"/>
+        </g>
+      </svg>
+    </div>
     <h1 tabIndex={-1}>{onCancel ? "Đang đổi vai" : "Đang phân tích hợp đồng"}</h1>
     <p>{fileName} · <strong>{roles[role]}</strong></p>
       {readError ? <div role="alert">
