@@ -7,6 +7,7 @@ import os
 from app.ai.dev_fake_client import DevFakeClient
 from app.ai.dev_local_client import DevLocalClient
 from app.ai.gemini_client import GeminiProductClient, Price
+from app.ai.openrouter_client import DEFAULT_OPENROUTER_URL, OpenRouterClient
 from app.ai.provider import LLMProvider
 
 
@@ -20,6 +21,13 @@ def make_provider(cfg) -> LLMProvider:
             temperature=cfg.TEMPERATURE,
             prefill_batch=getattr(cfg, "DEV_QWEN_BATCH", 128),
             low_memory=getattr(cfg, "DEV_QWEN_LOW_MEMORY", False),
+        )
+    if getattr(cfg, "OPENROUTER_API_KEY", None):
+        return OpenRouterClient(
+            cfg.OPENROUTER_API_KEY,
+            temperature=cfg.TEMPERATURE,
+            base_url=getattr(cfg, "OPENROUTER_BASE_URL", DEFAULT_OPENROUTER_URL),
+            price=price_from(cfg),
         )
     return GeminiProductClient(cfg.GEMINI_API_KEY, temperature=cfg.TEMPERATURE, price=price_from(cfg))
 

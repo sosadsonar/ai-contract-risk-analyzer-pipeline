@@ -11,7 +11,9 @@ class Settings(BaseSettings):
 
     APP_ENV: Literal["dev", "demo", "eval"] = "dev"
     UPLOAD_REPLAY_ENABLED: bool = False
-    GEMINI_API_KEY: str | None = None
+    GEMINI_API_KEY: str | None = Field(default=None, repr=False)
+    OPENROUTER_API_KEY: str | None = Field(default=None, repr=False)
+    OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
     GEMINI_MODEL_ID: str | None = None
     # fake: provider tất định offline (smoke/CI/ghép frontend), chỉ dev; không dùng để đo chất lượng.
     DEV_LLM_PROVIDER: Literal["gemini", "local", "fake"] = "gemini"
