@@ -96,16 +96,21 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
     }
   }
 
-  return <main className="wrap result">
+  const roleHint = role === "EMPLOYEE"
+    ? "Góc nhìn bảo vệ quyền lợi người lao động"
+    : "Góc nhìn phòng ngừa rủi ro pháp lý cho doanh nghiệp";
+
+  return <main className="wrap result" data-role={role}>
     <header className="heading">
       <div>
         <h1 tabIndex={-1}>Kết quả rà soát{simulation && <span className="simulation">{simulation}</span>}</h1>
         <div className="meta">
           <span className="filename" title={fileName}>{fileName}</span>
           <span>{counts.ALL} điều khoản cần lưu ý</span>
-          <span>Đang xem theo vai <b>{roles[role]}</b></span>
+          <span>Đang xem theo vai <b className="role-pill">{roles[role]}</b></span>
           <button className="link" disabled={exporting} onClick={switchRole}>Đổi vai ⇄</button>
         </div>
+        <small className="role-hint">{roleHint}</small>
       </div>
       <div className="actions">
         <button className="outline" onClick={onReset}>Kết thúc phiên</button>
