@@ -23,9 +23,30 @@ _SIGNING_PARTY_COLUMNS = re.compile(
     r"(?i)người\s+(?:sử\s+dụng\s+)?lao\s+động[ \t\n]+"
     r"người\s+(?:sử\s+dụng\s+)?lao\s+động:?"
 )
+# An all-caps signing-party line that opens a span after the last article (rules_v1.9_dev block).
+_SIGNING_PARTY_LINE = re.compile(
+    r"^(?:NGƯỜI\s+(?:SỬ\s+DỤNG\s+)?LAO\s+ĐỘNG|ĐẠI\s+DIỆN|BÊN\s+[AB]\b)[^\n]*$", re.M
+)
+_LIST_MARKER = re.compile(r"^(?:[-–—•+]|[a-zđ][.)]|\d{1,2}[.)])\s+", re.I)
+# A list item that is itself a substantive rule, even when its blank-form answer follows it.
+_NORMATIVE_CUE = re.compile(r"(?i)\b(?:trường hợp|phải|có quyền|có nghĩa vụ|có trách nhiệm|được áp dụng|bị)\b")
 _PLACEHOLDER_ONLY = re.compile(r"^[\s.\u2026_\-–—]+$")
 _HEADING = re.compile(r"(?i)^(?:chương|mục|điều|dieu)\s+(?:\d+[a-z]?|[ivxlcdm]+)\b")
 _CONTRACT_TITLE = re.compile(r"(?i)^(?:hợp\s+đồng|cộng\s+hòa|độc\s+lập|số\s*:)\b")
+
+
+_PARTY = r"(?:người\s+(?:sử\s+dụng\s+)?lao\s+động|bên\s+[ab])"
+_DUTY = r"(?:nghĩa\s+vụ|quyền(?:\s+(?:lợi|hạn))?|trách\s+nhiệm)"
+# Section labels only: `Nghĩa vụ`, `Quyền lợi`, `Người lao động`, `1. Quyền của người lao động:`.
+_SECTION_LABEL = re.compile(
+    rf"(?i)^(?:\d{{1,2}}[.)][ \t\u00a0]+)?(?:{_DUTY}(?:\s*(?:,|và)\s*{_DUTY})*(?:\s+của\s+{_PARTY})?|{_PARTY})"
+    r"[ \t\u00a0]*:?$"
+)
+
+
+def _subheading(line: str) -> bool:
+    """A section label, not a proposition."""
+    return bool(_SECTION_LABEL.fullmatch(line.strip()))
 
 
 def _inline_article(text: str) -> bool:
@@ -79,8 +100,16 @@ def is_eligible_clause_for_classification(span_text: str, structure_meta: Mappin
     ):
         # A heading followed only by unfilled blank-form dots/underscores has no normative content.
         return False
-    if lines[0].endswith(":") and len(lines) == 1:
+    if (len(lines) >= 2 and _HEADING.match(lines[0]) and not _inline_article(lines[0])
+            and all(_subheading(ln) for ln in lines[1:])):
+        # `Điều 4: ...` + `Nghĩa vụ`: an article title with its section label only.
         return False
+    if len(lines) == 1 and _subheading(lines[0]):
+        return False
+    if lines[0].endswith(":") and len(lines) == 1:
+        body = _LIST_MARKER.sub("", lines[0], count=1)
+        # `- Các trường hợp ... được áp dụng hình thức khiển trách:` before a blank form still states a rule.
+        return bool(_LIST_MARKER.match(lines[0])) and len(body.split()) >= 8 and bool(_NORMATIVE_CUE.search(body))
     if len(text) <= 40 and text.endswith(":"):
         # Short multiline chapeau with no completed proposition.
         return False
@@ -100,6 +129,11 @@ def source_position_metadata(clauses: list) -> list[dict[str, bool]]:
         if last_article is not None and i < last_article:
             continue
         source = clause.original_text.lstrip()
+        opening = _SIGNING_PARTY_LINE.match(source)
+        if (last_article is not None and i > last_article and opening
+                and all(c.isupper() for c in opening.group() if c.isalpha())):
+            signature = i
+            break
         if _SIGNATURE.match(source) or (
             first_article is not None and i > first_article and _WITNESS.match(source)
         ):

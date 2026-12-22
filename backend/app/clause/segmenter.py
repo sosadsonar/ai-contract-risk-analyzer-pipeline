@@ -32,7 +32,15 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional
 
-from app.clause.structure_parser import ARTICLE, HeadingMark, parse_structure
+from app.clause.structure_parser import (
+    ARTICLE,
+    DASH,
+    LETTERED,
+    NUMBERED,
+    ROMAN,
+    HeadingMark,
+    parse_structure,
+)
 from app.domain.errors import ValidationReject
 from app.privacy.pii_types import PiiSpan
 
@@ -41,6 +49,7 @@ PLUS_SEGMENTATION_VERSION = "rules_v1.2"
 BLANK_PARAGRAPH_SEGMENTATION_VERSION = "rules_v1.5"
 REPEATED_NUMBER_VERSION = "rules_v1.6_dev"
 LETTER_RESTART_VERSION = "rules_v1.8_dev"
+LINE_ITEM_VERSION = "rules_v1.9_dev"
 IRREGULAR_NUMBER_VERSION = "rules_v1.7_dev"
 LIST_RESET_SEGMENTATION_VERSION = "rules_v1.4"
 SEGMENTATION_SCHEMA_VERSION = "segmentation_v1"
@@ -216,6 +225,222 @@ def _split_blank_line_tail(text: str, lo: int, hi: int, *, allow_single_line=Fal
 
 
 # ---------------------------------------------------------------------------------------------
+# rules_v1.9_dev: opt-in refinements (line items, signature block, preamble block)
+# ---------------------------------------------------------------------------------------------
+
+_TERMINAL = (".", ";", ":", "!", "?", "…")
+_FILLER_LINE = re.compile(r"^[\s.…_\-–—]+$")
+_SUBHEAD_NUMBER = re.compile(r"^\d{1,2}[.)][ \t ]+\S")
+_SIGNATURE_LINE = re.compile(r"^(?:NGƯỜI[ \t ]+(?:SỬ[ \t ]+DỤNG[ \t ]+)?LAO[ \t ]+ĐỘNG"
+                             r"|ĐẠI[ \t ]+DIỆN|BÊN[ \t ]+[AB]\b)")
+SHORT_DASH_ITEM_CHARS = 25  # `– Buổi sáng : ...` under a lead-in line stays with the lead-in
+LINE_ONLY_BLANK_RATIO = 0.05  # body counts as line-only when blank separators are rare
+
+
+@dataclass
+class _Piece:
+    start: int
+    end: int
+    mark: Optional[int]  # mark index whose line opens this piece
+    parent: Optional[int] = None  # structural parent mark for split pieces without their own mark
+    absorbed: tuple[int, ...] = ()  # other marks merged into this piece (Clause Graph parent lookup)
+
+
+def _lines(text: str, lo: int, hi: int) -> list[tuple[int, int]]:
+    """Non-blank lines of [lo, hi) as trimmed spans."""
+    out = []
+    cursor = lo
+    for line in text[lo:hi].split("\n"):
+        t = _trim(text, cursor, cursor + len(line))
+        if t:
+            out.append(t)
+        cursor += len(line) + 1
+    return out
+
+
+def _upper_start(line: str) -> bool:
+    return bool(line) and line[0].isalpha() and line[0].isupper()
+
+
+def _heading_like(line: str) -> bool:
+    """A short sub-heading or lead-in (`Nghĩa vụ`, `Quyền lợi`, `2. Quyền lợi:`), not a sentence."""
+    if _SUBHEAD_NUMBER.match(line):
+        return len(line) <= 60 and line.endswith(":")
+    return _upper_start(line) and len(line) <= 40 and not line.endswith((".", ";", ",", "…"))
+
+
+def _line_only_body(text: str, body_start: int) -> bool:
+    lines = [ln for ln in text[body_start:].split("\n") if ln.strip()]
+    blanks = len(_BLANK_LINE.findall(text, body_start))
+    return bool(lines) and blanks <= LINE_ONLY_BLANK_RATIO * len(lines)
+
+
+def _line_cuts(text: str, piece: _Piece, marks: list[HeadingMark]) -> list[int]:
+    """Line starts inside `piece` where an unmarked line begins a new clause.
+
+    A new line starts a clause when it opens with an uppercase letter (or a `2.` sub-heading the
+    parser did not accept, e.g. after a no-break space) and the line before it is complete
+    (terminal punctuation), the article heading, or a short sub-heading. A short sub-heading or a
+    lead-in ending in `:` directly under a heading stays with that heading.
+    """
+    lines = _lines(text, piece.start, piece.end)
+    heading_first = piece.mark is not None and marks[piece.mark].kind == ARTICLE
+    cuts = []
+    heading_chain = heading_first  # previous line is the heading or a sub-heading attached to it
+    for j in range(1, len(lines)):
+        prev = text[lines[j - 1][0]:lines[j - 1][1]]
+        cur = text[lines[j][0]:lines[j][1]]
+        subhead = bool(_SUBHEAD_NUMBER.match(cur)) and _heading_like(cur)
+        if not (_upper_start(cur) or subhead):
+            heading_chain = False
+            continue
+        if heading_chain and (_heading_like(cur) or cur.endswith(":")):
+            continue  # `Điều 4: ...` + `Nghĩa vụ` / `1.  Nghĩa vụ :` / lead-in of the list below
+        complete = prev.endswith(_TERMINAL) or heading_chain or _heading_like(prev)
+        if complete:
+            cuts.append(lines[j][0])
+        heading_chain = False
+    return cuts
+
+
+def _filler_cuts(text: str, piece: _Piece, marks: list[HeadingMark]) -> list[int]:
+    """Separate blank-form filler lines (`.....`) that follow a list item ending in `:`."""
+    if piece.mark is None or marks[piece.mark].kind == ARTICLE:
+        return []
+    lines = _lines(text, piece.start, piece.end)
+    cuts = []
+    for j in range(1, len(lines)):
+        prev = text[lines[j - 1][0]:lines[j - 1][1]]
+        cur = text[lines[j][0]:lines[j][1]]
+        is_filler = bool(_FILLER_LINE.match(cur))
+        prev_filler = bool(_FILLER_LINE.match(prev))
+        if is_filler and not prev_filler and prev.endswith(":"):
+            cuts.append(lines[j][0])
+        elif prev_filler and not is_filler and j > 1:
+            cuts.append(lines[j][0])
+    return cuts
+
+
+def _split_piece(text: str, piece: _Piece, cuts: list[int], marks: list[HeadingMark]) -> list[_Piece]:
+    if not cuts:
+        return [piece]
+    parent = piece.mark if piece.mark is not None and marks[piece.mark].kind == ARTICLE else (
+        marks[piece.mark].parent_index if piece.mark is not None else piece.parent)
+    bounds = [piece.start, *sorted(set(cuts)), piece.end]
+    out = []
+    for index, (a, b) in enumerate(zip(bounds, bounds[1:])):
+        t = _trim(text, a, b)
+        if not t:
+            continue
+        if index == 0:
+            out.append(_Piece(t[0], t[1], piece.mark, piece.parent, piece.absorbed))
+        else:
+            out.append(_Piece(t[0], t[1], None, parent))
+    return out
+
+
+def _merge(text: str, left: _Piece, right: _Piece) -> _Piece:
+    extra = tuple(m for m in (right.mark,) if m is not None)
+    return _Piece(left.start, right.end, left.mark, left.parent, left.absorbed + extra + right.absorbed)
+
+
+def _signature_start(text: str, marks: list[HeadingMark]) -> Optional[int]:
+    """First all-caps signing-party line after the last article heading."""
+    last_article = next((m.start for m in reversed(marks) if m.kind == ARTICLE), None)
+    if last_article is None:
+        return None
+    for start, end in _lines(text, last_article, len(text)):
+        line = text[start:end]
+        letters = [c for c in line if c.isalpha()]
+        if _SIGNATURE_LINE.match(line) and letters and all(c.isupper() for c in letters):
+            return start
+    return None
+
+
+def _refine_pieces(
+    text: str, pieces: list[_Piece], marks: list[HeadingMark], *,
+    line_items: bool, signature_block: bool, preamble_block: bool,
+) -> list[_Piece]:
+    first_article = next((m.start for m in marks if m.kind == ARTICLE), None)
+    if first_article is None:
+        return pieces  # no reliable body: keep the paragraph fallback unchanged
+
+    signature = _signature_start(text, marks) if signature_block else None
+    if signature is not None:
+        kept: list[_Piece] = []
+        tail_marks: list[int] = []
+        for p in pieces:
+            if p.start >= signature:
+                tail_marks.extend(m for m in (p.mark, *p.absorbed) if m is not None)
+                continue
+            if p.end > signature:
+                t = _trim(text, p.start, signature)
+                if t:
+                    kept.append(_Piece(t[0], t[1], p.mark, p.parent, p.absorbed))
+                continue
+            kept.append(p)
+        t = _trim(text, signature, len(text))
+        if t:
+            kept.append(_Piece(t[0], t[1], None, None, tuple(tail_marks)))
+        pieces = kept
+
+    if preamble_block:
+        head = [p for p in pieces if p.end <= first_article]
+        if len(head) > 1:
+            merged = head[0]
+            for p in head[1:]:
+                merged = _merge(text, merged, p)
+            merged = _Piece(merged.start, merged.end, None, None,
+                            tuple(m for m in (head[0].mark, *merged.absorbed) if m is not None))
+            pieces = [merged, *pieces[len(head):]]
+
+    if not line_items or not _line_only_body(text, first_article):
+        return pieces
+
+    sig_start = signature if signature is not None else len(text) + 1
+    split: list[_Piece] = []
+    for p in pieces:
+        if p.start < first_article or p.start >= sig_start:
+            split.append(p)
+            continue
+        for q in _split_piece(text, p, _line_cuts(text, p, marks), marks):
+            split.extend(_split_piece(text, q, _filler_cuts(text, q, marks), marks))
+
+    merged_pieces: list[_Piece] = []
+    short_run = False  # previous piece ends in a short dash item already merged under a lead-in
+    for p in split:
+        prev = merged_pieces[-1] if merged_pieces else None
+        if prev is not None and p.start >= first_article and p.start < sig_start:
+            p_text = text[p.start:p.end]
+            prev_last = text[prev.start:prev.end].rsplit("\n", 1)[-1].strip()
+            single = "\n" not in p_text
+            # `– Buổi sáng : ...` under `Từ ngày ... :` belongs to the lead-in line.
+            if (single and p.mark is not None and marks[p.mark].kind == DASH
+                    and len(p_text) <= SHORT_DASH_ITEM_CHARS and (prev_last.endswith(":") or short_run)):
+                merged_pieces[-1] = _merge(text, prev, p)
+                short_run = True
+                continue
+            short_run = False
+            # `Điều 7. ...` + `1. Quyền của ...:` is one heading block.
+            if (single and p.mark is not None and marks[p.mark].kind in (NUMBERED, ROMAN, LETTERED)
+                    and prev.mark is not None and marks[prev.mark].kind == ARTICLE
+                    and "\n" not in text[prev.start:prev.end] and p_text.endswith(":")
+                    and len(p_text) <= 60):
+                merged_pieces[-1] = _merge(text, prev, p)
+                continue
+            # A split-off sub-heading without colon (`Quyền lợi`) opens the next marked item.
+            if (p.mark is not None and marks[p.mark].kind != ARTICLE and prev.mark is None
+                    and prev.start >= first_article and "\n" not in text[prev.start:prev.end]
+                    and _heading_like(prev_last) and not prev_last.endswith(":")
+                    and not _SUBHEAD_NUMBER.match(prev_last)):
+                merged_pieces[-1] = _Piece(prev.start, p.end, p.mark, p.parent, p.absorbed)
+                continue
+        short_run = False
+        merged_pieces.append(p)
+    return merged_pieces
+
+
+# ---------------------------------------------------------------------------------------------
 # segment()
 # ---------------------------------------------------------------------------------------------
 
@@ -226,6 +451,9 @@ def segment(
     pii_spans: list[PiiSpan],
     *,
     max_clauses: int = MAX_CLAUSES,
+    enable_line_items: bool = False,
+    enable_signature_block: bool = False,
+    enable_preamble_block: bool = False,
     enable_plus_lists: bool = False,
     enable_blank_line_paragraphs: bool = False,
     enable_list_resets: bool = False,
@@ -237,6 +465,8 @@ def segment(
     """Cắt hợp đồng thành clause. Chạy trên `masked_text`, span tính trên `canonical_text`.
 
     `enable_plus_lists` chỉ dùng cho candidate D1 Dev; mặc định giữ rules_v1.1.
+    `enable_line_items`, `enable_signature_block`, `enable_preamble_block` (rules_v1.9_dev) là
+    tùy chọn Dev độc lập, chỉ bật mặc định sau khi N2 đo D1/D2 trên Gold khóa.
 
     Raises:
         ValueError: `len(masked_text) != len(canonical_text)` (vi phạm INV-01 từ bước che PII).
@@ -253,7 +483,7 @@ def segment(
             canonical_text, masked_text, pii_spans,
             max_clauses=max_clauses, enable_list_resets=enable_list_resets, enable_repeated_numbers=enable_repeated_numbers,
             enable_irregular_numbers=enable_irregular_numbers, enable_letter_restarts=enable_letter_restarts,
-        )
+        )  # refinements are applied after marks, so the `+` gate keeps the unrefined parent blocks
         # The parent block is the unsplit rules_v1.1 segment on the same source.
         allowed_plus_positions = {
             c.start_char + match.start() + len(match.group()) - len(match.group().lstrip(" \t"))
@@ -289,6 +519,18 @@ def segment(
                 split_pieces.append((start, end, mi if index == 0 else None))
         pieces = split_pieces
 
+    refine = enable_line_items or enable_signature_block or enable_preamble_block
+    parents: list[Optional[int]] = [None] * len(pieces)
+    absorbed: list[tuple[int, ...]] = [()] * len(pieces)
+    if refine:
+        refined = _refine_pieces(
+            masked_text, [_Piece(a, b, mi) for a, b, mi in pieces], marks,
+            line_items=enable_line_items, signature_block=enable_signature_block,
+            preamble_block=enable_preamble_block)
+        pieces = [(p.start, p.end, p.mark) for p in refined]
+        parents = [p.parent for p in refined]
+        absorbed = [p.absorbed for p in refined]
+
     # Ranh giới an toàn với PII: placeholder không chứa khoảng trắng nên trim không cắt vào trong,
     # nhưng kiểm lại và nới ra mép span (không bao giờ thu hẹp để không mất chữ khỏi partition).
     fixed: list[tuple[int, int, Optional[int]]] = []
@@ -307,17 +549,27 @@ def segment(
     # Gán id + cha. clause_id theo start_char tăng dần (pieces đã theo thứ tự văn bản).
     ids = [f"cl_{i + 1:04d}" for i in range(len(pieces))]
     mark_to_clause = {mi: ids[ci] for ci, (_, _, mi) in enumerate(pieces) if mi is not None}
+    for ci, extra in enumerate(absorbed):
+        for mi in extra:
+            mark_to_clause.setdefault(mi, ids[ci])
 
     warnings: list[str] = []
     clauses: list[SegmentedClause] = []
     for ci, (a, b, mi) in enumerate(pieces):
-        if mi is None:
+        if mi is None and parents[ci] is not None:
+            # rules_v1.9_dev: an unmarked line item stays a child of its article for Clause Graph.
+            owner = marks[parents[ci]]
+            structure = ClauseStructure(level=owner.level + 1, number=None,
+                                        parent_clause_id=mark_to_clause.get(parents[ci]))
+        elif mi is None:
             structure = ClauseStructure(level=1, number=None, parent_clause_id=None)
         else:
             mark = marks[mi]
             parent = (
                 mark_to_clause.get(mark.parent_index) if mark.parent_index is not None else None
             )
+            if parent == ids[ci]:
+                parent = None  # rules_v1.9_dev merge: never point a clause at itself
             structure = ClauseStructure(
                 level=mark.level, number=mark.number, parent_clause_id=parent
             )
@@ -335,7 +587,11 @@ def segment(
 
     _assert_invariants(canonical_text, clauses, pii_spans)
     version = (
-        LETTER_RESTART_VERSION if enable_letter_restarts
+        LINE_ITEM_VERSION + "".join(
+            tag for on, tag in ((enable_line_items, "+lines"), (enable_signature_block, "+signature"),
+                                (enable_preamble_block, "+preamble")) if on)
+        if refine
+        else LETTER_RESTART_VERSION if enable_letter_restarts
         else IRREGULAR_NUMBER_VERSION if enable_irregular_numbers
         else REPEATED_NUMBER_VERSION if enable_repeated_numbers
         else LIST_RESET_SEGMENTATION_VERSION if enable_list_resets
