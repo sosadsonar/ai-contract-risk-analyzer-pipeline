@@ -35,8 +35,28 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
     : missing ? messageFor(pollError) : failed || rejected ? messageFor(status?.error_code) : "";
   const count = status?.manual_retry_count ?? 0;
   const progress = status?.progress;
-  const percent = progress && progress.total_units > 0
-    ? Math.max(0, Math.min(100, Math.round(progress.completed_units / progress.total_units * 100))) : null;
+  const targetPercent = state === "COMPLETED" ? 100
+    : progress && progress.total_units > 0
+      ? Math.max(0, Math.min(100, Math.round(progress.completed_units / progress.total_units * 100))) : null;
+  const [smoothPercent, setSmoothPercent] = useState<number>(targetPercent ?? 4);
+
+  useEffect(() => {
+    if (failed || rejected || expired || missing) return;
+    const ceiling = state === "COMPLETED" ? 100
+      : targetPercent !== null ? Math.min(96, targetPercent + 14) : 28;
+    const floor = targetPercent ?? 4;
+    setSmoothPercent(prev => Math.max(prev, floor));
+    const id = setInterval(() => {
+      setSmoothPercent(prev => {
+        if (state === "COMPLETED") return Math.min(100, prev + Math.max(2, (100 - prev) * 0.35));
+        if (prev < floor) return Math.min(floor, prev + Math.max(1.2, (floor - prev) * 0.28));
+        if (prev < ceiling) return Math.min(ceiling, prev + 0.45);
+        return prev;
+      });
+    }, 120);
+    return () => clearInterval(id);
+  }, [targetPercent, state, failed, rejected, expired, missing]);
+  const percent = targetPercent;
 
   useEffect(() => {
     if (!wrong && state === "COMPLETED" && !completed.current) {
@@ -91,10 +111,13 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
         {rejected && <p>Hãy mở phiên mới và chọn hợp đồng lao động có văn bản đọc được.</p>}
         {failed && <p>Số lần đã thử lại {count} / 2</p>}
       </div> : <>
-        <h2 aria-current="step">{!sessionId ? "Đang tải tệp lên…" : state === "COMPLETED" ? "Đang tải kết quả…"
+        <h2 key={state === "COMPLETED" ? "done" : status?.stage ?? state} className="step-label" aria-current="step">{!sessionId ? "Đang tải tệp lên…" : state === "COMPLETED" ? "Đang tải kết quả…"
           : state === "VALIDATING" ? "Đang kiểm tra và tiền xử lý tài liệu…" : getStageName(status?.stage)}</h2>
         {state === "VALIDATING" && <p>{getStageName(status?.stage)}</p>}
-        <progress aria-label="Tiến trình phân tích" max={100} value={percent ?? undefined}/>
+        <progress className="sr-only" aria-label="Tiến trình phân tích" max={100} value={percent ?? undefined}/>
+        <div className={percent === null ? "progress-track indeterminate" : "progress-track"} aria-hidden="true">
+          <div className="progress-fill" style={{transform: `scaleX(${Math.max(0.04, Math.min(1, smoothPercent / 100))})`}}/>
+        </div>
         {percent !== null && <small>{progress!.completed_units} / {progress!.total_units} đơn vị ({percent}%)</small>}
         {pollError && <p role="alert">{messageFor(pollError)}</p>}
       </>}

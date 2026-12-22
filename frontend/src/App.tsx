@@ -64,7 +64,7 @@ export default function App() {
       retryAlert.scrollIntoView({block:"center"});
       return;
     }
-    window.scrollTo(0,0);
+    window.scrollTo({top: 0, behavior: "smooth"});
     document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true});
   }, [pending?.id,current?.id]);
 

@@ -53,11 +53,13 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
     const span = Array.from(box.children).find(s => s.getAttribute("data-id") === id);
     if (!span || !id) { box.scrollTop = 0; return; }
     const inset = Math.max(0, (box.clientHeight - span.clientHeight) / 2);
-    box.scrollTop += span.getBoundingClientRect().top - box.getBoundingClientRect().top - inset;
+    const nextTop = box.scrollTop + span.getBoundingClientRect().top - box.getBoundingClientRect().top - inset;
+    if (typeof box.scrollTo === "function") box.scrollTo({top: nextTop, behavior: "smooth"});
+    else box.scrollTop = nextTop;
     if (reveal) {
       const target = span instanceof HTMLElement && span.hasAttribute("tabindex") ? span : box;
       target.focus({preventScroll:true});
-      box.scrollIntoView({block:"nearest"});
+      box.scrollIntoView({behavior:"smooth", block:"nearest"});
     }
   }, []);
 
@@ -65,7 +67,11 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
     function align() {
       locate(activeId, false);
       const tab = tabs.current?.querySelector<HTMLElement>('[aria-current="true"]');
-      if (tab && tabs.current) tabs.current.scrollLeft = tab.offsetLeft - (tabs.current.clientWidth - tab.offsetWidth)/2;
+      if (tab && tabs.current) {
+        const nextLeft = tab.offsetLeft - (tabs.current.clientWidth - tab.offsetWidth)/2;
+        if (typeof tabs.current.scrollTo === "function") tabs.current.scrollTo({left: nextLeft, behavior: "smooth"});
+        else tabs.current.scrollLeft = nextLeft;
+      }
     }
     align();
     let width = window.innerWidth;

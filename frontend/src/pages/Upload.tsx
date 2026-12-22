@@ -18,6 +18,7 @@ export default function Upload({notice,onStart,selection,onSelectRole,onDiscard}
   const role = selection?.role ?? pickedRole;
   const file = selection?.file ?? pickedFile;
   const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const selectButton = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLInputElement>(null);
@@ -56,7 +57,7 @@ export default function Upload({notice,onStart,selection,onSelectRole,onDiscard}
       <p>Đọc từng điều khoản cùng lời giải thích và căn cứ pháp lý theo vai trò của bạn.</p>
       <button onClick={() => {
         first.current?.focus({preventScroll:true});
-        first.current?.closest("form")?.scrollIntoView({block:"center"});
+        first.current?.closest("form")?.scrollIntoView({behavior:"smooth", block:"center"});
       }}>Bắt đầu kiểm tra <span aria-hidden="true">↓</span></button>
       </div>
       <img className="court" src="/court.svg" alt="" width="700" height="520"/>
@@ -66,7 +67,7 @@ export default function Upload({notice,onStart,selection,onSelectRole,onDiscard}
       <div className="heading"><h2>Kiểm tra hợp đồng</h2>
         <button type="button" className="link" onClick={() => {
           document.querySelector<HTMLElement>(".hero h1")?.focus({preventScroll:true});
-          window.scrollTo(0,0);
+          window.scrollTo({top:0, behavior:"smooth"});
         }}>Về đầu trang ↑</button>
       </div>
       <fieldset>
@@ -79,8 +80,10 @@ export default function Upload({notice,onStart,selection,onSelectRole,onDiscard}
             : "Rà soát trước khi gửi hợp đồng."}</small></span>
         </label>)}
       </fieldset>
-      <div className="drop" role="group" aria-label="Hợp đồng lao động" onDragOver={e => e.preventDefault()}
-        onDrop={e => {e.preventDefault(); pick(e.dataTransfer.files);}}>
+      <div className={dragging ? "drop dragging" : "drop"} role="group" aria-label="Hợp đồng lao động"
+        onDragOver={e => {e.preventDefault(); setDragging(true);}}
+        onDragLeave={() => setDragging(false)}
+        onDrop={e => {e.preventDefault(); setDragging(false); pick(e.dataTransfer.files);}}>
         <input type="file" hidden ref={picker} accept=".pdf,.docx" onChange={e => {
           pick(e.target.files); e.target.value="";
         }}/>
