@@ -328,3 +328,186 @@ def test_list_resets_rules_v14_splits_multi_run_article_and_keeps_partition():
     assert v14.segmentation_version == "rules_v1.4"
     assert len(v14.clauses) == 5
     assert [c.structure.number for c in v14.clauses] == ["3", "a", "b", "a", "b"]
+
+
+# ---- rules_v1.9_dev (issue #69, N1): opt-in line items, signature block, preamble block ----
+
+V19_BASE = dict(enable_plus_lists=True, enable_blank_line_paragraphs=True,
+                enable_irregular_numbers=True, enable_letter_restarts=True)
+V19_ALL = dict(V19_BASE, enable_line_items=True, enable_signature_block=True, enable_preamble_block=True)
+
+
+def run_v19(text: str, **flags):
+    masked = mask(text)
+    result = segment(text, masked.masked_text, masked.pii_spans, **{**V19_BASE, **flags})
+    check_partition(text, result)
+    return result
+
+
+def texts(result):
+    return [c.original_text for c in result.clauses]
+
+
+def test_v19_flags_are_off_by_default_and_versioned():
+    text = "Điều 1. Điều khoản chung\nLoại hợp đồng: không xác định thời hạn.\nĐịa điểm làm việc: Hà Nội."
+    masked = mask(text)
+    assert segment(text, masked.masked_text, masked.pii_spans).segmentation_version == "rules_v1.1"
+    assert run_v19(text).segmentation_version == "rules_v1.8_dev"
+    assert run_v19(text, **V19_ALL).segmentation_version == "rules_v1.9_dev+lines+signature+preamble"
+    assert run_v19(text, enable_line_items=True).segmentation_version == "rules_v1.9_dev+lines"
+
+
+def test_v19_line_items_split_unmarked_lines_under_article_and_keep_parent():
+    text = (
+        "Điều 1: Điều khoản chung\n"
+        "Loại hợp đồng lao động: không xác định thời hạn.\n"
+        "Địa điểm làm việc: trụ sở công ty.\n"
+        "Nhiệm vụ công việc như sau:\n"
+        "– Thực hiện công việc theo đúng chức danh chuyên môn.\n"
+        "– Hoàn thành công việc khác theo yêu cầu của công ty.\n"
+    )
+    before, after = run_v19(text), run_v19(text, enable_line_items=True)
+    assert before.clauses[0].original_text.count("\n") == 3  # heading swallows three lines
+    assert texts(after)[:4] == [
+        "Điều 1: Điều khoản chung",
+        "Loại hợp đồng lao động: không xác định thời hạn.",
+        "Địa điểm làm việc: trụ sở công ty.",
+        "Nhiệm vụ công việc như sau:",
+    ]
+    article_id = after.clauses[0].clause_id
+    assert all(c.structure.parent_clause_id == article_id for c in after.clauses[1:4])
+    assert all(c.structure.parent_clause_id == article_id for c in after.clauses[4:])
+
+
+def test_v19_last_letter_item_does_not_swallow_following_paragraphs():
+    text = (
+        "Điều 5: Đơn phương chấm dứt hợp đồng\n"
+        "a) Người lao động thường xuyên không hoàn thành công việc.\n"
+        "b) Người lao động vi phạm pháp luật.\n"
+        "Khi đơn phương chấm dứt hợp đồng phải báo trước theo quy định.\n"
+        "Người lao động\n"
+        "Người lao động có quyền đơn phương chấm dứt hợp đồng theo luật.\n"
+    )
+    result = run_v19(text, enable_line_items=True)
+    assert texts(result)[2:] == [
+        "b) Người lao động vi phạm pháp luật.",
+        "Khi đơn phương chấm dứt hợp đồng phải báo trước theo quy định.",
+        "Người lao động",
+        "Người lao động có quyền đơn phương chấm dứt hợp đồng theo luật.",
+    ]
+
+
+def test_v19_repeated_letter_lists_take_their_subheading():
+    text = (
+        "Điều 3: Nghĩa vụ và quyền lợi của người lao động\n"
+        "Nghĩa vụ\n"
+        "a) Thực hiện công việc được giao đúng thời hạn.\n"
+        "b) Chấp hành kỷ luật lao động của công ty.\n"
+        "Quyền lợi\n"
+        "a) Tiền lương và phụ cấp:\n"
+        "– Mức lương chính: theo thỏa thuận.\n"
+        "– Phụ cấp trách nhiệm: theo quy chế.\n"
+        "b) Các quyền lợi khác:\n"
+        "– Khen thưởng theo kết quả công việc.\n"
+        "– Nghỉ phép năm theo quy định.\n"
+    )
+    result = run_v19(text, enable_line_items=True)
+    out = texts(result)
+    assert out[0] == "Điều 3: Nghĩa vụ và quyền lợi của người lao động\nNghĩa vụ"
+    assert out[2] == "b) Chấp hành kỷ luật lao động của công ty."  # `Quyền lợi` left this item
+    assert out[3] == "Quyền lợi\na) Tiền lương và phụ cấp:"
+    assert "b) Các quyền lợi khác:" in out
+    assert [c.structure.number for c in result.clauses if c.structure.number] == ["3", "a", "b", "a", "b"]
+
+
+def test_v19_numbered_subheading_missed_by_parser_is_split_from_dash_item():
+    text = (
+        "Điều 5: Nghĩa vụ và quyền lợi của người sử dụng lao động\n"
+        "1.\u00a0 Nghĩa vụ :\n"
+        "- Thực hiện đầy đủ những điều kiện cần thiết đã cam kết.\n"
+        "- Thanh toán đầy đủ, đúng hạn các chế độ cho người lao động.\n"
+        "2. Quyền lợi:\n"
+        "- Điều hành người lao động hoàn thành công việc theo hợp đồng.\n"
+        "- Có quyền đòi bồi thường theo quy định của pháp luật.\n"
+    )
+    before, after = run_v19(text), run_v19(text, enable_line_items=True)
+    assert any(c.original_text.endswith("\n2. Quyền lợi:") for c in before.clauses)
+    assert texts(after)[0] == "Điều 5: Nghĩa vụ và quyền lợi của người sử dụng lao động\n1.\u00a0 Nghĩa vụ :"
+    assert "2. Quyền lợi:" in texts(after)
+    assert "- Thanh toán đầy đủ, đúng hạn các chế độ cho người lao động." in texts(after)
+
+
+def test_v19_filler_lines_and_short_dash_items():
+    text = (
+        "Điều 2. Chế độ làm việc\n"
+        "Thời gian làm việc: 8 giờ mỗi ngày.\n"
+        "Từ ngày thứ hai đến ngày thứ sáu:\n"
+        "– Buổi sáng : ...\n"
+        "– Buổi chiều: ...\n"
+        "Công ty cấp phát công cụ, thiết bị phục vụ công việc.\n"
+        "Điều 8. Kỷ luật lao động\n"
+        "- Các trường hợp người sử dụng lao động được áp dụng hình thức khiển trách:\n"
+        "..............................................\n"
+        "- Các trường hợp người sử dụng lao động được áp dụng hình thức sa thải:\n"
+        "..............................................\n"
+    )
+    out = texts(run_v19(text, enable_line_items=True))
+    assert "Từ ngày thứ hai đến ngày thứ sáu:\n– Buổi sáng : ...\n– Buổi chiều: ..." in out
+    assert "Công ty cấp phát công cụ, thiết bị phục vụ công việc." in out
+    assert "- Các trường hợp người sử dụng lao động được áp dụng hình thức khiển trách:" in out
+    assert out.count("..............................................") == 2
+
+
+def test_v19_line_items_skip_paragraph_layouts():
+    lines = [f"Câu số {i} của điều khoản có nội dung đầy đủ." for i in range(6)]
+    text = "Điều 1. Điều khoản chung\n" + "\n\n".join(lines)
+    assert texts(run_v19(text, enable_line_items=True)) == texts(run_v19(text))
+
+
+def test_v19_signature_and_preamble_blocks_are_single_ineligible_spans():
+    from app.clause.eligibility import is_eligible_clause_for_classification, source_position_metadata
+
+    text = (
+        "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\n"
+        "Độc lập - Tự do - Hạnh phúc\n"
+        "HỢP ĐỒNG LAO ĐỘNG\n"
+        "Hôm nay, chúng tôi gồm có các bên dưới đây cùng thỏa thuận.\n"
+        "Điều 1. Thời hạn hợp đồng\n"
+        "- Hợp đồng lao động: không xác định thời hạn.\n"
+        "- Thời gian thử việc: hai tháng kể từ ngày bắt đầu.\n"
+        "Điều 2. Điều khoản thi hành\n"
+        "- Hợp đồng này được lập thành 02 bản có giá trị như nhau.\n"
+        "- Hai bên cam kết thực hiện đúng các điều khoản trên.\n"
+        "\n"
+        "NGƯỜI LAO ĐỘNG                NGƯỜI SỬ DỤNG LAO ĐỘNG\n"
+        "- Họ tên: ..........................\n"
+        "- Ký tên:\n"
+    )
+    before = run_v19(text)
+    result = run_v19(text, enable_signature_block=True, enable_preamble_block=True)
+    assert len(result.clauses) < len(before.clauses)
+    first, last = result.clauses[0], result.clauses[-1]
+    assert first.original_text.startswith("CỘNG HÒA") and first.original_text.endswith("cùng thỏa thuận.")
+    assert last.original_text.startswith("NGƯỜI LAO ĐỘNG") and last.original_text.endswith("- Ký tên:")
+    assert result.clauses[-2].original_text == "- Hai bên cam kết thực hiện đúng các điều khoản trên."
+    positions = source_position_metadata(result.clauses)
+    assert positions[0]["before_first_article"]
+    assert not is_eligible_clause_for_classification(first.original_text, positions[0])
+    assert not is_eligible_clause_for_classification(last.original_text, positions[-1])
+
+
+def test_v19_all_flags_keep_pii_boundaries():
+    text = (
+        "Điều 1. Thông tin liên hệ\n"
+        "Email liên hệ: nguyen.van.a@example.com.\n"
+        "Điện thoại: 0912345678.\n"
+        "\n"
+        "NGƯỜI LAO ĐỘNG\n"
+        "Nguyễn Văn A\n"
+    )
+    masked = mask(text)
+    result = segment(text, masked.masked_text, masked.pii_spans, **V19_ALL)
+    check_partition(text, result)
+    for c in result.clauses:
+        assert boundary_guard(c.start_char, masked.pii_spans)
+        assert boundary_guard(c.end_char, masked.pii_spans)

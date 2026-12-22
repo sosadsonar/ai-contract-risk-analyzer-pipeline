@@ -35,8 +35,18 @@ def reference_slices(text, positions, references, matched):
     return result
 
 
+_MARKER_OR_LABEL = re.compile(r"[-–—•+,;.]|\(?(?:[a-zđ]|\d{1,2}|[ivx]{1,4})[.)]", re.I)
+
+
+def marker_only(part):
+    """A Gold row that is only a list symbol or label (`-`, `+`, `a)`, `2.`) or has no letters/digits."""
+    part = part.strip()
+    return not any(c.isalnum() for c in part) or bool(_MARKER_OR_LABEL.fullmatch(part))
+
+
 def summarize(documents, *, with_references=False):
     tp = fp = fn = separators = missed = count = 0
+    markers = markers_missed = 0
     slices = {}
     for document in documents:
         if with_references:
@@ -56,18 +66,29 @@ def summarize(documents, *, with_references=False):
             if not any(c.isalnum() for c in canonical[span.start:span.end]):
                 separators += 1
                 missed += i not in matched
+            if marker_only(canonical[span.start:span.end]):
+                markers += 1
+                markers_missed += i not in matched
         count += 1
         tp += result.tp
         fp += result.fp
         fn += result.fn
     if not count:
         raise ValueError("empty Dev set")
+    # Secondary view only (issue #69): the primary score above keeps every Gold row. Marker-only Gold
+    # rows leave both sides; a prediction matched to one becomes unmatched (FP), never dropped.
+    hit = markers - markers_missed
+    c_tp, c_fp, c_fn = tp - hit, fp + hit, fn - markers_missed
+    content = dict(gold=c_tp + c_fn, marker_or_label_gold=markers, marker_or_label_fn=markers_missed,
+                   tp=c_tp, fp=c_fp, fn=c_fn, f1=2 * c_tp / (2 * c_tp + c_fp + c_fn) if c_tp + c_fp + c_fn else 0.0,
+                   fnr=c_fn / (c_tp + c_fn) if c_tp + c_fn else None)
     return dict(documents=count, tp=tp, fp=fp, fn=fn, gold=tp + fn, predicted=tp + fp, iou=0.80,
                 f1=2 * tp / (2 * tp + fp + fn), fnr=fn / (tp + fn), no_alnum=separators, no_alnum_fn=missed,
+                content_only_secondary=content,
                 **({"reference_slices": slices} if with_references else {}))
 
 
-def run(*, d1_only=False, letter_restarts=False):
+def run(*, d1_only=False, letter_restarts=False, line_items=False, signature_block=False, preamble_block=False):
     from app.privacy.masker import PII_MASKING_VERSION, mask
 
     from scripts import a07_dev as dev
@@ -84,7 +105,8 @@ def run(*, d1_only=False, letter_restarts=False):
             masked = mask(text, preserve_notice_duration=True)
             prediction = dev.segment(text, masked.masked_text, masked.pii_spans, enable_plus_lists=True,
                                      enable_blank_line_paragraphs=True, enable_irregular_numbers=True,
-                                     enable_letter_restarts=letter_restarts)
+                                     enable_letter_restarts=letter_restarts, enable_line_items=line_items,
+                                     enable_signature_block=signature_block, enable_preamble_block=preamble_block)
             versions.add(prediction.segmentation_version)
             row = (text, [(r["start_char"], r["end_char"]) for r in gold["segments"]],
                    [(c.start_char, c.end_char) for c in prediction.clauses])
@@ -104,4 +126,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--d1-only", action="store_true", help="Skip D2 when investigating D1 boundaries")
     parser.add_argument("--letter-restarts", action="store_true", help="Evaluate complete letter runs (v1.8 Dev)")
+    parser.add_argument("--line-items", action="store_true", help="Split unmarked body lines (v1.9 Dev)")
+    parser.add_argument("--signature-block", action="store_true", help="Keep the signing block as one span (v1.9 Dev)")
+    parser.add_argument("--preamble-block", action="store_true", help="Keep text before Article 1 as one span (v1.9 Dev)")
     print(json.dumps(run(**vars(parser.parse_args())), indent=2))

@@ -170,3 +170,28 @@ def test_equipment_in_article_title_is_not_a_passive_obligation():
     assert not is_eligible_clause_for_classification("Điều 12. Thiết bị được cấp và công cụ làm việc", {})
     assert not is_eligible_clause_for_classification("Điều 6. Trang thiết bị và đào tạo", {})
     assert is_eligible_clause_for_classification("Điều 6. Người lao động được cấp thiết bị.", {})
+
+
+@pytest.mark.parametrize("span", [
+    "Điều 3: Nghĩa vụ và quyền lợi của người lao động\nNghĩa vụ",
+    "Điều 5: Nghĩa vụ và quyền lợi của Người sử dụng lao động\n1.  Nghĩa vụ :",
+    "Điều 7. Quyền và nghĩa vụ của người sử dụng lao động\n1. Quyền của người sử dụng lao động:",
+    "Người lao động",
+    "Quyền lợi",
+    "- Nhiệm vụ công việc như sau:",
+    "- Chế độ nghỉ ngơi các ngày lễ, tết, phép năm:",
+])
+def test_headings_and_labels_are_not_classified(span):
+    assert not is_eligible_clause_for_classification(span, {})
+
+
+@pytest.mark.parametrize("span", [
+    "- Các trường hợp người sử dụng lao động được áp dụng hình thức khiển trách:",
+    "- Công việc phải làm (ghi rõ các công việc người lao động phải thực hiện hằng ngày):",
+    "Điều 3: Tiền lương\nMức lương: 10.000.000 đồng/tháng.",
+    "Điều 4: Nghĩa vụ\nNgười lao động phải tuân thủ nội quy.",
+    "Lương: 10 triệu",
+    "Người lao động được nghỉ phép năm.",
+])
+def test_substantive_lines_stay_classified(span):
+    assert is_eligible_clause_for_classification(span, {})
