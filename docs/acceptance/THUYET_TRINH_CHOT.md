@@ -66,9 +66,9 @@
 > *Điểm quan trọng là **Clause Graph** (chỉ hình `graphs.png`): đồ thị nối quan hệ cha-con và tham chiếu chéo — ví dụ khi Điều 2 nói 'lương thử việc bằng 75% mức lương tại Điều 3', Context Resolver tự đính kèm Điều 3 vào ngữ cảnh để Risk AI tính đúng mà không báo nhầm. Đồng thời bộ lọc `eligibility.py` loại bỏ tiêu đề trống và khối chữ ký với **0 khoản Gold bị lọc nhầm**."*
 
 ### Slide 8 · N1 + N2 — Kết quả Segmentation D1 & D2 (08:30 – 10:00 · N1 Nhật)
-> *"Đo bằng IoU ≥ 0,80 trên 4 hợp đồng Gold khóa, cấu hình chốt của nhóm đạt **92,49% F1 trên tập D2** — vượt chuẩn 85% tới 7,49 điểm phần trăm, và không làm trôi ranh giới bất kỳ file nào trong 18 hợp đồng Data23.*
+> *"Đo bằng IoU ≥ 0,80 trên 4 hợp đồng Gold khóa, cấu hình runtime của bản demo Gemini (`rules_v1.5`) đạt **90,66% F1 trên tập D2** — vượt chuẩn 85% tới 5,66 điểm phần trăm (cấu hình mở rộng `rules_v1.12_dev` trên nhánh local Qwen đạt **92,49%**), và không làm trôi ranh giới bất kỳ file nào trong 18 hợp đồng Data23.*
 >
-> *Riêng tập D1, nhóm xin giải trình rõ một điểm kỹ thuật: D1 và D2 là **cùng 4 văn bản nguồn**, nhưng Gold D1 tách riêng **93 dòng chỉ chứa ký hiệu trần** như dấu gạch đầu dòng hoặc `a)` và gộp phần mở đầu ngược với D2. Khi khớp quy ước phần mở đầu, chỉ số `content-only` của D1 đạt **88,79%** (> 85%). Nhóm giữ cấu hình D2 92,49% để đảm bảo toàn vẹn câu chữ cho AI."*
+> *Riêng tập D1, nhóm xin giải trình rõ một điểm kỹ thuật: D1 và D2 là **cùng 4 văn bản nguồn**, nhưng Gold D1 tách riêng **93 dòng chỉ chứa ký hiệu trần** như dấu gạch đầu dòng hoặc `a)` và gộp phần mở đầu ngược với D2. Khi khớp quy ước phần mở đầu, chỉ số `content-only` của D1 đạt **88,79%** (> 85%). Nhóm giữ cấu hình `rules_v1.5` (D2 90,66%) để đảm bảo toàn vẹn câu chữ cho AI."*
 
 ### Slide 9 · N2 — Kho luật 376 → 380 & Bài học 532 (10:00 – 12:00 · N2 Đức Anh)
 > *"Về dữ liệu pháp luật, kho nâng cấp của nhóm gồm **380 mục từ 9 văn bản còn hiệu lực** đến 28/02/2027, trọng tâm là BLLĐ 2019 (209 mục), Nghị định 145 (100 mục) cùng BHXH 2024, ATVSLĐ, Lương tối thiểu vùng NĐ 293/2025 và Luật BVDLCN 2025.*
@@ -114,7 +114,7 @@
 > *"Đối chiếu lại toàn bộ tiêu chí môn học:*
 > *- Luồng E2E hoàn chỉnh: **Đạt vững** (7,8–10,9 giây, >2.870 pytest + 161 Vitest xanh).*
 > *- Risk Classification F1 ≥ 0,80: **Vượt chuẩn trên Dev** (`90,16%` bản 376 và >95% ở bản Demo 380).*
-> *- Tách điều khoản F1 ≥ 0,85: **Đạt 92,49% trên D2**, D1 content-only đạt 88,79%.*
+> *- Tách điều khoản F1 ≥ 0,85: **Đạt 90,66% trên D2 ở bản demo Gemini (`rules_v1.5`)**, nhánh mở rộng local đạt 92,49%, D1 content-only đạt 88,79%.*
 > *- Agreement ≥ 80%: Nhóm đã chạy chấm mù **AI-as-a-Judge** (Gemini 3 Flash vs GPT-4.1 trên 40 thẻ phân tầng từ bản 380 theo đúng rubric), đạt **97,5% (39/40, Gwet's AC1 = 0,9744)** ở mức `core`, **95,0% (38/40, Cohen's κ = 0,7538, AC1 = 0,9444)** ở mức `complete`, và **0/40 đề xuất sửa gây hại**.*
 > *- Riêng **Expert Review**, nhóm đã đối chiếu kỹ thuật 68 lượt với văn bản luật chính thống nhưng chưa có chữ ký luật sư độc lập."*
 
@@ -126,7 +126,7 @@
 ---
 
 ## BỘ TRẢ LỜI NHANH 5 CÂU HỎI PHẢN BIỆN (25:00 – 30:00)
-1. **D1 vs D2:** *"Cùng 4 văn bản, nhưng Gold D1 tách 93 dòng ký hiệu trần (`-`, `a)`) và gộp phần mở đầu ngược với D2. Khi khớp quy ước mở đầu, D1 content-only đạt 88,79%. Nhóm giữ D2 92,49% để không làm gãy câu chữ đưa vào LLM."*
+1. **D1 vs D2:** *"Cùng 4 văn bản, nhưng Gold D1 tách 93 dòng ký hiệu trần (`-`, `a)`) và gộp phần mở đầu ngược với D2. Khi khớp quy ước mở đầu, D1 content-only đạt 88,79%. Bản demo Gemini giữ `rules_v1.5` (D2 90,66%, nhánh mở rộng local 92,49%) để không làm gãy câu chữ đưa vào LLM."*
 2. **Actual vs Supported F1:** *"Actual đo nhận diện đúng loại rủi ro; Supported siết chặt hơn: phải có trích dẫn hợp lệ trong kho đóng và đạt trạng thái SUPPORTED. Nhờ kho 380 + Followup 21 nhãn, Supported đã tăng từ 50,28% lên >95%."*
 3. **Tại sao không dùng bản 532?** *"Thử nghiệm thực tế trên Qwen cho thấy nhồi 532 điều làm nhiễu truy xuất và tụt F1 từ 78,44% xuống 70,34%. Nhóm chọn chắt lọc đúng 4 điều thiếu vào 380 để đạt 84,76% Top-8 mà không có ca nào bị tụt."*
 4. **Bảo mật dữ liệu lên API ngoài:** *"Tầng 2 che PII cục bộ (`pii_draft_0.14`) trước khi gọi API; phiên chỉ nằm trên RAM và xóa sạch trả `410 Gone` khi kết thúc."*

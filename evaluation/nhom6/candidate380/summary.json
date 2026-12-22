@@ -1,0 +1,225 @@
+{
+  "profile": "candidate380 + google/gemini-3-flash-preview + 21-label evidence_followup + draft_templates",
+  "segmentation_runtime_gemini": {
+    "version": "rules_v1.5",
+    "d2_f1_pct": 90.66
+  },
+  "segmentation_local_qwen_optin": {
+    "version": "rules_v1.12_dev",
+    "d2_f1_pct": 92.49
+  },
+  "retrieval_data23_top8_pct": 84.76,
+  "retrieval_data23_top8_hits": "178/210",
+  "data23_dev_36_sessions": {
+    "all": {
+      "actual": {
+        "macro_f1_pct": 97.52,
+        "micro_f1_pct": 97.21,
+        "tp": 209,
+        "fp": 11,
+        "fn": 1,
+        "fnr_pct": 0.48
+      },
+      "supported": {
+        "macro_f1_pct": 95.68,
+        "micro_f1_pct": 95.51,
+        "tp": 202,
+        "fp": 11,
+        "fn": 8,
+        "fnr_pct": 3.81
+      }
+    },
+    "EMPLOYEE": {
+      "actual": {
+        "macro_f1_pct": 98.47,
+        "micro_f1_pct": 98.13,
+        "tp": 105,
+        "fp": 4,
+        "fn": 0,
+        "fnr_pct": 0.0
+      },
+      "supported": {
+        "macro_f1_pct": 96.35,
+        "micro_f1_pct": 96.19,
+        "tp": 101,
+        "fp": 4,
+        "fn": 4,
+        "fnr_pct": 3.81
+      }
+    },
+    "EMPLOYER": {
+      "actual": {
+        "macro_f1_pct": 96.71,
+        "micro_f1_pct": 96.3,
+        "tp": 104,
+        "fp": 7,
+        "fn": 1,
+        "fnr_pct": 0.95
+      },
+      "supported": {
+        "macro_f1_pct": 95.13,
+        "micro_f1_pct": 94.84,
+        "tp": 101,
+        "fp": 7,
+        "fn": 4,
+        "fnr_pct": 3.81
+      }
+    }
+  },
+  "data23_by_label_all": {
+    "BONUS_BENEFITS": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "CONTRACT_FORM_RULES": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "CONTRACT_TERM_TYPE": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 88.89
+    },
+    "DEPOSIT_DOCUMENT_HELD": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "DISCIPLINE_OBLIGATION": {
+      "actual_f1_pct": 80.0,
+      "supported_f1_pct": 80.0
+    },
+    "DISCRIMINATION_PROTECTED_GROUPS": {
+      "actual_f1_pct": 94.74,
+      "supported_f1_pct": 94.74
+    },
+    "OSH_OBLIGATION": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "PAYMENT_TIMING_METHOD": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 88.89
+    },
+    "PENALTY_DEDUCTION_DAMAGES": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "PERSONAL_DATA_PRIVACY": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "POST_EMPLOYMENT_RESTRICTION": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 94.74
+    },
+    "PROBATION": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 88.89
+    },
+    "REST_AND_LEAVE": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "SOCIAL_INSURANCE": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "TERMINATION_GROUNDS_NOTICE": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "TERMINATION_SETTLEMENT": {
+      "actual_f1_pct": 90.91,
+      "supported_f1_pct": 90.91
+    },
+    "TRAINING_COMMITMENT": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "UNILATERAL_CHANGE": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    },
+    "WAGE_AMOUNT_COMPONENTS": {
+      "actual_f1_pct": 86.96,
+      "supported_f1_pct": 86.96
+    },
+    "WAIVER_RIGHTS_DISPUTE": {
+      "actual_f1_pct": 95.24,
+      "supported_f1_pct": 95.24
+    },
+    "WORKING_HOURS_OVERTIME": {
+      "actual_f1_pct": 100.0,
+      "supported_f1_pct": 100.0
+    }
+  },
+  "draft_recommendation_coverage": {
+    "data23_supported": {
+      "covered": 184,
+      "total_supported": 205,
+      "pct": 89.8
+    },
+    "data23_overall": {
+      "covered": 184,
+      "total_cards": 212,
+      "pct": 86.8
+    },
+    "unseen_holdout": {
+      "covered": 30,
+      "total_supported": 34,
+      "pct": 88.2
+    }
+  },
+  "unseen_holdout_v1": {
+    "benchmark": "unseen_holdout_v1",
+    "contracts": 6,
+    "sessions": 12,
+    "formats": {
+      "docx": 4,
+      "pdf": 2
+    },
+    "actual": {
+      "tp": 34,
+      "fp": 1,
+      "fn": 0,
+      "precision": 97.14,
+      "recall": 100.0,
+      "micro_f1": 98.55
+    },
+    "supported": {
+      "tp": 34,
+      "fp": 1,
+      "fn": 0,
+      "precision": 97.14,
+      "recall": 100.0,
+      "micro_f1": 98.55
+    },
+    "cards": 34,
+    "supported_cards": 34,
+    "supported_rate_pct": 100.0,
+    "recommendations": 26,
+    "rec_of_supported_pct": 76.47,
+    "pii_leaks": 0,
+    "docx_export_ok": 12,
+    "delete_410_ok": 12
+  },
+  "ai_judge_40_stratified": {
+    "model_a": "google/gemini-3-flash-preview",
+    "model_b": "openai/gpt-4.1",
+    "count": 40,
+    "core": {
+      "n": 40,
+      "matches": 39,
+      "agreement": 0.975,
+      "kappa": 0.4937,
+      "gwet_ac1": 0.9744
+    },
+    "complete": {
+      "n": 40,
+      "matches": 38,
+      "agreement": 0.95,
+      "kappa": 0.7538,
+      "gwet_ac1": 0.9444
+    }
+  },
+  "t1_t2_status": "Baseline local T1/T2 readout committed at reports/evaluation/t1_t2_equivalent_gate_eval_2026-11-06/acceptance_readout.md; live LLM Risk M2 on locked T1/T2 not run (T1 risk Gold has only 3 positives across 747 clauses and requires frozen team sign-off)."
+}
