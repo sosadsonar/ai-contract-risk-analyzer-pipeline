@@ -65,14 +65,16 @@ def export_docx(model: ReportModel, *, processing_notice: str | None = None, com
             doc.add_paragraph(risk.status_message or "")
         else:
             labels = ", ".join(
-                f"{RISK_NAMES.get(b.label, b.label)} ({b.basis_type_label})" for b in risk.risk_basis
+                f"{RISK_NAMES.get(b.label, b.label)} ({b.basis_type_label})"
+                for b in risk.risk_basis if risk.show_severity_badge
             ) or ", ".join(RISK_NAMES.get(label, label) for label in risk.risk_labels)
             doc.add_paragraph(f"Rủi ro: {labels}")
             if risk.show_severity_badge:
                 doc.add_paragraph(f"Mức độ: {risk.severity_label}")
             else:
                 doc.add_paragraph(f"Mức độ: {risk.severity_label}. {risk.status_message or ''}".strip())
-        doc.add_paragraph(f"Giải thích: {risk.explanation}")
+        heading = "Giải thích" if risk.show_severity_badge or risk.needs_review else "Nhận định cần kiểm chứng"
+        doc.add_paragraph(f"{heading}: {risk.explanation}")
         if risk.related_displays:
             doc.add_paragraph("Liên quan: " + ", ".join(risk.related_displays))
         for c in risk.citations:
