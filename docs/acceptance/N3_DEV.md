@@ -1,0 +1,176 @@
+# N3 · Retrieval và Risk trên Dev
+
+Ngày 22/12/2026. Mã gốc `8cc3ee3`. Các số dưới đây dùng để phát triển. Chưa mở Gold độc lập.
+Cách đọc các mốc trong [báo cáo final](N3_FINAL_N2.md)
+
+## Data23 · Gemini trước và sau
+
+N3-lite-B → N3-lite-C ngày 22/12/2026, cùng Gemini 3.5 Flash Lite, V2 192 mục, Graph ON, nhiệt độ 0 và bộ chấm N2. Hai lượt đều đủ 36 phiên. Prompt Risk đổi từ `390cae84` sang `bfc935ab`. B dùng lại phân loại ở 15 phiên. C dùng cache nhãn điều khoản của B cho toàn bộ 36 phiên, luôn gọi Risk riêng theo vai. Đây là phép đo Dev có dùng cache. Không suy ra độ trễ toàn luồng.
+
+| Vai · chế độ | TP/FP/FN trước → sau | Macro-F1 | Micro-F1 | FNR |
+|---|---|---:|---:|---:|
+| NLĐ · actual | 80/7/25 → 94/5/11 | 81,00 → 91,13% | 83,33 → 92,16% | 23,81 → 10,48% |
+| NSDLĐ · actual | 36/5/69 → 82/5/23 | 38,40 → 83,43% | 49,32 → 85,42% | 65,71 → 21,90% |
+| Gộp · actual | 116/12/94 → 176/10/34 | 64,92 → 87,49% | 68,64 → 88,89% | 44,76 → 16,19% |
+| Gộp · supported | 69/11/141 → 91/7/119 | 36,41 → 47,67% | 47,59 → 59,09% | 67,14 → 56,67% |
+
+Mốc C gọi 44 lần, loại 8 phiên HTTP 503, không gặp 429. Số thẻ thiếu căn cứ tăng từ 48/122 lên 87/180. Không thấy ID ngoài ứng viên hoặc ngoài hiệu lực sau lọc ở C. Vẫn cần chấm độ liên quan từng nguồn. Còn 7 FN về nghỉ và 7 FN về chấm dứt, báo trước. Kết quả đo cả nhóm thay đổi, chưa tách tác động từng câu prompt.
+
+## N3-lite-D · Bổ sung căn cứ sau Risk
+
+Ngày 22/12/2026, chạy mới 36/36 phiên bằng Gemini 3.5 Flash Lite, cache phân loại B, chỉ mục V2 lượt đầu và V3 DRAFT 372 mục cho bước bổ sung. Không nối 8 phiên pilot. Có 67 lượt gọi, 9 lần lỗi HTTP 503 đã thử lại thành công. Trong 36 phiên hợp lệ, 21 phiên gọi bổ sung và 15 phiên chỉ gọi Risk lần đầu.
+
+| Chỉ số | C lịch sử | D trước bổ sung | D sau bổ sung |
+|---|---:|---:|---:|
+| Macro-F1 actual | 87,49% | 85,03% | 85,03% |
+| TP/FP/FN actual | 176/10/34 | 170/17/40 | 170/17/40 |
+| FN actual NSDLĐ | 23 | 29 | 29 |
+| Macro-F1 supported | 47,67% | 43,47% | 50,28% |
+| TP/FP/FN supported | 91/7/119 | 84/13/126 | 95/13/115 |
+| FN supported NLĐ | 57 | 61 | 53 |
+| FN supported NSDLĐ | 62 | 65 | 62 |
+| Thẻ thiếu nguồn | 87/180 | 89/176 | 78/176 |
+
+Trên cùng dự đoán D, số thẻ thiếu nguồn giảm 11/89 (12,36%). Cả 11 cặp được bổ sung khớp nhãn tham chiếu, gồm 8 NLĐ và 3 NSDLĐ. Đã đối chiếu nhật ký với phiếu. Trong 108 lượt dẫn, không có ID ngoài ứng viên hoặc hết hiệu lực. M3b chưa chấm độc lập. Cần rà 4 nguồn mới ở Điều 20, 3 ở Điều 113, 2 ở Điều 14 và 2 ở Điều 105.
+
+Chốt [D làm mốc chính cho N2](N3_FINAL_N2.md). So với C, D bỏ sót thêm 2 nhãn NSDLĐ về phân biệt đối xử và thêm 1 ở mỗi nhóm thời hạn hợp đồng, dữ liệu cá nhân, thành phần lương và từ bỏ quyền. Chênh lệch này đã có trước khi bổ sung nguồn. C chỉ còn kết quả tổng hợp và phiếu, không thể chạy lại bước bổ sung trên dự đoán gốc của C.
+
+## N3-lite-D-368 · Thử nghiệm retrieval đã lưu riêng
+
+Giữ prompt Risk bfc935ab và cache phân loại B. Đổi đồng thời kho sang V3 DRAFT 368 mục và bổ sung ứng viên theo chủ đề sau ba seed, vẫn giới hạn 8 nguồn. Không quy toàn bộ thay đổi cho thuật toán. Chạy thử 4 DOCX hai vai (32 → 21 thẻ thiếu nguồn), tái sử dụng 8 phiên này rồi hoàn tất 28 phiên còn lại. 54 lượt gọi, loại 17 lỗi 503 và 1 lỗi mạng.
+
+| Chỉ số | C | D cũ · 368 |
+|---|---:|---:|
+| Macro-F1 actual | 87,49% | 86,26% |
+| Macro-F1 supported | 47,67% | 56,58% |
+| TP/FP/FN supported | 91/7/119 | 112/10/98 |
+| FN actual NSDLĐ | 23 | 29 |
+| Thẻ thiếu nguồn | 87/180 | 61/180 |
+
+Trong 87 vị trí khoản–vai thiếu nguồn, 23 nay có nguồn, 56 vẫn thiếu, 8 mất thẻ. Có thêm 5 vị trí thiếu nguồn (2 mất nguồn và 3 mới). 128 lượt trích dẫn đều nằm trong ứng viên còn hiệu lực. Chưa chấm M3b. Cần kiểm phạm vi 10 vị trí dẫn Điều 20, 8 vị trí dẫn Điều 105 và trường hợp dẫn Điều 21 về hình thức hợp đồng. Kết quả này chỉ áp dụng cho bản thử 368 mục đã lưu riêng.
+
+## N3-Q · Data23
+
+Đã chạy lại `python -B score.py` của N2. Kết quả trùng toàn bộ `baseline_metrics.json`. Qwen3.5:4b, 18 DOCX, hai vai, 36 phiên, 252 cặp khoản–vai. Mỗi vai có 105 nhãn dương và 21 NONE. Tham chiếu do AI phân xử. Macro-F1 lấy trung bình 21 nhãn sau khi gộp các bộ đếm trong từng nhóm.
+
+| Vai | Chế độ | TP/FP/FN | Precision | Recall | Micro-F1 | Macro-F1 | FNR |
+|---|---|---:|---:|---:|---:|---:|---:|
+| EMPLOYEE | actual | 76/37/29 | 67,26% | 72,38% | 69,72% | 67,93% | 27,62% |
+| EMPLOYEE | supported | 68/29/37 | 70,10% | 64,76% | 67,33% | 64,60% | 35,24% |
+| EMPLOYER | actual | 64/27/41 | 70,33% | 60,95% | 65,31% | 61,88% | 39,05% |
+| EMPLOYER | supported | 57/22/48 | 72,15% | 54,29% | 61,96% | 57,75% | 45,71% |
+| all | actual | 140/64/70 | 68,63% | 66,67% | 67,63% | 65,75% | 33,33% |
+| all | supported | 125/51/85 | 71,02% | 59,52% | 64,77% | 62,15% | 40,48% |
+
+Mỗi ô dưới ghi TP/FP/FN và F1. Một dự đoán nhiều nhãn có thể tạo FP phụ vì mỗi vị trí chỉ có tối đa một nhãn tham chiếu.
+
+### actual
+
+| Nhãn | NLĐ | NSDLĐ | Gộp |
+|---|---:|---:|---:|
+| BONUS_BENEFITS | 5/2/0 · 83,33% | 0/2/5 · 0,00% | 5/4/5 · 52,63% |
+| CONTRACT_FORM_RULES | 2/0/3 · 57,14% | 2/0/3 · 57,14% | 4/0/6 · 57,14% |
+| CONTRACT_TERM_TYPE | 5/2/0 · 83,33% | 5/1/0 · 90,91% | 10/3/0 · 86,96% |
+| DEPOSIT_DOCUMENT_HELD | 5/3/0 · 76,92% | 5/4/0 · 71,43% | 10/7/0 · 74,07% |
+| DISCIPLINE_OBLIGATION | 4/4/1 · 61,54% | 3/2/2 · 60,00% | 7/6/3 · 60,87% |
+| DISCRIMINATION_PROTECTED_GROUPS | 3/3/2 · 54,55% | 3/3/2 · 54,55% | 6/6/4 · 54,55% |
+| OSH_OBLIGATION | 5/1/0 · 90,91% | 5/1/0 · 90,91% | 10/2/0 · 90,91% |
+| PAYMENT_TIMING_METHOD | 5/3/0 · 76,92% | 1/1/4 · 28,57% | 6/4/4 · 60,00% |
+| PENALTY_DEDUCTION_DAMAGES | 5/4/0 · 71,43% | 5/4/0 · 71,43% | 10/8/0 · 71,43% |
+| PERSONAL_DATA_PRIVACY | 4/0/1 · 88,89% | 3/0/2 · 75,00% | 7/0/3 · 82,35% |
+| POST_EMPLOYMENT_RESTRICTION | 2/0/3 · 57,14% | 2/0/3 · 57,14% | 4/0/6 · 57,14% |
+| PROBATION | 4/2/1 · 72,73% | 4/0/1 · 88,89% | 8/2/2 · 80,00% |
+| REST_AND_LEAVE | 1/0/4 · 33,33% | 1/0/4 · 33,33% | 2/0/8 · 33,33% |
+| SOCIAL_INSURANCE | 5/1/0 · 90,91% | 5/1/0 · 90,91% | 10/2/0 · 90,91% |
+| TERMINATION_GROUNDS_NOTICE | 3/1/2 · 66,67% | 3/1/2 · 66,67% | 6/2/4 · 66,67% |
+| TERMINATION_SETTLEMENT | 4/0/1 · 88,89% | 4/0/1 · 88,89% | 8/0/2 · 88,89% |
+| TRAINING_COMMITMENT | 5/2/0 · 83,33% | 5/2/0 · 83,33% | 10/4/0 · 83,33% |
+| UNILATERAL_CHANGE | 2/0/3 · 57,14% | 2/0/3 · 57,14% | 4/0/6 · 57,14% |
+| WAGE_AMOUNT_COMPONENTS | 3/6/2 · 42,86% | 2/3/3 · 40,00% | 5/9/5 · 41,67% |
+| WAIVER_RIGHTS_DISPUTE | 1/1/4 · 28,57% | 1/0/4 · 33,33% | 2/1/8 · 30,77% |
+| WORKING_HOURS_OVERTIME | 3/2/2 · 60,00% | 3/2/2 · 60,00% | 6/4/4 · 60,00% |
+
+### supported
+
+| Nhãn | NLĐ | NSDLĐ | Gộp |
+|---|---:|---:|---:|
+| BONUS_BENEFITS | 5/1/0 · 90,91% | 0/1/5 · 0,00% | 5/2/5 · 58,82% |
+| CONTRACT_FORM_RULES | 2/0/3 · 57,14% | 2/0/3 · 57,14% | 4/0/6 · 57,14% |
+| CONTRACT_TERM_TYPE | 5/2/0 · 83,33% | 5/1/0 · 90,91% | 10/3/0 · 86,96% |
+| DEPOSIT_DOCUMENT_HELD | 0/3/5 · 0,00% | 0/3/5 · 0,00% | 0/6/10 · 0,00% |
+| DISCIPLINE_OBLIGATION | 3/4/2 · 50,00% | 3/2/2 · 60,00% | 6/6/4 · 54,55% |
+| DISCRIMINATION_PROTECTED_GROUPS | 3/3/2 · 54,55% | 3/3/2 · 54,55% | 6/6/4 · 54,55% |
+| OSH_OBLIGATION | 5/1/0 · 90,91% | 5/1/0 · 90,91% | 10/2/0 · 90,91% |
+| PAYMENT_TIMING_METHOD | 5/3/0 · 76,92% | 1/1/4 · 28,57% | 6/4/4 · 60,00% |
+| PENALTY_DEDUCTION_DAMAGES | 5/1/0 · 90,91% | 5/2/0 · 83,33% | 10/3/0 · 86,96% |
+| PERSONAL_DATA_PRIVACY | 4/0/1 · 88,89% | 3/0/2 · 75,00% | 7/0/3 · 82,35% |
+| POST_EMPLOYMENT_RESTRICTION | 2/0/3 · 57,14% | 2/0/3 · 57,14% | 4/0/6 · 57,14% |
+| PROBATION | 2/0/3 · 57,14% | 2/0/3 · 57,14% | 4/0/6 · 57,14% |
+| REST_AND_LEAVE | 1/0/4 · 33,33% | 1/0/4 · 33,33% | 2/0/8 · 33,33% |
+| SOCIAL_INSURANCE | 5/1/0 · 90,91% | 5/1/0 · 90,91% | 10/2/0 · 90,91% |
+| TERMINATION_GROUNDS_NOTICE | 3/1/2 · 66,67% | 3/1/2 · 66,67% | 6/2/4 · 66,67% |
+| TERMINATION_SETTLEMENT | 4/0/1 · 88,89% | 4/0/1 · 88,89% | 8/0/2 · 88,89% |
+| TRAINING_COMMITMENT | 5/2/0 · 83,33% | 5/2/0 · 83,33% | 10/4/0 · 83,33% |
+| UNILATERAL_CHANGE | 2/0/3 · 57,14% | 2/0/3 · 57,14% | 4/0/6 · 57,14% |
+| WAGE_AMOUNT_COMPONENTS | 3/4/2 · 50,00% | 2/2/3 · 44,44% | 5/6/5 · 47,62% |
+| WAIVER_RIGHTS_DISPUTE | 1/1/4 · 28,57% | 1/0/4 · 33,33% | 2/1/8 · 30,77% |
+| WORKING_HOURS_OVERTIME | 3/2/2 · 60,00% | 3/2/2 · 60,00% | 6/4/4 · 60,00% |
+
+Trong dự đoán Qwen, 6 trường hợp hạn chế quyền bị gán sang phân biệt đối xử, 6 trường hợp hình thức hợp đồng bị gán sang giữ giấy tờ, 6 trường hợp thử việc có thêm nhãn mức lương. Phân tích vị trí cho thấy nhầm lẫn ở đầu ra. Chưa thể quy những lỗi này cho retrieval hoặc bộ lọc. Nhánh thử làm rõ ranh giới nhãn và yêu cầu giải thích hệ quả riêng của từng vai.
+
+## N3-B1 · Độ nhạy DOCX 50.000 ký tự
+
+Ngày mô phỏng 21/12/2026. B09 với 3 seed, 8 ứng viên, 2 dự phòng, Dev local, không encoder. Mỗi ô ghi số lần trúng Top 5 / Top 8 trên 12 nhãn đơn. 192 lượt truy xuất, không fallback. Đây là các tùy chọn đã có trước sửa.
+
+| Kho và đích | Gốc OFF | Gốc ON | Mở rộng OFF | Mở rộng ON |
+|---|---:|---:|---:|---:|
+| V2 · 17.1 | 2/11 | 2/8 | 11/12 | 11/12 |
+| V2 · 127.2 | 12/12 | 12/12 | 12/12 | 12/12 |
+| 372 · 17.1 | 1/2 | 1/2 | 11/12 | 11/12 |
+| 372 · 127.2 | 11/12 | 11/12 | 11/12 | 11/12 |
+
+Kho 372 chỉ kiểm ngoại tuyến. Không dùng phiên bản chứa điều khoản bị bộ kiểm hiệu lực từ chối cho API. Chưa đo DOCX toàn luồng sau tích hợp N4.
+
+## N3-B2 · Điều 104
+
+Đề nghị N2 duyệt riêng hai dòng 042 §7.5. Kho 372 có hai khoản, không có ID cấp điều. V2 thiếu cả hai. Chưa có biên nhận phiên gốc để tái xác minh ứng viên và lựa chọn trước lọc. Giữ kết quả lịch sử 22/24.
+
+| Vai | Quyết định kỹ thuật đề xuất | Giải thích và đề xuất Dev |
+|---|---|---|
+| NLĐ | Giữ khoản 1 nếu đang xét tiêu chí kết quả công việc mơ hồ và có căn cứ trong ứng viên | Khó biết kết quả nào đủ để được xét thưởng. Đề nghị thống nhất tiêu chí và cách đo. |
+| NSDLĐ | Giữ khoản 1 cho cùng nhận định. Không suy diễn vi phạm công bố quy chế từ câu về kỳ vọng | Khó giải thích đánh giá khác nhau cho kết quả tương tự. Ghi rõ cách đánh giá và kỳ xét. |
+
+Các ca kiểm thử tự tạo cho cả hai vai đã tái hiện ba lỗi về xét thưởng và căn cứ Điều 104.
+
+| Ví dụ | Lỗi trước khi sửa | Cách xử lý sau khi sửa |
+|---|---|---|
+| “Thưởng khi đạt kỳ vọng của công ty là bán đủ 50 sản phẩm mỗi tháng.” | Hệ thống vẫn coi tiêu chí thưởng là mơ hồ. | Tiêu chí đã có số lượng và thời hạn cụ thể. Bước kiểm tra không xác nhận cảnh báo mơ hồ và không đề xuất làm rõ tiêu chí này. |
+| “Thưởng khi kết quả đáp ứng kỳ vọng của công ty.” AI chỉ dẫn khoản 2. | Hệ thống dùng căn cứ về công bố quy chế thưởng để giải thích vì sao tiêu chí đánh giá kết quả thiếu rõ ràng. | Loại khoản 2. Câu này không cho biết công ty đã công bố quy chế hay chưa. |
+| Với cùng câu trên, AI dẫn cả khoản 1 và khoản 2. | Hệ thống giữ cả hai căn cứ dù cảnh báo chỉ nói về cách đánh giá kết quả công việc. | Chỉ giữ khoản 1 nếu nguồn này thuộc danh sách ứng viên và còn hiệu lực. |
+
+Nếu vẫn có dấu hiệu rủi ro nhưng sau khi lọc không còn căn cứ phù hợp, hệ thống giữ thẻ để xem xét, ghi `INSUFFICIENT_EVIDENCE`, để trống danh sách trích dẫn (`citation_ids=[]`), không gán mức độ nghiêm trọng (`severity=null`) và không đề xuất sửa hợp đồng.
+
+Kết quả lịch sử vẫn là **22/24**. Hai trường hợp ở hợp đồng 042 §7.5 chờ N2 xác nhận liệu trích khoản 1 có được tính là khớp khi đặc tả chỉ ghi Điều 104.
+
+## N3-C · MS-C ngày 20/12
+
+Dùng mã tách khoản và che PII tại `db54886` để khớp biên nhận A07. Đã kiểm 88 dòng Graph ON và 21 chi tiết tụt hạng với kết quả truy xuất thực tế. Tái hiện đúng thứ tự toàn bộ 352 danh sách ứng viên lưu trước đó trên CPU. V2 có 192 mục và V3 có 368 mục. Dùng văn bản đã che, nhãn dự đoán, ngày 12/11/2026 và K=8 cố định. Mỗi hàng là một lát đo, không cộng các lượt lặp thành mẫu độc lập.
+
+| Lát | n | V2 OFF @5/@8 | V2 ON | V3 OFF | V3 ON | Tụt ON | Đã tụt OFF | Mất @8 OFF | Tụt thêm khi bật V3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| D1 | 14 | 7/7 | 7/8 | 6/6 | 6/7 | 3 | 3 | 1 | 0 |
+| D1_runtime | 14 | 7/7 | 7/8 | 6/6 | 6/7 | 3 | 3 | 1 | 0 |
+| D2 | 30 | 25/28 | 25/26 | 26/27 | 26/26 | 9 | 9 | 1 | 0 |
+| D2_runtime | 30 | 24/25 | 24/24 | 24/25 | 24/25 | 6 | 6 | 0 | 1 |
+
+Mọi lượt tụt ON đã tụt từ OFF. Các nhóm mất @8 và tụt thêm có thể giao nhau. Ngoài Top 8 không quan sát được hạng chính xác. D2 Dev @5 ON tăng từ 83,33% lên 86,67% khi đổi kho. D2_runtime giữ 80%. Đây là chênh lệch giữa kho, không phải hiệu quả sửa mã N3.
+
+| Thay đổi đơn lẻ | Đối chứng và quyết định |
+|---|---|
+| Tắt tiêu đề cha ở RankedRetriever | Không đổi số ca trúng @5 hay @8 ở cả hai kho. Giữ mặc định. |
+| Mở rộng truy vấn Dev Gemini | Không đổi số ca trúng @5 hay @8. Không thêm luật mở rộng. |
+| Tăng dự phòng từ 2 lên 3 | @5 không đổi. @8 ON V2 tăng 2 ca D2 và 1 ca D2_runtime nhưng mất 1 ca ở mỗi lát D1. V3 tăng 1 ca D2. Giữ 2. |
+
+## Giới hạn nghiệm thu
+
+Chưa có T1/T2 đủ điều kiện và hai người chấm độc lập. Chưa báo M2, M2b, M3a/b, M5, M6, M8 hay M9 chính thức. Không sử dụng kết quả Dev làm điểm nghiệm thu.

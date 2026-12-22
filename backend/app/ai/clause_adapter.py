@@ -12,6 +12,7 @@ Bất biến:
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from dataclasses import dataclass
 from typing import Callable, Optional
@@ -22,7 +23,7 @@ from app.ai.prompts.clause_v1 import (
     build_messages,
     prompt_pin,
 )
-from app.ai.provider import CallLedger, LLMProvider, call_with_retry
+from app.ai.provider import CallLedger, LLMProvider, LocalContextExceeded, call_with_retry
 from app.clause.eligibility import is_eligible_clause_for_classification, source_position_metadata
 from app.clause.taxonomy import DATA_TAXONOMY_VERSION, validate_labels
 from app.domain.errors import AiOutputInvalid, StageCancelled
@@ -88,7 +89,7 @@ def validate_batch_response(data: dict, expected_ids: list[str]) -> dict[str, li
     start_char...), ID thiếu/trùng/lạ, nhãn ngoài taxonomy/trùng/ngoài 1..3.
     """
     if not isinstance(data, dict) or set(data) != {"items"}:
-        extra = sorted(set(data) - {"items"}) if isinstance(data, dict) else []
+        extra = len(set(data) - {"items"}) if isinstance(data, dict) else 0
         raise ValueError(f"response phải chỉ gồm 'items' (thừa: {extra})")
     items = data["items"]
     if not isinstance(items, list):
@@ -97,7 +98,7 @@ def validate_batch_response(data: dict, expected_ids: list[str]) -> dict[str, li
     out: dict[str, list[str]] = {}
     for it in items:
         if not isinstance(it, dict) or set(it) != _ITEM_KEYS:
-            extra = sorted(set(it) - _ITEM_KEYS) if isinstance(it, dict) else []
+            extra = len(set(it) - _ITEM_KEYS) if isinstance(it, dict) else 0
             raise ValueError(f"item phải đúng {sorted(_ITEM_KEYS)} (thừa: {extra})")
         cid = it["clause_id"]
         if not isinstance(cid, str) or not _CLAUSE_ID.match(cid):
@@ -106,7 +107,11 @@ def validate_batch_response(data: dict, expected_ids: list[str]) -> dict[str, li
             raise ValueError(f"clause_id không có trong yêu cầu: {cid}")
         if cid in out:
             raise ValueError(f"clause_id trùng: {cid}")
-        out[cid] = validate_labels(it["clause_labels"])  # ValueError nếu sai
+        try:
+            out[cid] = validate_labels(it["clause_labels"])
+        except ValueError:
+            # Label strings can contain arbitrary model output, including personal data.
+            raise ValueError(f"clause_labels không khớp taxonomy hoặc số lượng nhãn ở {cid}") from None
     missing = [c for c in expected_ids if c not in out]
     if missing:
         raise ValueError(f"thiếu clause_id: {missing[:5]}")
@@ -136,31 +141,53 @@ async def classify_clauses(
         raise ValueError("thiếu model id (GEMINI_MODEL_ID) — không dùng model mặc định ngầm")
 
     batches = make_batches(masked_items, cfg.CLAUSE_BATCH_SIZE)
+    compact = (getattr(cfg, "DEV_QWEN_COMPACT", False) and getattr(cfg, "APP_ENV", None) == "dev"
+               and getattr(cfg, "DEV_LLM_PROVIDER", None) == "local" and getattr(cfg, "DEV_QWEN_LOW_MEMORY", False))
     sem = asyncio.Semaphore(max(1, cfg.LLM_PARALLELISM))
     labels: dict[str, list[str]] = {}
     resp_model: dict[int, str] = {}
 
     async def run(idx: int, batch: list[ClauseMasked]) -> None:
-        async with sem:
-            if cancel is not None and cancel():
-                raise StageCancelled()
-            expected = [m.clause_id for m in batch]
-            resp, parsed = await call_with_retry(
-                provider,
-                ledger,
-                model_id=model_id,
-                messages=build_messages([(m.clause_id, m.masked_text) for m in batch]),
-                response_schema=RESPONSE_SCHEMA,
-                timeout_s=cfg.LLM_TIMEOUT_SECONDS,
-                validate=lambda data, e=expected: validate_batch_response(data, e),
-                max_retries=cfg.LLM_AUTO_RETRY,
-            )
-            if cancel is not None and cancel():  # End trong lúc đang gọi: bỏ kết quả muộn, không ghi nhãn
-                raise StageCancelled()
-            labels.update(parsed)
-            resp_model[idx] = resp.model_id
+        # Each subgroup acquires its own slot. Do not hold the parent semaphore across recursion.
+        try:
+            async with sem:
+                await classify_batch(idx, batch)
+        except LocalContextExceeded:
+            if len(batch) == 1:
+                raise
+            middle = len(batch) // 2
+            await run(idx, batch[:middle])
+            await run(idx + middle, batch[middle:])
 
-    tasks = [asyncio.ensure_future(run(i, b)) for i, b in enumerate(batches)]
+    async def classify_batch(idx: int, batch: list[ClauseMasked]) -> None:
+        if cancel is not None and cancel():
+            raise StageCancelled()
+        expected = [m.clause_id for m in batch]
+        messages = build_messages([(m.clause_id, m.masked_text) for m in batch])
+        if compact:
+            messages[0]["content"] += (
+                "\nTrả JSON trên một dòng duy nhất. Không thêm khoảng trắng ngoài chuỗi, không thụt lề."
+            )
+            messages[1]["content"] = json.dumps(
+                json.loads(messages[1]["content"]), ensure_ascii=False, separators=(",", ":")
+            )
+        resp, parsed = await call_with_retry(
+            provider,
+            ledger,
+            model_id=model_id,
+            messages=messages,
+            response_schema=RESPONSE_SCHEMA,
+            timeout_s=cfg.LLM_TIMEOUT_SECONDS,
+            validate=lambda data, e=expected: validate_batch_response(data, e),
+            allow_context_growth=len(batch) == 1, cancel=cancel,
+            max_retries=cfg.LLM_AUTO_RETRY,
+        )
+        if cancel is not None and cancel():  # End trong lúc đang gọi: bỏ kết quả muộn, không ghi nhãn
+            raise StageCancelled()
+        labels.update(parsed)
+        resp_model[idx] = resp.model_id
+
+    tasks = [asyncio.ensure_future(run(i * cfg.CLAUSE_BATCH_SIZE, b)) for i, b in enumerate(batches)]
     try:
         await asyncio.gather(*tasks)
     except BaseException:
@@ -175,6 +202,6 @@ async def classify_clauses(
     return ClauseOutput(
         items=[ClauseLabelItem(cid, labels[cid]) for cid in ids],
         model_id=models.pop() if len(models) == 1 else model_id,
-        prompt_version=prompt_pin(),
+        prompt_version=prompt_pin() + ("+local-compact-v1" if compact else ""),
         taxonomy_version=DATA_TAXONOMY_VERSION,
     )

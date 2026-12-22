@@ -1,0 +1,26 @@
+{
+  "actual": {
+    "FN": {
+      "resolved": 21,
+      "persisted": 19,
+      "new": 9
+    },
+    "FP": {
+      "resolved": 13,
+      "persisted": 4,
+      "new": 3
+    }
+  },
+  "supported": {
+    "FN": {
+      "resolved": 50,
+      "persisted": 65,
+      "new": 4
+    },
+    "FP": {
+      "resolved": 10,
+      "persisted": 3,
+      "new": 2
+    }
+  }
+}

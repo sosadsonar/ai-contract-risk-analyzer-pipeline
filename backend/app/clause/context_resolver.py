@@ -11,6 +11,7 @@
 Chỉ đọc masked text (INV-04). `ContextResolutionTrace` chỉ có ID, quan hệ và số ký tự (TDD-24).
 """
 
+import re
 from dataclasses import dataclass
 from typing import Mapping, Optional, Sequence
 
@@ -64,6 +65,7 @@ def resolve_context(
     *,
     max_related: int = 3,
     max_context_chars: int = 6000,
+    list_scope: bool = False,
 ) -> list[ContextClause]:
     """TDD §12.2 priority; include no source text outside the masked mapping."""
     if target_id not in graph.node_ids or target_id not in masked_clauses:
@@ -80,6 +82,17 @@ def resolve_context(
     parent = graph.parent_of(target_id)
     if parent:
         ordered.append((parent, "PARENT_OF"))
+        if list_scope and re.match(r"(?i)^(?:[a-zđ][.)]|[-–—•])\s", masked_clauses.get(parent, "")):
+            ancestor = graph.parent_of(parent)
+            visited = {target_id, parent}
+            while ancestor and ancestor not in visited:
+                visited.add(ancestor)
+                title = masked_clauses.get(ancestor, "")
+                if re.match(r"(?i)^điều\s+\d+", title):
+                    if re.search(r"(?i)\b(bên [ab]|người (?:sử dụng )?lao động|công ty|doanh nghiệp|nlđ|nsdlđ)\b", title):
+                        ordered.append((ancestor, "COMMON_ARTICLE_SCOPE"))
+                    break
+                ancestor = graph.parent_of(ancestor)
     ordered.extend((child, "CHILD_OF") for child in graph.children_of(target_id))
     previous = graph.prev_of(target_id)
     following = graph.next_of(target_id)
@@ -112,6 +125,30 @@ COMMON_PREFIX = "COMMON_"
 ContextItem = ContextClause
 
 
+def _time_anchor(chosen, graph, masked):
+    """One-hop anaphora only. This is context, never a new contradiction edge."""
+    refs = [c for c in chosen if c.relation == "REFERS_TO"]
+    if len(refs) != 1:
+        return None
+    ref = refs[0]
+    text = " ".join(ref.masked_text.casefold().split())
+    if "làm thêm" not in text or not re.search(r"\b(?:ngày đó|cùng ngày)\b", text):
+        return None
+    previous = graph.prev_of(ref.clause_id)
+    if previous not in masked:
+        return None
+    before = " ".join(masked[previous].casefold().split())
+    heading = r"^(\d{1,5})\.(\d{1,3})\.?\s"
+    a, b = re.match(heading, before), re.match(heading, text)
+    if not a or not b or a[1] != b[1] or int(a[2]) + 1 != int(b[2]):
+        return None
+    if re.search(r"\b(?:lương|mức trả|tiền công|đơn giá|cơ sở tính)\b", before):
+        return None
+    if re.search(r"\b(?:vào|trong) ngày (?:làm việc bình thường|thường|nghỉ|lễ)\b", before):
+        return previous
+    return None
+
+
 def resolve_risk_context(
     target_id: str,
     graph: Optional[ClauseGraph],
@@ -120,6 +157,7 @@ def resolve_risk_context(
     *,
     max_related: int = 3,
     max_context_chars: int = 6000,
+    list_scope: bool = False,
     common_labels: Sequence[str] = COMMON_CONTEXT_LABELS,
 ) -> tuple[list[ContextClause], ContextResolutionTrace]:
     """Ngữ cảnh graph (`resolve_context`) + ngữ cảnh chung FR-33. `graph=None` ⇒ không ngữ cảnh."""
@@ -128,12 +166,12 @@ def resolve_risk_context(
     if graph is None:
         return [], ContextResolutionTrace(target_id, (), False, 0)
     chosen = resolve_context(graph, target_id, masked_clauses, max_related=max_related,
-                             max_context_chars=max_context_chars)
+                             max_context_chars=max_context_chars, list_scope=list_scope)
     used = sum(len(c.masked_text) for c in chosen)
     seen = {target_id, *(c.clause_id for c in chosen)}
     neighbors = {e.dst if e.src == target_id else e.src for e in graph.edges
                  if target_id in (e.src, e.dst)} & set(masked_clauses)
-    truncated = len(chosen) < len(neighbors - {target_id})  # bị cắt bởi max_related / max_context_chars
+    truncated = bool(neighbors - seen)  # bị cắt bởi max_related / max_context_chars
     target_labels = set(labels_by_id.get(target_id, ()))
     for label in common_labels:
         if label in target_labels or any(label in labels_by_id.get(c.clause_id, ()) for c in chosen):
@@ -148,6 +186,14 @@ def resolve_risk_context(
             seen.add(clause_id)
             used += len(text)
             break
+    anchor = _time_anchor(chosen, graph, masked_clauses)
+    if anchor and anchor not in seen:
+        text = masked_clauses[anchor]
+        if used + len(text) <= max_context_chars:
+            chosen.append(ContextClause(anchor, "COMMON_TIME_ANCHOR", text))
+            used += len(text)
+        else:
+            truncated = True
     trace = ContextResolutionTrace(target_id, tuple((c.clause_id, c.relation) for c in chosen),
                                    True, used, truncated)
     return chosen, trace

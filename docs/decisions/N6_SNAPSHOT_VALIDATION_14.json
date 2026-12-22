@@ -1,0 +1,13 @@
+{
+  "corpus": "dev_law_72cd066c4e96",
+  "manifest": "1d1918be2083b11912fe60ba33dc3e7daf3a03f4f54e099dd32342f0affd84ad",
+  "index": "9a033ce20b9963db2908ffb64320fa25041f31f8f7df98df228d24ea654f417d",
+  "rows": 498,
+  "expiry": "2026-06-30",
+  "retired": "BLLD2019:art53:cl4",
+  "applicable_20261221": 484,
+  "research_only": false,
+  "release_status": "DRAFT",
+  "replacement_gap": true,
+  "default_changed": false
+}

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from app.clause.segmenter import OFFSET_UNIT
+from app.result.notices import DATA_NOTICE, DISCLAIMER
 from app.risk.taxonomy import severity_for_labels
 
 _PIN_KEYS = frozenset({
@@ -21,8 +22,6 @@ _PIN_KEYS = frozenset({
 _CLAUSE_KEYS = ("clause_id", "start_char", "end_char", "original_text", "clause_labels")
 _RISK_KEYS = ("clause_id", "risk_labels", "risk_basis", "severity", "explanation",
               "evidence_status", "citation_ids")
-_DISCLAIMER = "Kết quả chỉ hỗ trợ tham khảo rủi ro theo phạm vi phân tích, không thay thế tư vấn pháp lý."
-_DATA_NOTICE = "Nội dung hợp đồng được xử lý trong phiên tạm thời và có thể chứa thông tin cá nhân."
 _COMMIT_SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 
 
@@ -62,6 +61,8 @@ def build_final_result_v1(
     if not all(isinstance(value, str) and value for value in
                (session_id, role, analysis_date)):
         raise ValueError("session identity is incomplete")
+    if merged.get("session_id", session_id) != session_id or merged.get("role", role) != role:
+        raise ValueError("merged result belongs to a different session or role")
     if set(version_pins) != _PIN_KEYS:
         raise ValueError("version pins must contain the 11 required fields")
     if any(not isinstance(version_pins[key], str) or not version_pins[key]
@@ -107,18 +108,32 @@ def build_final_result_v1(
         basis_types = {item["basis_type"] for item in risk["risk_basis"]}
         if len(basis_types) != 1:
             raise ValueError("risk basis types are inconsistent")
-        expected = (severity_for_labels(risk["risk_labels"], next(iter(basis_types)), role)
-                    if risk["evidence_status"] == "SUPPORTED" else None)
+        status = risk["evidence_status"]
+        if "needs_review" in source_risk:
+            if source_risk["needs_review"] is not True or status != "INSUFFICIENT_EVIDENCE":
+                raise ValueError("invalid review state")
+            risk["needs_review"] = True
+        if status == "SUPPORTED":
+            expected = severity_for_labels(risk["risk_labels"], next(iter(basis_types)), role)
+            if expected is None or not risk["citation_ids"]:
+                raise ValueError("supported risk requires severity and citations")
+        elif status == "INSUFFICIENT_EVIDENCE" and risk["citation_ids"] == []:
+            expected = None
+        else:
+            raise ValueError("invalid evidence status or citations")
         if risk["severity"] != (expected.value if expected else None):
             raise ValueError("risk severity differs from taxonomy")
-        if not set(risk["citation_ids"]) <= known_citations:
-            raise ValueError("risk cites an unresolved provision")
+        cited = set(risk["citation_ids"])
+        if len(cited) != len(risk["citation_ids"]) or not cited <= known_citations:
+            raise ValueError("risk cites a duplicate or unresolved provision")
         risk["quote"] = clause["original_text"]
         risk["start_char"] = clause["start_char"]
         risk["end_char"] = clause["end_char"]
-        related = list(related_clause_ids.get(cid, ()))
-        if any(item not in clause_by_id for item in related):
-            raise ValueError("related clause ID is unknown")
+        context = related_clause_ids.get(cid, ())
+        related = list(source_risk.get("related_clause_ids", context))
+        if (cid in related or len(set(related)) != len(related)
+                or any(item not in clause_by_id or item not in context for item in related)):
+            raise ValueError("invalid related clause ID")
         if related:
             risk["related_clause_ids"] = related
         risks.append(risk)
@@ -128,6 +143,6 @@ def build_final_result_v1(
         "session_id": session_id, "role": role, "status": "COMPLETED",
         "analysis_date": analysis_date, "canonical_text": canonical_text,
         "clauses": result_clauses, "risks": risks, "citations": citations,
-        "disclaimer": _DISCLAIMER, "data_notice": _DATA_NOTICE,
+        "disclaimer": DISCLAIMER, "data_notice": DATA_NOTICE,
         "version_pins": dict(version_pins),
     }

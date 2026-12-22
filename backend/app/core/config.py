@@ -10,10 +10,19 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     APP_ENV: Literal["dev", "demo", "eval"] = "dev"
-    GEMINI_API_KEY: str | None = None
+    UPLOAD_REPLAY_ENABLED: bool = False
+    GEMINI_API_KEY: str | None = Field(default=None, repr=False)
+    OPENROUTER_API_KEY: str | None = Field(default=None, repr=False)
+    OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
     GEMINI_MODEL_ID: str | None = None
     # fake: provider tất định offline (smoke/CI/ghép frontend), chỉ dev; không dùng để đo chất lượng.
     DEV_LLM_PROVIDER: Literal["gemini", "local", "fake"] = "gemini"
+    OLLAMA_BASE_URL: str | None = Field(default=None, repr=False)
+    DEV_QWEN_LOW_MEMORY: bool = False
+    DEV_QWEN_COMPACT: bool = False
+    DEV_QWEN_BATCH: int = Field(default=128, ge=128, le=512, multiple_of=128)
+    N2_FINAL_372: bool = False
+    DEV_LOCAL_PROTECTED: bool = False
     LLM_TIMEOUT_SECONDS: int = Field(default=30, gt=0)
     LLM_AUTO_RETRY: int = Field(default=1, ge=0, le=1)
     CLAUSE_BATCH_SIZE: int = Field(default=20, gt=0)
@@ -32,6 +41,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_HMAC_SALT: str | None = None
     RATE_LIMIT_WINDOW_SECONDS: int = Field(default=600, gt=0)
     DATA_GRAPH_ENABLED: bool = True
+    DEV_EVIDENCE_FOLLOWUP: bool = False
     CLAUSE_GRAPH_ENABLED: bool = True
     RETRIEVAL_SEED_K: int = Field(default=3, gt=0)
     RETRIEVAL_FINAL_K: int = Field(default=8, gt=0)
@@ -69,6 +79,29 @@ def load_settings() -> Settings:
 
 def validate_for_env(s: Settings) -> None:
     """Reject invalid deployment configuration before serving requests."""
+    if s.DEV_EVIDENCE_FOLLOWUP and not (
+        s.APP_ENV == "dev" and s.DEV_LLM_PROVIDER == "gemini"
+        and ((s.GEMINI_API_KEY or "").strip() or (s.OPENROUTER_API_KEY or "").strip())
+        and (s.GEMINI_MODEL_ID or "").strip()
+    ):
+        raise ValueError("Evidence followup requires a configured Gemini provider in dev")
+    if s.N2_FINAL_372 and not (
+        s.APP_ENV == "dev" and s.DEV_LLM_PROVIDER == "local" and s.DEV_LOCAL_PROTECTED
+        and s.DEV_QWEN_LOW_MEMORY and s.DATA_GRAPH_ENABLED and s.CLAUSE_GRAPH_ENABLED
+        and s.GRAPH_MIN_BASELINE_BACKUPS == 2 and s.LEGAL_CORPUS_DIR
+    ):
+        raise ValueError("N2 372 requires protected local Qwen, both graphs and two baseline backups")
+    if s.DEV_QWEN_COMPACT and not s.DEV_QWEN_LOW_MEMORY:
+        raise ValueError("The compact clause prompt requires the local Qwen profile")
+    if s.APP_ENV == "dev" and s.DEV_LLM_PROVIDER == "local" and not (s.GEMINI_MODEL_ID or "").strip():
+        raise ValueError("Local inference requires GEMINI_MODEL_ID")
+    if s.DEV_QWEN_LOW_MEMORY or s.DEV_LOCAL_PROTECTED:
+        if s.APP_ENV != "dev" or s.DEV_LLM_PROVIDER != "local":
+            raise ValueError("Local inference options require the local dev provider")
+    if s.DEV_QWEN_LOW_MEMORY and (
+        s.GEMINI_MODEL_ID != "qwen3.5:4b" or s.RISK_BATCH_SIZE != 1 or s.LLM_PARALLELISM != 1
+    ):
+        raise ValueError("The low-memory profile requires qwen3.5:4b, one clause per Risk request and concurrency 1")
     if s.APP_ENV != "dev":
         if s.DEV_LLM_PROVIDER in ("local", "fake"):
             raise ValueError("Local/fake provider is only available in dev")

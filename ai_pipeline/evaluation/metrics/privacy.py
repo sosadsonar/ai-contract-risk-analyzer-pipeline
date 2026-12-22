@@ -21,6 +21,8 @@ STANDARD_SENSITIVITY_TYPES = frozenset(
     }
 )
 KNOWN_PII_TYPES = HIGH_SENSITIVITY_TYPES | STANDARD_SENSITIVITY_TYPES
+# Extra detector outputs can affect coverage/preservation, but have no BRD §7.3 gold group.
+PREDICTION_TYPES = KNOWN_PII_TYPES | {"SOCIAL_INSURANCE_ID", "EMPLOYEE_ID"}
 
 
 @dataclass(frozen=True)
@@ -91,34 +93,39 @@ def _validate_span(span: PrivacySpan | PreserveSpan, *, text_length: int) -> Non
         raise ValueError("span must be a non-empty in-bounds half-open range")
 
 
+def fully_masked(
+    gold_span: PrivacySpan, predicted: Iterable[PrivacySpan], canonical_text: str, outgoing_payload: str
+) -> bool:
+    """Check a validated gold range against the union of effective predictions."""
+    # A prediction may extend beyond the annotation. Only a change inside
+    # their intersection is evidence for this particular annotated value.
+    covered = []
+    for pred in predicted:
+        start = max(pred.start, gold_span.start)
+        end = min(pred.end, gold_span.end)
+        if start < end and canonical_text[start:end] != outgoing_payload[start:end]:
+            covered.append((start, end))
+    cursor = gold_span.start
+    for start, end in sorted(covered):
+        if start > cursor:
+            break
+        cursor = max(cursor, end)
+        if cursor >= gold_span.end:
+            return True
+    return False
+
+
 def _group_metric(
-    gold: tuple[PrivacySpan, ...],
-    predicted: tuple[PrivacySpan, ...],
+    scored: tuple[tuple[PrivacySpan, bool], ...],
     *,
     kinds: frozenset[str],
     threshold: float,
 ) -> PrivacyGroupMetric:
-    selected = tuple(span for span in gold if span.kind in kinds)
+    selected = tuple(ok for span, ok in scored if span.kind in kinds)
     if not selected:
         return PrivacyGroupMetric(0, 0, None, threshold, None)
 
-    masked_count = 0
-    for gold_span in selected:
-        covered = [
-            (max(gold_span.start, pred.start), min(gold_span.end, pred.end))
-            for pred in predicted
-            if pred.start < gold_span.end and pred.end > gold_span.start
-        ]
-        covered.sort()
-        cursor = gold_span.start
-        for start, end in covered:
-            if start > cursor:
-                break
-            cursor = max(cursor, end)
-            if cursor >= gold_span.end:
-                masked_count += 1
-                break
-
+    masked_count = sum(selected)
     recall = masked_count / len(selected)
     return PrivacyGroupMetric(len(selected), masked_count, recall, threshold, recall >= threshold)
 
@@ -152,23 +159,28 @@ def evaluate_privacy(
         if not isinstance(span, PrivacySpan):
             raise ValueError("PII spans must be PrivacySpan values")
         _validate_span(span, text_length=len(canonical_text))
+        if not isinstance(span.kind, str) or span.kind not in PREDICTION_TYPES:
+            raise ValueError("unknown PII type")
+    for span in gold:
         if span.kind not in KNOWN_PII_TYPES:
-            raise ValueError(f"unknown PII type: {span.kind}")
+            raise ValueError("unknown gold PII type")
     for span in preserve:
         if not isinstance(span, PreserveSpan):
             raise ValueError("preserve spans must be PreserveSpan values")
         _validate_span(span, text_length=len(canonical_text))
 
-    effective_predicted = tuple(
-        span
-        for span in predicted
-        if canonical_text[span.start : span.end] != outgoing_payload[span.start : span.end]
+    for spans in (gold, preserve):
+        if len({(row.start, row.end) for row in spans}) != len(spans):
+            raise ValueError("duplicate privacy annotation range")
+
+    scored = tuple(
+        (span, fully_masked(span, predicted, canonical_text, outgoing_payload)) for span in gold
     )
     high = _group_metric(
-        gold, effective_predicted, kinds=HIGH_SENSITIVITY_TYPES, threshold=0.99
+        scored, kinds=HIGH_SENSITIVITY_TYPES, threshold=0.99
     )
     standard = _group_metric(
-        gold, effective_predicted, kinds=STANDARD_SENSITIVITY_TYPES, threshold=0.90
+        scored, kinds=STANDARD_SENSITIVITY_TYPES, threshold=0.90
     )
     preserved_count = sum(
         canonical_text[span.start : span.end] == outgoing_payload[span.start : span.end]

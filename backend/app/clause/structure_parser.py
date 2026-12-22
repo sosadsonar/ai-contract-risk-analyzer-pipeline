@@ -37,6 +37,7 @@ Quy tắc độ tin cậy (TDD §11.2: "chỉ thành clause riêng khi rule list
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -263,7 +264,56 @@ def _split_member_runs(
     return runs
 
 
-def _drop_unreliable(cands, assigned, *, allow_list_resets: bool = False) -> set[int]:
+def ordinal_key(value: str) -> str:
+    """Compare printed ordinals without padding. Never rewrite the document or its offsets."""
+    digits = "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in value.lower())
+    return re.sub(r"(?<!\d)0+(?=\d)", "", digits)
+
+
+def complete_number_runs(numbers: list[int]) -> bool:
+    """Keep all printed ordinals only when every run progresses from 1 to at least 2."""
+    previous = 0
+    for number in numbers:
+        if number == 1 and previous > 1:
+            previous = 0
+        if number <= 0 or number not in (previous, previous + 1):
+            return False
+        previous = number
+    return previous >= 2
+
+
+def _parallel_numbered_lines(text: str, cands, members: list[int]) -> bool:
+    """An incomplete sequence needs independent layout and sentence evidence."""
+    if len(members) < 2:
+        return False
+    layout = None
+    for i in members:
+        start, _, number, _ = cands[i]
+        if not number or int(number) == 0:
+            return False
+        line_start = text.rfind("\n", 0, start) + 1
+        end = text.find("\n", start)
+        line = text[start:end if end >= 0 else len(text)]
+        match = _NUMBERED.fullmatch(line)
+        if not match:
+            return False
+        style = (text[line_start:start], line[len(number)])
+        if layout is not None and style != layout:
+            return False
+        layout = style
+        body = match["body"].rstrip()
+        words = body.split(maxsplit=4)
+        if not body[0].isupper() or len(words) < 3 or words[0].casefold() in {"vnd", "vnđ", "usd", "đồng", "triệu", "tỷ"}:
+            return False
+        if body[-1] not in ".;:!?":
+            # Lines without terminal punctuation need a clear predicate, not just a short label.
+            if len(words) < 5 or not re.search(r"\s(?:phải|được|có nghĩa vụ|có quyền|là|bằng)\s", body):
+                return False
+    return True
+
+
+def _drop_unreliable(cands, assigned, *, allow_list_resets: bool = False, allow_repeated_numbers: bool = False,
+                     irregular_text: str | None = None, letter_text: str | None = None) -> set[int]:
     """Chỉ số các marker yếu thuộc nhóm không đủ tin cậy (<2 mục hoặc sai thứ tự)."""
     groups: dict[tuple[str, Optional[int]], list[int]] = {}
     for idx, ((_, kind, _, _), (_, parent)) in enumerate(zip(cands, assigned)):
@@ -271,6 +321,21 @@ def _drop_unreliable(cands, assigned, *, allow_list_resets: bool = False) -> set
             groups.setdefault((kind, parent), []).append(idx)
     bad: set[int] = set()
     for (kind, _parent), members in groups.items():
+        if kind == LETTERED and letter_text is not None and _parent is not None and cands[_parent][1] == ARTICLE:
+            # Unlike general list resets, never salvage a partial group or a lone marker.
+            runs = _split_member_runs(kind, members, cands)
+            if len(runs) > 1 and all(
+                len(run) >= 2 and _sequence_ok(kind, [cands[i][2] for i in run])
+                for run in runs
+            ):
+                styles = {(letter_text[cands[i][0] + 1], cands[i][2].isupper()) for i in members}
+                if len(styles) == 1:
+                    continue
+        if kind == NUMBERED and _parent is not None and cands[_parent][1] == ARTICLE:
+            if allow_repeated_numbers and complete_number_runs([int(cands[i][2]) for i in members]):
+                continue
+            if irregular_text is not None and _parallel_numbered_lines(irregular_text, cands, members):
+                continue
         if not allow_list_resets:
             if len(members) < 2 or not _sequence_ok(kind, [cands[i][2] for i in members]):
                 bad.update(members)
@@ -285,6 +350,9 @@ def parse_structure(
     masked_text: str, boundary_guard: Callable[[int], bool] = lambda pos: True, *,
     allow_plus: bool = False, allowed_plus_positions: set[int] | None = None,
     allow_list_resets: bool = False,
+    allow_repeated_numbers: bool = False,
+    allow_irregular_numbers: bool = False,
+    allow_letter_restarts: bool = False,
 ) -> list[HeadingMark]:
     """Trả danh sách `HeadingMark` đã chấp nhận, sắp theo `start` tăng dần.
 
@@ -303,10 +371,23 @@ def parse_structure(
     if allow_list_resets:
         _resolve_ambiguous(cands, allow_list_resets=True)
 
+    # Repeated letter runs are a fallback for line-only bodies. In explicit
+    # paragraph layouts a restart may belong to a different paragraph.
+    letter_text = None
+    if allow_letter_restarts:
+        body = next((start for start, kind, _, _ in cands if kind == ARTICLE), None)
+        if body is not None and not re.search(r"\n[ \t]*\n", masked_text[body:]):
+            letter_text = masked_text
+
     # Lặp tới khi ổn định: bỏ nhóm yếu có thể làm đổi cha của các marker còn lại.
     for _ in range(len(cands) + 1):
         assigned = _assign_levels(cands)
-        bad = _drop_unreliable(cands, assigned, allow_list_resets=allow_list_resets)
+        bad = _drop_unreliable(
+            cands, assigned, allow_list_resets=allow_list_resets,
+            allow_repeated_numbers=allow_repeated_numbers or allow_irregular_numbers,
+            irregular_text=masked_text if allow_irregular_numbers else None,
+            letter_text=letter_text,
+        )
         if not bad:
             break
         cands = [c for i, c in enumerate(cands) if i not in bad]

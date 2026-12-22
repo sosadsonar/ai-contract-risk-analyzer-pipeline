@@ -22,8 +22,12 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
+
+from app.clause.structure_parser import ARTICLE, NUMBERED, ordinal_key, parse_structure
+from app.result.drafts import checked_recommendation
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +38,17 @@ NO_RISK_MESSAGE = "Không phát hiện rủi ro trong phạm vi phân tích."
 INSUFFICIENT_MESSAGE = "Có thể có rủi ro, chưa đủ căn cứ trong kho luật, cần đọc kỹ."
 # TDD §15.5 / X-22: tổ hợp nhãn – loại căn cứ – vai trò không hợp lệ sau retry.
 NEEDS_REVIEW_MESSAGE = "Nghi ngờ, cần xem xét: hệ thống chưa thể xác nhận cảnh báo này."
-_ARTICLE = re.compile(r"^\s*(Điều)\s+(\d+[a-zA-ZđĐ]?)", re.IGNORECASE)
+_ARTICLE = re.compile(r"^\s*(Điều|DIEU)\s+(\d+[a-zA-ZđĐ]?)", re.IGNORECASE)
+_NUMBERED = re.compile(r"^\s*(?:Khoản\s+)?([0-9]+(?:\.[0-9]+)+)(?=[.\s:)]|$)", re.IGNORECASE)
+_BLLD2019_TITLES = {"Bộ luật Lao động số 45/2019/QH14", "Bộ luật Lao động 2019"}
+_POINT_TITLES = {
+    "BLLD2019": _BLLD2019_TITLES,
+    "BHXH2024": {"Luật Bảo hiểm xã hội số 41/2024/QH15"},
+    "ATVSLD2015": {"Luật An toàn, vệ sinh lao động số 84/2015/QH13"},
+    "BLDS2015": {"Bộ luật Dân sự số 91/2015/QH13"},
+    "ND2832026": {"Nghị định số 283/2026/NĐ-CP"},
+}
+_POINT = re.compile(r"([A-Z0-9_]+):art([0-9]+):cl([0-9]+):pt([a-zđ])")
 
 # Nhãn severity hiển thị
 _SEVERITY_LABELS: dict[str | None, str] = {
@@ -71,6 +85,10 @@ class CitationRef:
     def heading(self) -> str:
         """"Khoản 1 Điều 21 Bộ luật Lao động..." — hiển thị nguyên văn Khoản ở thân (X-23)."""
         parts = []
+        # v1 carries the point only in the ID. Never infer it from the title or content.
+        point = _POINT.fullmatch(self.citation_id)
+        if point and self.document_name in _POINT_TITLES.get(point[1], ()) and point[2] == self.article and point[3] == self.clause:
+            parts.append(f"Điểm {point[4]}")
         if self.clause:
             parts.append(f"Khoản {self.clause}")
         if self.article:
@@ -107,6 +125,7 @@ class RiskItem:
     citations: list[CitationRef]
     clause_display: str = ""                         # "Điều 5" hoặc "Điều khoản số 3" (thay cl_xxxx)
     related_displays: list[str] = field(default_factory=list)  # "Liên quan: Điều X" (FR-32)
+    recommendation: dict[str,str] | None = None
     needs_review: bool = False
     status_message: str | None = None                # BR-15 / cần xem xét
 
@@ -155,9 +174,50 @@ _ROLE_LABELS = {
 
 
 def clause_display(clause: dict[str, Any], ordinal: int) -> str:
-    """"Điều N" nếu clause mở đầu bằng heading Điều; ngược lại "Điều khoản số <thứ tự>" (X-23)."""
-    m = _ARTICLE.match(clause.get("original_text", ""))
-    return f"Điều {m.group(2)}" if m else f"Điều khoản số {ordinal}"
+    """Prefer printed headings and decimal clause numbers over the partition ordinal."""
+    text = unicodedata.normalize("NFC", clause.get("original_text", ""))
+    if article := _ARTICLE.match(text):
+        return f"Điều {article.group(2)}"
+    if numbered := _NUMBERED.match(text):
+        return f"Khoản {numbered.group(1)}"
+    return f"Điều khoản số {ordinal}"
+
+
+def _clause_displays(ordered: list[dict[str, Any]]) -> dict[str, str]:
+    """Count every occurrence, including earlier clauses with no risk card."""
+    labels = {c["clause_id"]: clause_display(c, i) for i, c in enumerate(ordered, 1)}
+    groups: dict[tuple[str, ...], list[str]] = {}
+    # Use only actual clause starts. A line within a quoted paragraph is not a new heading.
+    by_offset = {}
+    lines = []
+    cursor = 0
+    for clause in ordered:
+        cid = clause["clause_id"]
+        text = unicodedata.normalize("NFC", clause.get("original_text", "")).strip()
+        line = text.split("\n", 1)[0]
+        by_offset[cursor] = cid
+        lines.append(line)
+        cursor += len(line) + 1
+        if heading := _ARTICLE.match(text):
+            groups.setdefault(("article", ordinal_key(heading[2])), []).append(cid)
+        elif decimal := _NUMBERED.match(text):
+            groups.setdefault(("decimal", ordinal_key(decimal[1])), []).append(cid)
+
+    marks = parse_structure("\n".join(lines), allow_irregular_numbers=True)
+    for mark in marks:
+        if mark.kind != NUMBERED or mark.parent_index is None:
+            continue
+        parent = marks[mark.parent_index]
+        if parent.kind != ARTICLE or not parent.number or not mark.number:
+            continue
+        cid = by_offset[mark.start]
+        labels[cid] = f"Khoản {mark.number} Điều {parent.number}"
+        groups.setdefault(("sub", ordinal_key(parent.number), ordinal_key(mark.number)), []).append(cid)
+    for members in groups.values():
+        if len(members) > 1:
+            for occurrence, cid in enumerate(members, 1):
+                labels[cid] += f" (lần {occurrence})"
+    return labels
 
 
 def _resolve_citation(cid: str, citation_map: dict[str, dict[str, Any]]) -> CitationRef:
@@ -287,7 +347,7 @@ def build_report_model(final_result: dict[str, Any]) -> ReportModel:
     }
 
     ordered = sorted(clause_map.values(), key=lambda c: c.get("start_char", 0))
-    displays = {c["clause_id"]: clause_display(c, i) for i, c in enumerate(ordered, 1)}
+    displays = _clause_displays(ordered)
 
     # Xây risk items, lọc bỏ None (clause không tìm thấy)
     raw_risks: list[dict[str, Any]] = final_result.get("risks", [])
@@ -295,7 +355,19 @@ def build_report_model(final_result: dict[str, Any]) -> ReportModel:
     for raw_risk in raw_risks:
         item = _build_risk_item(raw_risk, clause_map, citation_map, displays)
         if item is not None:
+            if (
+                final_result.get("schema_version") == "final_result_v2"
+                and role in _ROLE_LABELS
+                and not item.needs_review
+                and raw_risk.get("evidence_status") == "SUPPORTED"
+                and item.severity_raw in {"LOW", "MEDIUM", "HIGH"}
+                and item.citations
+                and all(not c.missing and c.content.strip() for c in item.citations)
+            ):
+                item.recommendation = checked_recommendation(raw_risk.get("recommendation"))
             risk_items.append(item)
+    if len({risk.clause_id for risk in risk_items}) != len(risk_items):
+        raise ValueError("duplicate risk for a clause")
 
     # Sắp xếp theo thứ tự xuất hiện trong văn bản
     risk_items.sort(key=lambda r: r.clause_start_char)
@@ -307,7 +379,7 @@ def build_report_model(final_result: dict[str, Any]) -> ReportModel:
     reviewable = [r for r in risk_items if not r.needs_review]
     summary = ReportSummary(
         clause_count=len(clause_map),
-        risky_clause_count=len({r.clause_id for r in risk_items}),
+        risky_clause_count=len(risk_items),
         high=sum(r.severity_raw == "HIGH" and r.show_severity_badge for r in reviewable),
         medium=sum(r.severity_raw == "MEDIUM" and r.show_severity_badge for r in reviewable),
         low=sum(r.severity_raw == "LOW" and r.show_severity_badge for r in reviewable),

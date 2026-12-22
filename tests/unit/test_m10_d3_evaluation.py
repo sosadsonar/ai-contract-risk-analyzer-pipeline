@@ -231,3 +231,30 @@ def test_missing_hash_or_wrong_gold_cannot_fall_back(tmp_path):
     _write_json(manifest, data)
     with pytest.raises(ValueError, match="manifest digest"):
         run_m10_d3_evaluation(tmp_path)
+
+
+@pytest.mark.parametrize("target", ["summary", "history", "input", "fresh"])
+def test_cli_preserves_evidence(tmp_path, monkeypatch, capsys, target):
+    from scripts import run_m10_d3_evaluation as cli
+
+    _write_mini_d3_pack(tmp_path)
+    history = tmp_path / "old-report.json"
+    history.write_bytes(b"original")
+    monkeypatch.setattr(cli, "DEFAULT_OUTPUT", history)
+    output = {"history": history, "input": tmp_path / "CONFIG.json", "fresh": tmp_path / "new.json"}
+    args = ["m10", "--d3-dir", str(tmp_path)]
+    if target != "summary":
+        args += ["--output", str(output[target])]
+    monkeypatch.setattr("sys.argv", args)
+    config = (tmp_path / "CONFIG.json").read_bytes()
+    if target in ("history", "input"):
+        with pytest.raises(SystemExit) as error:
+            cli.main()
+        assert error.value.code == 2
+    else:
+        assert cli.main() == 0
+        assert json.loads(capsys.readouterr().out)["documents"] == 2
+        if target == "fresh":
+            assert json.loads(output[target].read_bytes())["documents_count"] == 2
+    assert history.read_bytes() == b"original"
+    assert (tmp_path / "CONFIG.json").read_bytes() == config

@@ -13,7 +13,7 @@
 | PHONE | P | <PHONE> | Số điện thoại |
 | EMAIL | E | <EMAIL> | Email |
 | BANK_ACCOUNT | B | <BANK> | Số tài khoản |
-| LEGAL_ENTITY | O | <ORG> | Tên pháp nhân (che nguyên cụm) |
+| LEGAL_ENTITY | O | <ORG> | Chỉ che tên riêng của pháp nhân, giữ loại hình như TNHH, Cổ phần |
 | TAX_ID | T | <TAX> | Mã số thuế |
 | ID_ISSUE | S | <ISSUE> | Ngày và nơi cấp giấy tờ |
 | BUSINESS_ADDRESS | A | <BADDR> | Địa chỉ trụ sở |

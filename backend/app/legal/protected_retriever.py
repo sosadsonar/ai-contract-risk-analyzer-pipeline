@@ -41,6 +41,10 @@ class ProtectedRetriever:
         self._folder = root / (cfg.EMBEDDING_MODEL_DIR or f"runtime/ait-{REV}")
         self._packages = root / "runtime/ort-gpu"
         self._lock = Lock()
+        self.release_between_stages = (
+            allow_draft and getattr(cfg, "DEV_QWEN_LOW_MEMORY", False)
+            and getattr(cfg, "DEV_QWEN_BATCH", 128) > 128 and cfg.EMBEDDING_DEVICE == "cpu"
+        )
         self.device = None
         self._encoder = None
         self._auto = cfg.EMBEDDING_DEVICE == "auto"
@@ -69,13 +73,28 @@ class ProtectedRetriever:
         self.device = "cuda" if cuda else "cpu"
         return True
 
+    def release_cpu_encoder(self):
+        """Keep the index and prepared rankers, free the CPU model before generation."""
+        with self._lock:
+            if self.release_between_stages and self.device == "cpu":
+                self._encoder = None
+
     def _encode(self, texts):
         # Avoid competing model loads when a CUDA session fails mid-request.
         with self._lock:
             if self._encoder is None:
-                return None
+                if not self.release_between_stages or self.device != "cpu":
+                    return None
+                if not self._load(False):
+                    self.error = "MODEL_ERROR"
+                    return None
+                self.error = None
             try:
                 return self._encoder.encode(texts)
+            except ValueError as exc:
+                # Over-length input is a batch-level limit, not a CUDA session fault.
+                if str(exc) == "TOKEN_LIMIT" or self.device != "cuda" or not self._auto:
+                    return None
             except Exception:
                 if self.device != "cuda" or not self._auto:
                     return None

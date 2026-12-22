@@ -119,3 +119,11 @@ def test_demo_fails_fast_when_legal_corpus_is_draft(tmp_path):
     cfg = Settings(**_valid_demo_config(LEGAL_CORPUS_DIR=str(draft_dir)))
     with pytest.raises(LegalCorpusConflict):
         load_legal(cfg)
+
+
+@pytest.mark.parametrize("env_name", ["demo", "eval"])
+def test_demo_and_eval_default_to_approved_runtime_corpus(env_name):
+    cfg = Settings(**_valid_demo_config(APP_ENV=env_name))
+    corpus, retriever, graph = load_legal(cfg)
+    assert corpus is not None and corpus.release_status == "APPROVED"
+    assert retriever is not None and graph is not None

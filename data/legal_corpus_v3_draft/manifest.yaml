@@ -1,0 +1,9 @@
+checksums:
+  edges.jsonl: cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e
+  label_map.yaml: 4ceb003c27f498f9450ae0470dba3f50ab31422a3ab849ab4aec01bc3a9d8457
+  provisions.jsonl: a092686ad829d4068c58054b7bb0c902aa2cf261574ed79b1221b180f582037d
+corpus_version: n2_integration_B_content_20261219
+graph_version: data_graph_2026-12-08_n2_v2_rc1
+release_status: DRAFT
+timezone: Asia/Ho_Chi_Minh
+apply_text_cutoffs: true

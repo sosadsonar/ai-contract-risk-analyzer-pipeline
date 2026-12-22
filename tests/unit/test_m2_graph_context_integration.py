@@ -4,16 +4,15 @@ Fixture hoàn toàn de-identified: không text hợp đồng thật, không PII,
 Mục tiêu: xác minh đường dữ liệu end-to-end (schema, context attachment, INV-04/05 bất biến)
 bằng FakeProvider (không gọi Gemini thật).
 
-Giới hạn rõ ràng (ghi trong bàn giao cho Codex):
-- Orchestrator vẫn dùng sample_result (mock) — chưa nối Risk Adapter vào run().
-- REFERS_TO chưa được build_clause_graph() tạo ra (W5 — tuần 5).
-- Fixture dùng context đã che PII (placeholder <NAME>, <ORG>, v.v.) — không canonical text.
+Phạm vi kiểm tra dừng ở payload, trace và phản hồi giả lập của Risk Adapter.
+Không suy ra kết quả phát hiện mâu thuẫn của mô hình từ việc hai khoản có trong context.
 """
 
 import asyncio
 import json
 from types import SimpleNamespace
 
+import pytest
 from app.ai.provider import InMemoryLedger, LLMResponse
 from app.ai.risk_adapter import (
     LegalCandidate,
@@ -23,11 +22,11 @@ from app.ai.risk_adapter import (
     attach_graph_context,
     build_context_traces,
 )
-from app.clause.context_resolver import build_masked_clause_map, resolve_context
+from app.clause.context_resolver import build_masked_clause_map, resolve_context, resolve_risk_context
 from app.clause.graph_builder import ClauseEdge, ClauseGraph, build_clause_graph
-from app.clause.segmenter import ClauseStructure, SegmentedClause
+from app.clause.segmenter import ClauseStructure, SegmentedClause, segment
 from app.core.enums import ClauseEdgeType
-from app.privacy.masker import mask_value
+from app.privacy.masker import mask, mask_value
 from app.privacy.pii_types import PiiType
 
 # ---------------------------------------------------------------------------
@@ -299,7 +298,7 @@ def test_context_trace_contains_only_ids_and_counts():
 
 def test_masked_map_keeps_ineligible_parent_without_original_text():
     from app.ai.clause_adapter import masked_items_from_segmentation
-    from app.clause.segmenter import segment
+
     source = "Điều 1. Quy định chung:\n1.1 Người lao động thực hiện công việc theo Điều 1 của Hợp đồng này."
     masked = source.replace("Quy định", "XXXXXXXX")
     result = segment(source, masked, [])
@@ -312,3 +311,51 @@ def test_masked_map_keeps_ineligible_parent_without_original_text():
     child = next(c for c in result.clauses if c.structure.parent_clause_id)
     ctx = resolve_context(graph, child.clause_id, all_masked)
     assert any(c.clause_id == child.structure.parent_clause_id for c in ctx)
+
+
+def _contract_context(text):
+    masked = mask(text)
+    result = segment(text, masked.masked_text, masked.pii_spans,
+                     enable_plus_lists=True, enable_blank_line_paragraphs=True)
+    graph, _ = build_clause_graph(result.clauses, masked.masked_text)
+    ids = {c.structure.number: c.clause_id for c in result.clauses}
+    return graph, ids, build_masked_clause_map(result, masked.masked_text)
+
+
+@pytest.mark.parametrize(("source", "target"), [
+    ("3.2", "4.1"), ("4.1", "7.1"), ("7.3", "6.2"),
+])
+def test_pay_depends_on_distant_clause_even_with_one_context_slot(source, target):
+    text = (
+        f"Điều {source.split('.')[0]}. Chi trả\n{source}. Tiền trả theo mức tại khoản {target}.\n"
+        "Điều 8. Nội dung khác\n8.1. Các bên đồng ý với quy định chung.\n"
+        f"Điều {target.split('.')[0]}. Điều kiện\n{target}. Áp dụng với công việc chuyên môn."
+    )
+    graph, ids, masked = _contract_context(text)
+    item = RiskItemIn(ids[source], masked[ids[source]], ["COMPENSATION_BENEFITS"])
+    request = attach_graph_context([item], graph, masked, max_related=1)[0].to_payload()
+    assert request["related_clauses"] == [
+        {"clause_id": ids[target], "relation": "REFERS_TO", "masked_text": masked[ids[target]]}
+    ]
+    _, trace = resolve_risk_context(ids[source], graph, masked, {}, max_related=1)
+    assert trace.related == ((ids[target], "REFERS_TO"),)
+    assert trace.truncated
+
+
+@pytest.mark.parametrize("payday", ["10", "05"])
+def test_pay_dates_share_adjacency_even_when_equal_and_leave_uses_common_job_info(payday):
+    text = (
+        "Điều 1. Công việc\n1.2. Công việc văn phòng trong điều kiện bình thường.\n"
+        "Điều 4. Chi trả\n4.3. Chuyển lương ngày 05, nhân viên trả phí chuyển tiền.\n"
+        f"4.4. Trả lương vào ngày {payday} của tháng kế tiếp.\n"
+        "Điều 5. Nghỉ ngơi\n5.3. Nghỉ hằng năm có hưởng lương."
+    )
+    graph, ids, masked = _contract_context(text)
+    labels = {ids["1.2"]: ["JOB_INFO"]}
+    dates, trace = resolve_risk_context(ids["4.4"], graph, masked, labels)
+    assert (ids["4.3"], "PREVIOUS") in trace.related
+    assert f"ngày {payday}" in masked[ids["4.4"]]
+    assert any("ngày 05" in c.masked_text and "phí chuyển tiền" in c.masked_text for c in dates)
+    _, leave_trace = resolve_risk_context(ids["5.3"], graph, masked, labels)
+    assert (ids["1.2"], "COMMON_JOB_INFO") in leave_trace.related
+    assert graph.edges_of(ClauseEdgeType.REFERS_TO) == []

@@ -1,8 +1,8 @@
 """Clause Graph builder — NEXT, PARENT_OF và REFERS_TO (TDD §12.1, C-14 (a)(b), FR-31).
 
-REFERS_TO chỉ dựng khi truyền `masked_text`: "Điều N" / "Khoản|Mục K Điều N" (cả `DIEU`, số thập phân
-`1.2` dưới Điều 1) trên masked text; chỉ tạo cạnh khi resolve DUY NHẤT trong cùng hợp đồng. Dẫn chiếu văn
-bản pháp luật (tên văn bản đứng NGAY sau số Điều: "Điều 26 Bộ luật…", "Điều 1 của Luật…") bị bỏ, không
+REFERS_TO chỉ dựng khi truyền `masked_text`: "Điều N" / "Khoản|Mục K Điều N" / "Khoản|Mục N.K".
+Chỉ tạo cạnh khi resolve DUY NHẤT trong cùng hợp đồng. Dẫn chiếu văn
+bản pháp luật (tên văn bản sau số Điều hoặc sau danh sách khoản) bị bỏ, không
 diagnostic. Mơ hồ / không tìm thấy ⇒ bỏ cạnh + diagnostic AMBIGUOUS_REFERENCE / UNRESOLVED_REFERENCE.
 
 Bất biến:
@@ -20,19 +20,24 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Optional, Sequence
+from typing import Iterator, Optional, Sequence
 
 from app.clause.segmenter import SegmentedClause
+from app.clause.structure_parser import ordinal_key
 from app.core.enums import ClauseEdgeType
 from app.domain.errors import PipelineInternalError
 
 CLAUSE_GRAPH_VERSION = "clause_graph_v2"  # v2: thêm REFERS_TO (C-14 b)
 _ARTICLE_HEADING = re.compile(r"(?i)^\s*(?:Điều|DIEU)\s+(\d+[a-z]?)\b")
-_REFERENCE = re.compile(r"(?i)(?:(?:Khoản|Mục)\s+(?P<sub>\d+(?:\.\d+)?)\s+)?"
-                        r"(?:Điều|DIEU)\s+(?P<article>\d+[a-z]?)\b")
-# Tên văn bản pháp luật đứng ngay sau số Điều (tùy chọn "của/tại/theo"). Chỉ xét NGAY SAU để
-# "Khoản 1 Điều 2 và Điều 26 Bộ luật Lao động" vẫn giữ dẫn chiếu nội bộ tới Điều 2.
-_EXTERNAL_LAW = re.compile(r"(?i)^[\s,]*(?:(?:của|tại|theo)\s+)?(?:bộ\s+luật|luật|nghị\s+định|thông\s+tư|"
+# Đọc cả cụm có Điều trước, để "khoản N.K Điều X Bộ luật ..." không bị lấy riêng phần N.K.
+# Dạng rút gọn chỉ nhận số hai cấp, tránh tiền có nhóm nghìn, phần trăm và tiền tố của N.K.X.
+_REFERENCE = re.compile(
+    r"(?i)\b(?:(?:Khoản|Mục)\s+(?P<sub>\d+(?:\.\d+)?)(?:,\s*|\s+)(?:(?:của|tại|theo)\s+)?)?"
+    r"(?:Điều|DIEU)\s+(?P<article>\d+[a-z]?)\b"
+    r"|\b(?<!\btài\s)(?:Khoản|Mục)\s+(?P<decimal>\d+\.\d{1,2})\b(?!\.\d|\s*%)"
+)
+_LIST_SEPARATOR = re.compile(r"(?i)\s*(?:,|và|hoặc)\s*")
+_EXTERNAL_LAW = re.compile(r"(?i)[\s,]*(?:(?:của|tại|theo)\s+)?(?:bộ\s+luật|luật|nghị\s+định|thông\s+tư|"
                            r"pháp\s+lệnh|pháp\s+luật|quyết\s+định|nghị\s+quyết|hiến\s+pháp|"
                            r"văn\s+bản\s+pháp\s+luật|blld|bllđ)\b")
 
@@ -146,6 +151,34 @@ def build_clause_graph(
     return graph, diagnostics
 
 
+def _contract_references(text: str) -> Iterator[re.Match[str]]:
+    """Chờ hết danh sách khoản trước khi xét tên văn bản áp dụng chung cho danh sách."""
+    pending: list[re.Match[str]] = []
+    for match in _REFERENCE.finditer(text):
+        if match.start() == 0 and _ARTICLE_HEADING.match(text):
+            continue
+        if match[0][:5].casefold() == "khoản":
+            end = match.start()
+            while end and text[end - 1].isspace():
+                end -= 1
+            if text[max(0, end - 3):end].casefold() == "tài" and (end == 3 or not text[end - 4].isalnum()):
+                continue
+        # "Điều X và Điều Y Bộ luật ..." vẫn giữ Điều X. Chỉ nối các khoản liệt kê liền nhau.
+        is_item = match.group("decimal") or match.group("sub")
+        if pending and not (is_item and _LIST_SEPARATOR.fullmatch(text, pending[-1].end(), match.start())):
+            yield from pending
+            pending.clear()
+        if _EXTERNAL_LAW.match(text, match.end()):
+            pending.clear()
+        elif match.group("decimal"):
+            pending.append(match)
+        else:
+            yield from pending
+            pending.clear()
+            yield match
+    yield from pending
+
+
 def _reference_edges(
     clauses: Sequence[SegmentedClause], masked_text: str, diagnostics: list[Diagnostic],
 ) -> list[ClauseEdge]:
@@ -157,10 +190,14 @@ def _reference_edges(
         first_line = masked_text[c.start_char:c.end_char].split("\n", 1)[0]
         heading = _ARTICLE_HEADING.match(first_line)
         if c.structure.level == 1 and heading:
-            article_ids.setdefault(heading.group(1).lower(), []).append(c.clause_id)
+            article_ids.setdefault(ordinal_key(heading.group(1)), []).append(c.clause_id)
 
     sub_ids: dict[tuple[str, str], list[str]] = {}
+    decimal_ids: dict[str, list[str]] = {}
     for c in clauses:
+        # Giữ nguyên số in trên văn bản, kể cả khi hai mục có cùng số.
+        if c.structure.number and "." in c.structure.number:
+            decimal_ids.setdefault(ordinal_key(c.structure.number), []).append(c.clause_id)
         parent = c.structure.parent_clause_id
         if not parent or not c.structure.number:
             continue
@@ -168,7 +205,7 @@ def _reference_edges(
         if len(parents) != 1:
             continue
         article = parents[0]
-        number = c.structure.number.lower()
+        number = ordinal_key(c.structure.number)
         if number.startswith(article + "."):
             number = number[len(article) + 1:]
         sub_ids.setdefault((article, number), []).append(c.clause_id)
@@ -178,17 +215,14 @@ def _reference_edges(
     reported: set[tuple[str, str]] = set()
     for c in clauses:
         text = masked_text[c.start_char:c.end_char]
-        for match in _REFERENCE.finditer(text):
-            # The clause's own opening heading is not a cross-reference.
-            if match.start() == 0 and _ARTICLE_HEADING.match(text):
-                continue
-            after = text[match.end():match.end() + 64].split("\n", 1)[0]
-            if _EXTERNAL_LAW.match(after):
-                continue
-            article = match.group("article").lower()
-            sub = match.group("sub")
-            targets = (sub_ids.get((article, sub.lower()), []) if sub
-                       else article_ids.get(article, []))
+        for match in _contract_references(text):
+            if decimal := match.group("decimal"):
+                targets = decimal_ids.get(ordinal_key(decimal), [])
+            else:
+                article = ordinal_key(match.group("article"))
+                sub = match.group("sub")
+                targets = (sub_ids.get((article, ordinal_key(sub).removeprefix(article + ".")), []) if sub
+                           else article_ids.get(article, []))
             code = ("UNRESOLVED_REFERENCE" if not targets else
                     "AMBIGUOUS_REFERENCE" if len(targets) > 1 else None)
             if code:

@@ -24,6 +24,6 @@ export const STAGE_NAMES: Record<Stage, string> = {
  */
 export function getStageName(stage: string | null | undefined): string {
   if (!stage) return "Khởi tạo phiên";
-  return (STAGE_NAMES as Record<string, string>)[stage] ?? "Đang xử lý…";
+  return Object.prototype.hasOwnProperty.call(STAGE_NAMES,stage) ? STAGE_NAMES[stage as Stage] : "Đang xử lý…";
 }
 

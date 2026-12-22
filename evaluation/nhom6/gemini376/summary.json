@@ -1,0 +1,18 @@
+{
+  "D": {
+    "cards": 176,
+    "missing": 78,
+    "added": 11,
+    "supported_before": 0.43473859989339864,
+    "completed_seconds": 307.57,
+    "requests": 67
+  },
+  "variant376": {
+    "cards": 187,
+    "missing": 43,
+    "added": 0,
+    "supported_before": 0.7243377627499697,
+    "completed_seconds": 234.59,
+    "requests": 58
+  }
+}

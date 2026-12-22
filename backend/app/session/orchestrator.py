@@ -29,7 +29,8 @@ _ALLOWED = {
     # X-20: End/cleanup có thể kết thúc phiên đang chạy → VALIDATING/PROCESSING → EXPIRED hợp lệ.
     SessionStatus.VALIDATING: {SessionStatus.REJECTED, SessionStatus.FAILED, SessionStatus.PROCESSING,
                                SessionStatus.EXPIRED},
-    SessionStatus.PROCESSING: {SessionStatus.COMPLETED, SessionStatus.FAILED, SessionStatus.EXPIRED},
+    SessionStatus.PROCESSING: {SessionStatus.COMPLETED, SessionStatus.FAILED, SessionStatus.EXPIRED,
+                               SessionStatus.VALIDATING},  # manual retry with invalidated local artifacts
     SessionStatus.FAILED: {SessionStatus.VALIDATING, SessionStatus.PROCESSING, SessionStatus.EXPIRED},
     SessionStatus.COMPLETED: {SessionStatus.EXPIRED},
     SessionStatus.REJECTED: {SessionStatus.EXPIRED},
@@ -52,11 +53,25 @@ class Orchestrator:
                 return False
             if status not in _ALLOWED.get(session.status, set()):
                 raise ValueError(f"Invalid transition {session.status} -> {status}")
+            if session.status == SessionStatus.PROCESSING and status == SessionStatus.VALIDATING:
+                if not session.manual_retry_count or stage != Stage.EXTRACTION:
+                    raise ValueError("Only a retry may restart extraction")
+            if status == SessionStatus.COMPLETED and (
+                not isinstance(result, dict)
+                or result.get("session_id") != str(session.session_id)
+                or result.get("role") != session.role.value
+                or result.get("schema_version") != "final_result_v1"
+                or result.get("status") != status.value
+            ):
+                # Never relabel a stale response. run() maps this to FAILED without exposing its payload.
+                raise ValueError("Result does not belong to the active session")
             session.status = status
             session.stage = stage
             session.error_code = error_code
             session.failed_stage = stage if status == SessionStatus.FAILED else None
             session.result = result if status == SessionStatus.COMPLETED else None
+            if status in (SessionStatus.COMPLETED, SessionStatus.REJECTED):
+                session.upload = session.display_name = session.resume = None
             session.updated_at = utcnow()
             return True
 
@@ -68,38 +83,65 @@ class Orchestrator:
             if stage in _AI and session.status == SessionStatus.VALIDATING:
                 self.transition(session, SessionStatus.PROCESSING, stage)
                 return
+            if stage == Stage.EXTRACTION and session.status == SessionStatus.PROCESSING:
+                self.transition(session, SessionStatus.VALIDATING, stage)
+                return
             session.stage = stage
             session.updated_at = utcnow()
 
     def start(self, session: Session, error_code: str | None = None) -> None:
-        session.task = asyncio.create_task(self.run(session, error_code))
+        work = self.run(session, error_code)
+        try:
+            session.task = asyncio.create_task(work)
+        except Exception:
+            work.close()
+            raise
+        # Cancellation before the coroutine's first instruction skips its finally block.
+        session.task.add_done_callback(lambda task: self._finish(session, task, error_code) if task.cancelled() else None)
+
+    def _finish(self, session: Session, task: asyncio.Task | None, upload_error: str | None = None) -> None:
+        with self.store.lock:
+            if session.cancelled:
+                # A late provider failure may have recreated retry artifacts after End.
+                session.resume = None
+                return
+            if session.task is not None and session.task is not task:
+                # A delayed cancellation callback must never release the retry's lease.
+                return
+            # Live sessions interrupted before a terminal transition remain retryable.
+            if session.status == SessionStatus.UPLOADED:
+                self.transition(session, SessionStatus.VALIDATING, Stage.EXTRACTION)
+            if upload_error and session.status == SessionStatus.VALIDATING:
+                self.transition(session, SessionStatus.REJECTED, Stage.EXTRACTION, upload_error)
+            elif session.status in (SessionStatus.VALIDATING, SessionStatus.PROCESSING):
+                self.transition(session, SessionStatus.FAILED, session.stage, "INTERNAL_ERROR")
+            self.lease.release(session.session_id)
 
     async def run(self, session: Session, error_code: str | None = None) -> None:
         try:
+            if session.cancelled:
+                return
             if session.status == SessionStatus.UPLOADED:
                 if not self.transition(session, SessionStatus.VALIDATING, Stage.EXTRACTION):
                     return
             if error_code:
                 await asyncio.sleep(0)
                 self.transition(session, SessionStatus.REJECTED, Stage.EXTRACTION, error_code)
-                session.upload = None
                 return
             if self.runner is None:
                 await self._run_sample(session)
                 return
             result = await self.runner(session, lambda stage: self.set_stage(session, stage),
                                        lambda: session.cancelled)
-            if self.transition(session, SessionStatus.COMPLETED, Stage.ASSEMBLY, result=result):
-                session.upload = None
-                session.resume = None
-        except asyncio.CancelledError:
-            raise
+            self.transition(session, SessionStatus.COMPLETED, Stage.ASSEMBLY, result=result)
         except StageCancelled:
             return
         except ValidationReject as exc:
             if self.store.get(session.session_id) is session and not session.cancelled:
-                self.transition(session, SessionStatus.REJECTED, session.stage, exc.code)
-                session.upload = None
+                if session.status == SessionStatus.VALIDATING:
+                    self.transition(session, SessionStatus.REJECTED, session.stage, exc.code)
+                else:
+                    self.transition(session, SessionStatus.FAILED, session.stage, "INTERNAL_ERROR")
         except Exception as exc:  # noqa: BLE001 — mọi lỗi khác ⇒ FAILED với mã ổn định, không lộ message
             if self.store.get(session.session_id) is session and not session.cancelled:
                 if session.status in (SessionStatus.VALIDATING, SessionStatus.PROCESSING):
@@ -108,7 +150,7 @@ class Orchestrator:
                         code = "INTERNAL_ERROR"
                     self.transition(session, SessionStatus.FAILED, session.stage, code)
         finally:
-            self.lease.release(session.session_id)
+            self._finish(session, asyncio.current_task(), error_code)
 
     async def _run_sample(self, session: Session) -> None:
         await asyncio.sleep(0.05)
@@ -120,30 +162,35 @@ class Orchestrator:
         self.transition(session, SessionStatus.COMPLETED, Stage.ASSEMBLY, result=result)
 
     def retry(self, session: Session) -> bool:
-        if session.status != SessionStatus.FAILED or session.manual_retry_count >= 2:
-            return False
-        if self.lease.try_acquire(session.session_id) is None:
-            return False
-        try:
-            with self.store.lock:
-                if session.cancelled or self.store.get(session.session_id) is not session:
-                    return False
-                local = session.failed_stage in _LOCAL or session.resume is None
+        with self.store.lock:
+            if session.cancelled or self.store.get(session.session_id) is not session:
+                return False
+            if session.status != SessionStatus.FAILED or session.manual_retry_count >= 2:
+                return False
+            if self.lease.try_acquire(session.session_id) is None:
+                return False
+
+            # The scheduler may refuse work. Keep the previous attempt retryable in that case.
+            previous = (session.stage, session.failed_stage, session.error_code,
+                        session.updated_at, session.resume, session.manual_retry_count)
+            try:
+                local = session.failed_stage in _LOCAL
                 target = SessionStatus.VALIDATING if local else SessionStatus.PROCESSING
-                if self.runner is None:  # dev sample giữ hành vi cũ
-                    target = SessionStatus.VALIDATING if session.failed_stage in _LOCAL else SessionStatus.PROCESSING
-                    stage = Stage.EXTRACTION if target == SessionStatus.VALIDATING else Stage.RISK_ANALYSIS
+                if local:
+                    session.resume = None
+                    stage = Stage.EXTRACTION
                 else:
-                    if local:
-                        session.resume = None
-                    stage = Stage.EXTRACTION if local else Stage.CLAUSE_CLASSIFICATION
+                    stage = Stage.RISK_ANALYSIS if self.runner is None else Stage.CLAUSE_CLASSIFICATION
                 self.transition(session, target, stage)
                 session.manual_retry_count += 1
                 self.start(session)
                 return True
-        finally:
-            if session.task is None or session.task.done():
+            except Exception:
+                session.status = SessionStatus.FAILED
+                (session.stage, session.failed_stage, session.error_code,
+                 session.updated_at, session.resume, session.manual_retry_count) = previous
                 self.lease.release(session.session_id)
+                raise
 
     def end(self, sid: UUID, now: datetime | None = None) -> bool:
         now = now or utcnow()
@@ -156,8 +203,10 @@ class Orchestrator:
             session.updated_at = now
             self.store.delete(sid)
             session.result = None
+            session.wage_area = None
             if session.task and not session.task.done():
-                session.task.cancel()
+                # DELETE and lazy expiry may run on a FastAPI worker thread.
+                session.task.get_loop().call_soon_threadsafe(session.task.cancel)
             self.lease.release(sid)
             if self.store.metadata:
                 self.store.metadata.add_tombstone(sid, now)
@@ -204,6 +253,7 @@ def make_pipeline_runner(deps_factory, analysis_date_of: Callable[[Session], dat
             session.resume = resume_state(source, deps)
             raise
         _close(ledger, None)
+        session.wage_area = (art.diagnostics or {}).get("wage_area")
         return art.final_result
 
     def _close(ledger, code):

@@ -238,3 +238,157 @@ def test_runner_uses_legal_graph_when_enabled(monkeypatch):
     assert called and all(graph is not None for graph in called)
     assert all("BLLD2019:art17" in item["candidate_ids"]
                for request in risk.requests for item in request["items"])
+
+
+def test_injected_runner_keeps_backend_review_flag_after_serializing_provider_items():
+    from app.result.notices import DATA_NOTICE, DISCLAIMER
+
+    class ConflictingProvider(FakeProvider):
+        async def generate_structured(self, *, model_id, messages, response_schema, timeout_s):
+            request = json.loads(messages[1]["content"])
+            return LLMResponse({"schema_version": "risk_output_v2", "items": [
+                {"clause_id": item["clause_id"], "basis_type": "LEGAL_VIOLATION",
+                 "risk_labels": ["DEPOSIT_DOCUMENT_HELD"], "citation_ids": [],
+                 "evidence_status": "INSUFFICIENT_EVIDENCE",
+                 "explanation": "Đây là ví dụ tổng hợp nên không vi phạm."}
+                for item in request["items"]]}, model_id)
+
+    session = InMemorySessionStore().create(Role.EMPLOYEE)
+    cfg = SimpleNamespace(GEMINI_MODEL_ID="fake-model", CLAUSE_BATCH_SIZE=20, RISK_BATCH_SIZE=6,
+                          LLM_PARALLELISM=1, LLM_TIMEOUT_SECONDS=5, LLM_AUTO_RETRY=0,
+                          CLAUSE_GRAPH_MAX_RELATED=3, CLAUSE_GRAPH_MAX_CONTEXT_CHARS=6000)
+    runner = make_pipeline_runner("Điều 8. Bàn giao:\n8.1 Thủ tục bàn giao thiết bị làm việc được ghi nhận bằng biên bản.",
+                                  FakeProvider("clause"), ConflictingProvider("risk"), {}, InMemoryLedger(), cfg)
+    _drive(session, runner)
+    assert session.result["risks"] and all(risk.get("needs_review") is True for risk in session.result["risks"])
+    assert (session.result["disclaimer"], session.result["data_notice"]) == (DISCLAIMER, DATA_NOTICE)
+
+
+def test_pipeline_runner_trace_records_stage_ids_without_leaking_text():
+    from app.core.enums import Role
+
+    secret_email = "trace-secret@example.invalid"
+    source = (
+        f"Điều 1. Liên hệ {secret_email}.\n"
+        "Điều 2. Công ty giữ bản chính bằng tốt nghiệp của người lao động."
+    )
+    corpus = _corpus()
+    retriever = BaselineRetriever(corpus, final_k=1, seed_k=1)
+    clause = FakeProvider("clause")
+    risk = FakeProvider("risk", "BLLD2019:art17")
+    cfg = SimpleNamespace(
+        GEMINI_MODEL_ID="qwen3.5:4b",
+        CLAUSE_BATCH_SIZE=2,
+        RISK_BATCH_SIZE=1,
+        LLM_PARALLELISM=1,
+        LLM_TIMEOUT_SECONDS=180,
+        LLM_AUTO_RETRY=1,
+        CLAUSE_GRAPH_MAX_RELATED=3,
+        CLAUSE_GRAPH_MAX_CONTEXT_CHARS=6000,
+        DATA_GRAPH_ENABLED=True,
+        RETRIEVAL_FINAL_K=1,
+        GRAPH_MAX_NEIGHBORS_PER_SEED=4,
+        GRAPH_MAX_CHILDREN_PER_SEED=2,
+        DEV_QWEN_LOW_MEMORY=True,
+        DEV_QWEN_BATCH=256,
+    )
+    trace: dict = {}
+    session = InMemorySessionStore().create(Role.EMPLOYER)
+    runner = make_pipeline_runner(
+        source, clause, risk, {}, InMemoryLedger(), cfg,
+        corpus=corpus, retriever=retriever, trace_out=trace,
+    )
+    _drive(session, runner)
+    assert session.status == SessionStatus.COMPLETED
+    assert trace["error"] is None
+    assert trace["config"]["model_id"] == "qwen3.5:4b"
+    assert trace["stages_completed"] == [
+        "masking", "segmentation", "classification", "retrieval",
+        "risk_generation", "citation_filter", "assembly",
+    ]
+    assert trace["input_segmentation"]["clause_count"] == 2
+    assert trace["classification"]["labels_by_clause"]
+    assert trace["retrieval"]["candidates_by_clause"]
+    assert trace["assembly"]["final_risk_count"] >= 1
+    serialized = json.dumps(trace, ensure_ascii=False)
+    assert secret_email not in serialized
+    assert "bằng tốt nghiệp" not in serialized
+
+
+@pytest.mark.parametrize(
+    ("exc_factory", "expected_stage", "expected_category"),
+    [
+        (lambda: __import__("app.domain.errors", fromlist=["AiTimeout"]).AiTimeout(), "risk_generation", "timeout"),
+        (lambda: __import__("app.ai.provider", fromlist=["LocalContextExceeded"]).LocalContextExceeded("local_context", status=400),
+         "risk_generation", "context_limit"),
+        (lambda: __import__("app.domain.errors", fromlist=["AiOutputInvalid"]).AiOutputInvalid("bad"),
+         "risk_generation", "generation_invalid"),
+    ],
+)
+def test_pipeline_runner_trace_classifies_failures(exc_factory, expected_stage, expected_category):
+    class FailingRisk:
+        async def generate_structured(self, **kw):
+            raise exc_factory()
+
+    cfg = SimpleNamespace(
+        GEMINI_MODEL_ID="qwen3.5:4b", CLAUSE_BATCH_SIZE=2, RISK_BATCH_SIZE=1,
+        LLM_PARALLELISM=1, LLM_TIMEOUT_SECONDS=180, LLM_AUTO_RETRY=0,
+        CLAUSE_GRAPH_MAX_RELATED=3, CLAUSE_GRAPH_MAX_CONTEXT_CHARS=6000,
+    )
+    trace: dict = {}
+    session = InMemorySessionStore().create(Role.EMPLOYER)
+    runner = make_pipeline_runner(SOURCE, FakeProvider("clause"), FailingRisk(), {}, InMemoryLedger(), cfg, trace_out=trace)
+    with pytest.raises(Exception):
+        _drive(session, runner)
+    assert trace["error"]["stage"] == expected_stage
+    assert trace["error"]["category"] == expected_category
+
+
+def test_risk_adapter_span_check_allows_local_context_growth(monkeypatch):
+    import asyncio
+
+    from app.ai import local_review
+    from app.ai.dev_local_client import DevLocalClient
+    from app.ai.risk_adapter import RiskItemIn, analyze_risks
+
+    seen_ctx: list[int] = []
+    stub_check = local_review.Check(
+        "q", "TERMINATION_GROUNDS_NOTICE", "LEGAL_VIOLATION",
+        ("BLLD2019:art35:cl2",), "Điều khoản hạn chế quyền đơn phương chấm dứt.",
+    )
+    monkeypatch.setattr(local_review, "evidence_check", lambda *a, **k: stub_check)
+    monkeypatch.setattr(local_review, "confirms_span", lambda *a, **k: True)
+
+    def transport(url, body, timeout_s):
+        ctx = body["options"]["num_ctx"]
+        seen_ctx.append(ctx)
+        if ctx == 6144:
+            return 400, {"error": "request (6800 tokens) exceeds the available context size (6144 tokens), try increasing it"}
+        return 200, {
+            "done": True,
+            "done_reason": "stop",
+            "prompt_eval_count": 6800,
+            "eval_count": 20,
+            "message": {"content": json.dumps({"quote": "cấm nghỉ không báo trước", "previous": ""})},
+        }
+
+    provider = DevLocalClient(app_env="dev", transport=transport, low_memory=True, prefill_batch=256)
+    cfg = SimpleNamespace(
+        APP_ENV="dev", DEV_LLM_PROVIDER="local", GEMINI_MODEL_ID="qwen3.5:4b",
+        RISK_BATCH_SIZE=1, LLM_PARALLELISM=1, LLM_TIMEOUT_SECONDS=180, LLM_AUTO_RETRY=1,
+        DEV_QWEN_LOW_MEMORY=True,
+    )
+    cand = LegalCandidate(
+        "BLLD2019:art35:cl2",
+        "2. Người lao động có quyền đơn phương chấm dứt hợp đồng lao động không cần báo trước.",
+        "Bộ luật Lao động 2019", "35",
+    )
+    item = RiskItemIn(
+        "cl_0001",
+        "Người lao động bị cấm nghỉ không báo trước trong mọi trường hợp.",
+        ["TERMINATION"],
+        ["BLLD2019:art35:cl2"],
+    )
+    out = asyncio.run(analyze_risks("EMPLOYER", [item], {"BLLD2019:art35:cl2": cand}, provider, InMemoryLedger(), cfg))
+    assert seen_ctx == [6144, 8192]
+    assert out.items and out.items[0].clause_id == "cl_0001"

@@ -2,6 +2,7 @@
 
 import math
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,16 +23,18 @@ def _table_lines(page) -> tuple[list[_Line], list[tuple[float, float, float, flo
     rows: list[_Line] = []
     bounds: list[tuple[float, float, float, float]] = []
     for table in page.find_tables():
-        cells = table.extract()
-        if len(cells) < 2 or max((len(row) for row in cells), default=0) < 2:
+        cells = table.rows
+        if len(cells) < 2 or table.col_count < 2:
             continue
         x0, y0, x1, y1 = table.bbox
         bounds.append(table.bbox)
         row_height = (y1 - y0) / len(cells)
         for index, cells_in_row in enumerate(cells):
             text = " | ".join(
-                value for cell in cells_in_row if cell is not None
-                if (value := " ".join(str(cell).split()))
+                # Use the same text layer as the body. Table.extract() can
+                # insert spaces inside Vietnamese words after accented glyphs.
+                value for cell in cells_in_row.cells if cell is not None
+                if (value := " ".join(page.get_textbox(cell).split()))
             )
             if text:
                 rows.append(_Line(x0, y0 + index * row_height, x1,
@@ -58,7 +61,64 @@ def _page_lines(page) -> list[_Line]:
 
 
 def _normalized_line(text: str) -> str:
-    return " ".join(text.casefold().split())
+    return " ".join(unicodedata.normalize("NFC", text).casefold().split())
+
+
+def _page_number(key: str, number: int, total: int) -> bool:
+    if re.fullmatch(r"(?:trang\s*)?\d+", key):
+        return True
+    # Check both numbers so that a marginal date like 12/2026 survives.
+    return bool(re.fullmatch(rf"(?:trang\s*)?0*{number}\s*/\s*0*{total}", key))
+
+
+def _dominant_raster(page, width: float, height: float) -> bool:
+    """Sweep clipped image rectangles, counting overlaps only once per strip."""
+    threshold = width * height * 0.5
+    events = []
+    for image in page.get_image_info():
+        x0, y0, x1, y1 = image["bbox"]
+        x0, x1 = max(0, x0), min(width, x1)
+        y0, y1 = max(0, y0), min(height, y1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        if (x1 - x0) * (y1 - y0) >= threshold:
+            return True
+        events.extend(((x0, 1, y0, y1), (x1, -1, y0, y1)))
+
+    active: Counter[tuple[float, float]] = Counter()
+    previous_x = area = 0.0
+    for x, change, y0, y1 in sorted(events):
+        if x > previous_x:
+            end = covered = 0.0
+            for top, bottom in sorted(active):
+                covered += max(0, bottom - max(top, end))
+                end = max(end, bottom)
+            area += (x - previous_x) * covered
+            if area >= threshold:
+                return True
+            previous_x = x
+        active[y0, y1] += change
+        if not active[y0, y1]:
+            del active[y0, y1]
+    return False
+
+
+def _heading_only(text: str) -> bool:
+    # A short annex label alone does not make a scanned attachment readable.
+    return bool(re.fullmatch(
+        r"(?:annex|appendix|phụ lục)(?:\s+(?:số\s+)?(?:\d+|[a-z]|[ivxlcdm]+))?[:.]?",
+        _normalized_line(text),
+    ))
+
+
+def _checked_page(page) -> tuple[float, float, list[_Line]]:
+    # Text and image coordinates are relative to the unrotated page.
+    width, height = page.cropbox.width, page.cropbox.height
+    lines = _page_lines(page)
+    body = [line for line in lines if line.y0 >= height * 0.1 and line.y1 <= height * 0.9]
+    if all(_heading_only(line.text) for line in body) and _dominant_raster(page, width, height):
+        raise ValidationReject("NO_EXTRACTABLE_TEXT")
+    return width, height, lines
 
 
 def _body_order(lines: list[_Line], width: float) -> list[_Line]:
@@ -107,7 +167,7 @@ def extract_pdf(path: Path | bytes, *, max_pages: int = 30) -> list[str]:
             raise ValidationReject("NO_EXTRACTABLE_TEXT")
         if document.page_count > max_pages:
             raise ValidationReject("PDF_PAGE_LIMIT_EXCEEDED")
-        pages = [(page.rect.width, page.rect.height, _page_lines(page)) for page in document]
+        pages = [_checked_page(page) for page in document]
     finally:
         document.close()
 
@@ -118,12 +178,12 @@ def extract_pdf(path: Path | bytes, *, max_pages: int = 30) -> list[str]:
         frequency.update(margin)
     minimum_repeats = math.ceil(len(pages) * 0.6)
     output = []
-    for width, height, lines in pages:
+    for number, (width, height, lines) in enumerate(pages, 1):
         body = []
         for line in lines:
             margin = line.y0 < height * 0.1 or line.y1 > height * 0.9
             key = _normalized_line(line.text)
-            if margin and (re.fullmatch(r"(?:trang\s*)?\d+", key) or
+            if margin and (_page_number(key, number, len(pages)) or
                            (len(pages) > 1 and frequency[key] >= minimum_repeats)):
                 continue
             body.append(line)

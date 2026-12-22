@@ -133,6 +133,18 @@ class LegalEdge:
     origin: str
 
 
+_TEXT_CUTOFFS = json.loads(Path(__file__).with_name("text_cutoffs.json").read_bytes())
+
+
+def _text_cutoff(citation_id: str, content: str) -> date | None:
+    versions = _TEXT_CUTOFFS.get(citation_id)
+    if not versions:
+        return None
+    digest = hashlib.sha256(" ".join(content.split()).encode()).hexdigest()
+    rule = versions.get(digest)
+    return date.fromisoformat(rule["last_applicable"]) if rule else None
+
+
 @dataclass(frozen=True)
 class LegalCorpus:
     corpus_version: str
@@ -142,6 +154,29 @@ class LegalCorpus:
     provisions: tuple[LegalProvision, ...]
     edges: tuple[LegalEdge, ...]
     label_map: dict[str, dict[str, float]]
+    analysis_from: date | None = None
+    analysis_until: date | None = None
+    research_only: bool = False
+
+    def require_runtime(self, day: date) -> None:
+        """Keep archived snapshots readable for offline audits, never serve them outside their window."""
+        for p in self.provisions:
+            if p.effective_from <= day <= (p.effective_to or date.max):
+                cutoff = _text_cutoff(p.citation_id, p.content)
+                if cutoff and day > cutoff:
+                    raise LegalCorpusConflict(f"Retired provision text: {p.citation_id}")
+        if self.research_only or (self.analysis_until and day > self.analysis_until) or (self.analysis_from and day < self.analysis_from):
+            raise LegalCorpusConflict("Legal snapshot not cleared for runtime on the analysis date")
+
+
+# Legacy development snapshots predate the explicit validity field. Bind limits to file
+# contents so renaming a release cannot silently extend the evidence window.
+_RESEARCH_ONLY = frozenset({"25cf7436c0d2be7fde023f332d3f41877e7d0178c344419ceef69822698a6331"})
+_LEGACY_CUTOFF = {
+    "317c6c86851b9fa63fb428bb03c67fb3578553477c05879a3ffcd2ef8937083c": date(2027, 2, 28),
+    "209e74b7151c5944cd764ea786a7d007498bbb3d82998956b3c3aca005f15d24": date(2027, 2, 28),
+    "efb4dbc68d0935d45a2da488beb870e95007e3ff8b52f9b3f147657174bfc2c5": date(2027, 2, 28),
+}
 
 
 def _fail(message: str) -> None:
@@ -605,6 +640,12 @@ def _load_corpus(folder: Path, *, allow_draft: bool = False) -> LegalCorpus:
             if raw_p["effective_to"] is not None
             else None
         )
+        # Opt-in drafts project narrower applicability into the common retrieval
+        # interval. Preserve the formal end date in the original source file.
+        if status == "DRAFT" and manifest.get("apply_text_cutoffs") is True:
+            cutoff = _text_cutoff(raw_p["citation_id"], raw_p["content"])
+            if cutoff:
+                eff_to = min(eff_to or date.max, cutoff)
         provisions_list.append(LegalProvision(
             citation_id=raw_p["citation_id"],
             document_id=raw_p["document_id"],
@@ -636,7 +677,26 @@ def _load_corpus(folder: Path, *, allow_draft: bool = False) -> LegalCorpus:
     label_map = yaml.load(
         (folder / "label_map.yaml").read_text(encoding="utf-8"), Loader=_UniqueKeyLoader
     )
+    policy = manifest.get("runtime_policy", "standard")
+    if policy not in ("standard", "research_only"):
+        _fail("manifest.yaml: unknown runtime policy")
+    until = _LEGACY_CUTOFF.get(checksums["provisions.jsonl"])
+    start = None
+    if "analysis_from" in manifest:
+        start = _parse_date(manifest["analysis_from"], "analysis_from")
+        if start.isoformat() != manifest["analysis_from"]:
+            _fail("manifest.yaml: expected calendar date")
+    if "analysis_until" in manifest:
+        declared = _parse_date(manifest["analysis_until"], "analysis_until")
+        if declared.isoformat() != manifest["analysis_until"]:
+            _fail("manifest.yaml: expected calendar date")
+        until = min(until, declared) if until else declared
+    if start and until and start > until:
+        _fail("manifest.yaml: reversed analysis window")
     corpus = LegalCorpus(
+        analysis_from=start,
+        analysis_until=until,
+        research_only=policy == "research_only" or checksums["provisions.jsonl"] in _RESEARCH_ONLY,
         corpus_version=version_str,
         graph_version=manifest.get("graph_version", ""),
         timezone=manifest.get("timezone", ""),

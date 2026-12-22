@@ -1,0 +1,434 @@
+{
+  "scope": "Dev synthetic only. No release signoff.",
+  "profile": {
+    "GEMINI_MODEL_ID": "qwen3.5:4b",
+    "APP_ENV": "dev",
+    "OLLAMA_KV_CACHE_TYPE": "q8_0",
+    "RISK_BATCH_SIZE": 1,
+    "EMBEDDING_BATCH_SIZE": 2,
+    "LLM_TIMEOUT_SECONDS": 180,
+    "DEV_LOCAL_PROTECTED": true,
+    "DEV_LLM_PROVIDER": "local",
+    "DEV_QWEN_LOW_MEMORY": true,
+    "EMBEDDING_DEVICE": "cpu",
+    "LLM_PARALLELISM": 1,
+    "DEV_QWEN_BATCH": 256,
+    "CLAUSE_BATCH_SIZE": 2
+  },
+  "canonical": [
+    "b04bb9690d51e08199fce7ec4d37455b0826476c09e0b9bdbbb4a9c6927811e3",
+    "e7d26f5819af923fc840991ca673087cb4df8f1e4188560176647936fd5e2f10"
+  ],
+  "web_38ab215": {
+    "rate_percent": 74,
+    "progress_ms": [
+      812,
+      817
+    ],
+    "roles": 2,
+    "fresh": 26,
+    "cards_per_role": 2
+  },
+  "ledger": {
+    "scope": "Dev boundary API. Duration from POST to terminal status. Failures counted. Small samples, not release acceptance. No paid provider calls or measured energy cost. Setup failures excluded.",
+    "rows": [
+      {
+        "trial": "EMPLOYEEA",
+        "format": "docx",
+        "sha": "79c5d8b",
+        "role": "EMPLOYEE",
+        "source": "4f977afad930783bf0785db954810182c6585ef6a0e0f9b2b8a79fd9f777a702",
+        "model": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "calls": 25,
+        "statuses": {
+          "200": 25
+        },
+        "seconds": 289.83,
+        "completed": false,
+        "within_120": false,
+        "seconds_in_ollama": 222.04,
+        "unattributed": 67.79,
+        "input_reported": 34881,
+        "output_reported": 2036,
+        "minimum_free_before_calls": 2.95,
+        "matches": null,
+        "deleted": true
+      },
+      {
+        "trial": "EMPLOYEEI",
+        "format": "docx",
+        "sha": "38ab215",
+        "role": "EMPLOYEE",
+        "source": "4f977afad930783bf0785db954810182c6585ef6a0e0f9b2b8a79fd9f777a702",
+        "model": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "calls": 73,
+        "statuses": {
+          "200": 72,
+          "400": 1
+        },
+        "seconds": 146.92,
+        "completed": true,
+        "within_120": false,
+        "seconds_in_ollama": 124.185,
+        "unattributed": 22.735,
+        "input_reported": 267399,
+        "output_reported": 3108,
+        "minimum_free_before_calls": 6.81,
+        "matches": [
+          true,
+          true
+        ],
+        "deleted": true
+      },
+      {
+        "trial": "EMPLOYEEK",
+        "format": "docx",
+        "sha": "64f4c94",
+        "role": "EMPLOYEE",
+        "source": "4f977afad930783bf0785db954810182c6585ef6a0e0f9b2b8a79fd9f777a702",
+        "model": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "calls": 62,
+        "statuses": {
+          "200": 61,
+          "400": 1
+        },
+        "seconds": 156.64,
+        "completed": true,
+        "within_120": false,
+        "seconds_in_ollama": 136.023,
+        "unattributed": 20.617,
+        "input_reported": 258567,
+        "output_reported": 2212,
+        "minimum_free_before_calls": 7.38,
+        "matches": [
+          true,
+          true
+        ],
+        "deleted": true
+      },
+      {
+        "trial": "EMPLOYERB",
+        "format": "pdf",
+        "sha": "83652b0",
+        "role": "EMPLOYER",
+        "source": "c56a35a7e24a1c44082daff08b048372dd4d2e38b6f0801f5a715cb3f641e065",
+        "model": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "calls": 12,
+        "statuses": {
+          "200": 12
+        },
+        "seconds": 101.22,
+        "completed": false,
+        "within_120": false,
+        "seconds_in_ollama": 37.714,
+        "unattributed": 63.506,
+        "input_reported": 18279,
+        "output_reported": 958,
+        "minimum_free_before_calls": 2.81,
+        "matches": null,
+        "deleted": true
+      },
+      {
+        "trial": "EMPLOYERC",
+        "format": "pdf",
+        "sha": "65ac2ff",
+        "role": "EMPLOYER",
+        "source": "c56a35a7e24a1c44082daff08b048372dd4d2e38b6f0801f5a715cb3f641e065",
+        "model": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "calls": 25,
+        "statuses": {
+          "200": 25
+        },
+        "seconds": 113.48,
+        "completed": true,
+        "within_120": true,
+        "seconds_in_ollama": 96.461,
+        "unattributed": 17.019,
+        "input_reported": 79935,
+        "output_reported": 1369,
+        "minimum_free_before_calls": 3.12,
+        "matches": [
+          true,
+          true
+        ],
+        "deleted": true
+      },
+      {
+        "trial": "EMPLOYERD",
+        "format": "docx",
+        "sha": "65ac2ff",
+        "role": "EMPLOYER",
+        "source": "4f977afad930783bf0785db954810182c6585ef6a0e0f9b2b8a79fd9f777a702",
+        "model": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "calls": 74,
+        "statuses": {
+          "200": 73,
+          "400": 1
+        },
+        "seconds": 276.17,
+        "completed": true,
+        "within_120": false,
+        "seconds_in_ollama": 226.67,
+        "unattributed": 49.5,
+        "input_reported": 276657,
+        "output_reported": 3306,
+        "minimum_free_before_calls": 3.25,
+        "matches": [
+          true,
+          false
+        ],
+        "deleted": true
+      }
+    ],
+    "by_commit": {
+      "38ab215": {
+        "uploaded": 1,
+        "completed": 1,
+        "within_120": 0,
+        "p50_exit": 146.92,
+        "p90_exit": 146.92
+      },
+      "64f4c94": {
+        "uploaded": 1,
+        "completed": 1,
+        "within_120": 0,
+        "p50_exit": 156.64,
+        "p90_exit": 156.64
+      },
+      "65ac2ff": {
+        "uploaded": 2,
+        "completed": 2,
+        "within_120": 1,
+        "p50_exit": 113.48,
+        "p90_exit": 276.17
+      },
+      "79c5d8b": {
+        "uploaded": 1,
+        "completed": 0,
+        "within_120": 0,
+        "p50_exit": 289.83,
+        "p90_exit": 289.83
+      },
+      "83652b0": {
+        "uploaded": 1,
+        "completed": 0,
+        "within_120": 0,
+        "p50_exit": 101.22,
+        "p90_exit": 101.22
+      }
+    }
+  },
+  "places": {
+    "ND293_2025": {
+      "withheld": 738,
+      "table_only": 286,
+      "verify_unit": 290
+    },
+    "ND399_2026": {
+      "withheld": 741,
+      "table_only": 281,
+      "manual_review": 3,
+      "verify_unit": 294
+    }
+  },
+  "law": {
+    "dev": {
+      "sha": "1d1918be2083b11912fe60ba33dc3e7daf3a03f4f54e099dd32342f0affd84ad",
+      "count": 498,
+      "labels": 12,
+      "edges": 90,
+      "dates": {
+        "2026-12-21": {
+          "active": 484,
+          "empty_labels": [],
+          "inactive_edge_targets": 0
+        },
+        "2027-01-01": {
+          "active": 482,
+          "empty_labels": [],
+          "inactive_edge_targets": 0
+        },
+        "2027-02-28": {
+          "active": 482,
+          "empty_labels": [],
+          "inactive_edge_targets": 0
+        }
+      },
+      "policy": "standard"
+    },
+    "research": {
+      "sha": "99903d460c64fe062afc09cb1db03054d0a122d7c27a003451c30a26a83feab2",
+      "count": 532,
+      "labels": 12,
+      "edges": 90,
+      "dates": {
+        "2026-12-21": {
+          "active": 518,
+          "empty_labels": [],
+          "inactive_edge_targets": 0
+        },
+        "2027-01-01": {
+          "active": 516,
+          "empty_labels": [],
+          "inactive_edge_targets": 0
+        },
+        "2027-02-28": {
+          "active": 516,
+          "empty_labels": [],
+          "inactive_edge_targets": 0
+        }
+      },
+      "policy": "research_only"
+    },
+    "areas": {
+      "ND293_2025": {
+        "provinces": 34,
+        "places": 3324,
+        "ambiguous_names": 246,
+        "unresolved": 3
+      },
+      "ND399_2026": {
+        "provinces": 34,
+        "places": 3354,
+        "ambiguous_names": 247,
+        "unresolved": 1
+      }
+    }
+  },
+  "impact": [
+    {
+      "role": "EMPLOYEE",
+      "same": true,
+      "original": true,
+      "current": true
+    },
+    {
+      "role": "EMPLOYER",
+      "same": true,
+      "original": true,
+      "current": true
+    },
+    {
+      "role": "EMPLOYEE",
+      "same": true,
+      "original": true,
+      "current": true
+    },
+    {
+      "role": "EMPLOYER",
+      "same": true,
+      "original": true,
+      "current": true
+    }
+  ],
+  "segmentation": {
+    "scope": "Dev only, overlapping document families",
+    "package_sha256": "dbe26ffd80c3ea2d26ad7600b5379f5f71ad38efed916581784a46f3ca96c5e8",
+    "masking": "pii_draft_0.13",
+    "segmentation": "rules_v1.8_dev",
+    "D1": {
+      "documents": 4,
+      "tp": 166,
+      "fp": 71,
+      "fn": 163,
+      "gold": 329,
+      "predicted": 237,
+      "iou": 0.8,
+      "f1": 0.5865724381625441,
+      "fnr": 0.49544072948328266,
+      "no_alnum": 74,
+      "no_alnum_fn": 74,
+      "reference_slices": {
+        "context_text": {
+          "gold": 72,
+          "fn": 46
+        },
+        "clause_text": {
+          "gold": 183,
+          "fn": 43
+        },
+        "context_marker": {
+          "gold": 67,
+          "fn": 67
+        },
+        "context_other": {
+          "gold": 7,
+          "fn": 7
+        }
+      }
+    },
+    "D2": {
+      "documents": 4,
+      "tp": 228,
+      "fp": 25,
+      "fn": 22,
+      "gold": 250,
+      "predicted": 253,
+      "iou": 0.8,
+      "f1": 0.9065606361829026,
+      "fnr": 0.088,
+      "no_alnum": 0,
+      "no_alnum_fn": 0
+    }
+  },
+  "mixed_not_perf": {
+    "mode": "mixed_replay_not_performance",
+    "replayed": 72,
+    "report": "20db6cd47f638795fd0d4c83ccb95f3724a828a3c4ffdde094a82097d18361c5",
+    "role": "EMPLOYER",
+    "sources": [
+      "BLLD2019:art17:cl1",
+      "BLLD2019:art127:cl2"
+    ],
+    "seconds": 63.22,
+    "calls": 74,
+    "timings": {
+      "load_duration": 7.649,
+      "prompt_eval_duration": 0.374,
+      "eval_duration": 0.892,
+      "total_duration": 8.92
+    },
+    "token_counts": [
+      181,
+      32
+    ],
+    "drafts": 2,
+    "matches": [
+      true,
+      true
+    ],
+    "cards": 2
+  },
+  "compact_64f4c94": {
+    "DEV_QWEN_COMPACT": true,
+    "batch": 512,
+    "clause_batch": 4,
+    "kv": "f16",
+    "result": {
+      "report": "ac02191ecd10ee33dc8cc20037e7ba1840dc63bffff8bfbe43355608baa11959",
+      "role": "EMPLOYEE",
+      "sources": [
+        "BLLD2019:art17:cl1",
+        "BLLD2019:art127:cl2"
+      ],
+      "seconds": 156.64,
+      "calls": 62,
+      "timings": {
+        "load_duration": 22.82,
+        "prompt_eval_duration": 74.63,
+        "eval_duration": 37.231,
+        "total_duration": 136.023
+      },
+      "token_counts": [
+        258567,
+        2212
+      ],
+      "drafts": 2,
+      "matches": [
+        true,
+        true
+      ],
+      "cards": 2
+    }
+  }
+}

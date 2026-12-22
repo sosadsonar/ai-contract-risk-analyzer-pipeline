@@ -38,16 +38,13 @@ scripts/x10/_local/
 /evaluation/fixtures/n2_exact5/
 /reports/evaluation/n2_exact5_2026-12-19/
 /docs/reports-N2/retrieval_2026-12-19/
-/data/legal_corpus_v3_draft/
 
 AGENTS.md
 CLAUDE.md
+
 /reports/evaluation/retrieval/
 
-temp/Tu_M8_Dev_20261220
-# Private M8 inputs may be handed over under a different folder name.
-/temp/*/data/
-/temp/*/other_backend/
+/temp/
 
 # Private retrieval benchmark hand-off and local archives
 /hand-off/
@@ -58,3 +55,5 @@ temp/Tu_M8_Dev_20261220
 /red_*.log
 /green_*.log
 /n2_*.log
+/runtime/legal_embeddings_372.sqlite3*
+/runtime/gemini376/

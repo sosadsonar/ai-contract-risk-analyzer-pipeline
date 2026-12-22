@@ -337,10 +337,33 @@ def test_delay_does_not_certify_second_label(role, claim):
 
 @pytest.mark.parametrize("duration", ["trong suốt thời hạn hợp đồng", "trong thời hạn hợp đồng lao động"])
 def test_single_affirmative_retention_duration(duration):
+    from types import SimpleNamespace
+
+    from app.risk.local_obligations import obligation
+
     text = f"Công ty giữ bản chính bằng tốt nghiệp của người lao động {duration}."
-    row = check(text, "DEPOSIT_DOCUMENT_HELD", [DOC], "Ngoại lệ không có căn cứ")
+    key = "BLLD2019:" + DOC
+    law = "Giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động."
+    duty = obligation(text, key, law)
+    assert duty and duty.violation and duty.matches(text, {"quote": "giữ bản chính", "previous": ""})
+    assert not duty.matches(text, {"quote": "bằng tốt nghiệp", "previous": ""})
+
+    def validate(reason, verified, content=law):
+        item = RiskItemOut("c", "LEGAL_VIOLATION", ["DEPOSIT_DOCUMENT_HELD"], [key], "SUPPORTED",
+                           reason, sanitized=verified)
+        [row], _ = validate_citations(
+            [item], {"c": [key]}, {key: SimpleNamespace(content=content)},
+            masked_clause_texts={"c": text}, local_scope=True,
+        )
+        return row
+
+    row = validate(duty.reason, True)
     assert row.evidence_status == "SUPPORTED"
-    assert "Ngoại lệ" not in row.explanation
+    assert row.citation_ids == [key] and "giữ bản chính" in row.explanation and "Ngoại lệ" not in row.explanation
+    for rejected in (validate(duty.reason, False), validate(duty.reason, True, ""),
+                     validate("Ngoại lệ không có căn cứ", True)):
+        assert rejected.evidence_status == "INSUFFICIENT_EVIDENCE" and rejected.need_review
+        assert not rejected.citation_ids and "Ngoại lệ" not in rejected.explanation
     for source in ["Không yêu cầu " + text, text + " Có thể trả ngay."]:
         assert check(source, "DEPOSIT_DOCUMENT_HELD", [DOC], "Giữ bằng").evidence_status == "INSUFFICIENT_EVIDENCE"
 
@@ -348,7 +371,8 @@ def test_single_affirmative_retention_duration(duration):
 @pytest.mark.parametrize("heading,number,expected", [
     ("Điều 3. Làm thêm giờ", "4", "Điều khoản này"),
     ("Điều 3. Làm thêm giờ", "3", "Điều khoản số 3 của hợp đồng"),
-    ("Điều 3a. Điều kiện", "4", "Điều khoản số 4 của hợp đồng"),
+    ("Điều 3a. Điều kiện", "4", "Điều khoản này"),
+    ("Điều 3a. Điều kiện", "3", "Điều khoản này"),
 ])
 def test_contract_ordinal_is_not_internal_segment_index(heading, number, expected):
     claim = f"Điều khoản số {number} của hợp đồng nêu Điều 107."
@@ -357,27 +381,30 @@ def test_contract_ordinal_is_not_internal_segment_index(heading, number, expecte
 
 
 @pytest.mark.parametrize("role", ["EMPLOYEE", "EMPLOYER"])
-@pytest.mark.parametrize("second_label,claim,supported", [
+@pytest.mark.parametrize("linked", [True, False])
+@pytest.mark.parametrize("second_label,claim,valid_target", [
     (True, PAY_CLAIM.replace("39", "45"), False),
     (True, PAY_CLAIM, False),
     (False, PAY_CLAIM.replace("39", "45"), False),
     (False, PAY_CLAIM, True),
 ])
-def test_related_job_clause_cannot_supply_pay_evidence(role, second_label, claim, supported):
+def test_related_job_clause_cannot_supply_pay_evidence(role, second_label, claim, valid_target, linked):
     from types import SimpleNamespace
 
     labels = ["PAYMENT_TIMING_METHOD"]
     if second_label:
         labels.insert(0, "WAGE_AMOUNT_COMPONENTS")
     item = RiskItemOut("cl_0002", "LEGAL_VIOLATION", labels, [PAY_REF], "SUPPORTED", claim,
-                       related_clause_ids=["cl_0001"])
+                       related_clause_ids=["cl_0001"] if linked else [])
     rows, _ = validate_citations(
         [item], {"cl_0002": [PAY_REF]}, {PAY_REF: SimpleNamespace(content=LAW)},
         masked_clause_texts={"cl_0002": PAY_TEXT, "cl_0001": "Điều 1. Vị trí công việc."},
         local_scope=True, role=role,
     )
     row = rows[0]
-    if supported:
+    # FR-32 reserves cross-clause claims for AMBIGUOUS. Context alone is still allowed.
+    assert not row.related_clause_ids
+    if valid_target and not linked:
         assert row.evidence_status == "SUPPORTED" and row.citation_ids == [PAY_REF]
         assert row.explanation == pay_item(role).explanation
     else:

@@ -124,6 +124,9 @@ def constrained(schema, item):
     """Encode existing evidence rules in the local decoder, before generation."""
     schema = deepcopy(schema)
     array = schema["properties"]["items"]
+    if "anyOf" in array["items"]:
+        # The single-clause local adapter has already scoped both evidence branches.
+        return schema
     variants = []
     for supported in (True, False):
         if supported and not item["candidate_ids"]:

@@ -1,5 +1,7 @@
 # AI Contract Risk Analyzer — Pipeline
 
+> **NHÓM 6 · 21/12/2026** · [Xem phần đã tích hợp, việc P0/P1 của N1–N5 và các mục cần nhóm chốt](NHOM6_STATUS.md).
+
 Hệ thống AI hỗ trợ phân tích hợp đồng lao động tiếng Việt: tách điều khoản, phân loại (12 nhãn), gán mức rủi ro và cờ cần review.
 
 ## Chạy thử nhanh

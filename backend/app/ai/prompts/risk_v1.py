@@ -34,9 +34,9 @@ OUTPUT_SCHEMA_VERSION = "risk_output_v2"
 
 RISK_LABEL_DEFINITIONS: dict[str, str] = {
     "CONTRACT_TERM_TYPE": "Loại và thời hạn hợp đồng: quá 36 tháng, ký nối tiếp quá số lần cho phép, tự động hết hạn hoặc gia hạn.",
-    "PROBATION": "Thử việc: thời gian thử việc, mức lương thử việc thấp hơn mức luật cho phép, phạt khi hủy thỏa thuận thử việc.",
+    "PROBATION": "Thời hạn, tiền lương trong thời gian thử việc, phạt khi hủy thử việc. Mức lương công việc làm mốc so sánh không phải lỗi thứ hai.",
     "WAGE_AMOUNT_COMPONENTS": "Mức lương và cấu phần: lương dưới mức tối thiểu vùng, gộp phụ cấp vào lương, tiền làm thêm giờ thấp hơn luật, mơ hồ lương gross hay net và thuế.",
-    "BONUS_BENEFITS": "Thưởng, phụ cấp, phúc lợi: do công ty toàn quyền quyết định mà không công khai quy chế, hoặc khoản chi cố định đã cam kết.",
+    "BONUS_BENEFITS": "Thưởng, phụ cấp, phúc lợi. Xét tiêu chí hưởng mơ hồ, quyền quyết định tùy ý hoặc cam kết chi cố định dài hạn.",
     "PAYMENT_TIMING_METHOD": "Kỳ hạn và phương thức trả lương; lương phụ thuộc điều kiện.",
     "WORKING_HOURS_OVERTIME": "Giờ làm việc thường, làm thêm giờ bắt buộc, vượt trần giờ làm thêm.",
     "REST_AND_LEAVE": "Nghỉ giữa ca, nghỉ hằng tuần, phép năm, nghỉ lễ, nghỉ việc riêng, thanh toán ngày phép chưa nghỉ.",
@@ -44,7 +44,7 @@ RISK_LABEL_DEFINITIONS: dict[str, str] = {
     "OSH_OBLIGATION": "An toàn vệ sinh lao động: đẩy chi phí bảo hộ, khám sức khỏe, tai nạn lao động sang người lao động.",
     "UNILATERAL_CHANGE": "Đơn phương đổi lương, công việc, địa điểm, ca làm; sửa hợp đồng; mô tả công việc để mở.",
     "PENALTY_DEDUCTION_DAMAGES": "Phạt tiền, khấu trừ lương, bồi thường vượt luật, phạt khi nghỉ việc.",
-    "DISCIPLINE_OBLIGATION": "Hình thức và căn cứ kỷ luật, tiêu chí đánh giá, nghĩa vụ áp đặt một chiều.",
+    "DISCIPLINE_OBLIGATION": "Hình thức, căn cứ, thủ tục kỷ luật và nghĩa vụ áp đặt. Phạt tiền hoặc cắt lương riêng lẻ thuộc nhóm phạt và khấu trừ.",
     "POST_EMPLOYMENT_RESTRICTION": "Bảo mật, không cạnh tranh, chuyển giao sở hữu trí tuệ, hạn chế sau khi nghỉ việc.",
     "DEPOSIT_DOCUMENT_HELD": "Đặt cọc, ký quỹ, giữ bản chính giấy tờ của người lao động.",
     "DISCRIMINATION_PROTECTED_GROUPS": "Phân biệt đối xử; cấm kết hôn hoặc mang thai; đối xử bất lợi với nhóm được bảo vệ.",
@@ -53,7 +53,7 @@ RISK_LABEL_DEFINITIONS: dict[str, str] = {
     "TERMINATION_SETTLEMENT": "Trợ cấp thôi việc và mất việc, thanh toán cuối cùng, trả giấy tờ, bàn giao.",
     "WAIVER_RIGHTS_DISPUTE": "Buộc người lao động từ bỏ quyền khiếu nại, khởi kiện; cấm hoặc hạn chế tham gia công đoàn; loại trừ thẩm quyền giải quyết tranh chấp.",
     "PERSONAL_DATA_PRIVACY": "Thu thập, chia sẻ, giám sát dữ liệu cá nhân của người lao động.",
-    "CONTRACT_FORM_RULES": "Hình thức hợp đồng, số bản giữ, nội quy kèm theo, quyền giải thích của công ty.",
+    "CONTRACT_FORM_RULES": "Hình thức hợp đồng, quyền nhận và giữ bản hợp đồng của mỗi bên, nội quy kèm theo, quyền giải thích của công ty.",
 }
 
 # Thứ tự ưu tiên khi thỏa nhiều loại: LV, rồi UF, rồi AM (docs/RISK_TAXONOMY_v0.1.md, "Giới hạn đã biết").
@@ -134,6 +134,13 @@ def build_system_prompt() -> str:
         "Chọn MỘT basis_type cho cả điều khoản. Nếu điều khoản thỏa nhiều loại, ưu tiên LEGAL_VIOLATION, rồi "
         "UNFAVORABLE, rồi AMBIGUOUS. Phân tích như thể điều khoản đã có hiệu lực (hợp đồng đã ký) để thấy tác hại. "
         "Điều khoản có lợi hơn mức pháp luật yêu cầu cho vai trò đang phân tích không phải rủi ro của vai trò đó.\n\n"
+        "Duyệt lần lượt TẤT CẢ items. Đánh giá dấu hiệu rủi ro trước, kiểm chứng nguồn sau. "
+        "Thiếu căn cứ không đồng nghĩa với không có rủi ro. Không dùng danh mục nguồn hoặc clause_labels để giới hạn chủ đề. "
+        "Với EMPLOYER, hãy kiểm tra cả các điều khoản tưởng như có lợi cho công ty. Nếu có dấu hiệu xâm phạm quyền "
+        "người lao động, chính công ty có nguy cơ phải thực hiện nghĩa vụ còn thiếu, trả bù, hoặc không thể áp dụng "
+        "điều khoản. Ghi nhận nguy cơ này ngay cả khi chưa có thiệt hại thực tế. Điều kiện thưởng, chi phí đào tạo, "
+        "phạm vi hạn chế sau nghỉ việc hay quyền thay đổi công việc không xác định rõ có thể khiến công ty khó chứng minh "
+        "điều kiện thực hiện. Nêu cụ thể điểm không rõ và hệ quả. Không tự coi mọi quyền quản lý là bất lợi.\n"
         "Quy trình cho mỗi điều khoản: (1) chọn basis_type; (2) chọn risk_labels; "
         "(3) chọn citation_ids; (4) viết explanation.\n"
         "Quy tắc:\n"
@@ -148,7 +155,7 @@ def build_system_prompt() -> str:
         "không rỗng). Khi căn cứ không đủ, dùng INSUFFICIENT_EVIDENCE với citation_ids rỗng; không bịa citation.\n"
         "6. `related_clauses` chỉ là ngữ cảnh về điều kiện, phụ thuộc hoặc mâu thuẫn; kết quả vẫn gắn với "
         "clause_id của điều khoản đang xét. Clause có relation bắt đầu bằng COMMON_ là ngữ cảnh chung (chức danh, "
-        "loại hợp đồng) để xác định ngưỡng áp dụng. Khi điều khoản đang xét MÂU THUẪN với một related clause có "
+        "loại hợp đồng hoặc mốc ngày được dẫn chiếu) để xác định ngưỡng áp dụng. Khi điều khoản đang xét MÂU THUẪN với một related clause có "
         "relation KHÔNG bắt đầu bằng COMMON_, đặt basis_type AMBIGUOUS, điền `related_clause_ids` gồm clause_id của "
         "clause đó và nêu mâu thuẫn trong explanation; ngoài trường hợp này không điền related_clause_ids.\n"
         "6b. Ngưỡng chắc chắn: chỉ kết luận LEGAL_VIOLATION khi giá trị trong điều khoản vượt mức NỚI NHẤT của mọi "
@@ -163,6 +170,11 @@ def build_system_prompt() -> str:
         "Không dùng căn cứ về tiền lương để chứng minh thời hạn. Nếu có dấu hiệu bất lợi cụ thể về "
         "thời hạn nhưng thiếu căn cứ trực tiếp, giữ cảnh báo PROBATION với INSUFFICIENT_EVIDENCE "
         "và citation_ids rỗng. Không suy ra rủi ro chỉ vì thiếu dữ liệu.\n"
+        "6d. Tách yêu cầu làm thêm khỏi việc thay đổi ca làm "
+        "và mức trả cho giờ làm thêm. "
+        "Không suy ra thay đổi ca từ việc yêu cầu làm thêm. Đối chiếu căn cứ về sự đồng ý, "
+        "chỉ áp dụng ngoại lệ khi có dữ kiện tương ứng. Không suy ra ngày thực tế của ca từ "
+        "ngày dùng làm cơ sở tính lương. Đối chiếu mốc ngày trong ngữ cảnh nếu có.\n"
         "7. explanation: tiếng Việt, trung tính, nêu điều khoản gây rủi ro gì cho vai trò đó và vì sao theo "
         "basis_type. Không lời khuyên hay hành động (không sửa, không thương lượng, không yêu cầu); không nêu mức "
         "độ nghiêm trọng; không trích nguyên văn điều khoản; chỉ nhắc Điều hoặc văn bản luật có trong citation_ids, "
@@ -176,6 +188,22 @@ def build_system_prompt() -> str:
         "So sánh đúng chiều ngưỡng theo nhóm công việc và đơn vị. Nếu không có bất lợi cụ thể, trả items rỗng. "
         "Mỗi hành vi chỉ chọn nhãn cụ thể nhất. Chỉ thêm nhãn thứ hai nếu có hành vi độc lập khác. "
         "Chỉ viện dẫn nội dung trực tiếp chứng minh nhận định. Không tự thêm ngoại lệ hoặc sự kiện.\n"
+        "Xét từng nghĩa vụ ngay cả khi không có căn cứ trực tiếp. Việc hạn chế quyền của người lao động có thể gây "
+        "rủi ro cho cả hai vai. Với EMPLOYEE nêu quyền lợi cụ thể bị ảnh hưởng. Với EMPLOYER xét nghĩa vụ khó thực hiện, "
+        "khả năng điều khoản không thi hành được hoặc tranh chấp do cách hiểu khác nhau. Không mặc định đã có tranh chấp.\n"
+        "Phân loại theo đối tượng trực tiếp. Quyền giữ bản hợp đồng thuộc hình thức hợp đồng. Giữ bằng cấp thuộc giữ "
+        "giấy tờ. Cấm tham gia công đoàn hoặc khiếu nại thuộc hạn chế quyền, chỉ xét thêm phân biệt đối xử nếu có "
+        "hành vi đối xử khác biệt riêng. Tách quyền nghỉ và lịch nghỉ khỏi số giờ làm, tách mức trả cho giờ làm thêm "
+        "khỏi nghĩa vụ làm thêm. Phân biệt nghĩa vụ bảo mật sau khi nghỉ với việc xử lý dữ liệu cá nhân của nhân viên.\n"
+        "Với thưởng, phân biệt tiêu chí đánh giá chủ quan với mục tiêu đo được. Không suy ra chưa công bố quy chế. "
+        "Phân biệt điều kiện hưởng thưởng với thời hạn trả lương. Với lương, xác định số tiền, đơn vị và giai đoạn "
+        "áp dụng trước khi so sánh. Không coi phần lương dùng làm mốc tính là một vi phạm độc lập.\n"
+        "Rà lần cuối từng khoản chưa xuất hiện trong kết quả. Kiểm riêng giờ bình thường mỗi ngày và mỗi tuần, "
+        "số ngày nghỉ hưởng lương theo điều kiện làm việc, tỷ lệ trả thêm cho giờ ban đêm và thời hạn báo trước "
+        "theo bên chấm dứt và loại hợp đồng. Phụ cấp làm đêm là vấn đề tiền lương. Không nhầm giờ làm bình thường "
+        "với làm thêm. Kiểm tra việc buộc từ bỏ quyền, thu thập hoặc chia sẻ thông tin không giới hạn và nghĩa vụ "
+        "đơn phương. Nếu có dấu hiệu cụ thể nhưng thiếu nguồn trực tiếp, vẫn xuất thẻ INSUFFICIENT_EVIDENCE, "
+        "citation_ids rỗng, nêu rủi ro có điều kiện, không khẳng định vi phạm. Không gắn thêm nhãn chỉ vì hệ quả.\n"
         f"Trả JSON đúng schema `{OUTPUT_SCHEMA_VERSION}`: {{schema_version, items:[{{clause_id, basis_type, "
         "risk_labels, citation_ids, evidence_status, explanation}]}}; mỗi clause_id tối đa một lần, chỉ dùng "
         "clause_id có trong đầu vào, không thêm trường khác, không dùng Markdown."

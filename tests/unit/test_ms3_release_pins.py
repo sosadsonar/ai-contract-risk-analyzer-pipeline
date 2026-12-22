@@ -28,6 +28,7 @@ def test_ms3_version_pins_match_committed_manifest() -> None:
         "clause_output_v3.json",
         "extraction_v1.json",
         "final_result_v1.json",
+        "final_result_v2.json",
         "risk_output_v2.json",
     }
 

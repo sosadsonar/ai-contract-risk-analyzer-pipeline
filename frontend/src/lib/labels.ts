@@ -35,5 +35,5 @@ const ALL: Record<string, string> = { ...CLAUSE_LABEL_NAMES, ...RISK_LABEL_NAMES
 
 /** Tên hiển thị của một mã; mã lạ thì trả lại nguyên mã. Lưu ý CONTRACT_TERM_TYPE (rủi ro) khác CONTRACT_TERM (clause). */
 export function labelName(code: string): string {
-  return ALL[code] ?? code;
+  return Object.prototype.hasOwnProperty.call(ALL,code) ? ALL[code] : code;
 }

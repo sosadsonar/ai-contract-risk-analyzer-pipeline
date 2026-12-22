@@ -6,7 +6,7 @@ Giới hạn đã biết (cần đo trên D1, SRS OI-12):
 - Số điện thoại: di động 10 số, bàn 02x (11 số kể cả 0), hoặc +84; số quốc tế khác chưa hỗ trợ.
 - Tên pháp nhân dừng ở dấu , ; : ( ) hoặc từ nối (có, do, được, là...), nên "Co., Ltd" sau dấu
   phẩy còn sót.
-- Địa chỉ cần anchor có dấu ':' và có từ hành chính/đường phố trong giá trị.
+- Địa chỉ cần nhãn kèm ':', dấu phân ô '|' hoặc cụm 'tại' phù hợp, và dấu hiệu địa chỉ trong giá trị.
 - TAX_ID (a): MST 10 hoặc 13 số, bắt buộc có anchor; số 10 chữ số không anchor vẫn có thể là PHONE.
 - ID_ISSUE (b): chỉ khi có nhãn "cấp ngày", "nơi cấp:", "cấp tại:" hoặc dòng "Tại:" ngay sau dòng "Cấp ngày".
 - Địa chỉ (c): anchor chung "địa chỉ" được phân loại theo tiêu đề Bên A/Bên B gần nhất trong 400 ký tự; không thấy tiêu đề thì RESIDENTIAL_ADDRESS.
@@ -38,6 +38,14 @@ _LO = "a-zàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềế�
 
 # Một từ trong tên người: Viết-hoa-đầu ("Nguyễn", "A") hoặc TOÀN CHỮ HOA ("NGUYỄN").
 _NAME_TOKEN = rf"(?:[{_UP}]{{2,}}|[{_UP}][{_LO}]*)\b"
+_BANK_WORD = rf"[{_UP}][{_UP}{_LO}]*\b"  # Tên viết hoa xen kẽ, ví dụ VPBank.
+# A lowercase connector is part of a bank name only with a following proper name.
+# Do not emit just the first word of an incomplete designation.
+_BANK_CONNECTOR = r"(?:thương|mại(?:[ \t]+cổ[ \t]+phần)?)"
+_BANK_NAME = (
+    rf"{_BANK_WORD}(?![ \t]+{_BANK_CONNECTOR}[ \t]*(?:$|[.,;:|\r\n]))"
+    rf"(?:[ \t]+(?:{_BANK_CONNECTOR}[ \t]+)?{_BANK_WORD}){{0,8}}"
+)
 _HONORIFIC = r"(?i:ông/bà|ông|bà|anh|chị)"
 _SEP = r"[ \t]*[:：][ \t]*"  # dấu hai chấm bắt buộc
 
@@ -66,11 +74,28 @@ _ORG_DURATION = re.compile(
 # Phần "high precision" quét trước. is_high_precision=True khi resolve overlap.
 _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
     (
+        PiiType.EMPLOYEE_ID,
+        re.compile(
+            r"(?i:\bmã[ \t]+(?:số[ \t]+)?(?:nhân viên|nv))[ \t]*[:：|][ \t]*"
+            r"(?P<v>(?=[a-zA-Z0-9_-]*\d)[a-zA-Z0-9][a-zA-Z0-9_-]{0,31})(?![\w%_-]|\.\d)"
+        ),
+    ),
+    (
         # Mã số thuế (định danh pháp nhân) có anchor. Phải đứng TRƯỚC PHONE: MST 10 số như
         # 0312345678 trùng dạng số di động; cả hai cùng high-precision nên khi hai span trùng
         # nhau _resolve_overlaps giữ ứng viên đứng trước trong danh sách này.
         PiiType.TAX_ID,
-        re.compile(r"(?i:mst|mã[ \t]+số[ \t]+thuế)[ \t]*[:：]?[ \t]*(?P<v>\d{10}(?:-?\d{3})?)(?!\d)"),
+        re.compile(
+            r"(?i:mst|msdn|mã[ \t]+số[ \t]+(?:thuế(?:[ \t]+cá[ \t]+nhân)?|doanh[ \t]+nghiệp))[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?"
+            r"(?P<v>(?:\d{10}|\d{3}(?:[ \t]\d{3}){2}[ \t]\d)(?:-?\d{3})?)(?!\d)"
+        ),
+    ),
+    (
+        PiiType.SOCIAL_INSURANCE_ID,
+        re.compile(
+            r"(?i:\b(?:mã(?:[ \t]+số)?|số(?:[ \t]+sổ)?)[ \t]+(?:bhxh|bảo[ \t]+hiểm[ \t]+xã[ \t]+hội))"
+            r"[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?(?P<v>\d(?:[ .-]?\d){9})(?!\d)"
+        ),
     ),
     (
         PiiType.EMAIL,
@@ -85,7 +110,8 @@ _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
         # +84 912 345 678, 024 3825 1234, 024.38251234). MST/CCCD không khớp vì khác số chữ số.
         PiiType.PHONE,
         re.compile(
-            r"(?<![\d.])(?P<v>(?:\+?84|0)[ .-]?(?:[35789](?:[ .-]?\d){8}|2\d(?:[ .-]?\d){8})"
+            r"(?<![\d.])(?P<v>(?:(?:\+?84|\(\+84\))(?:[ \t]?\(0\))?|0)[ .-]?"
+            r"(?:[35789](?:[ .-]?\d){8}|2\d(?:[ .-]?\d){8})"
             r"|\(0?2\d\)[ .-]?\d(?:[ .-]?\d){7})(?!\d)"  # (024) 3825 1234
         ),
     ),
@@ -98,17 +124,20 @@ _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
         # CMND 9 số / CCCD 12 số / hộ chiếu (1 chữ + 7-8 số) có anchor.
         PiiType.NATIONAL_ID_OR_PASSPORT,
         re.compile(
-            r"(?i:cmnd|cmt|cccd|căn[ \t]+cước(?:[ \t]+công[ \t]+dân)?|"
-            r"chứng[ \t]+minh(?:[ \t]+nhân[ \t]+dân|[ \t]+thư)?|hộ[ \t]+chiếu|passport|"
+            r"(?i:(?P<cmnd>cmnd|cmt|chứng[ \t]+minh(?:[ \t]+nhân[ \t]+dân|[ \t]+thư)?)|"
+            r"cccd|căn[ \t]+cước(?:[ \t]+công[ \t]+dân)?|hộ[ \t]+chiếu|passport|"
             r"số[ \t]+định[ \t]+danh(?:[ \t]+cá[ \t]+nhân)?)"
-            r"(?:[ \t]*(?i:số|no\.?))?[ \t]*[:：]?[ \t]*(?P<v>\d{12}|\d{9}|[A-Z]\d{7,8})(?!\d)"
+            r"(?:[ \t]*(?i:số|no\.?))?[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?"
+            # Sau CMND 9 số, "120 giờ" là thời lượng. CCCD vẫn giữ đủ bốn nhóm.
+            r"(?P<v>\d{12}|\d{9}|\d{3}(?:[ .-]\d{3}){2}(?:[ .-]\d{3}(?(cmnd)(?![ \t]+(?i:giờ)\b)))?|[A-Za-z]\d{7,8})(?!\d)"
         ),
     ),
     (
         PiiType.BANK_ACCOUNT,
         re.compile(
-            r"(?i:stk|số[ \t]+tài[ \t]+khoản|số[ \t]+tk|(?:tài[ \t]+khoản|\btk)(?:[ \t]+(?:ngân[ \t]+hàng|nhận[ \t]+lương))?(?:[ \t]+số)?)"
-            r"(?:[ \t]*\([^)\n]{0,20}\))?[ \t]*[:：]?[ \t]*(?P<v>\d(?:[ .-]?\d){7,18})(?!\d)"
+            r"(?i:\b(?:stk|tài[ \t]+khoản|tk)(?:[ \t]+(?:ngân[ \t]+hàng|nhận[ \t]+lương))?(?:[ \t]+số)?)"
+            r"(?:[ \t]*\([^)\n]{0,20}\))?[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?"
+            r"(?P<v>\d(?:[ .-]?\d){7,18})(?!\d)"
         ),
     ),
     (
@@ -116,8 +145,8 @@ _PATTERNS_HIGH: list[tuple[PiiType, re.Pattern[str]]] = [
         PiiType.DATE_OF_BIRTH,
         re.compile(
             r"(?i:ngày[ \t]+tháng[ \t]+năm[ \t]+sinh|ngày[ \t]+sinh|sinh[ \t]+ngày|"
-            r"sinh[ \t]+năm|d\.?o\.?b)"
-            r"[ \t]*[:：]?[ \t]*(?P<v>"
+            r"sinh[ \t]+năm|năm[ \t]+sinh|d\.?o\.?b)"
+            r"[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?(?P<v>"
             r"\d{1,2}[/\-.]\d{1,2}[/\-.](?:19|20)\d{2}"
             r"|\d{1,2}[ \t]+tháng[ \t]+\d{1,2}[ \t]+năm[ \t]+(?:19|20)\d{2}"
             r"|(?:19|20)\d{2})(?!\d)"
@@ -132,7 +161,8 @@ _PATTERNS_HEURISTIC: list[tuple[PiiType, re.Pattern[str]]] = [
         re.compile(
             r"(?i:họ[ \t]+(?:và[ \t]+)?tên(?:[ \t]+người[ \t]+lao[ \t]+động)?)"
             + _SEP
-            + rf"(?:{_HONORIFIC}[ \t]+)?(?P<v>{_name(1)})"
+            # A first token such as Ông can be a surname inside a full-name field.
+            + rf"(?:(?:ông|bà|anh|chị|ông/bà)[ \t]+)?(?P<v>{_name(1)})"
         ),
     ),
     (  # Anchor vai trò + ':' : cần >= 2 từ để không bắt "Người lao động: Có quyền ...".
@@ -147,6 +177,13 @@ _PATTERNS_HEURISTIC: list[tuple[PiiType, re.Pattern[str]]] = [
     (  # Danh xưng + tên: "Ông Nguyễn Văn An", "Bà Trần Thị B".
         PiiType.PERSON_NAME,
         re.compile(rf"(?<![{_UP}{_LO}]){_HONORIFIC}[ \t]*[:：]?[ \t]+(?P<v>{_name(2)})"),
+    ),
+    (  # Sau "tại Ngân hàng" chỉ che tên riêng, giữ từ vai trò và điều khoản thanh toán.
+        PiiType.LEGAL_ENTITY,
+        re.compile(
+            rf"(?i:\btại[ \t]+ngân[ \t]+hàng)[ \t]+"
+            rf"(?P<v>{_BANK_NAME})"
+        ),
     ),
     (  # Công ty/Tập đoàn + tên riêng; giá trị phải bắt đầu bằng chữ hoa hoặc số,
         # nên "Công ty có quyền" không khớp.
@@ -164,7 +201,7 @@ _PATTERNS_HEURISTIC: list[tuple[PiiType, re.Pattern[str]]] = [
 # Địa chỉ chỉ nhận khi giá trị có dấu hiệu địa chỉ (chặn "nơi ở: do công ty bố trí").
 _ADDRESS_HINT = re.compile(
     r"(?i)\b(?:xã|phường|thị[ \t]+trấn|quận|huyện|thị[ \t]+xã|tỉnh|thành[ \t]+phố|tp\.?|"
-    r"đường|phố|ngõ|ngách|hẻm|thôn|xóm|ấp|khu[ \t]+phố|tổ)\b"
+    r"đường|phố|ngõ|ngách|hẻm|thôn|xóm|ấp|tòa[ \t]+nhà|khu[ \t]+phố|tổ)\b"
 )
 
 # Cắt đuôi tên khi regex lỡ ăn sang nhãn trường kế tiếp ("... Văn An Chức vụ").
@@ -218,16 +255,17 @@ _LABEL_COLON_OR_DIGIT = re.compile(r"[ \t]*(?:[:：]|\d)")
 
 def _trim_name(value: str, following: str = "") -> str:
     """Cắt từ `value` tại từ đầu của nhãn trường kế tiếp. `following` = văn bản ngay sau `value`."""
-    tokens = value.split()
+    # Keep original token offsets. Joining with one space can expose the name's suffix.
+    tokens = list(re.finditer(r"\S+", value))
     for i, tok in enumerate(tokens):
-        key = tok.lower()
+        key = tok.group().lower()
         if i < 1 or key not in _NAME_STOP_FOLLOWERS:
             continue
         followers = _NAME_STOP_FOLLOWERS[key]
         if followers is None:
-            return " ".join(tokens[:i])
+            return value[:tokens[i - 1].end()]
         if i + 1 < len(tokens):
-            nxt, rest = tokens[i + 1].lower(), None
+            nxt, rest = tokens[i + 1].group().lower(), None
         else:
             m = _NEXT_WORD.match(following)
             nxt, rest = (m.group(1).lower(), following[m.end() :]) if m else ("", "")
@@ -237,7 +275,7 @@ def _trim_name(value: str, following: str = "") -> str:
         # "sinh" có dấu ':' hoặc chữ số; "Năm sinh ngày ..." thì "Năm" là tên.
         if key == "năm" and rest is not None and not _LABEL_COLON_OR_DIGIT.match(rest):
             continue
-        return " ".join(tokens[:i])
+        return value[:tokens[i - 1].end()]
     return value
 
 
@@ -266,12 +304,15 @@ _DATE_VN = r"(?:\d{1,2}[/\-.]\d{1,2}[/\-.]\d{4}|\d{1,2}[ \t]+tháng[ \t]+\d{1,2}
 
 # ID_ISSUE: chỉ che khi có nhãn. "nơi cấp" và "cấp tại" bắt buộc dấu ':' để không bắt câu thường
 # ("được cấp tại Hà Nội" không phải nhãn giấy tờ).
-_ISSUE_DATE = re.compile(r"(?i:cấp[ \t]+ngày|ngày[ \t]+cấp)[ \t]*[:：]?[ \t]*(?P<v>" + _DATE_VN + r")(?!\d)")
-_ISSUE_PLACE = re.compile(r"(?i:nơi[ \t]+cấp|cấp[ \t]+tại)[ \t]*[:：][ \t]*(?P<v>[^\r\n;]+)")
-_ISSUE_NEXT_LINE = re.compile(r"(?im)^[ \t]*cấp[ \t]+ngày[^\r\n]*\r?\n[ \t]*tại[ \t]*[:：][ \t]*(?P<v>[^\r\n;]+)")
+_ISSUE_DATE = re.compile(r"(?i:cấp[ \t]+ngày|ngày[ \t]+cấp)[ \t]*[:：]?[ \t]*(?:\|[ \t]*)?(?P<v>" + _DATE_VN + r")(?!\d)")
+_ISSUE_PLACE = re.compile(r"(?i:nơi[ \t]+cấp|cấp[ \t]+tại)[ \t]*(?:[:：][ \t]*\|?|[|])[ \t]*(?P<v>[^\r\n;|]+)")
+_ISSUE_NEXT_LINE = re.compile(r"(?im)^[ \t]*cấp[ \t]+ngày[^\r\n]*\r?\n[ \t]*tại[ \t]*[:：][ \t]*(?P<v>[^\r\n;|]+)")
 _ISSUE_SAME_LINE = re.compile(
-    r"(?i:cấp[ \t]+ngày|ngày[ \t]+cấp)[ \t]*[:：]?[ \t]*" + _DATE_VN + r"[ \t]+(?i:tại)[ \t]*[:：]?[ \t]*(?P<v>[^\r\n;]+)"
+    r"(?i:cấp[ \t]+ngày|ngày[ \t]+cấp)[ \t]*[:：]?[ \t]*" + _DATE_VN + r"[ \t]+(?i:tại)[ \t]*[:：]?[ \t]*(?P<v>[^\r\n;|]+)"
 )
+
+
+_ISSUE_END = re.compile(r"(?<!\bTP)(?<!\bQ)(?<!\bP)(?<!\bH)\.(?=\s|$)", re.I)
 
 
 def _issue_candidates(text: str) -> list[tuple[PiiSpan, bool]]:
@@ -281,29 +322,32 @@ def _issue_candidates(text: str) -> list[tuple[PiiSpan, bool]]:
         for m in pattern.finditer(text):
             start, end = m.span("v")
             value = text[start:end].rstrip()
+            if pattern is not _ISSUE_DATE:
+                value = _ISSUE_END.split(value, 1)[0].rstrip()
             if any(ch.isalnum() for ch in value):
                 out.append((PiiSpan(PiiType.ID_ISSUE, start, start + len(value)), True))
     return out
 
 
-# Keep abbreviated administrative units inside the address, but stop at the next sentence.
+# Keep administrative abbreviations inside the address, stopping at a sentence or cell boundary.
 _ADDRESS_VALUE = (
-    r"(?P<v>[^\r\n;]+?)(?=(?<!\b[pqhxđ])(?<!\b(?:tp|tx|tt|kp))\.(?:\s|$)|[\r\n;]|$)"
+    r"(?P<v>[^\r\n;|]+?)(?=(?<!\b[pqhxđ])(?<!\b(?:tp|tx|tt|kp))\.(?:\s|$)|[\r\n;|]|$)"
 )
 _ADDRESS_ANCHOR = re.compile(
     r"(?P<anchor>(?i:địa[ \t]+chỉ(?:[ \t]+(?:trụ[ \t]+sở(?:[ \t]+chính)?|công[ \t]+ty|doanh[ \t]+nghiệp|"
     r"thường[ \t]+trú|tạm[ \t]+trú|cư[ \t]+trú|hiện[ \t]+tại|liên[ \t]+(?:lạc|hệ)|nơi[ \t]+ở))?|"
     r"nơi[ \t]+(?:thường[ \t]+trú|tạm[ \t]+trú|cư[ \t]+trú|ở)|"
     r"hộ[ \t]+khẩu(?:[ \t]+thường[ \t]+trú)?|chỗ[ \t]+ở(?:[ \t]+hiện[ \t]+nay)?))"
-    + _SEP
+    r"[ \t]*(?:[:：](?:[ \t]*\|)?|\|)[ \t]*"
     + _ADDRESS_VALUE,
     re.IGNORECASE,
 )
 _STATED_ADDRESS = re.compile(
-    r"(?P<anchor>trụ[ \t]+sở|nơi[ \t]+cư[ \t]+trú)[ \t]+tại[ \t]+" + _ADDRESS_VALUE,
+    r"(?P<anchor>trụ[ \t]+sở|(?:nơi|địa[ \t]+chỉ)[ \t]+(?:cư|thường|tạm)[ \t]+trú)"
+    r"[ \t]+tại[ \t]+" + _ADDRESS_VALUE,
     re.IGNORECASE,
 )
-_DISTRICT_ABBR = re.compile(r"(?i)\b(?:p|q|tx|tt|kp|h|x)\.(?=[ \t]+\w)")
+_DISTRICT_ABBR = re.compile(r"(?i)\b(?:p|q|tx|tt|kp|h|x)\.(?=[ \t]*\w)")
 _PROVINCE_PREFIX = re.compile(r"(?i)^(?:tỉnh|thành[ \t]+phố|tp\.?)[ \t]*")
 _ADDRESS_DETAIL = re.compile(r"(?i)(?<!\w)(?:đường|phố|phường|xã|quận|huyện|thôn|ngõ|số|tòa)(?!\w)")
 _BUSINESS_HEADER = re.compile(r"(?i)(?<!\w)(?:bên[ \t]+a|người[ \t]+sử[ \t]+dụng[ \t]+lao[ \t]+động|nsdlđ)(?!\w)")
@@ -403,6 +447,171 @@ def _signature_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
+_TABLE_VALUE = re.compile(
+    r"(?im)(?:^|[|])[ \t]*(?P<label>họ[ \t]+(?:và[ \t]+)?tên(?:[ \t]+người[ \t]+lao[ \t]+động)?|"
+    r"người[ \t]+lao[ \t]+động|nlđ|đại[ \t]+diện|ngân[ \t]+hàng)[ \t]*[:：]?[ \t]*[|][ \t]*"
+    r"(?P<v>[^|\r\n]{1,100})(?=[|\r\n]|$)"
+)
+_ID_COLUMNS = {"mã nv", "mã nhân viên", "mã số nhân viên", "mã số nv", "mã số doanh nghiệp", "msdn",
+               "mã số bhxh", "số sổ bảo hiểm xã hội", "mã số thuế", "mst", "hộ chiếu", "số hộ chiếu", "số cccd", "cccd",
+               "số cmnd", "cmnd", "số tài khoản", "số tài khoản ngân hàng", "stk", "ngày sinh", "năm sinh", "ngày cấp", "nơi cấp"}
+_NAME_COLUMNS = {"họ tên", "họ và tên", "họ tên người lao động", "họ và tên người lao động", "đại diện", "người lao động", "nlđ"}
+_ADDRESS_COLUMNS = {
+    "địa chỉ", "địa chỉ thường trú", "địa chỉ tạm trú", "địa chỉ liên hệ", "địa chỉ hiện tại",
+    "nơi cư trú", "nơi thường trú", "nơi tạm trú", "địa chỉ trụ sở", "địa chỉ công ty",
+}
+_TABLE_HEADERS = _ID_COLUMNS | _NAME_COLUMNS | _ADDRESS_COLUMNS | {
+    "bên a", "bên b", "bên c", "nsdlđ", "số điện thoại", "điện thoại", "email", "stt",
+    "người sử dụng lao động", "chức vụ", "chức danh", "tiền lương", "lương", "ngân hàng",
+}
+_ACCOUNT_TAIL = re.compile(r"[ \t]+\d{1,3}$")
+_QUANTITY_UNIT = re.compile(r"[ \t]*(?:%|(?:giờ|ngày|tháng|tuần|phút)\b(?![ \t]*(?:[:：|]|\d|cấp\b|sinh\b|ký\b|hiệu lực\b)))", re.I)
+
+
+def _column_fields(text):
+    """Keep column context only across immediately adjacent rows of matching width."""
+    columns = ()
+    pos = 0
+    for line in text.splitlines(keepends=True):
+        offset, pos = pos, pos + len(line)
+        cells = line.split("|")
+        if len(cells) < 2:
+            columns = ()
+            continue
+        labels = [" ".join(cell.casefold().split()).rstrip(":：") for cell in cells]
+        if sum(k in _TABLE_HEADERS for k in labels) >= 2 and all(not k or k in _TABLE_HEADERS for k in labels):
+            columns = labels
+            continue
+        if len(cells) != len(columns):
+            columns = ()
+            continue
+        for label, cell in zip(columns, cells, strict=True):
+            value = cell.strip()
+            start = offset + len(cell) - len(cell.lstrip())
+            offset += len(cell) + 1
+            if not value or " ".join(value.casefold().split()) in _TABLE_HEADERS or _is_preserved(value):
+                continue
+            if label in _NAME_COLUMNS or label == "ngân hàng":
+                for span, high in _table_fields(label + " | " + value):
+                    yield PiiSpan(span.type, start, start + span.end - span.start), high
+            elif label in _ADDRESS_COLUMNS:
+                prefix = label + " | "
+                for span, high in _address_candidates(prefix + value):
+                    origin = start - len(prefix)
+                    kind = _address_type(label, text, start)
+                    yield PiiSpan(kind, origin + span.start, origin + span.end), high
+            elif label in _ID_COLUMNS:
+                row = label + " | " + value
+                for kind, pattern in _PATTERNS_HIGH:
+                    match = pattern.search(row)
+                    if match and match["v"] == value:
+                        yield PiiSpan(kind, start, start + len(value)), True
+                        break
+                if label in {"ngày cấp", "nơi cấp"} and _issue_candidates(row):
+                    yield PiiSpan(PiiType.ID_ISSUE, start, start + len(value)), True
+
+
+def _table_fields(text):
+    for match in _TABLE_VALUE.finditer(text):
+        label = " ".join(match["label"].casefold().split())
+        value = match["v"].rstrip()
+        if " ".join(value.casefold().split()) in _TABLE_HEADERS or _is_preserved(value):
+            continue
+        if label == "ngân hàng":
+            if not re.fullmatch(_BANK_NAME, value):
+                continue
+            kind = PiiType.LEGAL_ENTITY
+        else:
+            name = rf"[{_UP}{_LO}]+(?:[ \t]+[{_UP}{_LO}]+){{0,6}}" if label.startswith("họ ") else _name(2)
+            if not re.fullmatch(name, value) or _is_job_title(value, ""):
+                continue
+            kind = PiiType.PERSON_NAME
+        start = match.start("v")
+        yield PiiSpan(kind, start, start + len(value)), False
+
+
+# Only join a labelled, broken numeric field when the next line consists
+# entirely of the remaining digits. A line starting a clause or amount is not a continuation.
+_WRAPPED_ID = re.compile(
+    r"(?im)\b(?P<label>(?:mst|msdn|mã[ \t]+số[ \t]+(?:thuế(?:[ \t]+cá[ \t]+nhân)?|doanh[ \t]+nghiệp)|"
+    r"cccd|cmnd|cmt|căn[ \t]+cước(?:[ \t]+công[ \t]+dân)?|"
+    r"hộ[ \t]+chiếu|sđt|đt|điện[ \t]+thoại|liên[ \t]+hệ|"
+    r"(?:stk|tài[ \t]+khoản|tk)(?:[ \t]+(?:ngân[ \t]+hàng|nhận[ \t]+lương))?)(?:[ \t]+số)?[ \t]*[:：][ \t]*)"
+    r"(?P<left>\d(?:[ .-]?\d){1,17})[ \t]*\r?\n[ \t]*(?P<right>\d(?:[ .-]?\d){1,17})[ \t]*\r?$"
+)
+
+
+def _wrapped_fields(text):
+    for match in _WRAPPED_ID.finditer(text):
+        label, left, right = match.groups()
+        digits = re.sub(r"[ .-]", "", left + right)
+        joined = label + digits
+        for kind, pattern in _PATTERNS_HIGH:
+            if kind is PiiType.PHONE:
+                if not re.match(r"(?i:sđt|đt|điện|liên)", label):
+                    continue
+                value = pattern.fullmatch(joined, len(label))
+            elif kind in (PiiType.TAX_ID, PiiType.NATIONAL_ID_OR_PASSPORT, PiiType.BANK_ACCOUNT):
+                value = pattern.fullmatch(joined)
+            else:
+                continue
+            if value and value["v"] == digits:
+                for part in ("left", "right"):
+                    yield PiiSpan(kind, *match.span(part)), True
+                break
+
+
+# Form labels may occupy their own line. Never consume a second value row.
+_FORM_FIELD = re.compile(
+    r"(?im)^[ \t]*(?:\d+(?:\.\d+)*[.)]?[ \t]+)?(?=(?P<label>họ (?:và )?tên(?: người lao động)?|chữ ký|đã ký|ký và ghi rõ họ tên|"
+    r"(?:người lao động|đại diện) \(đã ký\)|trụ sở chính|địa chỉ (?:doanh nghiệp|trụ sở|thường trú|tạm trú)|nơi ở hiện tại|"
+    r"ngày sinh|(?:số )?(?:cccd|cmnd|căn cước công dân)|mã số thuế(?: cá nhân)?|mst|"
+    r"(?:tk|tài khoản)(?: ngân hàng| nhận lương)?|nơi cấp)"
+    r"(?:[ \t]*[:：–—-][ \t]*(?:\r?\n)?|[ \t]*\r?\n| {2,}|\t)[ \t]*(?P<value>[^\s;|][^\r\n;|]*))"
+)
+_FORM_ADDRESS = re.compile(_ADDRESS_VALUE, re.I)
+
+
+def _form_fields(text: str):
+    for match in _FORM_FIELD.finditer(text):
+        label = match['label'].casefold()
+        start = match.start('value')
+        value = match['value'].rstrip()
+        if _FORM_FIELD.match(value):
+            continue
+        if re.match(r"(?i)^(?:điều|chương|mục|phụ lục|người lao động|bên [ab])\b", value):
+            continue
+        if label.startswith(('họ ', 'chữ ký', 'đã ký', 'ký ')) or label.endswith('(đã ký)'):
+            value = re.split(r'\.(?:\s|$)', value, 1)[0].rstrip()
+            if not re.fullmatch(_name(2), value) or _is_job_title(value, ''):
+                continue
+            kind = PiiType.PERSON_NAME if label.startswith('họ ') else PiiType.SIGNATURE
+        elif label.startswith(('trụ sở', 'địa chỉ', 'nơi ở')):
+            address = _FORM_ADDRESS.match(value)
+            if not address:
+                continue
+            value = address['v'].rstrip()
+            if not (_DISTRICT_ABBR.search(value) or (_ADDRESS_HINT.search(value) and _has_address_detail(value))):
+                continue
+            kind = _address_type(label, text, start)
+        elif label == 'nơi cấp':
+            value = _ISSUE_END.split(value, 1)[0].rstrip()
+            if not any(c.isalpha() for c in value) or ':' in value:
+                continue
+            kind = PiiType.ID_ISSUE
+        else:
+            # Validate against the same formats as inline IDs, keeping original offsets.
+            row = label.removeprefix('số ').removesuffix(' cá nhân') + ': ' + value
+            for kind, pattern in _PATTERNS_HIGH:
+                parsed = pattern.fullmatch(row)
+                if parsed and parsed['v'] == value:
+                    break
+            else:
+                continue
+        if value and not _is_preserved(value):
+            yield PiiSpan(kind, start, start + len(value)), True
+
+
 def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> list[PiiSpan]:
     """Phát hiện PII trên canonical_text (đã NFC): high-precision, heuristic, rồi resolve."""
     _require_nfc(canonical_text)
@@ -410,6 +619,12 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
 
     for rules, high in ((_PATTERNS_HIGH, True), (_PATTERNS_HEURISTIC, False)):
         if high:
+            if "|" in canonical_text:
+                found.extend(_table_fields(canonical_text))
+                found.extend(_column_fields(canonical_text))
+            if "\n" in canonical_text:
+                found.extend(_wrapped_fields(canonical_text))
+            found.extend(_form_fields(canonical_text))
             found.extend(_issue_candidates(canonical_text))
             found.extend(_address_candidates(canonical_text))
         else:
@@ -419,6 +634,10 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
             for m in pattern.finditer(canonical_text):
                 start, end = m.span("v")
                 value = canonical_text[start:end]
+                if pii_type is PiiType.BANK_ACCOUNT and _QUANTITY_UNIT.match(canonical_text, end):
+                    tail = _ACCOUNT_TAIL.search(value)
+                    if tail and sum(c.isdigit() for c in value[:tail.start()]) >= 8:
+                        value = value[:tail.start()]
                 if pii_type is PiiType.PERSON_NAME:
                     value = _trim_name(value, canonical_text[end : end + 40])
                 value = value.rstrip()  # địa chỉ cuối dòng có thể còn khoảng trắng
@@ -441,6 +660,11 @@ def detect(canonical_text: str, *, preserve_notice_duration: bool = False) -> li
     names = {canonical_text[span.start:span.end] for span, _ in found
              if span.type is PiiType.PERSON_NAME
              and len(canonical_text[span.start:span.end].split()) >= 2}
+    # Preserve repeats without a title even when the declaration included one.
+    for name in tuple(names):
+        parts = name.split(maxsplit=1)
+        if re.fullmatch(_HONORIFIC, parts[0]) and len(parts[1].split()) >= 2:
+            names.add(parts[1])
     for name in sorted(names):
         # Match each capitalized or uppercase token, never arbitrary lowercase prose.
         words = ["(?:" + "|".join(map(re.escape, sorted({w, w.title(), w.upper()}))) + ")"

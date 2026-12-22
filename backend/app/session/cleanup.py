@@ -15,8 +15,15 @@ class CleanupScheduler:
     def run_once(self, now: datetime | None = None) -> None:
         now = now or utcnow()
         store = self.orchestrator.store
-        for sid in store.expired(now - timedelta(minutes=self.ttl_minutes)):
-            self.orchestrator.end(sid, now)
+        cutoff = now - timedelta(minutes=self.ttl_minutes)
+        for sid in store.expired(cutoff):
+            # A request may have refreshed the session after the scan.
+            with store.lock:
+                session = store.get(sid)
+                if session and session.last_activity_at <= cutoff:
+                    self.orchestrator.end(sid, now)
+        with store.lock:
+            store.receipts.prune()
         if store.metadata:
             store.metadata.prune_tombstones(now - timedelta(hours=self.tombstone_hours))
 
