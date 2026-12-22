@@ -35,6 +35,75 @@ Trên cùng dự đoán D, số thẻ thiếu nguồn giảm 11/89 (12,36%). C�
 
 Chốt [D làm mốc chính cho N2](N3_FINAL_N2.md). So với C, D bỏ sót thêm 2 nhãn NSDLĐ về phân biệt đối xử và thêm 1 ở mỗi nhóm thời hạn hợp đồng, dữ liệu cá nhân, thành phần lương và từ bỏ quyền. Chênh lệch này đã có trước khi bổ sung nguồn. C chỉ còn kết quả tổng hợp và phiếu, không thể chạy lại bước bổ sung trên dự đoán gốc của C.
 
+## N3-lite-D → N3-lite-E · Đổi prompt Risk và cỡ lô
+
+Ngày 22/12/2026, cả hai lượt hoàn tất cùng 36 phiên Data23 (18 DOCX × 2 vai), dùng cùng cache nhãn B, Gemini 3.5 Flash Lite, nhiệt độ 0, Graph ON, V2 lượt đầu và V3 DRAFT bổ sung căn cứ. D dùng prompt v2 `bfc935ab`, lô 15. E dùng prompt v3 `ad69b02d`, lô 8. Chưa tách được tác động của từng thay đổi.
+
+Bảng so sánh D → E sau bổ sung căn cứ theo `metrics.json` của từng lượt. **actual** tính toàn bộ dự đoán, **supported** chỉ tính dự đoán có căn cứ. TP/FP/FN đếm theo nhãn, một thẻ có thể có nhiều nhãn.
+
+| Vai · chế độ | TP/FP/FN D → E | Macro-F1 | Micro-F1 | FNR |
+|---|---|---:|---:|---:|
+| NLĐ · actual | 94/10/11 → 93/23/12 | 89,95 → 85,78% | 89,95 → 84,16% | 10,48 → 11,43% |
+| NSDLĐ · actual | 76/7/29 → 91/19/14 | 78,55 → 85,15% | 80,85 → 84,65% | 27,62 → 13,33% |
+| Gộp · actual | 170/17/40 → 184/42/26 | 85,03 → 85,63% | 85,64 → 84,40% | 19,05 → 12,38% |
+| NLĐ · supported | 52/7/53 → 43/17/62 | 53,50 → 41,61% | 63,41 → 52,12% | 50,48 → 59,05% |
+| NSDLĐ · supported | 43/6/62 → 51/14/54 | 45,83 → 50,67% | 55,84 → 60,00% | 59,05 → 51,43% |
+| Gộp · supported | 95/13/115 → 94/31/116 | 50,28 → 46,89% | 59,75 → 56,12% | 54,76 → 55,24% |
+
+E bỏ sót ít hơn 15 nhãn actual ở NSDLĐ nhưng nhiều hơn 1 ở NLĐ. Cả hai vai tăng báo sai, tổng FP tăng từ 17 lên 42. Macro-F1 supported giảm mạnh nhất ở NLĐ. Bước bổ sung giảm số thẻ thiếu căn cứ từ 98 xuống 91/191 ở E, so với 89 xuống 78/176 ở D.
+
+Nhật ký `calls.jsonl` của E ghi nhận 76 lượt HTTP, gồm 61 phản hồi 200 và 15 lỗi 503. Hai lượt nhận phản hồi sai schema. Cả 17 lần thất bại đều được thử lại thành công. Trong 36 phiên hoàn tất, không có ID ngoài ứng viên hoặc hết hiệu lực được giữ lại sau lọc. Độ liên quan của căn cứ vẫn cần chấm riêng.
+
+### Phân tích FP của E so với D
+
+**Nhãn thừa trên thẻ đã đúng tăng từ 11 lên 35, chiếm 24 trong 25 FP tăng ròng.** Số thẻ tăng 176 → 191, nhưng số nhãn dự đoán tăng 187 → 226. Precision gộp actual giảm 90,91% → 81,42%. E tìm thêm 14 TP ròng và đồng thời phát sinh 25 FP ròng.
+
+Đối chiếu `errors.json` của D và E với `gold_AI.json` theo tài liệu, vai, vị trí và nhãn, sau ghép IoU ≥ 0,5 của `score.py`. Có 16 FP chung, 26 FP mới trên 11 tài liệu và 1 FP cũ biến mất. Không có FP nào nằm ngoài các vị trí ghép được. Mỗi vị trí–vai trong Data23 có đúng một nhãn tham chiếu hoặc NONE. Vì vậy, nhãn thừa ở đây là sai theo bộ chấm, chưa đủ để kết luận mọi nhãn phụ đều sai về nghiệp vụ.
+
+| Dạng FP actual | D | E | Chênh lệch |
+|---|---:|---:|---:|
+| Có nhãn đúng và thêm nhãn khác | 11 | 35 | +24 |
+| Có cảnh báo nhưng bỏ mất nhãn đúng | 4 | 2 | −2 |
+| Cảnh báo trên đối chứng NONE | 2 | 5 | +3 |
+| Tổng | 17 | 42 | +25 |
+
+Trong 26 FP mới, 20 là nhãn thừa, 2 thay thế nhãn đúng và 4 nằm trên NONE. Bốn FP đã có ở D chuyển từ sai nhãn sang thừa nhãn vì E tìm lại được nhãn đúng. Đây là lý do số nhãn thừa tăng 24 dù chỉ có 20 FP mới thuộc nhóm này. Thẻ hai nhãn tăng từ 6,25% lên 18,32%. Ở NLĐ số nhãn thừa tăng 7 → 19, ở NSDLĐ tăng 4 → 16.
+
+| Nhãn dự đoán sai | FP actual D → E | Δ | NLĐ D → E | NSDLĐ D → E | FP supported D → E |
+|---|---:|---:|---:|---:|---:|
+| WAGE_AMOUNT_COMPONENTS | 2 → 15 | +13 | 2 → 9 | 0 → 6 | 2 → 10 |
+| PENALTY_DEDUCTION_DAMAGES | 0 → 3 | +3 | 0 → 2 | 0 → 1 | 0 → 2 |
+| WORKING_HOURS_OVERTIME | 2 → 5 | +3 | 1 → 2 | 1 → 3 | 2 → 5 |
+| DISCIPLINE_OBLIGATION | 8 → 10 | +2 | 3 → 5 | 5 → 5 | 8 → 10 |
+| TERMINATION_SETTLEMENT | 0 → 2 | +2 | 0 → 1 | 0 → 1 | 0 → 2 |
+| TRAINING_COMMITMENT | 2 → 3 | +1 | 2 → 1 | 0 → 2 | 0 → 0 |
+| CONTRACT_TERM_TYPE | 0 → 1 | +1 | 0 → 1 | 0 → 0 | 0 → 1 |
+| PAYMENT_TIMING_METHOD | 2 → 2 | 0 | 1 → 1 | 1 → 1 | 0 → 0 |
+| PROBATION | 1 → 1 | 0 | 1 → 1 | 0 → 0 | 1 → 1 |
+| Tổng | 17 → 42 | +25 | 10 → 23 | 7 → 19 | 13 → 31 |
+
+**Các cặp cần rà trước**
+
+- **Lương chiếm 52% mức tăng ròng.** Trong 15 FP lương của E, nhãn đúng là kỳ hạn/phương thức trả lương (8), bảo hiểm (2), đơn phương thay đổi (2), thử việc (2) và thưởng (1). Có 14 thẻ vẫn giữ nhãn đúng. Ở X10 vị trí 4, cả hai vai cùng thêm nhãn lương vào kỳ trả lương. Ở X08 vị trí 5 phía NLĐ, E thay hẳn nhãn kỳ trả lương bằng nhãn lương. Chỉ gỡ nhãn phụ sẽ không sửa được trường hợp thứ hai.
+- **Phạt và kỷ luật là lỗi tồn tại từ D.** Cả 10 FP kỷ luật ở E đều nằm trên vị trí có nhãn đúng là phạt/khấu trừ. D đã có 8 trong số đó. E cũng thêm nhãn phạt vào một vị trí kỷ luật. Cần phân biệt hành vi phạt với quy trình kỷ luật độc lập theo cả hai chiều.
+- **Giờ làm và mức trả.** Bốn trong 5 FP giờ làm của E có nhãn đúng là lương, tăng từ 2 ở D. FP còn lại nằm trên NONE. Hai FP quyết toán khi nghỉ việc cùng xuất hiện ở X14 vị trí 6 trên cả hai vai, thực chất chỉ là một vị trí đối chứng cần rà.
+- **Có căn cứ chưa chứng minh từng nhãn.** Trong 31 FP supported của E có 25 nhãn thừa. Bộ chấm đưa toàn bộ nhãn của thẻ vào supported nếu thẻ có trạng thái SUPPORTED và có citation. Bước bổ sung giữ nguyên nhãn. Cần kiểm tra nguồn có chứng minh cả hành vi thứ hai hay chỉ hành vi chính.
+
+**Đối chiếu prompt và giới hạn suy luận**
+
+So sánh [risk_v1.py](../../backend/app/ai/prompts/risk_v1.py) ở `bc80bc8` và `967d500`. Hai prompt khớp mã băm đã ghi trong phiên D và E. Mã băm toàn bộ backend của D không trùng bản `bc80bc8`, nên chưa thể coi đây là phép thử chỉ đổi prompt.
+
+1. D viết “thường chỉ một nhãn” và nhắc lại điều kiện có hành vi độc lập trước khi xuất. E vẫn yêu cầu vấn đề độc lập nhưng bỏ mặc định một nhãn và lần kiểm tra cuối. Đây là giả thuyết phù hợp nhất với việc nhãn thừa tăng đều ở hai vai.
+2. D yêu cầu xác định số tiền, đơn vị, giai đoạn và loại trừ riêng lương làm mốc tính. E giữ quy tắc mốc so sánh ở mức chung và đổi “tiền làm thêm giờ thấp hơn luật” thành “mức trả làm thêm giờ và làm đêm”. Cách diễn đạt theo chủ đề có thể làm ranh giới nhãn rộng hơn. Tuy nhiên, phần tăng lớn nhất đến từ kỳ trả lương, nên chỉ sửa câu về làm đêm sẽ bỏ qua phần lớn lỗi.
+3. D tách trực tiếp mức trả khỏi nghĩa vụ làm thêm. E liệt kê các mục cần kiểm riêng. Định nghĩa kỷ luật vẫn loại trừ phạt tiền riêng lẻ ở cả hai bản. Cần thử quy tắc chọn giữa hai nhãn khi chúng cùng mô tả một hành vi.
+4. Cả 36 phiên dùng cùng cache B, mỗi phiên có 7 điều khoản. Giới hạn 15 và 8 đều cho một lô Risk ban đầu. Data23 không đo được tác động của việc chia nhỏ lô ở hai mức này. Không có phản hồi thô để xác định lý do model chọn từng nhãn. Mỗi cấu hình mới chạy một lượt.
+
+**Đề xuất thử nghiệm F**
+
+1. Giữ E làm đối chứng, cùng model, vai, cache, retrieval, lô 8 và bước bổ sung. F1 chỉ đổi quy tắc chọn nhãn thành “Mặc định chọn một nhãn cho đối tượng trực tiếp. Trước khi thêm nhãn, giả sử vấn đề chính đã được khắc phục. Chỉ giữ nhãn tiếp theo nếu còn một hành vi hoặc điều kiện riêng gây rủi ro và chỉ ra được dữ kiện đó trong điều khoản.”
+2. F2 thêm vào F1 ranh giới lương. Kỳ hạn, điều kiện chi trả, quyền thay đổi hoặc mốc tính thuộc vấn đề tương ứng. Chỉ thêm nhãn lương khi chính mức tiền, tỷ lệ trả hoặc cấu phần có vấn đề độc lập. Tách tỷ lệ trả thêm khỏi yêu cầu làm thêm. F3 thử riêng ranh giới phạt và kỷ luật trên nền F1 để đo hiệu quả từng thay đổi.
+3. So sánh theo cùng vị trí–vai, theo dõi nhãn thừa, FP trên NONE, FN từng vai, precision và Macro-F1 supported. Kiểm tra có giữ được mức 14 FN actual NSDLĐ của E và giảm FP về gần D hay không. Chạy lặp cấu hình tốt nhất và đối chứng để đo dao động. Trước khi chốt, kiểm tra trên dữ liệu độc lập có cả điều khoản thực sự chứa hai rủi ro. Không ép một nhãn trong adapter hoặc viết quy tắc theo mã tài liệu.
+
 ## N3-lite-D-368 · Thử nghiệm retrieval đã lưu riêng
 
 Giữ prompt Risk bfc935ab và cache phân loại B. Đổi đồng thời kho sang V3 DRAFT 368 mục và bổ sung ứng viên theo chủ đề sau ba seed, vẫn giới hạn 8 nguồn. Không quy toàn bộ thay đổi cho thuật toán. Chạy thử 4 DOCX hai vai (32 → 21 thẻ thiếu nguồn), tái sử dụng 8 phiên này rồi hoàn tất 28 phiên còn lại. 54 lượt gọi, loại 17 lỗi 503 và 1 lỗi mạng.
