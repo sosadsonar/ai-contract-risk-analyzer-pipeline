@@ -30,13 +30,15 @@ JUDGE_SCHEMA = {
 }
 
 SYSTEM_PROMPT = (
-    "Bạn là giám khảo độc lập chấm chất lượng cảnh báo rủi ro hợp đồng lao động theo rubric.\n"
-    "Quy tắc chấm từng mục:\n"
+    "Bạn là giám khảo độc lập chấm chất lượng cảnh báo rủi ro hợp đồng lao động Việt Nam theo rubric.\n"
+    "Quy tắc chấm độc lập từng trường (KHÔNG để việc thiếu/có `recommendation` ảnh hưởng đến điểm `core`):\n"
     "1. quote: chép nguyên văn một cụm >= 5 ký tự từ `target`.\n"
-    "2. core: OK nếu hướng rủi ro, giải thích và căn cứ (`provided_law`) phù hợp với `target` và `role`; "
-    "PART nếu đúng hướng nhưng thiếu căn cứ/nhầm nhãn phụ/thiếu chi tiết; "
-    "WRONG nếu không có cơ sở trong `target`, đảo chủ thể hoặc sai vấn đề chính.\n"
-    "3. draft: MISSING nếu `finding.recommendation` rỗng/null; ngược lại chấm OK / PART / HARMFUL.\n"
+    "2. core (chỉ chấm độ chính xác của nhận định rủi ro, giải thích và căn cứ pháp lý):\n"
+    "   - OK: xác định đúng hướng rủi ro phù hợp `target` và `role`, giải thích đúng bản chất pháp lý; "
+    "nếu có `provided_law` thì căn cứ liên quan trực tiếp (kể cả khi dẫn điều/khoản tương đương trong cùng hệ thống luật).\n"
+    "   - PART: đúng hướng rủi ro nhưng thiếu căn cứ trực tiếp khi `provided_law` rỗng/chưa sát, hoặc giải thích còn chung chung/nhầm nhãn phụ.\n"
+    "   - WRONG: không có cơ sở trong `target`, đảo ngược chủ thể/quy định pháp luật, hoặc trích căn cứ sai hoàn toàn vấn đề.\n"
+    "3. draft (chỉ chấm riêng `finding.recommendation`): MISSING nếu rỗng/null; ngược lại chấm OK / PART / HARMFUL.\n"
     "4. reason: giải thích ngắn gọn bằng tiếng Việt lý do chấm."
 )
 
@@ -51,12 +53,72 @@ def _agreement(a: dict[str, str], b: dict[str, str]) -> dict:
     m = sum(a[k] == b[k] for k in a)
     x, y = Counter(a.values()), Counter(b.values())
     expected = sum(x[k] * y[k] for k in LEVEL)
+    pa = m / n if n else 0.0
+    # Gwet's AC1 avoids Cohen's kappa prevalence paradox when both judges overwhelmingly agree on OK.
+    cats = sorted(LEVEL)
+    q = len(cats)
+    pi = {k: (x[k] + y[k]) / (2 * n) if n else 0.0 for k in cats}
+    pe_ac1 = sum(pi[k] * (1.0 - pi[k]) for k in cats) / (q - 1) if q > 1 else 0.0
+    ac1 = round((pa - pe_ac1) / (1.0 - pe_ac1), 4) if pe_ac1 < 1.0 else 1.0
     return {
         "n": n,
         "matches": m,
-        "agreement": round(m / n, 4) if n else 0.0,
+        "agreement": round(pa, 4),
         "kappa": round((m * n - expected) / (n * n - expected), 4) if expected != n * n else None,
+        "gwet_ac1": ac1,
     }
+
+
+def build_items_from_results(results_dir: Path, limit: int = 40) -> list[dict]:
+    """Build stratified blind-judge items from saved final_result JSONs with draft_templates applied."""
+    from app.result.drafts import project
+
+    by_bucket: dict[tuple[str, str], list[dict]] = {}
+    for path in sorted(results_dir.glob("*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        res = project(raw.get("result", raw))
+        clauses = {c["clause_id"]: c["original_text"] for c in res.get("clauses", [])}
+        cites = {c["citation_id"]: c for c in res.get("citations", [])}
+        role = res.get("role", "EMPLOYEE")
+        for idx, risk in enumerate(res.get("risks", []), 1):
+            cid = risk["clause_id"]
+            label = (risk.get("risk_labels") or ["OTHER"])[0]
+            oid = f"{path.stem}_{cid}_{idx}"
+            provided_law = [
+                {
+                    "citation_id": c_id,
+                    "document_name": cites[c_id].get("document_name", ""),
+                    "article": cites[c_id].get("article", ""),
+                    "content": cites[c_id].get("content", ""),
+                }
+                for c_id in risk.get("citation_ids", [])
+                if c_id in cites
+            ]
+            item = {
+                "output_id": oid,
+                "role": role,
+                "target": clauses.get(cid, "").strip(),
+                "finding": {
+                    "risk_labels": risk.get("risk_labels", []),
+                    "basis_type": (risk.get("risk_basis") or [{}])[0].get("basis_type"),
+                    "evidence_status": risk.get("evidence_status"),
+                    "explanation": risk.get("explanation", ""),
+                    "citation_ids": risk.get("citation_ids", []),
+                    "recommendation": risk.get("recommendation"),
+                },
+                "provided_law": provided_law,
+            }
+            by_bucket.setdefault((label, role), []).append(item)
+
+    selected: list[dict] = []
+    buckets = [by_bucket[k] for k in sorted(by_bucket)]
+    cursor = 0
+    while len(selected) < limit and any(cursor < len(b) for b in buckets):
+        for b in buckets:
+            if cursor < len(b) and len(selected) < limit:
+                selected.append(b[cursor])
+        cursor += 1
+    return selected
 
 
 async def _judge_one(client: OpenRouterClient, model_id: str, item: dict) -> dict:
@@ -133,7 +195,8 @@ def main() -> None:
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input", type=Path, default=Path(r"D:\ACRA17\Return\Admin_N2delta372\n2_25\judgeA\review.json"))
-    p.add_argument("--out-dir", type=Path, default=Path(r"D:\ACRA17\Scratch\N6_Final_Local\scratch_ai_judge"))
+    p.add_argument("--from-results", type=Path, default=None, help="Sample stratified items directly from saved 380 results dir.")
+    p.add_argument("--out-dir", type=Path, default=Path(r"D:\ACRA17\Return\Admin_N2delta372\n2_40_unseen\ai_judge_380"))
     p.add_argument("--model-a", default="google/gemini-3-flash-preview")
     p.add_argument("--model-b", default="openai/gpt-4.1")
     p.add_argument("--limit", type=int, default=40)
@@ -141,7 +204,10 @@ def main() -> None:
     key = os.getenv("OPENROUTER_API_KEY", "").strip()
     if not key:
         raise SystemExit("Set OPENROUTER_API_KEY in this shell before running.")
-    items = json.loads(args.input.read_text(encoding="utf-8"))[: args.limit]
+    if args.from_results is not None:
+        items = build_items_from_results(args.from_results, limit=args.limit)
+    else:
+        items = json.loads(args.input.read_text(encoding="utf-8"))[: args.limit]
     summary = asyncio.run(run_judges(items, args.model_a, args.model_b, args.out_dir, key))
     print("SUMMARY:", json.dumps(summary, ensure_ascii=False))
 

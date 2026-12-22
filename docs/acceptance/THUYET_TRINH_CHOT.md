@@ -75,10 +75,11 @@
 >
 > *Một bài học thực nghiệm rất đáng giá (chỉ hình `retrieval.png` và 3 thẻ bên dưới): khi thử mở rộng lên **532 điều luật**, độ nhiễu tăng lên làm Risk Macro-F1 trên Qwen bị tụt từ 78,44% xuống 70,34%. Thay vì nhồi 532 điều, nhóm giữ nền **376** (đã rà phủ 93,82% `label_map`) và chắt lọc bổ sung **đúng 4 điều luật thiếu đã xác minh** (Điều 62 khoản 2 & điểm c về đào tạo; Điều 5 khoản 1a & Điều 10 khoản 1 về tự do việc làm) cùng chỉnh trọng số Điều 35 khoản 2b. Kết quả Top-8 Retrieval trên Data23 nhảy từ **46,67% → 79,05% → 84,76%** (+12 ca lên, **0 ca rớt**)."*
 
-### Slide 10 · N2 + N3 — Bước nhảy vọt Benchmark Data23 Dev (12:00 – 13:30 · N2 Đức Anh)
+### Slide 10 · N2 + N3 — Bước nhảy vọt Benchmark Data23 Dev & Unseen Holdout (12:00 – 13:30 · N2 Đức Anh)
 > *"Trên cùng 18 hợp đồng Data23 Dev, 2 vai trò, bảng này thể hiện bước tiến qua 3 mốc:*
 > *- Từ bản D cũ của Tú (`85,03%` nhận diện, nhưng `Supported F1` chỉ `50,28%`), khi ghép mapping 376 của nhóm, Risk Macro-F1 lên **90,16%** và Supported lên **72,43%**.*
-> *- Ở bản nâng cấp Demo dùng `Gemini 3 Flash + corpus 380 + Followup 21 nhãn + thư viện đề xuất sửa`, Risk Macro-F1 đạt **97,49%** và Supported Macro-F1 đạt **95,59%** (đo trên 35/36 phiên; 1 phiên `X05_EMPLOYEE` lỗi định dạng đã được vá chuẩn hóa ở bản mới), cả 21/21 nhóm rủi ro đều vượt 80%, đặc biệt 4 nhóm từng 0% Supported như Đào tạo và Thưởng nay đều đạt 94–100%."*
+> *- Ở bản nâng cấp chốt dùng `Gemini 3 Flash + corpus 380 + Followup 21 nhãn + thư viện đề xuất sửa`, nhóm đã hoàn tất đủ **36/36 phiên (0 lỗi)** với Risk Macro-F1 đạt **97,52%** và Supported Macro-F1 đạt **95,68%**, cả 21/21 nhóm rủi ro đều vượt 80%.*
+> *- Để kiểm chứng khả năng tổng quát hóa ngoài Data23 Dev, nhóm tiếp tục tạo mới hoàn toàn bộ **Unseen Holdout v1** gồm **6 hợp đồng mới (4 DOCX + 2 PDF nhiều trang, 12 phiên)** và chạy trực tiếp qua hệ thống, đạt **98,55% Micro-F1**, **100% thẻ đủ căn cứ**, **0 rò rỉ PII** và **12/12 xuất báo cáo & xóa phiên 410 Gone**."*
 
 ### Slide 11 · N3 — Phân tích 2 vai trò & Thử nghiệm Prompt (13:30 – 15:00 · N3 Tú)
 > *"Ở tầng Risk AI, hệ thống không chỉ đổi cách xưng hô mà phân tích đúng bản chất rủi ro từng vai: với Người lao động đạt **98,47%** (chú trọng quyền lợi bị thấp hơn sàn luật), còn với Doanh nghiệp đạt **96,71%** (chú trọng nguy cơ điều khoản vô hiệu, bị xử phạt hoặc tranh chấp).*
@@ -102,7 +103,7 @@
 - **00:00–00:45:** Bấm *"Bắt đầu kiểm tra ↓"* → chọn vai **Người lao động** → thả file hợp đồng mẫu → bấm *"Phân tích hợp đồng"*.
 - **00:45–01:15:** Chỉ thanh tiến trình chạy từng chặng thật về 100% và chuyển cảnh mượt sang Kết quả.
 - **01:15–02:45:** Lọc theo mức độ → bấm 1 thẻ `SUPPORTED`: chỉ highlight khớp nguyên văn bên trái, mở popup **Căn cứ pháp lý**, bấm **Sao chép đề xuất sửa** → chỉ 1 thẻ *Nhận định cần kiểm chứng* (nếu có).
-- **02:45–03:30:** Bấm **Xuất báo cáo DOCX** → mở file Word cho thầy xem bảng rủi ro & trích dẫn.
+- **02:45–03:30:** Bấm **Xuất báo cáo DOCX** và **Xuất PDF** → mở nhanh file báo cáo cho thầy xem bảng rủi ro, trích dẫn và đề xuất sửa đồng bộ với giao diện.
 - **03:30–04:30:** Bấm **Đổi vai ⇄** sang **Người sử dụng lao động** (chỉ cách giải thích đổi sang rủi ro pháp lý cho doanh nghiệp) → bấm **Kết thúc phiên** xóa dữ liệu trên RAM.
 
 ---
@@ -118,7 +119,7 @@
 > *- Riêng **Expert Review**, nhóm đã đối chiếu kỹ thuật 68 lượt với văn bản luật chính thống nhưng chưa có chữ ký luật sư độc lập."*
 
 ### Slide 16 · Hạn chế, Lộ trình & Mở Q&A (23:30 – 25:00)
-> *"Cuối cùng, nhóm xin thẳng thắn nêu 3 hạn chế: số liệu hiện tại là trên tập phát triển Dev chứ chưa chấm tập Test kín T1/T2; chưa hoàn tất thẩm định bởi luật sư độc lập; và chưa hỗ trợ OCR cho PDF scan. Hướng tiếp theo sau đồ án là nghiệm thu tập Test kín, tích hợp OCR tiếng Việt và chuyển phiên sang Redis/Queue cho môi trường thương mại.*
+> *"Cuối cùng, nhóm xin thẳng thắn nêu 3 giới hạn: số liệu benchmark lớn nhất hiện tại là trên Data23 Dev (36 phiên) kèm bộ Unseen Holdout mới tạo (12 phiên DOCX + PDF), chưa mở chấm tập Test kín T1/T2 của môn học; chưa hoàn tất ký xác nhận bởi luật sư độc lập; và hệ thống chủ động từ chối PDF scan ảnh (không bật OCR mù để tránh lỗi nhận nhầm số liệu pháp lý như 85% hay 36 tháng). Hướng tiếp theo sau đồ án là nghiệm thu tập Test kín T1/T2, bổ sung OCR có kiểm chứng số liệu và chuyển phiên sang Redis/Queue cho môi trường thương mại.*
 >
 > *Nhóm 6 xin kết thúc phần trình bày và rất mong nhận được câu hỏi phản biện từ thầy/cô ạ."*
 

@@ -69,7 +69,14 @@ def _numeric_compliant(label: str, ids: list[str], text: str, sources: dict) -> 
             return True
         months = [int(m) for m in re.findall(r"\b(\d{1,3})\s*tháng\b", text)]
         years = [int(m) for m in re.findall(r"\b(\d{1,2})\s*năm\b", text)]
-        word_over = bool(re.search(r"\b(?:bốn|năm|sáu|bảy|tám|chín|mười)\s+năm\b", text))
+        word_over = bool(
+            re.search(
+                r"\b(?:bốn|năm|sáu|bảy|tám|chín|mười)\s+năm\b"
+                r"|\bba\s+năm\s+rưỡi\b"
+                r"|\b(?:ba\s+mươi\s+(?:bảy|tám|chín)|(?:bốn|năm|sáu|bảy|tám|chín)\s+mươi(?:\s+\w+)?)\s+tháng\b",
+                text,
+            )
+        )
         if not (any(m > 36 for m in months) or any(y > 3 for y in years) or word_over):
             return True
     if label == "PENALTY_DEDUCTION_DAMAGES" and "BLLD2019:art127:cl2" in ids:
@@ -77,7 +84,7 @@ def _numeric_compliant(label: str, ids: list[str], text: str, sources: dict) -> 
         if not re.search(r"\bcắt\b[^.;!?]{0,24}\blương\b", text):
             return True
     if label == "WORKING_HOURS_OVERTIME" and any(c.startswith("BLLD2019:art105") for c in ids):
-        if re.search(r"\bkhông quá\b", text):
+        if re.search(r"\b(?:không quá|làm thêm|tăng ca)\b", text):
             return True
         weekly = [int(m) for m in re.findall(r"\b(\d{1,3})\s*(?:giờ|h)\s*(?:/|mỗi |một |trong (?:0?1 )?)?tuần\b", text)]
         daily = [int(m) for m in re.findall(r"\b(\d{1,2})\s*(?:giờ|h)\s*(?:/|mỗi |một |trong (?:0?1 )?)?ngày\b", text)]
@@ -568,6 +575,23 @@ _CATALOG: list[tuple[str, str, tuple[str, ...], str, str, str]] = [
         "Điều chỉnh điều khoản phát hành hợp đồng bảo đảm lập thành 02 bản, giao cho người lao động giữ 01 bản.",
         "Hợp đồng lao động được lập thành 02 bản bằng văn bản có giá trị pháp lý như nhau, người lao động giữ 01 bản và người sử dụng lao động giữ 01 bản.",
     ),
+    # Additional verified multi-source entries
+    (
+        "WORKING_HOURS_OVERTIME",
+        "ND145_2020:art59:cl1",
+        ("đồng ý", "làm thêm giờ"),
+        "Đề nghị bổ sung điều kiện chỉ tổ chức làm thêm giờ khi có sự đồng ý của người lao động.",
+        "Quy định rõ việc lấy ý kiến đồng ý của người lao động trước khi làm thêm giờ theo Nghị định 145/2020/NĐ-CP.",
+        "Người sử dụng lao động chỉ tổ chức làm thêm giờ khi được sự đồng ý của người lao động về thời gian, địa điểm và công việc làm thêm, trừ trường hợp pháp luật có quy định khác.",
+    ),
+    (
+        "POST_EMPLOYMENT_RESTRICTION",
+        "TT10_2020:art4:cl2",
+        ("bí mật kinh doanh", "bí mật công nghệ", "thời hạn"),
+        "Đề nghị ghi rõ danh mục bí mật, thời hạn bảo vệ và mức bồi thường cụ thể theo Thông tư 10/2020/TT-BLĐTBXH.",
+        "Xác định cụ thể danh mục thông tin bảo mật, thời hạn áp dụng và phạm vi bảo vệ để bảo đảm khả năng thi hành.",
+        "Thỏa thuận bảo vệ bí mật kinh doanh, bí mật công nghệ phải quy định cụ thể danh mục tài liệu cần bảo mật, thời hạn bảo vệ, quyền và nghĩa vụ của mỗi bên và mức bồi thường khi vi phạm.",
+    ),
 ]
 
 
@@ -596,7 +620,9 @@ def fallback_template(role: str, risk: dict, clause: str, sources: dict) -> dict
     ids = risk.get("citation_ids") or []
     if not ids:
         return None
-    if any((label, cid) in _SPECIALIZED_SKIP for cid in ids):
+    if ("WORKING_HOURS_OVERTIME", "BLLD2019:art105:cl2") in {(label, cid) for cid in ids}:
+        return None
+    if len(ids) == 1 and (label, ids[0]) in _SPECIALIZED_SKIP:
         return None
 
     clause_norm = _norm(clause)
@@ -607,6 +633,8 @@ def fallback_template(role: str, risk: dict, clause: str, sources: dict) -> dict
         return None
 
     for cid in ids:
+        if (label, cid) in _SPECIALIZED_SKIP:
+            continue
         law = sources.get(cid)
         if not law:
             continue

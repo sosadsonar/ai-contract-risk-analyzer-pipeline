@@ -22,7 +22,7 @@ function rig() {
       live.delete(session_id);
       return {session_id,status:"EXPIRED" as const,message:""};
     },
-    async exportReport(id:string, _format?:"docx", _signal?:AbortSignal) {
+    async exportReport(id:string, _format?:"docx" | "pdf", _signal?:AbortSignal) {
       if (!live.has(id)) throw Error("expired");
       return new Blob([id]);
     }

@@ -7,7 +7,7 @@ interface Api {
   createSession(role: Role, file: File, key?: string): Promise<UploadReceipt>;
   getResult(id: string, signal?: AbortSignal): Promise<FinalResult>;
   endSession(id: string): Promise<EndSessionResponse>;
-  exportReport(id: string, format: "docx", signal?: AbortSignal): Promise<Blob>;
+  exportReport(id: string, format: "docx" | "pdf", signal?: AbortSignal): Promise<Blob>;
 }
 type Request = { role: Role; file: File; id: string; accessed: number };
 type Current = Request & { data: FinalResult; activeId: string | null; filter: RiskFilter };
@@ -65,7 +65,7 @@ export class SessionFlow {
   constructor(
     private api: Api,
     private render: (next: FlowState) => void,
-    private download: (content: Blob, id: string, role: Role) => void,
+    private download: (content: Blob, id: string, role: Role, format?: "docx" | "pdf") => void,
   ) {}
 
   private update(changes: Partial<FlowState>) {
@@ -281,16 +281,16 @@ export class SessionFlow {
     if (id) await this.remove(id);
   }
 
-  async export() {
+  async export(format: "docx" | "pdf" = "docx") {
     const { current, pending, exporting } = this.state;
     if (pending || exporting || !current || !matchesSession(current.data, current.id, current.role)) return;
     const request = new AbortController();
     this.reads.set(current.id,request);
     this.update({exporting:true, error:""});
     try {
-      const blob = await this.api.exportReport(current.id, "docx",request.signal);
+      const blob = await this.api.exportReport(current.id, format, request.signal);
       if (current !== this.state.current) return;
-      this.download(blob, current.id, current.role);
+      this.download(blob, current.id, current.role, format);
       this.update({current:{...current,accessed:Date.now()}, exporting:false});
     } catch (e) {
       if (current !== this.state.current) return;

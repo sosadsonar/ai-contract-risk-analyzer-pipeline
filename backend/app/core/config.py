@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     APP_ENV: Literal["dev", "demo", "eval"] = "dev"
     UPLOAD_REPLAY_ENABLED: bool = False
+    PDF_EXPORT_ENABLED: bool = False
     GEMINI_API_KEY: str | None = Field(default=None, repr=False)
     OPENROUTER_API_KEY: str | None = Field(default=None, repr=False)
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"

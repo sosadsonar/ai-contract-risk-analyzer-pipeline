@@ -7,11 +7,11 @@ import Result from "./pages/Result";
 import Upload from "./pages/Upload";
 import { Icon, RuntimeContext } from "./pages/Common";
 
-function download(blob: Blob, id: string, role: Role) {
+function download(blob: Blob, id: string, role: Role, format: "docx" | "pdf" = "docx") {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "bao-cao-" + role.toLowerCase() + "-" + id.slice(0,8) + ".docx";
+  link.download = "bao-cao-" + role.toLowerCase() + "-" + id.slice(0,8) + "." + format;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -110,7 +110,7 @@ function AppInner() {
         <li>Chọn vai trong hợp đồng, sau đó tải một tệp PDF có chữ hoặc DOCX.</li>
         <li>Bấm “Phân tích hợp đồng” và đợi phiên hoàn tất.</li>
         <li>Lọc theo mức, chọn số khoản để đọc nội dung và mở từng căn cứ.</li>
-        <li>Đổi vai sẽ phân tích lại. Báo cáo DOCX gồm mọi thẻ của vai đang xem.</li>
+        <li>Đổi vai sẽ phân tích lại. Báo cáo DOCX/PDF gồm mọi thẻ của vai đang xem.</li>
       </ol>
       <form method="dialog"><button>Đóng</button></form>
     </dialog>
@@ -125,7 +125,8 @@ function AppInner() {
       : current
         ? <Result key={current.id} sessionId={current.id} data={current.data} role={current.role}
             fileName={current.file.name} initialId={current.activeId} initialFilter={current.filter} onReset={end}
-            onSwitch={(id,filter) => void flow.switchRole(id,filter)} onExport={() => void flow.export()} exporting={state.exporting}/>
+            onSwitch={(id,filter) => void flow.switchRole(id,filter)} onExport={() => void flow.export("docx")}
+            onExportPdf={() => void flow.export("pdf")} exporting={state.exporting}/>
         : <Upload notice={state.selection && alert} selection={state.selection}
             onSelectRole={role => flow.selectRole(role)} onDiscard={() => flow.discardSelection()} onStart={(role,file) => void flow.start(role,file)}/>}
     {(current || pending) && <dialog ref={ending} aria-labelledby="end-heading">

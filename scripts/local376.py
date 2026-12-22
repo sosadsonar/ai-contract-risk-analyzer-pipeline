@@ -42,6 +42,7 @@ def configure():
         LLM_PARALLELISM=os.getenv("LLM_PARALLELISM", "2" if use_openrouter else "1"),
         TEMPERATURE="0",
         OPS_DB_PATH=":memory:", UPLOAD_REPLAY_ENABLED="true",
+        PDF_EXPORT_ENABLED=os.getenv("PDF_EXPORT_ENABLED", "true"),
         RATE_LIMIT_UPLOADS=os.getenv("RATE_LIMIT_UPLOADS", "120"),
         HF_HUB_OFFLINE="1",
     )

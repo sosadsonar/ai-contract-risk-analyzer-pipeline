@@ -19,6 +19,7 @@ interface Props {
   onReset: () => void;
   onSwitch: (active: string | null, filter: RiskFilter) => void;
   onExport: () => void;
+  onExportPdf?: () => void;
   exporting?: boolean;
 }
 
@@ -30,7 +31,7 @@ export default function Result(props: Props) {
   return <Review key={sessionId} {...props}/>;
 }
 
-function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onExport,exporting}: Props) {
+function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onExport,onExportPdf,exporting}: Props) {
   const runtime = useContext(RuntimeContext);
   const simulation = USE_MOCK ? "Mô phỏng trong trình duyệt"
     : runtime?.mode === "sample" ? "Dữ liệu mẫu"
@@ -109,6 +110,7 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
       </div>
       <div className="actions">
         <button className="outline" onClick={onReset}>Kết thúc phiên</button>
+        {onExportPdf && <button className="outline" onClick={onExportPdf} disabled={exporting}><Icon name="download"/>{exporting ? "Đang xuất…" : "Xuất PDF"}</button>}
         <button onClick={onExport} disabled={exporting}><Icon name="download"/>{exporting ? "Đang xuất…" : "Xuất báo cáo DOCX"}</button>
       </div>
     </header>

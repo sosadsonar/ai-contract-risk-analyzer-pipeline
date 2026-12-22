@@ -12,6 +12,7 @@ from app.api.upload import parse_upload
 from app.core.enums import Role, SessionStatus
 from app.result.drafts import project
 from app.result.export_docx import DOCX_MEDIA_TYPE, export_docx
+from app.result.export_pdf import PDF_MEDIA_TYPE, export_pdf
 from app.result.notices import processing_notice
 from app.result.report_model import build_report_model
 from app.session.store import Session, utcnow
@@ -252,7 +253,9 @@ def export(request: Request, session_id: str, format: str = "docx"):
         request.app.state.store.touch(session.session_id)
         if error := ready(session):
             return error
-        if format != "docx":
+        if format == "pdf" and not getattr(request.app.state.settings, "PDF_EXPORT_ENABLED", False):
+            return api_error(501, "FEATURE_NOT_ENABLED")
+        if format not in ("docx", "pdf"):
             return api_error(501, "FEATURE_NOT_ENABLED")
         # Snapshot the completed view before End can clear it. Render outside the lock.
         snapshot, completed_at = session.result, session.updated_at
@@ -260,7 +263,12 @@ def export(request: Request, session_id: str, format: str = "docx"):
     try:
         runtime = RuntimeInfo.from_state(request.app.state)
         notice = processing_notice(runtime.mode, runtime.ttl_minutes)
-        data = export_docx(build_report_model(_view(request, snapshot, area)), processing_notice=notice, completed_at=completed_at)
+        report = build_report_model(_view(request, snapshot, area))
+        if format == "pdf":
+            data = export_pdf(report, processing_notice=notice, completed_at=completed_at)
+            return Response(data, media_type=PDF_MEDIA_TYPE,
+                            headers={"Content-Disposition": 'attachment; filename="bao-cao-rui-ro.pdf"'})
+        data = export_docx(report, processing_notice=notice, completed_at=completed_at)
     except ValueError:
         return api_error(500, "INTERNAL_ERROR")
     return Response(data, media_type=DOCX_MEDIA_TYPE,
