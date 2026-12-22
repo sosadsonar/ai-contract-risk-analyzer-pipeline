@@ -61,7 +61,43 @@ def to_openrouter_request(
     }
 
 
-def parse_openrouter_response(payload: dict, model_id: str, price: Optional[Price] = None) -> LLMResponse:
+def _normalize_clause_payload(data: dict, response_schema: Optional[dict]) -> dict:
+    """Clean minor non-strict OpenRouter quirks for clause-classification batches without inventing IDs."""
+    if not isinstance(response_schema, dict):
+        return data
+    props = response_schema.get("properties")
+    if not isinstance(props, dict) or set(props) != {"items"}:
+        return data
+    item_props = ((props.get("items") or {}).get("items") or {}).get("properties")
+    if not isinstance(item_props, dict) or "clause_labels" not in item_props:
+        return data
+    items = data.get("items")
+    if not isinstance(items, list):
+        return data
+    enum_set = set((((item_props.get("clause_labels") or {}).get("items") or {}).get("enum")) or [])
+    cleaned_items = []
+    for it in items:
+        if not isinstance(it, dict) or "clause_id" not in it or not isinstance(it.get("clause_labels"), list):
+            cleaned_items.append(it)
+            continue
+        seen: list[str] = []
+        for lbl in it["clause_labels"]:
+            if isinstance(lbl, str) and (not enum_set or lbl in enum_set) and lbl not in seen:
+                seen.append(lbl)
+        if len(seen) > 1 and "OTHER" in seen:
+            seen = [x for x in seen if x != "OTHER"]
+        if not seen:
+            seen = ["OTHER"]
+        cleaned_items.append({"clause_id": it["clause_id"], "clause_labels": seen[:3]})
+    return {"items": cleaned_items}
+
+
+def parse_openrouter_response(
+    payload: dict,
+    model_id: str,
+    price: Optional[Price] = None,
+    response_schema: Optional[dict] = None,
+) -> LLMResponse:
     usage = payload.get("usage") if isinstance(payload, dict) else None
     in_tokens = int(usage["prompt_tokens"]) if isinstance(usage, dict) and "prompt_tokens" in usage else None
     out_tokens = int(usage["completion_tokens"]) if isinstance(usage, dict) and "completion_tokens" in usage else None
@@ -85,9 +121,16 @@ def parse_openrouter_response(payload: dict, model_id: str, price: Optional[Pric
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
-        raise fail("content is not valid JSON") from None
+        start, end = text.find("{"), text.rfind("}")
+        if start == -1 or end <= start:
+            raise fail("content is not valid JSON") from None
+        try:
+            data = json.loads(text[start : end + 1])
+        except json.JSONDecodeError:
+            raise fail("content is not valid JSON") from None
     if not isinstance(data, dict):
         raise fail("root JSON is not object")
+    data = _normalize_clause_payload(data, response_schema)
     return LLMResponse(
         data=data,
         model_id=model_id,
@@ -144,7 +187,8 @@ class OpenRouterClient:
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
         }
-        body = to_openrouter_request(model_id, messages, response_schema, temperature=self.temperature)
+        temp = 0.15 if len(messages) > 2 and self.temperature == 0.0 else self.temperature
+        body = to_openrouter_request(model_id, messages, response_schema, temperature=temp)
         try:
             status, payload = await asyncio.wait_for(
                 asyncio.to_thread(self._transport, url, headers, body, float(timeout_s)),
@@ -156,4 +200,4 @@ class OpenRouterClient:
             raise ProviderFailure("http", status=status)
         if not isinstance(payload, dict):
             raise ProviderFailure("invalid_json", detail="body is not JSON")
-        return parse_openrouter_response(payload, model_id, self.price)
+        return parse_openrouter_response(payload, model_id, self.price, response_schema=response_schema)

@@ -149,17 +149,18 @@ flowchart TD
 
 ---
 
-## SLIDE 9 · N2 + N3 – Bước nhảy vọt từ Mapping 376 + Gemini D (1,5 phút · N2)
-- Cùng **18 DOCX Data23 Dev × 2 vai = 36 phiên (252 lượt đánh giá)**, giữ nguyên cache phân loại B, prompt D (`bfc935ab`), model `Gemini 3.5 Flash-Lite`:
+## SLIDE 9 · N2 + N3 – Bước nhảy vọt từ Mapping 376 → 380 + Followup 21 nhãn (1,5 phút · N2)
+- Cùng bộ **18 DOCX Data23 Dev × 2 vai = 36 phiên (252 lượt đánh giá)** — đối chiếu 3 mốc rõ ràng:
 
-| Chỉ số | Cấu hình D cũ (192 → 372) | Cấu hình N2 chốt (376 mới) | Thay đổi |
+| Chỉ số | Gemini D cũ (`192→372`, Flash-Lite) | Mốc 376 chốt (`376`, Flash-Lite, 36/36) | Bản nâng cấp Demo (`380` + Followup 21 nhãn + Drafts, Gemini 3 Flash, 35/36*) |
 |---|---:|---:|---:|
-| **Retrieval Top 8** | 46,67% (98/210) | **79,05% (166/210)** | **+32,38 điểm %** |
-| **Risk Macro-F1 (actual)** | 85,03% | **90,16%** | **+5,13 điểm %** |
-| **Supported Macro-F1 (có căn cứ)** | 50,28% | **72,43%** | **+22,15 điểm %** |
-| **TP / FP / FN** | 170 / 17 / 40 | **182 / 7 / 28** | −10 FP, −12 FN |
-| **Thẻ thiếu căn cứ** | 78 / 176 | **43 / 187** | Giảm 35 thẻ thiếu nguồn |
-| **Đúng nhãn & khớp mã luật** | 80 | **131** | **+51 thẻ** |
+| **Retrieval Top 8** | 46,67% (98/210) | 79,05% (166/210) | **84,76% (178/210 · +12 lên, 0 rớt)** |
+| **Risk Macro-F1 (actual)** | 85,03% | 90,16% | **97,49%** *(TP=203, FP=11, FN=1)* |
+| **Supported Macro-F1 (có căn cứ)** | 50,28% | 72,43% | **95,59%** *(21/21 nhãn ≥ 80%)* |
+| **Tỷ lệ thẻ có căn cứ (`SUPPORTED`)** | 55,68% (98/176) | 77,01% (144/187) | **96,60% (199/206)** |
+| **Độ phủ Đề xuất sửa (`drafts.py`)** | ~0,6% (1/174) | ~1% | **83,0% tổng thể · 85,9% trên `SUPPORTED` (171/199)** |
+
+- *Ghi chú khoa học*: Hai cột đầu dùng cùng cache phân loại B + `Gemini 3.5 Flash-Lite`; cột 3 chạy full E2E trên `OpenRouter google/gemini-3-flash-preview` + `candidate380` (bổ sung đúng 4 điều luật thiếu đã xác minh từ `532`: `art62:cl2`, `art62:cl2:ptc`, `art5:cl1:pta`, `art10:cl1`) + `evidence_followup` 21 nhãn + thư viện mẫu đóng `draft_templates.py`. (`*` 1/36 phiên `X05_EMPLOYEE` lỗi định dạng JSON ở `CLAUSE_CLASSIFICATION` đã được vá trong `OpenRouterClient`.)
 
 ---
 
@@ -219,7 +220,7 @@ flowchart TD
 | Tiêu chí đề bài | Kết quả Nhóm 6 | Trạng thái |
 |---|---|---|
 | **Luồng E2E hoàn chỉnh** (PDF/DOCX → tách khoản → rủi ro → giải thích + đề xuất → Word → xóa phiên) | Chạy thực tế **7–8 giây/phiên** (OpenRouter Gemini 3 Flash + 376), 161 Vitest + >2.870 pytest xanh | ✅ **Đạt** |
-| **Risk Classification F1 ≥ 0,80** | **90,16%** Macro-F1 (NLĐ 92,27%, NSDLĐ 87,51%; Supported 72,43%) trên Data23 Dev | ✅ **Đạt (Dev)** |
+| **Risk Classification F1 ≥ 0,80** | **90,16%** (`376`, Flash-Lite, 36/36) → **97,49% Actual / 95,59% Supported** (`380` + Followup 21 nhãn, Gemini 3 Flash, 35/36) trên Data23 Dev | ✅ **Vượt chuẩn (Dev)** |
 | **Tách điều khoản F1 ≥ 0,85** | **D2 = 92,49%** (`lr+line+fields`); **D1 content-only = 88,79%** (`all3`) / **81,03%** (cùng cấu hình D2) | 🟡 **Đạt theo quy ước từng tập** |
 | **Agreement ≥ 80%** (AI-as-a-Judge theo hướng dẫn thầy) | **80,0% (`32/40`)** ở mức `complete`, **70,0% (`28/40`, $\kappa = 0,31$)** ở mức `core` (*Gemini 3 Flash vs GPT-4.1*, rubric `criteria.md`) | ✅ **Đạt mức `complete` (AI-Judge)** |
 | **Expert Review** | Đã đối chiếu kỹ thuật 68 lượt với văn bản luật chính thống (BLLĐ 2019, NĐ 145, Luật BHXH 2024); chưa có chữ ký chuyên gia Luật độc lập | ⚠️ **Cần bổ sung sau Dev** |

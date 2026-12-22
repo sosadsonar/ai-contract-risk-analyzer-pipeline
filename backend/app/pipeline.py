@@ -470,10 +470,15 @@ async def analyze(
     art.risk_output = await analyze_risks(role.value, items, catalog, deps.provider, deps.ledger, cfg,
                                           cancel=check_cancel)
     if gemini_dev and getattr(cfg, "DEV_EVIDENCE_FOLLOWUP", False):
+        from app.domain.errors import AiOutputInvalid, AiProviderError, AiTimeout
         from app.risk.evidence_followup import supplement
 
-        revised = await supplement(art.risk_output.items, masked_by_id, effective, art.candidates, catalog, role.value, deps, check_cancel)
-        art.risk_output = replace(art.risk_output, items=revised, prompt_version=art.risk_output.prompt_version + "+evidence-v1")
+        try:
+            revised = await supplement(art.risk_output.items, masked_by_id, effective, art.candidates, catalog, role.value, deps, check_cancel)
+            art.risk_output = replace(art.risk_output, items=revised, prompt_version=art.risk_output.prompt_version + "+evidence-v1")
+        except (AiOutputInvalid, AiProviderError, AiTimeout, ValueError):
+            # Optional evidence followup must never fail a completed primary risk analysis.
+            pass
     if done(Stage.RISK_ANALYSIS, art):
         return art
 

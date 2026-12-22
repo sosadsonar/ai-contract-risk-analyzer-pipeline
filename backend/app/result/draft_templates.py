@@ -30,6 +30,7 @@ _COMPLIANT_GUARDS: dict[str, re.Pattern[str]] = {
     "DISCIPLINE_OBLIGATION": re.compile(r"\b(?:không (?:được )?(?:cộng dồn|áp dụng đồng thời|áp dụng nhiều)\s+(?:nhiều |hai |2 )?hình thức)\b"),
     "WORKING_HOURS_OVERTIME": re.compile(r"\b(?:không (?:bị |được )?bắt buộc làm thêm|tự nguyện làm thêm|chỉ làm thêm khi có sự đồng ý)\b"),
     "PROBATION": re.compile(r"\b(?:không (?:được trả|thấp hơn)|ít nhất (?:bằng )?(?:8[5-9]|9\d|100)\s*%)\b"),
+    "PAYMENT_TIMING_METHOD": re.compile(r"\b(?:được hoàn(?: lại)? (?:toàn bộ )?(?:chi )?phí|(?:công ty|bên a|người sử dụng lao động)\s+(?:trả|thanh toán|chịu)\s+(?:toàn bộ\s+)?(?:chi\s+)?phí)\b"),
     "DISCRIMINATION_PROTECTED_GROUPS": re.compile(r"\b(?:không (?:được )?phân biệt đối xử|bình đẳng giữa)\b"),
     "SOCIAL_INSURANCE": re.compile(r"\b(?:đóng đầy đủ bảo hiểm xã hội|tham gia đầy đủ bảo hiểm xã hội)\b"),
     "OSH_OBLIGATION": re.compile(r"\b(?:do người sử dụng lao động chi trả toàn bộ|công ty chi trả toàn bộ chi phí khám)\b"),
@@ -44,16 +45,11 @@ _NON_OPERATIVE_RE = re.compile(
 _SPECIALIZED_SKIP: set[tuple[str, str]] = {
     ("PROBATION", "BLLD2019:art25:cl2"),
     ("WAGE_AMOUNT_COMPONENTS", "BLLD2019:art98:cl1:pta"),
-    ("BONUS_BENEFITS", "BLLD2019:art104:cl1"),
     ("BONUS_BENEFITS", "BLLD2019:art104:cl2"),
-    ("PAYMENT_TIMING_METHOD", "BLLD2019:art96:cl2"),
-    ("WORKING_HOURS_OVERTIME", "BLLD2019:art105:cl1"),
     ("WORKING_HOURS_OVERTIME", "BLLD2019:art105:cl2"),
     ("WORKING_HOURS_OVERTIME", "BLLD2019:art107:cl2:pta"),
-    ("REST_AND_LEAVE", "BLLD2019:art113:cl1:pta"),
     ("REST_AND_LEAVE", "BLLD2019:art113:cl4"),
     ("DEPOSIT_DOCUMENT_HELD", "BLLD2019:art17:cl1"),
-    ("DEPOSIT_DOCUMENT_HELD", "BLLD2019:art17:cl2"),
 }
 
 
@@ -62,6 +58,10 @@ def _numeric_compliant(label: str, ids: list[str], text: str, sources: dict) -> 
     if label == "PROBATION" and "BLLD2019:art26" in ids:
         # Strict handler owns every clause containing an explicit percentage.
         if re.search(r"\d+(?:[.,]\d+)?\s*%", text):
+            return True
+    if label == "BONUS_BENEFITS" and "BLLD2019:art104:cl1" in ids:
+        # Block if clause defines an explicit measurable KPI target (e.g. "bán đủ 50 sản phẩm mỗi tháng").
+        if re.search(r"\b\d+(?:[.,]\d+)?\s*(?:sản phẩm|đơn hàng|%|triệu|tỷ|nghìn|giờ|ngày|tháng|năm|điểm|kpi)\b", text):
             return True
     if label == "CONTRACT_TERM_TYPE" and "BLLD2019:art20:cl1:ptb" in ids:
         law_txt = _norm(sources.get("BLLD2019:art20:cl1:ptb", {}).get("content", ""))
@@ -84,6 +84,13 @@ def _numeric_compliant(label: str, ids: list[str], text: str, sources: dict) -> 
         if (weekly or daily) and all(w <= 48 for w in weekly) and all(d <= 8 for d in daily):
             return True
     if label == "REST_AND_LEAVE" and any(c.startswith("BLLD2019:art113:cl1") for c in ids):
+        law_txt = _norm(sources.get("BLLD2019:art113:cl1:pta", {}).get("content", ""))
+        if "BLLD2019:art113:cl1:pta" in ids and "12 ngày" not in law_txt:
+            return True
+        # Prorated leave for tenure < 12 months is not a 12-day full-year violation.
+        tenure_months = [int(m) for m in re.findall(r"(?:đủ|làm việc)\s+(\d{1,2})\s*tháng\b", text)]
+        if tenure_months and all(m < 12 for m in tenure_months):
+            return True
         days = [int(m) for m in re.findall(r"\b(\d{1,2})\s*ngày\b", text)]
         if days and all(d >= 12 for d in days):
             return True

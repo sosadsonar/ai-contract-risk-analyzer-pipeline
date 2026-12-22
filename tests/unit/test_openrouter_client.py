@@ -47,3 +47,36 @@ def test_openrouter_client_http_error():
             )
         )
     assert ei.value.kind == "http" and ei.value.status == 429
+
+
+def test_openrouter_normalizes_clause_quirks_and_retry_temp():
+    from app.ai.prompts.clause_v1 import RESPONSE_SCHEMA as CLAUSE_SCHEMA
+
+    seen = {}
+
+    def transport(url, headers, body, timeout_s):
+        seen["temp"] = body["temperature"]
+        return 200, {
+            "choices": [{
+                "message": {
+                    "content": 'Here is JSON:\n{"schema_version":"v3","items":[{"clause_id":"cl_0001","clause_labels":["OTHER","TERMINATION","LEAVE","TRAINING","WORKING_TIME"],"extra":1}]}'
+                },
+                "finish_reason": "stop",
+            }],
+        }
+
+    client = OpenRouterClient("sk-or-test", temperature=0.0, transport=transport)
+    resp = asyncio.run(
+        client.generate_structured(
+            model_id="google/gemini-3-flash-preview",
+            messages=[
+                {"role": "system", "content": "sys"},
+                {"role": "user", "content": "usr"},
+                {"role": "user", "content": "retry feedback"},
+            ],
+            response_schema=CLAUSE_SCHEMA,
+            timeout_s=30,
+        )
+    )
+    assert seen["temp"] == 0.15
+    assert resp.data == {"items": [{"clause_id": "cl_0001", "clause_labels": ["TERMINATION", "LEAVE", "TRAINING"]}]}
