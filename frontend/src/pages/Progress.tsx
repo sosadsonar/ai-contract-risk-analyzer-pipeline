@@ -19,12 +19,30 @@ interface Props {
   onRetried?: () => void;
 }
 
+const STAGE_RANGE: Record<string, [number, number]> = {
+  UPLOAD: [6, 14],
+  EXTRACTION: [12, 20],
+  SCOPE_PRECHECK: [18, 26],
+  PII_MASKING: [24, 33],
+  SEGMENTATION: [33, 43],
+  CLAUSE_GRAPH: [42, 50],
+  CLAUSE_CLASSIFICATION: [50, 66],
+  LEGAL_RETRIEVAL: [66, 78],
+  RISK_ANALYSIS: [78, 92],
+  CITATION_VALIDATION: [92, 96],
+  ASSEMBLY: [96, 98],
+  EXPORT: [97, 99],
+};
+
 export default function Progress({sessionId,readError,role,fileName,onCompleted,onReset,onCancel,onExpired,onRetried}: Props) {
   const {status, pollError, restartPolling} = usePolling(sessionId);
   const [error, setError] = useState("");
   const [busy,setBusy] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const retrying = useRef(false);
   const completed = useRef(false);
+  const onCompletedRef = useRef(onCompleted);
+  onCompletedRef.current = onCompleted;
   const wrong = status && status.session_id !== sessionId;
   const state = status?.status;
   const expired = state === "EXPIRED" || pollError === "SESSION_EXPIRED";
@@ -37,32 +55,47 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
   const progress = status?.progress;
   const percent = progress && progress.total_units > 0
     ? Math.max(0, Math.min(100, Math.round(progress.completed_units / progress.total_units * 100))) : null;
-  const targetPercent = state === "COMPLETED" ? 100 : percent;
-  const [smoothPercent, setSmoothPercent] = useState<number>(targetPercent ?? 4);
+  const stageBounds: [number, number] = state === "COMPLETED"
+    ? [100, 100]
+    : (status?.stage && STAGE_RANGE[status.stage]) || (state === "VALIDATING" ? [10, 22] : [4, 15]);
+  const floor = state === "COMPLETED" ? 100
+    : percent !== null ? Math.max(stageBounds[0], percent) : stageBounds[0];
+  const ceiling = state === "COMPLETED" ? 100
+    : percent !== null ? Math.min(97, Math.max(stageBounds[1], percent + 10)) : stageBounds[1];
+  const [smoothPercent, setSmoothPercent] = useState<number>(state === "COMPLETED" ? 100 : (percent ?? 4));
 
   useEffect(() => {
     if (failed || rejected || expired || missing) return;
-    const ceiling = state === "COMPLETED" ? 100
-      : targetPercent !== null ? Math.min(96, targetPercent + 14) : 28;
-    const floor = targetPercent ?? 4;
-    setSmoothPercent(prev => Math.max(prev, floor));
+    if (state === "COMPLETED") {
+      setSmoothPercent(100);
+      return;
+    }
     const id = setInterval(() => {
       setSmoothPercent(prev => {
-        if (state === "COMPLETED") return Math.min(100, prev + Math.max(2, (100 - prev) * 0.35));
-        if (prev < floor) return Math.min(floor, prev + Math.max(1.2, (floor - prev) * 0.28));
-        if (prev < ceiling) return Math.min(ceiling, prev + 0.45);
+        if (prev < floor) return Math.min(floor, prev + Math.max(1.2, (floor - prev) * 0.24));
+        if (prev < ceiling) return Math.min(ceiling, prev + Math.max(0.18, (ceiling - prev) * 0.055));
         return prev;
       });
-    }, 120);
+    }, 85);
     return () => clearInterval(id);
-  }, [targetPercent, state, failed, rejected, expired, missing]);
+  }, [floor, ceiling, state, failed, rejected, expired, missing]);
+
+  useEffect(() => {
+    if (readError) setFinishing(false);
+  }, [readError]);
 
   useEffect(() => {
     if (!wrong && state === "COMPLETED" && !completed.current) {
       completed.current = true;
-      onCompleted();
+      setSmoothPercent(100);
+      const fadeTimer = setTimeout(() => setFinishing(true), 320);
+      const doneTimer = setTimeout(() => onCompletedRef.current(), 620);
+      return () => {
+        clearTimeout(fadeTimer);
+        clearTimeout(doneTimer);
+      };
     }
-  }, [wrong,state,onCompleted]);
+  }, [wrong, state]);
 
   useEffect(() => {
     if (!wrong && (expired || missing)) onExpired?.(problem);
@@ -94,9 +127,9 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
     }
   }
 
-  const scanning = !readError && !problem;
+  const scanning = !readError && !problem && state !== "COMPLETED";
 
-  return <main className="progress wrap">
+  return <main className={finishing ? "progress wrap finishing" : "progress wrap"}>
     <section className="card" aria-live="polite">
     <div className={scanning ? "scan-visual scanning" : "scan-visual"} aria-hidden="true">
       <svg viewBox="0 0 128 116" width="128" height="116" fill="none">
@@ -132,7 +165,7 @@ export default function Progress({sessionId,readError,role,fileName,onCompleted,
         {rejected && <p>Hãy mở phiên mới và chọn hợp đồng lao động có văn bản đọc được.</p>}
         {failed && <p>Số lần đã thử lại {count} / 2</p>}
       </div> : <>
-        <h2 key={state === "COMPLETED" ? "done" : status?.stage ?? state} className="step-label" aria-current="step">{!sessionId ? "Đang tải tệp lên…" : state === "COMPLETED" ? "Đang tải kết quả…"
+        <h2 key={state === "COMPLETED" ? "done" : status?.stage ?? state} className="step-label" aria-current="step">{!sessionId ? "Đang tải tệp lên…" : state === "COMPLETED" ? "Hoàn tất — Đang tải kết quả…"
           : state === "VALIDATING" ? "Đang kiểm tra và tiền xử lý tài liệu…" : getStageName(status?.stage)}</h2>
         {state === "VALIDATING" && <p>{getStageName(status?.stage)}</p>}
         <progress className="sr-only" aria-label="Tiến trình phân tích" max={100} value={percent ?? undefined}/>

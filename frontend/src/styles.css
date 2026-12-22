@@ -260,7 +260,19 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px }
 
 main.landing .hero > div { animation: fadeSlideUp .45s cubic-bezier(.22,1,.36,1) both }
 main.landing .court { animation: softFade .6s ease .08s both }
-main.progress .card, main.result { animation: fadeSlideUp .38s cubic-bezier(.22,1,.36,1) both }
+main.progress .card {
+  animation: fadeSlideUp .4s cubic-bezier(.22,1,.36,1) both;
+  transition: opacity .3s ease, transform .3s cubic-bezier(.22,1,.36,1);
+}
+main.progress.finishing .card {
+  opacity: 0;
+  transform: translateY(-10px) scale(.985);
+}
+main.result { animation: softFade .28s ease both }
+main.result .heading { animation: fadeSlideUp .38s cubic-bezier(.22,1,.36,1) both }
+main.result .filters { animation: fadeSlideUp .38s cubic-bezier(.22,1,.36,1) .05s both }
+main.result .tabs { animation: fadeSlideUp .38s cubic-bezier(.22,1,.36,1) .09s both }
+main.result .split { animation: fadeSlideUp .42s cubic-bezier(.22,1,.36,1) .13s both }
 .step-label { animation: softFade .28s ease both }
 dialog[open] { animation: fadeSlideUp .22s cubic-bezier(.22,1,.36,1) both }
 dialog[open]::backdrop { animation: softFade .2s ease both }
@@ -281,7 +293,7 @@ button:active:not(:disabled) { transform: translateY(1px) }
   position: relative; width: 100%; height: 100%; border-radius: 999px;
   background: linear-gradient(90deg, #8b6738, #b57b2a);
   transform-origin: left center;
-  transition: transform .45s cubic-bezier(.22,1,.36,1);
+  transition: transform .36s cubic-bezier(.22,1,.36,1);
   overflow: hidden;
 }
 .progress-fill::after {
@@ -289,8 +301,8 @@ button:active:not(:disabled) { transform: translateY(1px) }
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent);
   animation: progressSheen 1.6s ease-in-out infinite;
 }
-.progress-track.indeterminate .progress-fill {
-  transition: width .65s ease;
+main.progress.finishing .progress-fill::after {
+  opacity: 0; transition: opacity .2s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
