@@ -86,6 +86,13 @@ ignore = []
 "backend/app/ai/prompts/*.py" = ["E501"]
 "ai_pipeline/eval/fixtures/build_synthetic.py" = ["E501"]
 "tests/llm/_synthetic.py" = ["E501"]
+# Câu mẫu pháp lý và dữ liệu test tiếng Việt của bản tích hợp cuối: giữ nguyên nội dung.
+"backend/app/result/draft_templates.py" = ["E501"]
+"backend/app/risk/evidence_followup.py" = ["E501"]
+"evaluation/nhom6/reproduce_376_wording.py" = ["E501"]
+"tests/unit/test_local_gemini376.py" = ["E501"]
+"tests/unit/test_n2_draft_templates.py" = ["E501"]
+"tests/unit/test_openrouter_client.py" = ["E501"]
 
 # Cấu hình Pytest
 [tool.pytest.ini_options]

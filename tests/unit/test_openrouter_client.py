@@ -84,7 +84,7 @@ def test_openrouter_normalizes_clause_quirks_and_retry_temp():
 
 def test_openrouter_normalizes_risk_output_v2_quirks():
     from app.ai.prompts.risk_v1 import RESPONSE_SCHEMA as RISK_SCHEMA
-    from app.ai.risk_adapter import LegalCandidate, RiskItemIn, validate_batch_response
+    from app.ai.risk_adapter import RiskItemIn, validate_batch_response
 
     def transport(url, headers, body, timeout_s):
         return 200, {

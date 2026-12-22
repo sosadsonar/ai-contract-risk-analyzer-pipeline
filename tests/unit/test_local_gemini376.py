@@ -1,5 +1,6 @@
-from app.core.config import Settings,validate_for_env
 import pytest
+from app.core.config import Settings, validate_for_env
+
 
 def test_followup_works_on_gemini_only():
     cfg=Settings(_env_file=None, DEV_LLM_PROVIDER='gemini',DEV_EVIDENCE_FOLLOWUP=True,GEMINI_MODEL_ID='gemini-3.5-flash-lite',GEMINI_API_KEY='unit-test')

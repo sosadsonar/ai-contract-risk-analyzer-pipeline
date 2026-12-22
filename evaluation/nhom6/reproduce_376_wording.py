@@ -1,7 +1,9 @@
 from types import SimpleNamespace
+
 import pytest
-from app.risk.regional import wrong_regional_rate
 from app.result.drafts import _draft
+from app.risk.regional import wrong_regional_rate
+
 
 def wording(text,label,refs,role="EMPLOYEE"):
     risk=dict(risk_labels=[label],risk_basis=[dict(label=label,basis_type="LEGAL_VIOLATION")],
