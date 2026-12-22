@@ -81,7 +81,8 @@ def validate_for_env(s: Settings) -> None:
     """Reject invalid deployment configuration before serving requests."""
     if s.DEV_EVIDENCE_FOLLOWUP and not (
         s.APP_ENV == "dev" and s.DEV_LLM_PROVIDER == "gemini"
-        and (s.GEMINI_API_KEY or "").strip() and (s.GEMINI_MODEL_ID or "").strip()
+        and ((s.GEMINI_API_KEY or "").strip() or (s.OPENROUTER_API_KEY or "").strip())
+        and (s.GEMINI_MODEL_ID or "").strip()
     ):
         raise ValueError("Evidence followup requires a configured Gemini provider in dev")
     if s.N2_FINAL_372 and not (

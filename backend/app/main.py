@@ -49,7 +49,8 @@ _ROOT = Path(__file__).resolve().parents[2]
 def pipeline_enabled(cfg: Settings) -> bool:
     if cfg.APP_ENV != "dev":
         return True
-    return cfg.DEV_LLM_PROVIDER in ("fake", "local") or bool(cfg.GEMINI_API_KEY and cfg.GEMINI_MODEL_ID)
+    has_key = bool((cfg.GEMINI_API_KEY or "").strip() or (cfg.OPENROUTER_API_KEY or "").strip())
+    return cfg.DEV_LLM_PROVIDER in ("fake", "local") or (has_key and bool(cfg.GEMINI_MODEL_ID))
 
 
 def load_legal(cfg: Settings):
