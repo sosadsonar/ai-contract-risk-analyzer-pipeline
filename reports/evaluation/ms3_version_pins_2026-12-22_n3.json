@@ -20,8 +20,8 @@
     "clause_prompt_pin": "clause_prompt_v1+v05+fb57629b",
     "risk_taxonomy_version": "risk_taxonomy_v01",
     "severity_rubric_version": "severity_v01",
-    "risk_prompt_base_version": "risk_prompt_v2",
-    "risk_prompt_pin": "risk_prompt_v2+risk_taxonomy_v01+bfc935ab"
+    "risk_prompt_base_version": "risk_prompt_v3",
+    "risk_prompt_pin": "risk_prompt_v3+risk_taxonomy_v01+ad69b02d"
   },
   "corpora": {
     "runtime_v1_approved": {

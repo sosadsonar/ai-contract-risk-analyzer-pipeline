@@ -37,10 +37,25 @@ def test_response_schema_enums_match_contract_schema():
     assert rv.OUTPUT_SCHEMA_VERSION == "risk_output_v2"
 
 
-def test_system_prompt_is_role_independent_and_has_no_label_list():
-    p = rv.build_system_prompt()
-    assert "EMPLOYEE" in p and "EMPLOYER" in p
-    assert "WAGE_AMOUNT_COMPONENTS" not in p  # nhãn nằm trong request, không trùng ở system prompt
+def test_messages_only_include_active_perspective():
+    for role, other, own, excluded in (
+        ("EMPLOYEE", "EMPLOYER", "(N", "(E"),
+        ("EMPLOYER", "EMPLOYEE", "(E", "(N"),
+    ):
+        system, user = rv.build_messages(rv.build_request(role, [], {}))
+        assert role in system["content"] and other not in system["content"]
+        assert "WAGE_AMOUNT_COMPONENTS" not in system["content"]
+        for i in range(1, 4):
+            assert f"{own}{i})" in user["content"]
+            assert f"{excluded}{i})" not in user["content"]
+
+
+def test_pin_covers_both_role_variants(monkeypatch):
+    for role in ("EMPLOYEE", "EMPLOYER"):
+        for rules in (rv._PERSPECTIVE, rv._UNFAVORABLE):
+            before = rv.prompt_pin()
+            monkeypatch.setitem(rules, role, rules[role] + " test")
+            assert rv.prompt_pin() != before
 
 
 def test_request_shape_has_no_forbidden_fields():
@@ -62,6 +77,6 @@ def test_messages_and_pin():
 
 
 def test_probation_prompt_separates_duration_from_salary():
-    prompt = rv.build_system_prompt()
+    prompt = rv.build_system_prompt("EMPLOYEE")
     assert "Hưởng đủ lương không loại trừ rủi ro về thời hạn" in prompt
     assert "Không dùng căn cứ về tiền lương để chứng minh thời hạn" in prompt
