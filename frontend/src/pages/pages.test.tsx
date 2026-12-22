@@ -254,6 +254,17 @@ describe("NHÓM 6", () => {
     expect(html).not.toContain("Đề xuất sửa");
   });
 
+  it("keeps an unverified explanation separate from a confirmed violation", () => {
+    const risk = {...data.risks[0], severity:null, citation_ids: [],
+      evidence_status:"INSUFFICIENT_EVIDENCE" as const};
+    const html = render({...data, citations: [], risks: [risk]});
+    expect(html).toContain("Đặt cọc, giữ giấy tờ");
+    expect(html).toContain("Nhận định cần kiểm chứng");
+    expect(html).toContain(risk.explanation);
+    expect(html).not.toContain("Trái quy định pháp luật");
+    expect(render()).not.toContain("Nhận định cần kiểm chứng");
+  });
+
   it("does not label a review item or display an invented severity", () => {
     const html = render({...data, citations: [], risks: [{...data.risks[0], severity:null,
       citation_ids: [], evidence_status:"INSUFFICIENT_EVIDENCE", needs_review:true}]});
