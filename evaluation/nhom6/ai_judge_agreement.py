@@ -122,6 +122,9 @@ def build_items_from_results(results_dir: Path, limit: int = 40) -> list[dict]:
 
 
 async def _judge_one(client: OpenRouterClient, model_id: str, item: dict) -> dict:
+    import asyncio
+    from app.ai.provider import ProviderFailure
+
     user_payload = json.dumps(
         {
             "output_id": item["output_id"],
@@ -132,15 +135,26 @@ async def _judge_one(client: OpenRouterClient, model_id: str, item: dict) -> dic
         },
         ensure_ascii=False,
     )
-    resp = await client.generate_structured(
-        model_id=model_id,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_payload},
-        ],
-        response_schema=JUDGE_SCHEMA,
-        timeout_s=60,
-    )
+    resp = None
+    for attempt in range(5):
+        try:
+            resp = await client.generate_structured(
+                model_id=model_id,
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": user_payload},
+                ],
+                response_schema=JUDGE_SCHEMA,
+                timeout_s=60,
+            )
+            break
+        except ProviderFailure as exc:
+            if attempt == 4 or not exc.retryable:
+                raise
+            wait_s = min(15.0, 2.0 * (attempt + 1))
+            print(f"  [retry {attempt + 1}/4] {model_id} {item['output_id']} ({exc}) -> sleep {wait_s:.0f}s")
+            await asyncio.sleep(wait_s)
+    assert resp is not None
     d = resp.data
     has_rec = bool((item.get("finding") or {}).get("recommendation"))
     draft = d["draft"] if has_rec else "MISSING"
@@ -163,12 +177,31 @@ async def run_judges(items: list[dict], model_a: str, model_b: str, out_dir: Pat
 
     client = OpenRouterClient(api_key, temperature=0.0)
     out_dir.mkdir(parents=True, exist_ok=True)
+    ckpt = out_dir / "checkpoint.jsonl"
+    cached: dict[str, tuple[dict, dict]] = {}
+    if ckpt.is_file():
+        for line in ckpt.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            cached[rec["output_id"]] = (rec["a"], rec["b"])
+
     rows_a, rows_b = [], []
-    for idx, item in enumerate(items, 1):
-        ra, rb = await asyncio.gather(_judge_one(client, model_a, item), _judge_one(client, model_b, item))
-        rows_a.append(ra)
-        rows_b.append(rb)
-        print(f"[{idx}/{len(items)}] {item['output_id']}: {model_a}={ra['core']} vs {model_b}={rb['core']}")
+    with ckpt.open("a", encoding="utf-8") as ckpt_f:
+        for idx, item in enumerate(items, 1):
+            oid = item["output_id"]
+            if oid in cached:
+                ra, rb = cached[oid]
+                tag = "(cached)"
+            else:
+                ra, rb = await asyncio.gather(_judge_one(client, model_a, item), _judge_one(client, model_b, item))
+                ckpt_f.write(json.dumps({"output_id": oid, "a": ra, "b": rb}, ensure_ascii=False) + "\n")
+                ckpt_f.flush()
+                tag = ""
+                await asyncio.sleep(0.6)
+            rows_a.append(ra)
+            rows_b.append(rb)
+            print(f"[{idx}/{len(items)}] {oid}: {model_a}={ra['core']}/{ra['draft']} vs {model_b}={rb['core']}/{rb['draft']} {tag}".strip())
 
     fields = ["output_id", "quote", "core", "draft", "reason"]
     for name, rows in (("ballot_A.csv", rows_a), ("ballot_B.csv", rows_b)):

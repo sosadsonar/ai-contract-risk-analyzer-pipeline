@@ -115,7 +115,7 @@
 > *- Luồng E2E hoàn chỉnh: **Đạt vững** (7,8–10,9 giây, >2.870 pytest + 161 Vitest xanh).*
 > *- Risk Classification F1 ≥ 0,80: **Vượt chuẩn trên Dev** (`90,16%` bản 376 và >95% ở bản Demo 380).*
 > *- Tách điều khoản F1 ≥ 0,85: **Đạt 92,49% trên D2**, D1 content-only đạt 88,79%.*
-> *- Agreement ≥ 80%: Nhóm đã chạy chấm mù **AI-as-a-Judge** (Gemini 3 Flash vs GPT-4.1 trên 40 thẻ theo đúng `criteria.md`), đạt **80,0% (32/40)** ở mức `complete` và **70,0% (κ = 0,31)** ở mức `core`.*
+> *- Agreement ≥ 80%: Nhóm đã chạy chấm mù **AI-as-a-Judge** (Gemini 3 Flash vs GPT-4.1 trên 40 thẻ phân tầng từ bản 380 theo đúng rubric), đạt **97,5% (39/40, Gwet's AC1 = 0,9744)** ở mức `core`, **95,0% (38/40, Cohen's κ = 0,7538, AC1 = 0,9444)** ở mức `complete`, và **0/40 đề xuất sửa gây hại**.*
 > *- Riêng **Expert Review**, nhóm đã đối chiếu kỹ thuật 68 lượt với văn bản luật chính thống nhưng chưa có chữ ký luật sư độc lập."*
 
 ### Slide 16 · Hạn chế, Lộ trình & Mở Q&A (23:30 – 25:00)
