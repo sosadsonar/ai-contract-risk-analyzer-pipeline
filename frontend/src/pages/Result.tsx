@@ -207,7 +207,7 @@ function Card({risk,data,display,locate}: {
     </div>
     <h3>{risk.needs_review ? FILTERS.REVIEW : topics.join(" · ")}</h3>
     {!risk.severity && <p>{messageFor(risk.needs_review ? "NEEDS_REVIEW":"INSUFFICIENT_EVIDENCE")}</p>}
-    <strong>Vì sao cần lưu ý?</strong>
+    <strong>{!risk.severity && !risk.needs_review ? "Nhận định cần kiểm chứng" : "Vì sao cần lưu ý?"}</strong>
     <p>{risk.explanation}</p>
     {risk.citation_ids.map(id => {
       const source = data.citations.find(c => c.citation_id===id)!;

@@ -73,6 +73,22 @@ def test_numbered_docx_heading_matches_the_reader(quote, expected):
     assert headings == [expected]
 
 
+def test_insufficient_docx_keeps_the_finding_without_asserting_a_violation():
+    result = _fixture()
+    supported = _text(export_docx(build_report_model(result)))
+    assert "Đặt cọc, giữ giấy tờ (Vi phạm pháp luật)" in supported
+    assert "Nhận định cần kiểm chứng" not in supported
+
+    risk = result["risks"][0]
+    risk.update(evidence_status="INSUFFICIENT_EVIDENCE", severity=None, citation_ids=[])
+    result["citations"] = []
+    text = _text(export_docx(build_report_model(result)))
+    assert "Rủi ro: Đặt cọc, giữ giấy tờ" in text
+    assert "(Vi phạm pháp luật)" not in text
+    assert INSUFFICIENT_MESSAGE in text
+    assert f"Nhận định cần kiểm chứng: {risk['explanation']}" in text
+
+
 def test_insufficient_needs_review_and_related():
     result = _fixture()
     risk = result["risks"][0]
