@@ -224,7 +224,7 @@ def wrong_regional_rate(item, effective):
     claim = norm(item.explanation)
     rates = regional_rates(item.citation_ids, effective)
     for zone, amount, unit in re.findall(
-        r"tối thiểu vùng (iv|iii|ii|i)(?: là|:| bằng)? (\d{1,3}(?:\.\d{3}){1,3}) đồng/(tháng|giờ)\b", claim,
+        r"tối thiểu vùng (iv|iii|ii|i)(?:(?: là|:| bằng)? |\s*\(\s*)(\d{1,3}(?:\.\d{3}){1,3}) đồng/(tháng|giờ)\b", claim,
     ):
         if zone not in rates or rates[zone][int(unit == "giờ")] != int(amount.replace(".", "")):
             return True

@@ -181,7 +181,7 @@ def probation_pay_fact(clause: str):
     """Read an explicit ratio against the job wage. Never infer it from a cash amount."""
     text = re.sub(r"^\d+(?:\.\d+)*[.:] ", "", _grounded_body(clause))
     return _PAY_FACT.fullmatch(text) or re.fullmatch(
-        r"trong (?:thời gian|giai đoạn) thử việc, (?:bên b|người lao động|nhân viên) (?:chỉ )?nhận "
+        r"trong (?:thời gian|giai đoạn) thử việc, (?:bên b|người lao động|nhân viên) (?:chỉ )?(?:nhận|được (?:trả|thanh toán)) "
         r"(?P<value>\d{1,3}(?:[,.]\d{1,2})?)\s*% mức lương của (?:chính )?công việc"
         r"(?: quy định tại (?:khoản|điều) \d+(?:\.\d+)*)?(?:, tương ứng [1-9]\d*(?:\.\d{3})* đồng/tháng)?[.]?",
         text,

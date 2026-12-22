@@ -90,6 +90,12 @@ def bound(text, key, content):
                 r"(?:, (?:chưa kể|không bao gồm|không tính) (?:(?:giờ|thời gian) )?làm thêm(?: giờ)?)?",
                 clause,
             )
+        if not fact:
+            fact = re.fullmatch(
+                r"(?:người lao động|nhân viên|bên b) làm việc bình thường (\d{1,3} giờ)(?: ?/ ?| (?:mỗi|một|trong một) )tuần"
+                r"(?:, (?:chưa kể|không bao gồm|không tính) (?:(?:giờ|thời gian) )?làm thêm(?: giờ)?)?",
+                clause,
+            )
         cap = re.fullmatch(r"(?:1\. )?thời giờ làm việc bình thường không quá \d+ giờ trong 0?1 ngày và không quá (\d+) giờ trong 0?1 tuần\.?", law)
         if fact and cap and int(cap[1]) and int(fact[1].split()[0]):
             return Measure(

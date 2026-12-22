@@ -7,7 +7,7 @@
     "pdf_extraction_version": "extract_pdf_v2",
     "docx_extraction_version": "extract_docx_v2",
     "scope_rule_version": "scope_rules_v3",
-    "pii_masking_version": "pii_draft_0.13",
+    "pii_masking_version": "pii_draft_0.14",
     "structure_parser_version": "structure_parser_v2",
     "segmentation_schema_version": "segmentation_v1",
     "segmentation_default_base_version": "rules_v1.1",

@@ -84,15 +84,34 @@ def _draft(role, risk, clause, sources, clauses=None, area=None):
             f"áp dụng tại vùng {pay.region.upper()} ở thời điểm trả lương."
         ))
     if len(ids) != 1:
-        if label != "WORKING_HOURS_OVERTIME" or len(ids) != 2 or set(ids) != {"BLLD2019:art107:cl2:pta", "BLLD2019:art108"}:
-            return None
-        extra = sources.get("BLLD2019:art108", {})
-        key = "BLLD2019:art107:cl2:pta"
-        if (
-            extra.get("article") != "108"
-            or extra.get("document_name") != sources.get(key, {}).get("document_name")
-            or "làm thêm" not in extra.get("content", "").lower()
-        ):
+        if label == "WORKING_HOURS_OVERTIME" and len(ids) == 2 and set(ids) == {"BLLD2019:art107:cl2:pta", "BLLD2019:art108"}:
+            extra = sources.get("BLLD2019:art108", {})
+            key = "BLLD2019:art107:cl2:pta"
+            if (
+                extra.get("article") != "108"
+                or extra.get("document_name") != sources.get(key, {}).get("document_name")
+                or "làm thêm" not in extra.get("content", "").lower()
+            ):
+                return None
+        elif label == "WORKING_HOURS_OVERTIME" and len(ids) == 2 and set(ids) == {"BLLD2019:art105:cl1", "BLLD2019:art105:cl2"}:
+            key = "BLLD2019:art105:cl1"
+            primary = sources.get(key, {})
+            extra = sources.get("BLLD2019:art105:cl2", {})
+            extra_text = " ".join(normalize("NFC", extra.get("content", "")).lower().split())
+            primary_text = " ".join(normalize("NFC", primary.get("content", "")).lower().split())
+            cap1 = re.search(r"không quá (\d+) giờ trong 0?1 tuần", primary_text)
+            cap2 = re.search(r"không quá (\d+) giờ trong 0?1 tuần", extra_text)
+            if (
+                extra.get("article") != "105"
+                or extra.get("clause") != "2"
+                or extra.get("document_name") != primary.get("document_name")
+                or "thời giờ làm việc bình thường" not in extra_text
+                or not cap1
+                or not cap2
+                or cap1[1] != cap2[1]
+            ):
+                return None
+        else:
             return None
     else:
         key = ids[0]
