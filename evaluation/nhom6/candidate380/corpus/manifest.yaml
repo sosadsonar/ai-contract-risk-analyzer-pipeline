@@ -1,0 +1,9 @@
+analysis_until: '2027-02-28'
+checksums:
+  edges.jsonl: cd79f449945c7e270d1b51ff56523b5162bbe83455364746660f3407ed08634e
+  label_map.yaml: 297d77ba88dd4a9365f688a8b8d2cb8252a2094904147b8045c195d5122f1958
+  provisions.jsonl: 2e045ad7063f541e56da1c52f13df5821d7124fc07dc8cf247971dc652b2bf96
+corpus_version: n2_dev_380_delta8_v1
+graph_version: data_graph_2026-12-08_n2_v2_rc1
+release_status: DRAFT
+timezone: Asia/Ho_Chi_Minh
