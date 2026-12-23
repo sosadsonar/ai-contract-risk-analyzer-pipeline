@@ -1,6 +1,6 @@
 import { memo, useCallback, useContext, useId, useEffect, useMemo, useRef, useState } from "react";
 import { USE_MOCK } from "../api/client";
-import type { FinalResult, RiskResult, Role } from "../api/types";
+import type { FinalResult, LegalContext, RiskResult, Role } from "../api/types";
 import { officialLaw, citationHeading, clauseDisplayMap } from "../lib/display";
 import { labelName } from "../lib/labels";
 import { messageFor } from "../lib/messages";
@@ -18,6 +18,7 @@ interface Props {
   initialFilter?: RiskFilter;
   onReset: () => void;
   onSwitch: (active: string | null, filter: RiskFilter) => void;
+  onReanalyzeDate?: (analysisDate: string | undefined, active: string | null, filter: RiskFilter) => void;
   onExport: () => void;
   onExportPdf?: () => void;
   exporting?: boolean;
@@ -31,7 +32,7 @@ export default function Result(props: Props) {
   return <Review key={sessionId} {...props}/>;
 }
 
-function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onExport,onExportPdf,exporting}: Props) {
+function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onReanalyzeDate,onExport,onExportPdf,exporting}: Props) {
   const runtime = useContext(RuntimeContext);
   const simulation = USE_MOCK ? "Mô phỏng trong trình duyệt"
     : runtime?.mode === "sample" ? "Dữ liệu mẫu"
@@ -46,7 +47,27 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
   const source = useRef<HTMLDivElement>(null);
   const tabs = useRef<HTMLElement>(null);
   const analysis = useRef<HTMLElement>(null);
+  const confirmRef = useRef<HTMLDialogElement>(null);
+  const confirmHeadingId = useId();
+  const [confirmAction, setConfirmAction] = useState<{
+    badge: string;
+    title: string;
+    body: string;
+    note: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
   const related = active?.related_clause_ids ?? [];
+
+  useEffect(() => {
+    const dlg = confirmRef.current;
+    if (!dlg) return;
+    if (confirmAction && !dlg.open && typeof dlg.showModal === "function") {
+      dlg.showModal();
+    } else if (!confirmAction && dlg.open) {
+      dlg.close();
+    }
+  }, [confirmAction]);
 
   const locate = useCallback((id: string | null, reveal = true) => {
     const box = source.current;
@@ -92,30 +113,77 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
 
   function switchRole() {
     const next = roles[role === "EMPLOYEE" ? "EMPLOYER" : "EMPLOYEE"];
-    if (window.confirm("Đổi sang vai " + next + "? Tệp sẽ được gửi lại để phân tích trong phiên mới và có thể phát sinh thêm lượt gọi AI.")) {
-      onSwitch(activeId,filter);
-    }
+    setConfirmAction({
+      badge: "Đổi góc nhìn rà soát",
+      title: `Chuyển sang vai ${next}?`,
+      body: `Hệ thống sẽ phân tích lại hợp đồng dưới góc nhìn bảo vệ quyền lợi của ${next}.`,
+      note: "Một phiên phân tích mới sẽ được khởi tạo và thay thế kết quả hiện tại.",
+      confirmLabel: `Phân tích theo vai ${next}`,
+      onConfirm: () => onSwitch(activeId, filter),
+    });
+  }
+
+  function requestCompareDate(dateStr: string | undefined) {
+    if (!onReanalyzeDate) return;
+    const isCurrent = Boolean(dateStr);
+    const label = dateStr ? `luật hiện hành (${formatVnDate(dateStr)})` : "mốc ngày tự nhận trên hợp đồng";
+    setConfirmAction({
+      badge: isCurrent ? "Đối chiếu pháp luật hiện hành" : "Khôi phục mốc thời gian",
+      title: isCurrent ? `Rà soát lại theo luật hiện hành (${formatVnDate(dateStr)})?` : "Quay lại mốc ngày trên hợp đồng?",
+      body: isCurrent
+        ? `Hệ thống sẽ áp dụng khung pháp luật đang có hiệu lực tại ngày ${formatVnDate(dateStr)} để đối chiếu lại toàn bộ điều khoản trong hợp đồng này.`
+        : `Hệ thống sẽ rà soát lại hợp đồng theo ${label}.`,
+      note: "Tệp hợp đồng hiện tại sẽ được phân tích lại trong một phiên mới.",
+      confirmLabel: isCurrent ? "Đối chiếu luật hiện hành" : "Phân tích lại",
+      onConfirm: () => onReanalyzeDate(dateStr, activeId, filter),
+    });
   }
 
   return <main className="wrap result">
     <header className="heading">
-      <div>
+      <div className="heading-main">
         <h1 tabIndex={-1}>Kết quả rà soát{simulation && <span className="simulation">{simulation}</span>}</h1>
         <div className="meta">
           <span className="filename" title={fileName}>{fileName}</span>
-          <span>{counts.ALL} điều khoản cần lưu ý</span>
-          <span>Đang xem theo vai <b>{roles[role]}</b></span>
-          <button className="link" disabled={exporting} onClick={switchRole}>Đổi vai ⇄</button>
+          <span className="meta-sep" aria-hidden="true">·</span>
+          <span className="role-inline">Đang xem theo vai <b>{roles[role]}</b></span>
+          <button className="link switch-role-btn" disabled={exporting} onClick={switchRole}>Đổi vai ⇄</button>
         </div>
       </div>
       <div className="actions">
-        <button className="outline" onClick={onReset}>Kết thúc phiên</button>
+        <button className="link end-session-btn" onClick={onReset}>Kết thúc phiên</button>
         {onExportPdf && <button className="outline" onClick={onExportPdf} disabled={exporting}><Icon name="download"/>{exporting ? "Đang xuất…" : "Xuất PDF"}</button>}
         <button onClick={onExport} disabled={exporting}><Icon name="download"/>{exporting ? "Đang xuất…" : "Xuất báo cáo DOCX"}</button>
       </div>
     </header>
     {import.meta.env.MODE === "draft" && data.schema_version === "final_result_v1" &&
       <p className="draft-unavailable" role="status">Phiên này không có đề xuất sửa. Máy chủ chỉ trả kết quả rà soát.</p>}
+    {data.legal_context && <LegalContextBar ctx={data.legal_context} disabled={exporting}
+      onCompareDate={onReanalyzeDate ? requestCompareDate : undefined}/>}
+    <dialog
+      ref={confirmRef}
+      className="confirm-dialog"
+      aria-labelledby={confirmHeadingId}
+      onCancel={e => { e.preventDefault(); setConfirmAction(null); }}
+      onClick={e => { if (e.target === confirmRef.current) setConfirmAction(null); }}
+    >
+      {confirmAction && (
+        <div className="confirm-dialog-body">
+          <span className="confirm-dialog-badge">{confirmAction.badge}</span>
+          <h2 id={confirmHeadingId}>{confirmAction.title}</h2>
+          <p className="confirm-dialog-desc">{confirmAction.body}</p>
+          <p className="confirm-dialog-note">{confirmAction.note}</p>
+          <div className="actions">
+            <button type="button" className="outline" onClick={() => setConfirmAction(null)}>Hủy bỏ</button>
+            <button type="button" onClick={() => {
+              const fn = confirmAction.onConfirm;
+              setConfirmAction(null);
+              fn();
+            }}>{confirmAction.confirmLabel}</button>
+          </div>
+        </div>
+      )}
+    </dialog>
     <div className="filters" role="group" aria-label="Mức rủi ro">
       <strong>Mức rủi ro</strong>
       {(Object.keys(FILTERS) as RiskFilter[]).map(key =>
@@ -139,6 +207,7 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
         const title = r.needs_review ? FILTERS.REVIEW : r.risk_labels.map(labelName).join(", ");
         const splitAt = name.lastIndexOf(" ");
         return <button key={r.clause_id} tabIndex={activeId===r.clause_id ? 0 : -1} aria-current={activeId===r.clause_id} data-tone={group(r)}
+          title={`${name}: ${title}`}
           aria-label={name + ", " + title + ", " + FILTERS[group(r)]} onClick={() => choose(r.clause_id)}>
           <small>{splitAt > 0 ? name.slice(0,splitAt) : ""}</small>
           <b>{splitAt > 0 ? name.slice(splitAt+1) : name}</b><span>{title}</span>
@@ -180,7 +249,7 @@ function Review({data,role,fileName,initialId,initialFilter,onReset,onSwitch,onE
           "Không có điều khoản phù hợp với bộ lọc." : "Không phát hiện rủi ro trong phạm vi phân tích"}</p>}
       </section>
     </div>
-    <Notices/>
+    <Notices compact/>
   </main>;
 }
 
@@ -224,7 +293,7 @@ function Card({risk,data,display,locate}: {
       return source ? <Source key={id} source={source}/> : null;
     })}
     {risk.recommendation && <Draft value={risk.recommendation}/>}
-    {clause && <details><summary>Trích nguyên văn</summary><blockquote>{clause.original_text}</blockquote></details>}
+    {clause && <details className="original-quote-fold"><summary>Nguyên văn điều khoản trong hợp đồng</summary><blockquote>{clause.original_text}</blockquote></details>}
   </article>;
 }
 
@@ -274,4 +343,242 @@ function Source({source}: {source: FinalResult["citations"][number]}) {
       <form method="dialog" className="actions"><button>Đóng</button></form>
     </dialog>
   </>;
+}
+
+const DATE_SOURCE_LABELS: Record<string, string> = {
+  contract_signed_date: "tự nhận theo ngày ký hợp đồng",
+  contract_effective_from: "tự nhận theo ngày bắt đầu hiệu lực",
+  manual_override: "mốc ngày bạn chọn",
+  fallback_analysis_date: "mốc hiện hành mặc định",
+};
+
+const MILESTONE_FALLBACK: Record<string, { date: string; title: string; summary: string }> = {
+  ND157_2018_MIN_WAGE: {
+    date: "2019-01-01",
+    title: "Nghị định 157/2018/NĐ-CP thay thế Nghị định 141/2017/NĐ-CP",
+    summary: "Điều chỉnh tăng mức lương tối thiểu vùng áp dụng trong năm 2019 (Vùng I: 4.180.000 đ/tháng).",
+  },
+  ND90_2019_MIN_WAGE: {
+    date: "2020-01-01",
+    title: "Nghị định 90/2019/NĐ-CP thay thế Nghị định 157/2018/NĐ-CP",
+    summary: "Điều chỉnh tăng mức lương tối thiểu vùng áp dụng từ 01/01/2020 đến 30/06/2022 (Vùng I: 4.420.000 đ/tháng).",
+  },
+  ND28_2020_SANCTIONS: {
+    date: "2020-04-15",
+    title: "Nghị định 28/2020/NĐ-CP thay thế Nghị định 95/2013/NĐ-CP & Nghị định 88/2015/NĐ-CP",
+    summary: "Thay đổi khung xử phạt vi phạm hành chính về hợp đồng lao động, tiền lương và bảo hiểm xã hội.",
+  },
+  BLLD2019_EFFECTIVE: {
+    date: "2021-01-01",
+    title: "Bộ luật Lao động 2019 (45/2019/QH14) thay thế Bộ luật Lao động 2012 (10/2012/QH13)",
+    summary: "Bãi bỏ hợp đồng mùa vụ dưới 12 tháng, bổ sung thử việc tối đa 180 ngày cho người quản lý doanh nghiệp và mở rộng quyền đơn phương chấm dứt của người lao động.",
+  },
+  ND12_2022_SANCTIONS: {
+    date: "2022-01-17",
+    title: "Nghị định 12/2022/NĐ-CP thay thế Nghị định 28/2020/NĐ-CP",
+    summary: "Tăng mức xử phạt vi phạm hành chính đối với hành vi giữ bản chính giấy tờ, đặt cọc trái luật, trả lương chậm hoặc vi phạm thời giờ làm việc.",
+  },
+  ND38_2022_MIN_WAGE: {
+    date: "2022-07-01",
+    title: "Nghị định 38/2022/NĐ-CP thay thế Nghị định 90/2019/NĐ-CP",
+    summary: "Tăng lương tối thiểu vùng theo tháng (Vùng I: 4.680.000 đ/tháng) và lần đầu quy định mức lương tối thiểu theo giờ.",
+  },
+  ND13_2023_PERSONAL_DATA: {
+    date: "2023-07-01",
+    title: "Nghị định 13/2023/NĐ-CP về Bảo vệ dữ liệu cá nhân có hiệu lực",
+    summary: "Lần đầu đặt chuẩn bắt buộc về sự đồng ý, mục đích xử lý và bảo vệ dữ liệu cá nhân của người lao động.",
+  },
+  ND74_2024_MIN_WAGE: {
+    date: "2024-07-01",
+    title: "Nghị định 74/2024/NĐ-CP thay thế Nghị định 38/2022/NĐ-CP",
+    summary: "Tăng lương tối thiểu vùng từ 01/07/2024 (Vùng I: 4.960.000 đ/tháng; 23.800 đ/giờ).",
+  },
+  BHXH2024_BHYT2024_CD2024: {
+    date: "2025-07-01",
+    title: "Luật BHXH 2024, Luật BHYT sửa đổi 2024 & Luật Công đoàn 2024 thay thế/sửa đổi các luật 2012–2014",
+    summary: "Mở rộng đối tượng tham gia BHXH bắt buộc, thay mức lương cơ sở bằng mức tham chiếu và cập nhật quy định về BHYT, công đoàn.",
+  },
+  ND219_2025_FOREIGN_WORKERS: {
+    date: "2025-08-07",
+    title: "Nghị định 219/2025/NĐ-CP thay thế Nghị định 152/2020/NĐ-CP & Nghị định 70/2023/NĐ-CP",
+    summary: "Đổi mới quy định về giấy phép lao động và điều kiện tuyển dụng người lao động nước ngoài tại Việt Nam.",
+  },
+  ND293_2025_BVDLCN2025_VL2025: {
+    date: "2026-01-01",
+    title: "Nghị định 293/2025/NĐ-CP, Luật Bảo vệ dữ liệu cá nhân 2025 & Luật Việc làm 2025 có hiệu lực",
+    summary: "Áp dụng mức lương tối thiểu vùng mới năm 2026 (Vùng I: 5.310.000 đ/tháng), thay thế Nghị định 74/2024/NĐ-CP, Nghị định 13/2023/NĐ-CP và Luật Việc làm 2013.",
+  },
+  TTNCN2025_EFFECTIVE: {
+    date: "2026-07-01",
+    title: "Luật Thuế thu nhập cá nhân 2025 (109/2025/QH15) thay thế Luật Thuế TNCN 2007",
+    summary: "Áp dụng biểu thuế, mức giảm trừ và quy tắc khấu trừ thuế thu nhập cá nhân mới từ 01/07/2026.",
+  },
+  ND283_2026_SANCTIONS: {
+    date: "2026-09-10",
+    title: "Nghị định 283/2026/NĐ-CP thay thế Nghị định 12/2022/NĐ-CP",
+    summary: "Áp dụng khung xử phạt vi phạm hành chính mới nhất trong lĩnh vực lao động và bảo hiểm xã hội.",
+  },
+};
+
+function normalizeMilestone(m: NonNullable<LegalContext["crossed_milestones"]>[number]) {
+  const code = (m.date && MILESTONE_FALLBACK[m.date]) ? m.date
+    : (m.summary && MILESTONE_FALLBACK[m.summary]) ? m.summary
+    : (m.title && MILESTONE_FALLBACK[m.title]) ? m.title : null;
+  if (code) return MILESTONE_FALLBACK[code];
+  return { date: m.date || "", title: m.title || m.summary || "", summary: m.summary || "" };
+}
+
+function formatVnDate(iso?: string | null): string {
+  if (!iso || iso.length !== 10 || iso.indexOf("-") === -1) return iso ?? "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function LegalContextBar({ctx, disabled, onCompareDate}: {
+  ctx: LegalContext;
+  disabled?: boolean;
+  onCompareDate?: (dateStr: string | undefined) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const docs = ctx.applied_documents ?? [];
+  const expiredDocs = docs.filter(d => d.status === "EXPIRED_SINCE");
+  const activeDocs = docs.filter(d => d.status !== "EXPIRED_SINCE");
+  const milestones = (ctx.crossed_milestones ?? []).map(normalizeMilestone);
+  const newerLaws = ctx.newer_laws_now ?? [];
+
+  // Combine directly relevant transitions & newer-law updates without duplicates (keep clean & concise)
+  const impactItems: { key: string; date: string; title: string; summary: string; kind: "transition" | "newer" }[] = [];
+  const seenKeys = new Set<string>();
+  for (const m of milestones) {
+    const k = `${m.date}|${m.title.slice(0, 24)}`;
+    if (seenKeys.has(k)) continue;
+    seenKeys.add(k);
+    impactItems.push({ key: k, date: m.date, title: m.title, summary: m.summary, kind: "transition" });
+  }
+  for (const n of newerLaws) {
+    const dupDate = impactItems.some(it => it.date === n.effective_from && (
+      it.title.toLowerCase().includes(n.title.slice(0, 14).toLowerCase()) ||
+      n.title.toLowerCase().includes("bộ luật lao động 2019") && it.title.toLowerCase().includes("bộ luật lao động 2019") ||
+      n.title.toLowerCase().includes("293/2025") && it.title.toLowerCase().includes("293/2025") ||
+      n.title.toLowerCase().includes("bhxh 2024") && it.title.toLowerCase().includes("bhxh 2024")
+    ));
+    if (dupDate) continue;
+    const k = `${n.effective_from}|${n.title.slice(0, 24)}`;
+    if (seenKeys.has(k)) continue;
+    seenKeys.add(k);
+    impactItems.push({ key: k, date: n.effective_from, title: n.title, summary: n.summary, kind: "newer" });
+  }
+
+  const sourceLabel = DATE_SOURCE_LABELS[ctx.date_source] ?? ctx.date_source;
+  const docCount = docs.length || ctx.active_document_count || 0;
+  const hasDetails = docs.length > 0 || impactItems.length > 0;
+  const canCompareCurrent = Boolean(onCompareDate && ctx.is_historical_regime && ctx.reference_date);
+  const canRestoreAuto = Boolean(onCompareDate && ctx.date_source === "manual_override");
+
+  const summaryNote = expiredDocs.length > 0
+    ? `${expiredDocs.length} văn bản đã thay đổi hiện nay`
+    : milestones.length > 0
+      ? `đi qua ${milestones.length} mốc đổi luật`
+      : docCount > 0
+        ? `${docCount} văn bản áp dụng`
+        : sourceLabel;
+
+  return <section className={`legal-context-bar${open ? " is-open" : ""}`} aria-label="Khung pháp lý áp dụng">
+    <div className="lc-summary-row">
+      <div className="lc-summary-main">
+        <span className={`lc-dot${expiredDocs.length > 0 || milestones.length > 0 ? " is-warn" : ""}`} aria-hidden="true"/>
+        <span className="lc-date-pill">Mốc pháp lý <b>{formatVnDate(ctx.analysis_date)}</b></span>
+        <span className="lc-sep" aria-hidden="true">·</span>
+        <span className={`lc-note${expiredDocs.length > 0 || milestones.length > 0 ? " is-warn" : ""}`} title={sourceLabel}>{summaryNote}</span>
+      </div>
+      <div className="lc-summary-actions">
+        {canCompareCurrent && (
+          <button type="button" className="link lc-compare-btn" disabled={disabled}
+            title={`Rà soát lại theo luật hiện hành (${formatVnDate(ctx.reference_date)})`}
+            onClick={() => onCompareDate?.(ctx.reference_date)}>
+            So sánh luật hiện hành ⇄
+          </button>
+        )}
+        {canRestoreAuto && (
+          <button type="button" className="link lc-compare-btn" disabled={disabled}
+            onClick={() => onCompareDate?.(undefined)}>
+            Về mốc ngày hợp đồng ↺
+          </button>
+        )}
+        {hasDetails && (
+          <button type="button" className="outline lc-toggle-btn" aria-expanded={open}
+            onClick={() => setOpen(v => !v)}>
+            <span>{open ? "Thu gọn" : "Chi tiết khung pháp lý"}</span>
+            <span className="lc-chevron" aria-hidden="true"><Icon name="chevron"/></span>
+          </button>
+        )}
+      </div>
+    </div>
+
+    {hasDetails && (
+      <div className="lc-drawer-wrap" aria-hidden={!open}>
+        <div className="lc-drawer-inner">
+          <div className="lc-drawer">
+            {docs.length > 0 && (
+              <div className="lc-col">
+                <h3>Văn bản áp dụng trực tiếp ({formatVnDate(ctx.analysis_date)})</h3>
+                {expiredDocs.length > 0 && (
+                  <div className="lc-group">
+                    <p className="lc-group-title lc-expired-title">Đã hết hiệu lực / được thay thế ở hiện tại</p>
+                    <ul className="lc-doc-list">
+                      {expiredDocs.map(d => (
+                        <li key={d.document_id} className="lc-doc-item is-expired">
+                          <div className="lc-doc-top">
+                            <span className="lc-doc-name">{d.document_name}</span>
+                            <span className="lc-doc-dates">đến {formatVnDate(d.effective_to)}</span>
+                          </div>
+                          {d.replaced_by && (
+                            <div className="lc-doc-replace">
+                              → Hiện hành: <b>{d.replaced_by.document_name}</b> (từ {formatVnDate(d.replaced_by.effective_from)})
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {activeDocs.length > 0 && (
+                  <div className="lc-group">
+                    <p className="lc-group-title lc-active-title">Vẫn còn hiệu lực đến hiện tại</p>
+                    <ul className="lc-doc-list is-compact">
+                      {activeDocs.map(d => (
+                        <li key={d.document_id} className="lc-doc-item">
+                          <div className="lc-doc-top">
+                            <span className="lc-doc-name">{d.document_name}</span>
+                            <span className="lc-doc-dates">từ {formatVnDate(d.effective_from)}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {impactItems.length > 0 && (
+              <div className="lc-col">
+                <h3>Thay đổi luật ảnh hưởng trực tiếp đến hợp đồng này</h3>
+                <ul className="lc-timeline">
+                  {impactItems.map(item => (
+                    <li key={item.key} className={item.kind === "newer" ? "is-newer" : ""}>
+                      <div className="lc-time-head">
+                        {item.date && <span className="lc-time-tag">{formatVnDate(item.date)}</span>}
+                        <strong>{item.title}</strong>
+                      </div>
+                      {item.summary && item.summary !== item.title && <p>{item.summary}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
+  </section>;
 }

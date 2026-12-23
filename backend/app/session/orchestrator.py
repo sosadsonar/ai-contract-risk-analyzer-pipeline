@@ -239,7 +239,8 @@ def make_pipeline_runner(deps_factory, analysis_date_of: Callable[[Session], dat
                                 analysis_date=(analysis_date_of(session) if analysis_date_of
                                                else date.fromisoformat(session.analysis_date)),
                                 deps=deps, on_stage=stage_hook, check_cancel=check_cancel,
-                                resume=resume, into=art)
+                                resume=resume, into=art,
+                                override_analysis_date=getattr(session, "analysis_date_override", None))
         except ValidationReject as exc:
             _close(ledger, exc.code)
             raise

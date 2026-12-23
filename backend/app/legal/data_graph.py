@@ -75,21 +75,44 @@ class DataGraph:
         }
         self._idf_cache: dict[date, dict[str, float]] = {}
 
-    def _active(self, citation_id: str, as_of: date) -> bool:
+    def _active(
+        self,
+        citation_id: str,
+        as_of: date,
+        allowed_doc_ids: frozenset[str] | None = None,
+    ) -> bool:
         return any(
-            p.effective_from <= as_of and (p.effective_to is None or as_of <= p.effective_to)
+            p.effective_from <= as_of
+            and (p.effective_to is None or as_of <= p.effective_to)
+            and (allowed_doc_ids is None or p.document_id in allowed_doc_ids)
             for p in self._versions.get(citation_id, ())
         )
 
-    def neighbors(self, citation_id: str, *, as_of: date) -> tuple[GraphNeighbor, ...]:
-        """Both traversal directions, restricted to effective endpoints at analysis date."""
+    def neighbors(
+        self,
+        citation_id: str,
+        *,
+        as_of: date,
+        allowed_doc_ids: frozenset[str] | None = None,
+    ) -> tuple[GraphNeighbor, ...]:
+        """Both traversal directions, restricted to effective (and Venn-allowed) endpoints at analysis date."""
         if not isinstance(as_of, date) or isinstance(as_of, datetime):
             raise ValueError("data graph: as_of must be a date")
-        if not isinstance(citation_id, str) or not self._active(citation_id, as_of):
+        if not isinstance(citation_id, str) or not self._active(citation_id, as_of, allowed_doc_ids):
             return ()
         return tuple(
             item for item in self._adjacency.get(citation_id, ())
-            if self._active(item.citation_id, as_of)
+            if self._active(item.citation_id, as_of, allowed_doc_ids)
+        )
+
+    def supersession_chain(self, citation_id: str) -> tuple[GraphRelation, ...]:
+        """Return verified REPLACES/AMENDS relations involving `citation_id` across eras."""
+        if not isinstance(citation_id, str):
+            return ()
+        return tuple(
+            rel for rel in self.relations
+            if rel.edge_type in {"REPLACES", "AMENDS"}
+            and (rel.from_citation_id == citation_id or rel.to_citation_id == citation_id)
         )
 
     def _active_provision(self, citation_id: str, as_of: date) -> LegalProvision:
@@ -166,6 +189,7 @@ class DataGraph:
         graph_candidates: dict[str, tuple[float, BaselineCandidate]],
         telemetry: dict[str, Any],
         allow_guided_clause: bool = False,
+        allowed_doc_ids: frozenset[str] | None = None,
     ) -> int:
         """Unfold up to `stem_child_cap` new children under one deduplicated REFERS_TO colon stem."""
         if remaining_query_budget <= 0 or (
@@ -174,7 +198,7 @@ class DataGraph:
             return 0
         stem_id = stem_candidate.citation_id
         candidate_children = []
-        for n in self.neighbors(stem_id, as_of=as_of):
+        for n in self.neighbors(stem_id, as_of=as_of, allowed_doc_ids=allowed_doc_ids):
             telemetry["ops_count"] += 1
             if n.edge_type != "PARENT_OF" or n.direction != "FORWARD":
                 continue
@@ -235,6 +259,7 @@ class DataGraph:
         as_of: date,
         query_text: str = "",
         audit: dict[str, Any] | None = None,
+        allowed_doc_ids: frozenset[str] | None = None,
     ) -> tuple[BaselineCandidate, ...]:
         """Keep one-hop defaults; depth-2 stem experiments require explicit opt-in (OI-09 stays closed)."""
         import time
@@ -299,7 +324,7 @@ class DataGraph:
         graph_candidates: dict[str, tuple[float, BaselineCandidate]] = {}
         unique_stems: dict[str, tuple[float, BaselineCandidate]] = {}
         guided_stem_ids: set[str] = set()
-        edge_bonus = {"REFERS_TO": 0.30, "GUIDES": 0.25, "PARENT_OF": 0.15}
+        edge_bonus = {"REFERS_TO": 0.30, "AMENDS": 0.28, "GUIDES": 0.25, "PARENT_OF": 0.15, "REPLACES": 0.0}
         telemetry: dict[str, Any] = {
             "depth_reached": 0,
             "neighbors_examined": 0,
@@ -316,7 +341,7 @@ class DataGraph:
 
         # Depth 1: bounded 1-hop expansion per unique seed
         for seed in unique_seeds:
-            neighbors = list(self.neighbors(seed.citation_id, as_of=as_of))
+            neighbors = list(self.neighbors(seed.citation_id, as_of=as_of, allowed_doc_ids=allowed_doc_ids))
             neighbors.sort(key=lambda n: (
                 0 if (n.edge_type == "REFERS_TO" and n.direction == "FORWARD") else 1,
                 -pool_by_id[n.citation_id].baseline_score if n.citation_id in pool_by_id else 0.0,
@@ -393,6 +418,7 @@ class DataGraph:
                     graph_candidates,
                     telemetry,
                     allow_guided_clause=stem_id in guided_stem_ids,
+                    allowed_doc_ids=allowed_doc_ids,
                 )
                 if stem_id in guided_stem_ids:
                     added = unfolded_child_ids - previous_children
@@ -459,6 +485,8 @@ def get_candidates(
     labels: Sequence[str],
     analysis_date: date,
     cfg: Any,
+    *,
+    allowed_doc_ids: frozenset[str] | None = None,
 ) -> tuple[tuple[BaselineCandidate, ...], bool]:
     """Retrieve a baseline pool, optionally graph-expand it, and safely fallback."""
     if cfg.RETRIEVAL_FINAL_K != retriever.final_k:
@@ -474,7 +502,13 @@ def get_candidates(
                 masked_text += " trả lương chậm biện pháp khắc phục không thể trả lương đúng hạn"
                 if "COMPENSATION_BENEFITS" not in labels and can_extend_query_labels(labels):
                     labels = [*labels, "COMPENSATION_BENEFITS"]
-    baseline = retriever.retrieve(masked_text, labels, as_of=analysis_date)
+    if allowed_doc_ids is not None:
+        try:
+            baseline = retriever.retrieve(masked_text, labels, as_of=analysis_date, allowed_doc_ids=allowed_doc_ids)
+        except TypeError:
+            baseline = retriever.retrieve(masked_text, labels, as_of=analysis_date)
+    else:
+        baseline = retriever.retrieve(masked_text, labels, as_of=analysis_date)
     if graph is None or not getattr(cfg, "DATA_GRAPH_ENABLED", True):
         return baseline.baseline_pool, False
     try:
@@ -484,6 +518,7 @@ def get_candidates(
             cfg,
             as_of=analysis_date,
             query_text=masked_text,
+            allowed_doc_ids=allowed_doc_ids,
         ), False
     except Exception:
         return baseline.baseline_pool, True

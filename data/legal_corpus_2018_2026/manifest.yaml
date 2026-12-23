@@ -1,0 +1,9 @@
+analysis_until: '2027-02-28'
+checksums:
+  edges.jsonl: da5af7001dd044f3876b2ec75a7ece5e6ec1d7b533b19deaf271fb3081904a1d
+  label_map.yaml: 144abe1805a7e4751df78703f4d72cff050bb7ea36c6f873ffda71693e0dbc8f
+  provisions.jsonl: be95162d06ab33014004d145a8e9e9a6ca87d4bcd538f4c9202957ca2c1a83be
+corpus_version: acra_temporal_2018_2026_v2
+graph_version: data_graph_2018_2026_v2
+release_status: DRAFT
+timezone: Asia/Ho_Chi_Minh

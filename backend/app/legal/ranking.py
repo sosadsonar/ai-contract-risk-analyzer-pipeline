@@ -67,26 +67,27 @@ class RankedRetriever(BaselineRetriever):
         self.n2 = n2
         self.indexes = {}
 
-    def index(self, day):
-        cached = self.indexes.get(day)
+    def index(self, day, allowed_doc_ids=None):
+        cache_key = (day, frozenset(allowed_doc_ids) if allowed_doc_ids is not None else None)
+        cached = self.indexes.get(cache_key)
         if cached is None:
-            active = {p.citation_id: p for p in self._effective(day)}
+            active = {p.citation_id: p for p in self._effective(day, allowed_doc_ids=allowed_doc_ids)}
             parents = {":".join(p.parent_path[:-1]) for p in active.values() if len(p.parent_path) > 2}
             index = BM25Okapi([_tokens(index_text(p, active, self.variant.title)) or [""] for p in active.values()]) if active else None
             if index and self.variant.precompute:
                 index = TermScores(index)
             # The server can see many analysis dates. Retain only the current law snapshot.
             snapshot = active, parents, index
-            self.indexes = {day: snapshot}
+            self.indexes = {cache_key: snapshot}
             return snapshot
         return cached
 
-    def retrieve(self, text, clause_labels, *, as_of):
+    def retrieve(self, text, clause_labels, *, as_of, allowed_doc_ids=None):
         validate_labels(clause_labels)
         v = self.variant
         if v.other and clause_labels[0] == "OTHER":
-            return self.n2.retrieve(text, clause_labels, as_of=as_of)
-        active, parents, index = self.index(as_of)
+            return self.n2.retrieve(text, clause_labels, as_of=as_of, allowed_doc_ids=allowed_doc_ids)
+        active, parents, index = self.index(as_of, allowed_doc_ids=allowed_doc_ids)
         if not active:
             return BaselineResult((), ())
         scores = index.get_scores(_tokens(text))
@@ -124,27 +125,28 @@ CANDIDATE_FAST = Variant(fusion=True, title=True, other=True, backups=2, precomp
 
 
 class Hybrid:
-    def __init__(self, base, mode, hits, error):
+    def __init__(self, base, mode, hits, error, allowed_doc_ids=None):
         self.base = base
         self.final_k = base.final_k
         self.has_active = base.has_active
         self.mode = mode
         self.hits = hits
         self.error = error
+        self.allowed_doc_ids = allowed_doc_ids
 
     def retrieve(self, text, clause_labels, *, as_of):
         if self.error:
-            return self.base.retrieve(text, clause_labels, as_of=as_of)
+            return self.base.retrieve(text, clause_labels, as_of=as_of, allowed_doc_ids=self.allowed_doc_ids)
         if self.mode == "dense":
             order = [k for k, _ in self.hits]
             scores = dict(self.hits)
         else:
-            pool = self.base.retrieve(text, clause_labels, as_of=as_of).baseline_pool
+            pool = self.base.retrieve(text, clause_labels, as_of=as_of, allowed_doc_ids=self.allowed_doc_ids).baseline_pool
             ids = [p.citation_id for p in pool]
             scores = rrf([(k, 8 - i) for i, k in enumerate(ids)], self.hits)
             fixed = ids[:3] if self.mode == "protected" else []
             order = fixed + sorted(scores.keys() - set(fixed), key=lambda k: (-scores[k], k))
-        active = {p.citation_id: p for p in self.base._effective(as_of)}
+        active = {p.citation_id: p for p in self.base._effective(as_of, allowed_doc_ids=self.allowed_doc_ids)}
         candidates = []
         for rank, key in enumerate(order[:8], 1):
             p = active[key]

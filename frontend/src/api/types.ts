@@ -69,6 +69,50 @@ export interface Citation {
   clause?: string;
 }
 
+export interface LegalMilestone {
+  date: string;
+  title?: string;
+  summary: string;
+}
+
+export interface AppliedDocument {
+  document_id: string;
+  document_name: string;
+  effective_from: string;
+  effective_to?: string | null;
+  status: "STILL_EFFECTIVE" | "EXPIRED_SINCE";
+  replaced_by?: {
+    document_id: string;
+    document_name: string;
+    effective_from: string;
+  };
+}
+
+export interface NewerLawNote {
+  effective_from: string;
+  title: string;
+  summary: string;
+}
+
+export interface LegalContext {
+  analysis_date: string;
+  reference_date?: string;
+  is_historical_regime?: boolean;
+  date_source: string;
+  signed_date?: string | null;
+  effective_from?: string | null;
+  effective_to?: string | null;
+  active_scopes: string[];
+  active_scope_labels?: string[];
+  detected_signals?: string[];
+  crossed_milestones?: LegalMilestone[];
+  applied_documents?: AppliedDocument[];
+  newer_laws_now?: NewerLawNote[];
+  active_provision_count?: number;
+  total_corpus_provisions?: number;
+  active_document_count?: number;
+}
+
 /** GET /sessions/{id}/result (chỉ khi COMPLETED) */
 export interface FinalResult {
   schema_version: "final_result_v1" | "final_result_v2";
@@ -84,6 +128,7 @@ export interface FinalResult {
   disclaimer: string;
   data_notice: string;
   version_pins: Record<string, string | number> & { temperature: number };
+  legal_context?: LegalContext;
 }
 
 /** Body lỗi: {error:{code,message,retryable,details?}} */

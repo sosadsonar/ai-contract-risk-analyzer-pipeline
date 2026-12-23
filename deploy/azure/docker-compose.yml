@@ -1,0 +1,41 @@
+services:
+  acra:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: acra-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - PORT=7860
+      - SERVE_FRONTEND_DIST=true
+      - PDF_EXPORT_ENABLED=true
+      - TEMPORAL_CONTRACT_DATE_ENABLED=true
+      - VENN_SCOPE_FILTER_ENABLED=true
+    volumes:
+      # Persist the 2.26 GB ONNX Vietnamese embedding model across rebuilds/restarts
+      - acra_model_cache:/app/runtime
+    expose:
+      - "7860"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: acra-https
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - ACRA_DOMAIN=${ACRA_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - acra
+
+volumes:
+  acra_model_cache:
+  caddy_data:
+  caddy_config:

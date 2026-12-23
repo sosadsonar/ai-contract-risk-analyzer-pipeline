@@ -1,7 +1,7 @@
 """Ephemeral session content; only expiry tombstones survive process restart."""
 import asyncio
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from threading import RLock
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
@@ -22,6 +22,7 @@ class Session:
     updated_at: datetime
     last_activity_at: datetime
     analysis_date: str
+    analysis_date_override: date | None = None
     status: SessionStatus = SessionStatus.UPLOADED
     stage: Stage = Stage.UPLOAD
     failed_stage: Stage | None = None

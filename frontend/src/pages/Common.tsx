@@ -10,6 +10,7 @@ const paths = {
   file: "M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   upload: "M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5",
+  chevron: "M6 9l6 6 6-6",
 };
 export function Icon({name}:{name:keyof typeof paths}) {
   return <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none"
@@ -25,13 +26,33 @@ const modeNotice = {
   gemini: "Máy chủ nhận tệp và gửi nội dung đã che đến Gemini để phân tích.",
 };
 
-export function Notices() {
+export function Notices({compact = false}: {compact?: boolean}) {
   const runtime = useContext(RuntimeContext);
   const mode = USE_MOCK
     ? "Giao diện mô phỏng trong trình duyệt. Tệp không được gửi đi hoặc phân tích."
     : runtime
       ? modeNotice[runtime.mode] + " Phiên hết hạn sau " + runtime.ttl_minutes + " phút không hoạt động."
       : "Tệp được gửi đến máy chủ. Chưa xác định được chế độ xử lý và thời hạn phiên. Nội dung đã che có thể được gửi đến nhà cung cấp AI.";
+  const shortStatus = USE_MOCK
+    ? "Chế độ mô phỏng cục bộ"
+    : runtime
+      ? `Tự ẩn thông tin cá nhân · Phiên tự xóa sau ${runtime.ttl_minutes} phút`
+      : "Kết quả chỉ mang tính tham khảo · Tự ẩn thông tin cá nhân";
+  if (compact) {
+    return <aside className="notices notices-compact" aria-label="Lưu ý pháp lý và dữ liệu">
+      <details className="notices-fold">
+        <summary>
+          <span>{shortStatus}</span>
+          <span className="notices-more">Chi tiết lưu ý <Icon name="chevron"/></span>
+        </summary>
+        <div className="notices-body">
+          <p>{DISCLAIMER}</p>
+          <p>{DATA_NOTICE}</p>
+          <p role="status">{mode}</p>
+        </div>
+      </details>
+    </aside>;
+  }
   return <aside className="notices" aria-label="Lưu ý pháp lý và dữ liệu">
     <p>{DISCLAIMER}</p>
     <p>{DATA_NOTICE}</p>

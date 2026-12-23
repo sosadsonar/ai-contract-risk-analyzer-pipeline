@@ -403,12 +403,18 @@ def _validate_inputs(role: str, items: list[RiskItemIn], candidates: dict[str, L
             raise ValueError(f"candidate_ids không có trong catalog: {missing[:3]}")
 
 
-def _batch_request(role: str, batch: list[RiskItemIn], candidates: dict[str, LegalCandidate]) -> dict:
+def _batch_request(
+    role: str,
+    batch: list[RiskItemIn],
+    candidates: dict[str, LegalCandidate],
+    *,
+    legal_context: Mapping[str, object] | None = None,
+) -> dict:
     used: dict[str, dict] = {}
     for it in batch:  # catalog dedupe: mỗi candidate một lần, chỉ gồm ID mà batch tham chiếu
         for cid in it.candidate_ids:
             used.setdefault(cid, candidates[cid].to_payload())
-    return build_request(role, [i.to_payload() for i in batch], used)
+    return build_request(role, [i.to_payload() for i in batch], used, legal_context=legal_context)
 
 
 
@@ -525,6 +531,7 @@ async def analyze_risks(
     ledger: CallLedger,
     cfg,
     cancel: Optional[Callable[[], bool]] = None,
+    legal_context: Mapping[str, object] | None = None,
 ) -> RiskOutput:
     """Phân tích theo lô (RISK_BATCH_SIZE), song song ≤ LLM_PARALLELISM, kiểm cancel TRƯỚC mỗi lô.
 
@@ -553,20 +560,20 @@ async def analyze_risks(
     def messages_for(batch):
         nonlocal pay_prompt_used
         if not bounded_local or len(batch) != 1:
-            return build_messages(_batch_request(role, batch, candidates))
+            return build_messages(_batch_request(role, batch, candidates, legal_context=legal_context))
         from app.legal.data_graph import _dev_wage_exit_query
 
         item = batch[0]
         if _dev_wage_exit_query(item.masked_text) == item.masked_text:
             from app.ai.local_review import guidance
 
-            messages = build_messages(_batch_request(role, batch, candidates))
+            messages = build_messages(_batch_request(role, batch, candidates, legal_context=legal_context))
             messages[0]["content"] += guidance(item, role)
             return messages
         pay_prompt_used = True
         scoped = {key: replace(c, content=c.scoped_content or c.content)
                   for key, c in candidates.items() if key in item.candidate_ids}
-        messages = build_messages(_batch_request(role, batch, scoped))
+        messages = build_messages(_batch_request(role, batch, scoped, legal_context=legal_context))
         messages[0]["content"] += (
             "\nPhân biệt quyền nghỉ không báo trước của người lao động với điều kiện chậm trả lương. "
             "Đọc câu dẫn và ngoại lệ. Chỉ nêu bất lợi cụ thể cho vai đang xét. "

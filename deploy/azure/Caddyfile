@@ -1,0 +1,4 @@
+{$ACRA_DOMAIN} {
+    encode gzip zstd
+    reverse_proxy acra:7860
+}

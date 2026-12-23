@@ -6,7 +6,15 @@ from datetime import date
 
 from app.risk.local_bounds import norm, single_term
 
-_TABLES = {"ND293_2025:art3:cl1", "ND399_2026:art3:cl1"}
+_TABLES = {
+    "ND141_2017:art3:cl1",
+    "ND157_2018:art3:cl1",
+    "ND90_2019:art3:cl1",
+    "ND38_2022:art3:cl1",
+    "ND74_2024:art3:cl1",
+    "ND293_2025:art3:cl1",
+    "ND399_2026:art3:cl1",
+}
 _GROSS_MONTHLY = re.compile(
     r"(?:\d+(?:\.\d+)*[.:)] )?mức lương (?:của công việc|theo công việc|theo chức danh|cơ bản) là "
     r"(\d{1,3}(?:\.\d{3}){1,3}) đồng/tháng trước khi trừ (?:thuế|bảo hiểm)(?: và (?:thuế|bảo hiểm))?\.?",

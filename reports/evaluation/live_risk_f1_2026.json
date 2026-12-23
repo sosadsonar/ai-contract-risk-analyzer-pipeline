@@ -1,0 +1,453 @@
+{
+  "timestamp": "2026-12-23T18:00:03",
+  "model_id": "live-gemini",
+  "corpus": "legal_corpus_2018_2026 (53 docs / 7,576 provisions / 172 edges)",
+  "multi_era_binary": {
+    "tp": 14,
+    "fp": 1,
+    "fn": 1,
+    "tn": 10,
+    "precision": 0.9333333333333333,
+    "recall": 0.9333333333333333,
+    "f1": 0.9333333333333333
+  },
+  "multi_era_label": {
+    "tp": 14,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.9333333333333333,
+    "recall": 0.9333333333333333,
+    "micro_f1": 0.9333333333333333,
+    "macro_f1": 0.8888888888888888
+  },
+  "paired_controls": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 0,
+    "tn": 2,
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1": 0.8571428571428571
+  },
+  "combined_risk_detection": {
+    "tp": 17,
+    "fp": 2,
+    "fn": 1,
+    "tn": 12,
+    "precision": 0.8947368421052632,
+    "recall": 0.9444444444444444,
+    "f1": 0.918918918918919
+  },
+  "citation_grounding_rate": 0.9333333333333333,
+  "cross_era_leak_rate": 0.0,
+  "temporal_flip": {
+    "probation_120d_2019_risk": true,
+    "probation_120d_2026_clean": false,
+    "min_wage_4m3_2019_clean": false,
+    "min_wage_4m3_2026_risk": true
+  },
+  "docs": [
+    {
+      "file": "01_HDLD_2019_LichSu_BLLD2012.docx",
+      "analysis_date": "2019-06-15",
+      "elapsed_s": 17.53,
+      "model_id": null,
+      "tp": 5,
+      "fp": 1,
+      "fn": 0,
+      "tn": 5,
+      "clauses": [
+        {
+          "clause_id": "cl_0010",
+          "gold": [
+            "CONTRACT_TERM_TYPE"
+          ],
+          "pred": [
+            "CONTRACT_TERM_TYPE"
+          ],
+          "severity": "MEDIUM",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLLD2012:art22:cl1"
+          ]
+        },
+        {
+          "clause_id": "cl_0011",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0013",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0014",
+          "gold": [
+            "PROBATION"
+          ],
+          "pred": [
+            "PROBATION"
+          ],
+          "severity": "HIGH",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLLD2012:art27:cl1"
+          ]
+        },
+        {
+          "clause_id": "cl_0016",
+          "gold": [],
+          "pred": [
+            "WAGE_AMOUNT_COMPONENTS"
+          ],
+          "severity": "HIGH",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "ND157_2018:art3:cl1"
+          ]
+        },
+        {
+          "clause_id": "cl_0017",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0019",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0020",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0022",
+          "gold": [
+            "PERSONAL_DATA_PRIVACY"
+          ],
+          "pred": [
+            "PERSONAL_DATA_PRIVACY"
+          ],
+          "severity": "MEDIUM",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLDS2015:art38:cl2"
+          ]
+        },
+        {
+          "clause_id": "cl_0024",
+          "gold": [
+            "DEPOSIT_DOCUMENT_HELD"
+          ],
+          "pred": [
+            "DEPOSIT_DOCUMENT_HELD"
+          ],
+          "severity": "HIGH",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLLD2012:art20:cl1"
+          ]
+        },
+        {
+          "clause_id": "cl_0025",
+          "gold": [
+            "PENALTY_DEDUCTION_DAMAGES"
+          ],
+          "pred": [
+            "PENALTY_DEDUCTION_DAMAGES"
+          ],
+          "severity": "HIGH",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLLD2012:art128:cl2",
+            "BLLD2012:art101:cl1"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02_HDLD_2024_GiaoThoi_2024_2026.docx",
+      "analysis_date": "2024-08-01",
+      "elapsed_s": 11.48,
+      "model_id": null,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 5,
+      "clauses": [
+        {
+          "clause_id": "cl_0009",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0010",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0012",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0013",
+          "gold": [
+            "BONUS_BENEFITS"
+          ],
+          "pred": [
+            "BONUS_BENEFITS"
+          ],
+          "severity": "MEDIUM",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLLD2019:art104:cl1"
+          ]
+        },
+        {
+          "clause_id": "cl_0015",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0016",
+          "gold": [
+            "WORKING_HOURS_OVERTIME"
+          ],
+          "pred": [
+            "WORKING_HOURS_OVERTIME"
+          ],
+          "severity": "HIGH",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLLD2019:art107:cl2:pta",
+            "ND145_2020:art59:cl1"
+          ]
+        },
+        {
+          "clause_id": "cl_0018",
+          "gold": [],
+          "pred": [],
+          "severity": null,
+          "evidence_status": null,
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0020",
+          "gold": [
+            "PERSONAL_DATA_PRIVACY"
+          ],
+          "pred": [
+            "PERSONAL_DATA_PRIVACY"
+          ],
+          "severity": "MEDIUM",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "ND13_2023:art11:cl1",
+            "ND13_2023:art9:cl1"
+          ]
+        },
+        {
+          "clause_id": "cl_0022",
+          "gold": [
+            "PENALTY_DEDUCTION_DAMAGES",
+            "TERMINATION_GROUNDS_NOTICE",
+            "WAIVER_RIGHTS_DISPUTE"
+          ],
+          "pred": [
+            "PENALTY_DEDUCTION_DAMAGES"
+          ],
+          "severity": "HIGH",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLLD2019:art127:cl2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "03_HDLD_2026_ChuyenBiet_NuocNgoai_TNCN.docx",
+      "analysis_date": "2026-08-15",
+      "elapsed_s": 10.73,
+      "model_id": null,
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "tn": 0,
+      "clauses": [
+        {
+          "clause_id": "cl_0009",
+          "gold": [
+            "CONTRACT_FORM_RULES",
+            "CONTRACT_TERM_TYPE"
+          ],
+          "pred": [
+            "CONTRACT_TERM_TYPE"
+          ],
+          "severity": "MEDIUM",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BLLD2019:art151:cl2"
+          ]
+        },
+        {
+          "clause_id": "cl_0011",
+          "gold": [
+            "PROBATION"
+          ],
+          "pred": [],
+          "severity": null,
+          "evidence_status": "INSUFFICIENT_EVIDENCE",
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0013",
+          "gold": [
+            "PAYMENT_TIMING_METHOD",
+            "WAGE_AMOUNT_COMPONENTS"
+          ],
+          "pred": [
+            "PERSONAL_DATA_PRIVACY",
+            "WAGE_AMOUNT_COMPONENTS"
+          ],
+          "severity": null,
+          "evidence_status": "INSUFFICIENT_EVIDENCE",
+          "citations": []
+        },
+        {
+          "clause_id": "cl_0015",
+          "gold": [
+            "OSH_OBLIGATION",
+            "PENALTY_DEDUCTION_DAMAGES"
+          ],
+          "pred": [
+            "OSH_OBLIGATION"
+          ],
+          "severity": "HIGH",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "ATVSLD2015:art23:cl3:ptb"
+          ]
+        },
+        {
+          "clause_id": "cl_0016",
+          "gold": [
+            "DISCRIMINATION_PROTECTED_GROUPS",
+            "WAIVER_RIGHTS_DISPUTE"
+          ],
+          "pred": [
+            "WAIVER_RIGHTS_DISPUTE"
+          ],
+          "severity": "HIGH",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "CD2024:art5:cl1",
+            "BLLD2019:art170:cl1"
+          ]
+        },
+        {
+          "clause_id": "cl_0018",
+          "gold": [
+            "PERSONAL_DATA_PRIVACY"
+          ],
+          "pred": [
+            "PERSONAL_DATA_PRIVACY"
+          ],
+          "severity": "MEDIUM",
+          "evidence_status": "SUPPORTED",
+          "citations": [
+            "BVDLCN2025:art9:cl1",
+            "ND356_2025:art18:cl3"
+          ]
+        }
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "case_id": "PEN-01",
+      "expected": "RISK",
+      "target_label": "PENALTY_DEDUCTION_DAMAGES",
+      "detected_target": true,
+      "all_labels": [
+        "PENALTY_DEDUCTION_DAMAGES"
+      ],
+      "elapsed_s": 4.85
+    },
+    {
+      "case_id": "PEN-02",
+      "expected": "CONTROL",
+      "target_label": "PENALTY_DEDUCTION_DAMAGES",
+      "detected_target": false,
+      "all_labels": [],
+      "elapsed_s": 4.6
+    },
+    {
+      "case_id": "PROB-01",
+      "expected": "RISK",
+      "target_label": "PROBATION",
+      "detected_target": true,
+      "all_labels": [
+        "PROBATION"
+      ],
+      "elapsed_s": 4.64
+    },
+    {
+      "case_id": "PROB-02",
+      "expected": "CONTROL",
+      "target_label": "PROBATION",
+      "detected_target": false,
+      "all_labels": [],
+      "elapsed_s": 5.41
+    },
+    {
+      "case_id": "TERM-01",
+      "expected": "RISK",
+      "target_label": "TERMINATION_GROUNDS_NOTICE",
+      "detected_target": true,
+      "all_labels": [
+        "TERMINATION_GROUNDS_NOTICE"
+      ],
+      "elapsed_s": 12.15
+    },
+    {
+      "case_id": "TERM-02",
+      "expected": "CONTROL",
+      "target_label": "TERMINATION_GROUNDS_NOTICE",
+      "detected_target": true,
+      "all_labels": [
+        "TERMINATION_GROUNDS_NOTICE"
+      ],
+      "elapsed_s": 7.63
+    }
+  ]
+}

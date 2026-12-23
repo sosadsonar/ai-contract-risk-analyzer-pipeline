@@ -87,11 +87,12 @@ class BaselineRetriever:
         self.final_k = final_k
         self.seed_k = seed_k
 
-    def _effective(self, as_of: date) -> list[LegalProvision]:
+    def _effective(self, as_of: date, allowed_doc_ids=None) -> list[LegalProvision]:
         active = [
             provision for provision in self._corpus.provisions
             if provision.effective_from <= as_of
             and (provision.effective_to is None or as_of <= provision.effective_to)
+            and (allowed_doc_ids is None or provision.document_id in allowed_doc_ids)
         ]
         # Validated versions cannot overlap. Assert again at the selection boundary.
         if len({provision.citation_id for provision in active}) != len(active):
@@ -102,7 +103,7 @@ class BaselineRetriever:
         """Check availability without adding or ranking any provision."""
         return any(item.citation_id == citation_id for item in self._effective(as_of))
 
-    def retrieve(self, text: str, clause_labels: Sequence[str], *, as_of: date) -> BaselineResult:
+    def retrieve(self, text: str, clause_labels: Sequence[str], *, as_of: date, allowed_doc_ids=None) -> BaselineResult:
         """Normalize BM25 across *date-valid* records, then rank by TDD §14.5.
 
         For multiple labels, use the strongest explicitly configured weight.
@@ -113,7 +114,7 @@ class BaselineRetriever:
         if not isinstance(text, str):
             raise ValueError("retriever: query text must be a string")
         validate_labels(clause_labels)
-        active = self._effective(as_of)
+        active = self._effective(as_of, allowed_doc_ids=allowed_doc_ids)
         if not active:
             return BaselineResult((), ())
 

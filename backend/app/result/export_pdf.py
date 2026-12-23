@@ -96,6 +96,62 @@ def export_pdf(
         parts.append(f"<p>{_e(processing_notice)}</p>")
     parts.append("</div>")
 
+    if model.legal_context:
+        lc = model.legal_context
+
+        def _fmt_vn(iso_s: str | None) -> str:
+            if not iso_s or len(iso_s) != 10 or iso_s.count("-") != 2:
+                return iso_s or ""
+            y, m, d = iso_s.split("-")
+            return f"{d}/{m}/{y}"
+
+        source_map = {
+            "contract_signed_date": "tự động nhận diện từ ngày ký hợp đồng",
+            "contract_effective_from": "tự động nhận diện từ ngày bắt đầu hiệu lực hợp đồng",
+            "manual_override": "mốc ngày do người dùng chọn",
+            "fallback_analysis_date": "ngày phân tích mặc định",
+        }
+        src_label = source_map.get(str(lc.get("date_source", "")), str(lc.get("date_source", "")))
+        parts.append("<h2>Khung pháp lý áp dụng &amp; Đối chiếu hiện tại</h2>")
+        parts.append("<div class='notice'>")
+        parts.append(
+            f"<p><b>Mốc pháp lý áp dụng:</b> {_e(_fmt_vn(str(lc.get('analysis_date', info.analysis_date))))} "
+            f"({_e(src_label)})</p>"
+        )
+        applied_docs = lc.get("applied_documents") or []
+        expired_docs = [d for d in applied_docs if d.get("status") == "EXPIRED_SINCE"]
+        active_docs = [d for d in applied_docs if d.get("status") != "EXPIRED_SINCE"]
+        if expired_docs:
+            parts.append("<p><b>Văn bản có hiệu lực tại mốc hợp đồng nhưng đã hết hiệu lực ở hiện tại:</b></p>")
+            for d in expired_docs:
+                repl = d.get("replaced_by")
+                line = f"{d.get('document_name', '')} (hiệu lực đến {_fmt_vn(d.get('effective_to'))})"
+                if repl:
+                    line += f" → Hiện nay thay bằng: {repl.get('document_name', '')} (từ {_fmt_vn(repl.get('effective_from'))})"
+                parts.append(f"<p>• {_e(line)}</p>")
+        if active_docs:
+            names = "; ".join(str(d.get("document_name", "")) for d in active_docs)
+            parts.append(f"<p><b>Văn bản vẫn còn hiệu lực đến hiện tại:</b> {_e(names)}.</p>")
+        milestones = lc.get("crossed_milestones") or []
+        if milestones:
+            parts.append("<p><b>Thay đổi pháp luật trong thời gian thực hiện hợp đồng:</b></p>")
+            for m in milestones:
+                dt = _fmt_vn(m.get("date"))
+                title = str(m.get("title") or m.get("summary") or "")
+                summary = str(m.get("summary") or "")
+                head = f"Từ {dt} — {title}" if dt else title
+                body = f"{head}: {summary}" if summary and summary != title else head
+                parts.append(f"<p>• {_e(body)}</p>")
+        newer = lc.get("newer_laws_now") or []
+        if newer:
+            parts.append("<p><b>Quy định mới ở hiện tại (chưa có tại mốc hợp đồng):</b></p>")
+            for item in newer:
+                parts.append(
+                    f"<p>• <b>Từ {_e(_fmt_vn(item.get('effective_from')))} — {_e(str(item.get('title', '')))}:</b> "
+                    f"{_e(str(item.get('summary', '')))}</p>"
+                )
+        parts.append("</div>")
+
     if model.summary is not None:
         s = model.summary
         parts.append("<h2>Tóm tắt kết quả</h2>")

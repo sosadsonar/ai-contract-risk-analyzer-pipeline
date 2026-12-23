@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.clause.structure_parser import ARTICLE, NUMBERED, ordinal_key, parse_structure
+from app.result.draft_templates import _DOC_NAMES as _ALL_DOC_NAMES
 from app.result.drafts import checked_recommendation
 
 logger = logging.getLogger(__name__)
@@ -41,13 +42,7 @@ NEEDS_REVIEW_MESSAGE = "Nghi ngờ, cần xem xét: hệ thống chưa thể xá
 _ARTICLE = re.compile(r"^\s*(Điều|DIEU)\s+(\d+[a-zA-ZđĐ]?)", re.IGNORECASE)
 _NUMBERED = re.compile(r"^\s*(?:Khoản\s+)?([0-9]+(?:\.[0-9]+)+)(?=[.\s:)]|$)", re.IGNORECASE)
 _BLLD2019_TITLES = {"Bộ luật Lao động số 45/2019/QH14", "Bộ luật Lao động 2019"}
-_POINT_TITLES = {
-    "BLLD2019": _BLLD2019_TITLES,
-    "BHXH2024": {"Luật Bảo hiểm xã hội số 41/2024/QH15"},
-    "ATVSLD2015": {"Luật An toàn, vệ sinh lao động số 84/2015/QH13"},
-    "BLDS2015": {"Bộ luật Dân sự số 91/2015/QH13"},
-    "ND2832026": {"Nghị định số 283/2026/NĐ-CP"},
-}
+_POINT_TITLES = _ALL_DOC_NAMES
 _POINT = re.compile(r"([A-Z0-9_]+):art([0-9]+):cl([0-9]+):pt([a-zđ])")
 
 # Nhãn severity hiển thị
@@ -161,6 +156,7 @@ class ReportModel:
     disclaimer: str                # bắt buộc (FR-25)
     data_notice: str               # bắt buộc (FR-25)
     summary: ReportSummary | None = None
+    legal_context: dict[str, Any] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -395,5 +391,6 @@ def build_report_model(final_result: dict[str, Any]) -> ReportModel:
         no_risk_message=no_risk_message,
         disclaimer=disclaimer,
         data_notice=data_notice,
+        legal_context=final_result.get("legal_context"),
     )
 

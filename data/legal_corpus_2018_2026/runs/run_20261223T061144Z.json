@@ -1,0 +1,28 @@
+{
+  "run_id": "20261223T061144Z",
+  "timestamp": "2026-12-23T06:32:40Z",
+  "corpus_version": "acra_temporal_2018_2026_v2",
+  "documents_count": 53,
+  "provisions_count": 7250,
+  "manual_edges_count": 120,
+  "graph_relations_count": 239,
+  "quarantined_docs": 34,
+  "relation_candidates": 97,
+  "diff": {
+    "added_count": 0,
+    "removed_count": 0,
+    "modified_count": 0,
+    "unchanged_count": 7250,
+    "total_after": 7250,
+    "added_sample": [],
+    "removed_sample": [],
+    "modified_sample": []
+  },
+  "vector_index": {
+    "status": "SWAPPED",
+    "total_vectors": 7250,
+    "reused_vectors": 1740,
+    "encoded_vectors": 5510,
+    "index_bytes": 40787968
+  }
+}

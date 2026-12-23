@@ -304,6 +304,65 @@ describe("NHÓM 6", () => {
     expect(html).toContain("Không phát hiện rủi ro trong phạm vi phân tích");
     expect(html).not.toContain("an toàn");
   });
+
+  it("renders a clean user-friendly legal context bar without Venn jargon or raw milestone IDs", () => {
+    const html = renderToStaticMarkup(
+      <Result
+        data={{
+          ...data,
+          legal_context: {
+            analysis_date: "2022-01-10",
+            reference_date: "2026-12-23",
+            is_historical_regime: true,
+            date_source: "contract_effective_from",
+            active_scopes: ["common"],
+            applied_documents: [
+              {
+                document_id: "ND90_2019",
+                document_name: "Nghị định số 90/2019/NĐ-CP",
+                effective_from: "2020-01-01",
+                effective_to: "2022-06-30",
+                status: "EXPIRED_SINCE",
+                replaced_by: {
+                  document_id: "ND293_2025",
+                  document_name: "Nghị định số 293/2025/NĐ-CP",
+                  effective_from: "2026-01-01",
+                },
+              },
+              {
+                document_id: "BLLD2019",
+                document_name: "Bộ luật Lao động số 45/2019/QH14",
+                effective_from: "2021-01-01",
+                effective_to: null,
+                status: "STILL_EFFECTIVE",
+              },
+            ],
+            crossed_milestones: [
+              {
+                date: "2022-07-01",
+                title: "Nghị định 38/2022/NĐ-CP thay thế Nghị định 90/2019/NĐ-CP",
+                summary: "Tăng lương tối thiểu vùng theo tháng và lần đầu quy định mức lương tối thiểu theo giờ.",
+              },
+            ],
+          },
+        }}
+        sessionId={data.session_id}
+        role="EMPLOYEE"
+        fileName="hd-2022.pdf"
+        onReset={() => {}}
+        onSwitch={() => {}}
+        onReanalyzeDate={() => {}}
+        onExport={() => {}}
+      />
+    );
+    expect(html).toContain("10/01/2022");
+    expect(html).toContain("1 văn bản đã thay đổi hiện nay");
+    expect(html).toContain("So sánh luật hiện hành");
+    expect(html).toContain("Chi tiết khung pháp lý");
+    expect(html).toContain('class="confirm-dialog"');
+    expect(html).not.toContain("Venn");
+    expect(html).not.toContain("ND38_2022_MIN_WAGE");
+  });
 });
 
 describe("deployment notices", () => {

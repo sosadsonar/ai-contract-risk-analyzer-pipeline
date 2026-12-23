@@ -169,8 +169,10 @@ _PATTERNS_HEURISTIC: list[tuple[PiiType, re.Pattern[str]]] = [
         PiiType.PERSON_NAME,
         re.compile(
             r"(?i:đại[ \t]+diện(?:[ \t]+(?:bởi|là|theo[ \t]+pháp[ \t]+luật))?|"
-            r"người[ \t]+lao[ \t]+động|nlđ)"
+            r"người[ \t]+lao[ \t]+động|nlđ|"
+            r"bên[ \t]+b(?:[ \t]*\([^)\r\n]{1,40}\))?)"
             + _SEP
+            + rf"(?!\s*(?i:công[ \t]+ty|tổng[ \t]+công[ \t]+ty|tập[ \t]+đoàn|doanh[ \t]+nghiệp|hợp[ \t]+đồng|người[ \t]+lao[ \t]+động)\b)"
             + rf"(?:{_HONORIFIC}[ \t]+)?(?P<v>{_name(2)})"
         ),
     ),

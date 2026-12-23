@@ -47,6 +47,60 @@ def export_docx(model: ReportModel, *, processing_notice: str | None = None, com
     if processing_notice:
         doc.add_paragraph(processing_notice)
 
+    if model.legal_context:
+        lc = model.legal_context
+
+        def _fmt_vn(iso_s: str | None) -> str:
+            if not iso_s or len(iso_s) != 10 or iso_s.count("-") != 2:
+                return iso_s or ""
+            y, m, d = iso_s.split("-")
+            return f"{d}/{m}/{y}"
+
+        doc.add_heading("Khung pháp lý áp dụng & Đối chiếu hiện tại", level=1)
+        source_map = {
+            "contract_signed_date": "tự động nhận diện từ ngày ký hợp đồng",
+            "contract_effective_from": "tự động nhận diện từ ngày bắt đầu hiệu lực hợp đồng",
+            "manual_override": "mốc ngày do người dùng chọn",
+            "fallback_analysis_date": "ngày phân tích mặc định",
+        }
+        src_label = source_map.get(str(lc.get("date_source", "")), str(lc.get("date_source", "")))
+        doc.add_paragraph(
+            f"Mốc thời điểm pháp lý áp dụng: {_fmt_vn(str(lc.get('analysis_date', info.analysis_date)))} ({src_label})."
+        )
+        applied_docs = lc.get("applied_documents") or []
+        expired_docs = [d for d in applied_docs if d.get("status") == "EXPIRED_SINCE"]
+        active_docs = [d for d in applied_docs if d.get("status") != "EXPIRED_SINCE"]
+        if expired_docs:
+            doc.add_paragraph("Văn bản có hiệu lực tại mốc hợp đồng nhưng đã hết hiệu lực / được thay thế ở hiện tại:")
+            for d in expired_docs:
+                repl = d.get("replaced_by")
+                line = f"• {d.get('document_name', '')} (hiệu lực đến {_fmt_vn(d.get('effective_to'))})"
+                if repl:
+                    line += f" → Hiện nay áp dụng: {repl.get('document_name', '')} (từ {_fmt_vn(repl.get('effective_from'))})"
+                doc.add_paragraph(line)
+        if active_docs:
+            doc.add_paragraph(
+                "Văn bản áp dụng vẫn còn hiệu lực đến hiện tại: "
+                + "; ".join(str(d.get("document_name", "")) for d in active_docs) + "."
+            )
+        milestones = lc.get("crossed_milestones") or []
+        if milestones:
+            doc.add_paragraph("Thay đổi pháp luật trong thời gian thực hiện hợp đồng:")
+            for m in milestones:
+                title = m.get("title") or m.get("summary") or ""
+                detail = m.get("summary") or ""
+                dt = _fmt_vn(m.get("date"))
+                prefix = f"Từ {dt} — " if dt else ""
+                body = f"{prefix}{title}: {detail}" if detail and detail != title else f"{prefix}{title}"
+                doc.add_paragraph(f"• {body}")
+        newer = lc.get("newer_laws_now") or []
+        if newer:
+            doc.add_paragraph("Quy định mới có hiệu lực ở hiện tại (chưa áp dụng tại mốc ngày của hợp đồng):")
+            for item in newer:
+                doc.add_paragraph(
+                    f"• Từ {_fmt_vn(item.get('effective_from'))} — {item.get('title', '')}: {item.get('summary', '')}"
+                )
+
     if model.summary is not None:
         s = model.summary
         doc.add_heading("Tóm tắt", level=1)

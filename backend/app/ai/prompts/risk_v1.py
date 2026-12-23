@@ -214,9 +214,11 @@ def build_request(
     role: str,
     items: list[dict],
     candidates: Mapping[str, dict],
+    *,
+    legal_context: Mapping[str, object] | None = None,
 ) -> dict:
     """`items` đã ở dạng dict gửi đi; `candidates` chỉ gồm ID mà ít nhất một item tham chiếu (dedupe)."""
-    return {
+    req = {
         "schema_version": REQUEST_SCHEMA_VERSION,
         "role": role,
         "risk_taxonomy": [{"label": n, "definition": RISK_LABEL_DEFINITIONS[n]} for n in RISK_LABELS],
@@ -224,6 +226,9 @@ def build_request(
         "candidates": dict(candidates),
         "items": items,
     }
+    if legal_context:
+        req["legal_context"] = dict(legal_context)
+    return req
 
 
 def build_messages(request: dict) -> list[dict]:

@@ -9,6 +9,7 @@ Chế độ:
 """
 import asyncio
 import logging
+import os
 import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -16,6 +17,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.ai.dev_fake_client import FAKE_MODEL_ID
 from app.ai.factory import make_provider
@@ -143,8 +146,31 @@ app = FastAPI(title="AI Contract Risk Analyzer API", version="0.1.0", lifespan=l
 app.include_router(health_router)
 app.include_router(sessions_router)
 
+_SERVE_UI = os.getenv("SERVE_FRONTEND_DIST", "").strip().lower() in {"1", "true", "yes"}
+_FRONTEND_DIST = Path(os.getenv("FRONTEND_DIST_DIR") or (_ROOT / "frontend" / "dist")).resolve()
+_FRONTEND_INDEX = _FRONTEND_DIST / "index.html"
 
-@app.get("/")
-def root():
-    mode = "pipeline" if getattr(app.state, "pipeline_enabled", False) else "dev sample"
-    return {"message": f"AI Contract Risk Analyzer API ({mode})"}
+if _SERVE_UI and _FRONTEND_INDEX.is_file():
+    _assets_dir = _FRONTEND_DIST / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="frontend-assets")
+
+    @app.get("/", include_in_schema=False)
+    def root_spa():
+        return FileResponse(_FRONTEND_INDEX)
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa_fallback(full_path: str):
+        # Never swallow API paths
+        if full_path.startswith("api/") or full_path == "api":
+            from fastapi import HTTPException
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = (_FRONTEND_DIST / full_path).resolve()
+        if candidate.is_file() and _FRONTEND_DIST in candidate.parents:
+            return FileResponse(candidate)
+        return FileResponse(_FRONTEND_INDEX)
+else:
+    @app.get("/")
+    def root():
+        mode = "pipeline" if getattr(app.state, "pipeline_enabled", False) else "dev sample"
+        return {"message": f"AI Contract Risk Analyzer API ({mode})"}

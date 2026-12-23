@@ -125,10 +125,12 @@ function AppInner() {
       : current
         ? <Result key={current.id} sessionId={current.id} data={current.data} role={current.role}
             fileName={current.file.name} initialId={current.activeId} initialFilter={current.filter} onReset={end}
-            onSwitch={(id,filter) => void flow.switchRole(id,filter)} onExport={() => void flow.export("docx")}
+            onSwitch={(id,filter) => void flow.switchRole(id,filter)}
+            onReanalyzeDate={(dateStr,id,filter) => void flow.reanalyzeWithDate(dateStr,id,filter)}
+            onExport={() => void flow.export("docx")}
             onExportPdf={() => void flow.export("pdf")} exporting={state.exporting}/>
         : <Upload notice={state.selection && alert} selection={state.selection}
-            onSelectRole={role => flow.selectRole(role)} onDiscard={() => flow.discardSelection()} onStart={(role,file) => void flow.start(role,file)}/>}
+            onSelectRole={role => flow.selectRole(role)} onDiscard={() => flow.discardSelection()} onStart={(role,file,analysisDate) => void flow.start(role,file,analysisDate)}/>}
     {(current || pending) && <dialog ref={ending} aria-labelledby="end-heading">
       <h2 id="end-heading">Kết thúc phiên phân tích?</h2>
       <p>Ứng dụng sẽ gửi yêu cầu xóa phiên trên máy chủ và trở về màn hình ban đầu. Báo cáo đã tải vẫn được giữ trên máy của bạn.</p>

@@ -36,27 +36,36 @@ export function matchingClause(data: FinalResult, old?: Clause): string | null {
   return match && data.risks.some(r => r.clause_id === match.clause_id) ? match.clause_id : null;
 }
 
+const CORPUS_CID_RE = /^[A-Z0-9_]+:art\d+(?::cl\d+)?(?::pt[a-zđ])?$/;
+
 // Reject mismatched results before replacing a valid session or enabling export.
 // The API remains responsible for taxonomy, legal validity and full schema validation.
 function validDraftEvidence(r: RiskResult, linkCount: number, data: FinalResult) {
   const { role } = data;
   if (r.evidence_status !== "SUPPORTED" || r.needs_review || r.risk_labels.length !== 1) return false;
+  if (!["HIGH", "MEDIUM", "LOW"].includes(r.severity ?? "")) return false;
   const label = r.risk_labels[0];
   const basis = r.risk_basis[0]?.basis_type;
   const refs = r.citation_ids;
-  if (basis === "AMBIGUOUS" && refs.length === 1) {
-    if (label === "PAYMENT_TIMING_METHOD") return linkCount === 1 && refs[0] === "BLLD2019:art97:cl2";
-    return linkCount === 0 && (
-      (label === "REST_AND_LEAVE" && refs[0] === "BLLD2019:art113:cl4") ||
-      (label === "BONUS_BENEFITS" && refs[0] === "BLLD2019:art104:cl1")
-    );
+  if (!refs.length) return false;
+  if (basis === "AMBIGUOUS") {
+    if (refs.length === 1 && refs[0] === "BLLD2019:art97:cl2" && label === "PAYMENT_TIMING_METHOD") {
+      return linkCount === 1;
+    }
+    if (refs.length === 1 && refs[0] === "BLLD2019:art113:cl4" && label === "REST_AND_LEAVE") {
+      return linkCount === 0;
+    }
+    return linkCount === 0 && refs.every(ref => CORPUS_CID_RE.test(ref));
   }
   if (basis === "UNFAVORABLE") {
-    return role === "EMPLOYEE" && r.severity === "LOW" && !linkCount && label === "PROBATION" &&
-      refs.length === 1 && refs[0] === "BLLD2019:art26";
+    if (label === "PROBATION") {
+      return role === "EMPLOYEE" && r.severity === "LOW" && !linkCount &&
+        refs.length === 1 && refs[0] === "BLLD2019:art26";
+    }
+    return !linkCount && refs.every(ref => CORPUS_CID_RE.test(ref));
   }
   if (basis !== "LEGAL_VIOLATION" || linkCount) return false;
-  if (label === "WAGE_AMOUNT_COMPONENTS" && refs.some(id => id.startsWith("ND"))) {
+  if (label === "WAGE_AMOUNT_COMPONENTS" && refs.some(id => /^ND(293_2025|399_2026):/.test(id))) {
     const year = data.analysis_date.slice(0,4);
     const decree = year === "2026" ? "293/2025" : year === "2027" ? "399/2026" : null;
     if (!decree || r.severity !== "HIGH" || ![2,4].includes(refs.length)) return false;
@@ -69,8 +78,7 @@ function validDraftEvidence(r: RiskResult, linkCount: number, data: FinalResult)
     return has("3","1") && (refs.length === 2 || (has("3","2") && has("3","3"))) &&
       (has("4","1") || has("4","2"));
   }
-  return refs.length === 1 || (label === "WORKING_HOURS_OVERTIME" && refs.length === 2 &&
-    refs.includes("BLLD2019:art107:cl2:pta") && refs.includes("BLLD2019:art108"));
+  return refs.length === 1 || refs.every(ref => CORPUS_CID_RE.test(ref));
 }
 
 function nonBlank(value: unknown): value is string {

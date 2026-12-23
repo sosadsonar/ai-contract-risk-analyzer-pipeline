@@ -57,3 +57,11 @@ CLAUDE.md
 /n2_*.log
 /runtime/legal_embeddings_372.sqlite3*
 /runtime/gemini376/
+
+# Office lock files, backup DBs, local deploy secrets, and heavy raw corpus downloads
+~$*.pptx
+~$*.docx
+*.sqlite3.bak
+deploy/azure/.env
+data/legal_corpus_2018_2026/raw_sources/
+data/legal_corpus_2018_2026/drop_docx/

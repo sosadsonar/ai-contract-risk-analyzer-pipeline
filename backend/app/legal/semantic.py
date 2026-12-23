@@ -131,9 +131,16 @@ class Index:
         if not np.allclose(np.linalg.norm(self.matrix, axis=1), 1, atol=1e-5):
             raise ValueError("NORM")
 
-    def search(self, query, day, k=8):
+    def search(self, query, day, k=8, allowed_doc_ids=None):
         q = normalize([query], 1, self.matrix.shape[1])[0]
-        valid = [i for i, p in enumerate(self.provisions) if p.effective_from <= day and (p.effective_to is None or day <= p.effective_to)]
+        valid = [
+            i for i, p in enumerate(self.provisions)
+            if p.effective_from <= day
+            and (p.effective_to is None or day <= p.effective_to)
+            and (allowed_doc_ids is None or p.document_id in allowed_doc_ids)
+        ]
+        if not valid:
+            return []
         scores = self.matrix[valid] @ q
         pairs = [(self.provisions[i].citation_id, float(score)) for i, score in zip(valid, scores, strict=True)]
         return sorted(pairs, key=lambda x: (-x[1], x[0]))[:k]

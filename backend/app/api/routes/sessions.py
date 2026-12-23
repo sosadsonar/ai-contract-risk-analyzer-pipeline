@@ -1,6 +1,6 @@
 """Session lifecycle HTTP contract (6 operation). Kết quả từ pipeline thật hoặc fixture dev (xem app.main)."""
 import hmac
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Request
@@ -170,6 +170,11 @@ async def create(request: Request):
                 # X-19: giữ bytes + tên hiển thị trong RAM của phiên (không ghi đĩa); xóa khi xong/End/hết hạn.
                 session.upload = bytes(upload.content) if upload.error is None else None
                 session.display_name = upload.filename
+                if upload.analysis_date:
+                    try:
+                        session.analysis_date_override = date.fromisoformat(upload.analysis_date)
+                    except ValueError:
+                        session.analysis_date_override = None
             else:
                 # Dev sample selection stores only a fixed variant key, never the raw filename.
                 filename = (upload.filename or "").lower()

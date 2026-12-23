@@ -85,10 +85,13 @@ export async function getRuntimeInfo(signal?: AbortSignal): Promise<RuntimeInfo 
 
 export type UploadReceipt = CreateSessionResponse & { replayed?: boolean };
 
-export function createSession(role: Role | null, file: File, key?: string): Promise<UploadReceipt> {
+export function createSession(role: Role | null, file: File, key?: string, analysisDate?: string): Promise<UploadReceipt> {
   if (USE_MOCK) return mock.createSession(role, file);
   const form = new FormData();
   if (role) form.append("role", role); // thiếu role → backend trả 400 ROLE_REQUIRED
+  if (analysisDate && /^\d{4}-\d{2}-\d{2}$/.test(analysisDate)) {
+    form.append("analysis_date", analysisDate);
+  }
   form.append("file", file);
   const headers = key ? {"Idempotency-Key":key} : undefined;
   return request("/sessions", {method:"POST", body:form, headers}, async res => {

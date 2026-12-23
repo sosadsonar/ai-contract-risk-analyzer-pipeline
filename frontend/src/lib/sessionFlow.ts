@@ -4,12 +4,12 @@ import { matchingClause, matchesSession, type RiskFilter } from "./riskView";
 import { messageFor } from "./messages";
 
 interface Api {
-  createSession(role: Role, file: File, key?: string): Promise<UploadReceipt>;
+  createSession(role: Role, file: File, key?: string, analysisDate?: string): Promise<UploadReceipt>;
   getResult(id: string, signal?: AbortSignal): Promise<FinalResult>;
   endSession(id: string): Promise<EndSessionResponse>;
   exportReport(id: string, format: "docx" | "pdf", signal?: AbortSignal): Promise<Blob>;
 }
-type Request = { role: Role; file: File; id: string; accessed: number };
+type Request = { role: Role; file: File; id: string; accessed: number; analysisDate?: string };
 type Current = Request & { data: FinalResult; activeId: string | null; filter: RiskFilter };
 type Pending = Request & { previousDigest?: Promise<string | null> };
 type Attempt = {key?: string; role: Role; recovering: boolean};
@@ -165,8 +165,8 @@ export class SessionFlow {
     }
   }
 
-  start(role: Role, file: File) {
-    if (!this.state.current && !this.state.pending) return this.create(role, file);
+  start(role: Role, file: File, analysisDate?: string) {
+    if (!this.state.current && !this.state.pending) return this.create(role, file, analysisDate);
   }
 
   switchRole(activeId: string | null, filter: RiskFilter = "ALL") {
@@ -174,10 +174,18 @@ export class SessionFlow {
     if (!current || pending || exporting) return;
     if (!current.file) return this.update({error:"Hãy kết thúc phiên và chọn lại tệp hợp đồng."});
     this.update({current:{...current, activeId, filter}});
-    return this.create(current.role === "EMPLOYEE" ? "EMPLOYER" : "EMPLOYEE", current.file);
+    return this.create(current.role === "EMPLOYEE" ? "EMPLOYER" : "EMPLOYEE", current.file, current.analysisDate);
   }
 
-  private create(role: Role, file: File) {
+  reanalyzeWithDate(analysisDate: string | undefined, activeId: string | null = null, filter: RiskFilter = "ALL") {
+    const { current, pending, exporting } = this.state;
+    if (!current || pending || exporting) return;
+    if (!current.file) return this.update({error:"Hãy kết thúc phiên và chọn lại tệp hợp đồng."});
+    this.update({current:{...current, activeId, filter}});
+    return this.create(current.role, current.file, analysisDate);
+  }
+
+  private create(role: Role, file: File, analysisDate?: string) {
     // Only the token is captured after POST. A cancelled upload can still supply
     // its new ID for deletion without keeping the old request in the UI.
     const {selection,current} = this.state;
@@ -187,8 +195,11 @@ export class SessionFlow {
     this.recovery = undefined;
     const token = this.creating = {role,key:retryKey ?? uploadKey(),recovering:!!retryKey};
     const previousDigest = this.state.current ? documentDigest(this.state.current.data.canonical_text) : undefined;
-    this.update({selection:null, readError:"", pending: {role,file,id:"",accessed:Date.now(),previousDigest}, error:"", info:""});
-    return this.api.createSession(role,file,token.key).then(
+    this.update({selection:null, readError:"", pending: {role,file,id:"",accessed:Date.now(),previousDigest,analysisDate}, error:"", info:""});
+    const req = analysisDate
+      ? this.api.createSession(role, file, token.key, analysisDate)
+      : this.api.createSession(role, file, token.key);
+    return req.then(
       response => this.created(token,response),
       e => this.creationFailed(token,e),
     );

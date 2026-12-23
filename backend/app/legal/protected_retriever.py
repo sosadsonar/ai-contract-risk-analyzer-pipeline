@@ -107,7 +107,7 @@ class ProtectedRetriever:
             except Exception:
                 return None
 
-    def prepare(self, texts, day):
+    def prepare(self, texts, day, allowed_doc_ids=None):
         """Return per-query rankers (IDs and scores only) and sanitized fallback counts."""
         counts = Counter()
         rankers = []
@@ -116,20 +116,32 @@ class ProtectedRetriever:
             vectors = self._encode(batch)
             if vectors is None or len(vectors) != len(batch):
                 counts[self.error or "ENCODE_ERROR"] += len(batch)
-                rankers.extend([self.base] * len(batch))
+                fallback_ranker = (
+                    self.base if allowed_doc_ids is None
+                    else Hybrid(self.base, "protected", [], "FALLBACK", allowed_doc_ids=allowed_doc_ids)
+                )
+                rankers.extend([fallback_ranker] * len(batch))
                 continue
             for vector in vectors:
                 try:
-                    hits = self._index.search(vector, day)
+                    hits = (
+                        self._index.search(vector, day)
+                        if allowed_doc_ids is None
+                        else self._index.search(vector, day, allowed_doc_ids=allowed_doc_ids)
+                    )
                 except Exception:
                     counts["COSINE_ERROR"] += 1
-                    rankers.append(self.base)
+                    fallback_ranker = (
+                        self.base if allowed_doc_ids is None
+                        else Hybrid(self.base, "protected", [], "COSINE_ERROR", allowed_doc_ids=allowed_doc_ids)
+                    )
+                    rankers.append(fallback_ranker)
                 else:
-                    rankers.append(Hybrid(self.base, "protected", hits, None))
+                    rankers.append(Hybrid(self.base, "protected", hits, None, allowed_doc_ids=allowed_doc_ids))
         if counts:
             log.warning("retrieval=B09 fallback_counts=%s", dict(counts))
         return rankers, counts
 
-    def retrieve(self, text, clause_labels, *, as_of):
-        rankers, _ = self.prepare([text], as_of)
+    def retrieve(self, text, clause_labels, *, as_of, allowed_doc_ids=None):
+        rankers, _ = self.prepare([text], as_of, allowed_doc_ids=allowed_doc_ids)
         return rankers[0].retrieve(text, clause_labels, as_of=as_of)

@@ -29,11 +29,38 @@ export function relatedLine(ids: string[] | undefined, display: Map<string, stri
 
 // v1 carries a point only inside the citation ID. Match all locator fields before displaying it.
 const BLLD2019_TITLES = new Set(["Bộ luật Lao động số 45/2019/QH14", "Bộ luật Lao động 2019"]);
-const POINT_TITLES = new Map([
+const POINT_TITLES = new Map<string, Set<string>>([
+  ["BLLD2012", new Set(["Bộ luật Lao động số 10/2012/QH13", "Bộ luật Lao động 2012"])],
   ["BLLD2019", BLLD2019_TITLES],
+  ["ND05_2015", new Set(["Nghị định số 05/2015/NĐ-CP"])],
+  ["ND148_2018", new Set(["Nghị định số 148/2018/NĐ-CP"])],
+  ["ND145_2020", new Set(["Nghị định số 145/2020/NĐ-CP"])],
+  ["TT10_2020", new Set(["Thông tư số 10/2020/TT-BLĐTBXH"])],
+  ["BHXH2014", new Set(["Luật Bảo hiểm xã hội số 58/2014/QH13"])],
   ["BHXH2024", new Set(["Luật Bảo hiểm xã hội số 41/2024/QH15"])],
+  ["ND158_2025", new Set(["Nghị định số 158/2025/NĐ-CP"])],
+  ["BHYT2008", new Set(["Luật Bảo hiểm y tế số 25/2008/QH12 (sửa đổi 2014)"])],
+  ["BHYT2024", new Set(["Luật sửa đổi, bổ sung một số điều của Luật Bảo hiểm y tế số 51/2024/QH15"])],
+  ["ND188_2025", new Set(["Nghị định số 188/2025/NĐ-CP"])],
+  ["VL2013", new Set(["Luật Việc làm số 38/2013/QH13"])],
+  ["VL2025", new Set(["Luật Việc làm số 74/2025/QH15"])],
+  ["ND374_2025", new Set(["Nghị định số 374/2025/NĐ-CP"])],
   ["ATVSLD2015", new Set(["Luật An toàn, vệ sinh lao động số 84/2015/QH13"])],
+  ["ND39_2016", new Set(["Nghị định số 39/2016/NĐ-CP"])],
+  ["ND44_2016", new Set(["Nghị định số 44/2016/NĐ-CP"])],
+  ["ND152_2020", new Set(["Nghị định số 152/2020/NĐ-CP"])],
+  ["ND219_2025", new Set(["Nghị định số 219/2025/NĐ-CP"])],
+  ["CD2012", new Set(["Luật Công đoàn số 12/2012/QH13"])],
+  ["CD2024", new Set(["Luật Công đoàn số 50/2024/QH15"])],
+  ["ND13_2023", new Set(["Nghị định số 13/2023/NĐ-CP"])],
+  ["BVDLCN2025", new Set(["Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15"])],
+  ["ND356_2025", new Set(["Nghị định số 356/2025/NĐ-CP"])],
+  ["TTNCN2007", new Set(["Luật Thuế thu nhập cá nhân số 04/2007/QH12 (sửa đổi)"])],
+  ["TTNCN2025", new Set(["Luật Thuế thu nhập cá nhân số 109/2025/QH15"])],
+  ["ND253_2026", new Set(["Nghị định số 253/2026/NĐ-CP"])],
   ["BLDS2015", new Set(["Bộ luật Dân sự số 91/2015/QH13"])],
+  ["BLTTDS2015", new Set(["Bộ luật Tố tụng dân sự số 92/2015/QH13"])],
+  ["ND12_2022", new Set(["Nghị định số 12/2022/NĐ-CP"])],
   ["ND2832026", new Set(["Nghị định số 283/2026/NĐ-CP"])],
 ]);
 const POINT = /^([A-Z0-9_]+):art([0-9]+):cl([0-9]+):pt([a-zđ])$/;

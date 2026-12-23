@@ -57,19 +57,38 @@ def _validate_edges(corpus: LegalCorpus) -> None:
             parents[parent].add(p.citation_id)
     seen_edges = set()
     for edge in corpus.edges:
-        if edge.edge_type not in {"REFERS_TO", "GUIDES"} or edge.origin != "MANUAL":
-            _fail("edges.jsonl: only verified MANUAL REFERS_TO/GUIDES are allowed")
+        if edge.edge_type not in {"REFERS_TO", "GUIDES", "REPLACES", "AMENDS"} or edge.origin != "MANUAL":
+            _fail("edges.jsonl: only verified MANUAL REFERS_TO/GUIDES/REPLACES/AMENDS are allowed")
         if edge.from_citation_id not in nodes or edge.to_citation_id not in nodes:
             _fail("edges.jsonl: unknown citation endpoint")
         if edge.from_citation_id == edge.to_citation_id:
             _fail("edges.jsonl: self-loop")
-        if not any(
-            max(source.effective_from, target.effective_from)
-            <= min(source.effective_to or date.max, target.effective_to or date.max)
-            for source in versions[edge.from_citation_id]
-            for target in versions[edge.to_citation_id]
-        ):
-            _fail("edges.jsonl: no common effective interval between endpoints")
+        if edge.edge_type in {"REFERS_TO", "GUIDES"}:
+            if not any(
+                max(source.effective_from, target.effective_from)
+                <= min(source.effective_to or date.max, target.effective_to or date.max)
+                for source in versions[edge.from_citation_id]
+                for target in versions[edge.to_citation_id]
+            ):
+                _fail("edges.jsonl: no common effective interval between endpoints")
+        elif edge.edge_type == "REPLACES":
+            if not any(
+                target.effective_to is not None
+                and source.effective_from > target.effective_from
+                and source.effective_from > target.effective_to
+                for source in versions[edge.from_citation_id]
+                for target in versions[edge.to_citation_id]
+            ):
+                _fail("edges.jsonl: REPLACES requires superseded target effective_to < source effective_from")
+        elif edge.edge_type == "AMENDS":
+            if not any(
+                source.effective_from >= target.effective_from
+                and max(source.effective_from, target.effective_from)
+                <= min(source.effective_to or date.max, target.effective_to or date.max)
+                for source in versions[edge.from_citation_id]
+                for target in versions[edge.to_citation_id]
+            ):
+                _fail("edges.jsonl: AMENDS requires overlapping interval with source effective_from >= target effective_from")
         key = (edge.from_citation_id, edge.to_citation_id, edge.edge_type)
         if key in seen_edges:
             _fail("edges.jsonl: duplicate edge")

@@ -19,6 +19,7 @@ severity do bảng taxonomy (INV-06); artifact chỉ nằm trong RAM của lời
 from __future__ import annotations
 
 import asyncio
+import os
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date
@@ -91,6 +92,7 @@ class PipelineArtifacts:
     citation_stats: Optional[CitationStats] = None
     traces: list[dict] = field(default_factory=list)
     diagnostics: dict = field(default_factory=dict)
+    legal_context: Optional[dict] = None
     final_result: Optional[dict] = None
     completed: list[Stage] = field(default_factory=list)
 
@@ -242,40 +244,45 @@ def _dev_retrieval_query(cfg, text: str, labels: list[str]) -> tuple[str, list[s
     return text, expanded, focus_weekday_pay
 
 
-async def _prepare_retrieval(retriever, texts, day, check_cancel):
+async def _prepare_retrieval(retriever, texts, day, check_cancel, allowed_doc_ids=None):
     """Keep per-clause rankers in this analysis only, with cancellation between batches."""
     try:
-        return await _prepare_batches(retriever, texts, day, check_cancel)
+        return await _prepare_batches(retriever, texts, day, check_cancel, allowed_doc_ids=allowed_doc_ids)
     finally:
         if getattr(retriever, "release_between_stages", False):
             await asyncio.to_thread(retriever.release_cpu_encoder)
 
 
-async def _prepare_batches(retriever, texts, day, check_cancel):
+async def _prepare_batches(retriever, texts, day, check_cancel, allowed_doc_ids=None):
     prepared = []
     counts = Counter()
     for start in range(0, len(texts), retriever.batch_size):
         _cancel_point(check_cancel)
         batch = texts[start:start + retriever.batch_size]
-        rankers, errors = await asyncio.to_thread(retriever.prepare, batch, day)
+        if allowed_doc_ids is not None:
+            rankers, errors = await asyncio.to_thread(retriever.prepare, batch, day, allowed_doc_ids)
+        else:
+            rankers, errors = await asyncio.to_thread(retriever.prepare, batch, day)
         prepared.extend(rankers)
         counts.update(errors)
     _cancel_point(check_cancel)
     return prepared, dict(counts)
 
 
-def _retrieve_clause(retriever, graph, text, query, analysis_date, cfg, focus=None):
+def _retrieve_clause(retriever, graph, text, query, analysis_date, cfg, focus=None, *, allowed_doc_ids=None):
     if focus is None:
         focus = retriever
         query = _dev_retrieval_query(cfg, text, query)
     query_text, query_labels, focus_weekday_pay = query
-    pool, fallback = get_candidates(retriever, graph, query_text,
-                                    query_labels, analysis_date, cfg)
+    pool, fallback = get_candidates(
+        retriever, graph, query_text, query_labels, analysis_date, cfg,
+        allowed_doc_ids=allowed_doc_ids,
+    )
     if pool and focus_weekday_pay:
         # Short point text is crowded out by longer night-pay provisions.
         focused = focus.retrieve(_WEEKDAY_PAY_QUERY, query_labels, as_of=analysis_date)
         first = next((p for p in focused.baseline_pool if p.citation_id == "BLLD2019:art98:cl1:pta"), None)
-        if first is not None:
+        if first is not None and (allowed_doc_ids is None or "BLLD2019" in allowed_doc_ids):
             pool = (first, *(p for p in pool if p.citation_id != first.citation_id))[:len(pool)]
             if _daytime_only(text):
                 night = ("BLLD2019:art98:cl2", "BLLD2019:art98:cl3", "ND145_2020:art56:", "ND145_2020:art57:")
@@ -296,6 +303,7 @@ async def analyze(
     stop_after: Optional[Stage] = None,
     resume: Optional[ResumeState] = None,
     into: Optional[PipelineArtifacts] = None,
+    override_analysis_date: Optional[date] = None,
 ) -> PipelineArtifacts:
     """`into`: đối tượng artifact do caller giữ, để khi stage AI lỗi vẫn lấy được artifact cục bộ (resume)."""
     role = Role(role)
@@ -362,6 +370,53 @@ async def analyze(
         if done(Stage.CLAUSE_GRAPH, art):
             return art
 
+    allowed_doc_ids = None
+    legal_context: dict | None = None
+    context_profile = None
+    matched_provs = None
+    active_prov_count = None
+    total_prov_count = None
+    active_doc_count = None
+    runtime_today = analysis_date
+    temporal_enabled = os.getenv("TEMPORAL_CONTRACT_DATE_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+    venn_enabled = os.getenv("VENN_SCOPE_FILTER_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+    if temporal_enabled or venn_enabled or override_analysis_date is not None:
+        from app.legal.context_router import build_contract_context, filter_corpus_venn
+
+        effective_override = override_analysis_date if override_analysis_date is not None else (
+            None if temporal_enabled else analysis_date
+        )
+        context_profile = build_contract_context(
+            art.extraction.canonical_text,
+            fallback_date=analysis_date,
+            override_date=effective_override,
+        )
+        if temporal_enabled or override_analysis_date is not None:
+            analysis_date = context_profile.analysis_date
+            if isinstance(deps.corpus, LegalCorpus):
+                deps.corpus.require_runtime(analysis_date)
+        if isinstance(deps.corpus, LegalCorpus):
+            total_prov_count = len(deps.corpus.provisions)
+            if venn_enabled:
+                matched_provs = filter_corpus_venn(deps.corpus, context_profile)
+                allowed_doc_ids = frozenset({p.document_id for p in matched_provs})
+                active_prov_count = len(matched_provs)
+                active_doc_count = len(allowed_doc_ids)
+            else:
+                eff_all = effective_provisions(deps.corpus, analysis_date)
+                matched_provs = tuple(eff_all.values())
+                active_prov_count = len(eff_all)
+                active_doc_count = len({p.document_id for p in eff_all.values()})
+        legal_context = context_profile.to_public_dict(
+            corpus=deps.corpus if isinstance(deps.corpus, LegalCorpus) else None,
+            matched_provisions=matched_provs,
+            reference_date=runtime_today,
+            active_provision_count=active_prov_count,
+            total_corpus_provisions=total_prov_count,
+            active_document_count=active_doc_count,
+        )
+        art.legal_context = legal_context
+
     masked_text = art.masking.masked_text
     clauses = art.segmentation.clauses
     masked_by_id = build_masked_clause_map(art.segmentation, masked_text)
@@ -380,6 +435,8 @@ async def analyze(
 
     enter(Stage.LEGAL_RETRIEVAL)
     effective = effective_provisions(deps.corpus, analysis_date) if deps.corpus is not None else {}
+    if allowed_doc_ids is not None:
+        effective = {cid: p for cid, p in effective.items() if p.document_id in allowed_doc_ids}
     local_dev = _local_numbering(cfg)
     gemini_dev = getattr(cfg, "APP_ENV", None) == "dev" and getattr(cfg, "DEV_LLM_PROVIDER", None) == "gemini"
     area = None
@@ -401,7 +458,9 @@ async def analyze(
         needs_focus = any(flag for _, _, flag in queries)
         if needs_focus:
             texts.append(_WEEKDAY_PAY_QUERY)
-        rankers, embedding_fallbacks = await _prepare_retrieval(deps.retriever, texts, analysis_date, check_cancel)
+        rankers, embedding_fallbacks = await _prepare_retrieval(
+            deps.retriever, texts, analysis_date, check_cancel, allowed_doc_ids=allowed_doc_ids
+        )
         if needs_focus:
             focus = rankers.pop()
     schedule_results = None
@@ -410,10 +469,14 @@ async def analyze(
         if ranker is not None:
             pool, fallback = _retrieve_clause(
                 ranker, deps.data_graph, masked_by_id[c.clause_id], query, analysis_date, retrieval_cfg, focus,
+                allowed_doc_ids=allowed_doc_ids,
             )
             art.graph_fallbacks += int(fallback)
             if (gemini_dev
-                    and getattr(deps.corpus, "corpus_version", None) == "n2_guidance_graph_20261219"):
+                    and getattr(deps.corpus, "corpus_version", None) in {
+                        "n2_guidance_graph_20261219",
+                        "acra_temporal_2018_2026_v2",
+                    }):
                 from app.legal.topic_candidates import focus_topics
 
                 pool = focus_topics(pool, masked_by_id[c.clause_id], effective)
@@ -467,8 +530,20 @@ async def analyze(
             c.clause_id, masked_by_id[c.clause_id], labels_by_id[c.clause_id], art.candidates[c.clause_id],
             [RelatedClause(x.clause_id, x.relation, x.masked_text) for x in context],
             qualified_parent=c.clause_id in qualified, wage_area=area))
-    art.risk_output = await analyze_risks(role.value, items, catalog, deps.provider, deps.ledger, cfg,
-                                          cancel=check_cancel)
+    llm_legal_context = (
+        {
+            "analysis_date": legal_context["analysis_date"],
+            "date_source": legal_context["date_source"],
+            "active_scopes": legal_context["active_scopes"],
+            "crossed_milestones": legal_context["crossed_milestones"],
+        }
+        if legal_context
+        else None
+    )
+    art.risk_output = await analyze_risks(
+        role.value, items, catalog, deps.provider, deps.ledger, cfg,
+        cancel=check_cancel, legal_context=llm_legal_context,
+    )
     if gemini_dev and getattr(cfg, "DEV_EVIDENCE_FOLLOWUP", False):
         from app.domain.errors import AiOutputInvalid, AiProviderError, AiTimeout
         from app.risk.evidence_followup import supplement
@@ -536,6 +611,17 @@ async def analyze(
     if area:
         art.diagnostics["wage_area"] = area
     art.diagnostics["ineligible_clauses"] = len(clauses) - len(analyzed)
+    if context_profile is not None:
+        cited_docs = {cid.split(":", 1)[0] for cid in used}
+        art.legal_context = context_profile.to_public_dict(
+            corpus=deps.corpus if isinstance(deps.corpus, LegalCorpus) else None,
+            matched_provisions=matched_provs,
+            reference_date=runtime_today,
+            cited_doc_ids=cited_docs,
+            active_provision_count=active_prov_count,
+            total_corpus_provisions=total_prov_count,
+            active_document_count=active_doc_count,
+        )
     art.final_result = _final_result(art, assembled.merged, role, session_id, analysis_date, deps, result_labels)
     done(Stage.ASSEMBLY, art)
     return art
@@ -570,7 +656,7 @@ def _final_result(art: PipelineArtifacts, merged: dict, role: Role, session_id: 
                  "citation_ids", "related_clause_ids", "needs_review")
     risks = [{k: c[k] for k in risk_keys if k in c} for c in merged["clauses"]]
     corpus = deps.corpus
-    return {
+    out = {
         "schema_version": "final_result_v1",
         "offset_unit": "unicode_code_point",
         "session_id": session_id,
@@ -597,6 +683,10 @@ def _final_result(art: PipelineArtifacts, merged: dict, role: Role, session_id: 
             "app_commit": deps.app_commit,
         },
     }
+    legal_ctx = getattr(art, "legal_context", None)
+    if legal_ctx is not None:
+        out["legal_context"] = legal_ctx
+    return out
 
 
 def resume_state(art: PipelineArtifacts, deps: PipelineDeps) -> Optional[ResumeState]:

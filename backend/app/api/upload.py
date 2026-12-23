@@ -10,6 +10,7 @@ from starlette.requests import ClientDisconnect, Request
 @dataclass
 class Upload:
     role: str | None = None
+    analysis_date: str | None = None
     duplicate_role: bool = False
     disconnected: bool = False
     replayable: bool = False
@@ -34,14 +35,16 @@ async def parse_upload(request: Request, file_limit: int, on_role) -> Upload:
     complete = False
     header_value = bytearray()
     role_value = bytearray()
+    date_value = bytearray()
     total = 0
     seen_role = False
 
     def field_start():
-        nonlocal field, headers, role_value
+        nonlocal field, headers, role_value, date_value
         field = ""
         headers = {}
         role_value = bytearray()
+        date_value = bytearray()
 
     def header_end():
         headers[bytes(header_name).lower()] = bytes(header_value)
@@ -65,6 +68,9 @@ async def parse_upload(request: Request, file_limit: int, on_role) -> Upload:
             # Retain one overflow byte so a split field cannot validate as its prefix.
             if len(role_value) <= 100:
                 role_value.extend(payload[:101 - len(role_value)])
+        elif field == "analysis_date":
+            if len(date_value) <= 32:
+                date_value.extend(payload[:33 - len(date_value)])
         elif field == "file":
             upload.file_bytes += len(payload)
             if upload.file_bytes > file_limit:
@@ -84,6 +90,10 @@ async def parse_upload(request: Request, file_limit: int, on_role) -> Upload:
             seen_role = True
             upload.role = role_value.decode("utf-8", errors="replace") if len(role_value) <= 100 else None
             on_role(upload.role)
+        elif field == "analysis_date":
+            raw_date = date_value.decode("utf-8", errors="replace").strip() if len(date_value) <= 32 else ""
+            if raw_date:
+                upload.analysis_date = raw_date
 
     def finished():
         nonlocal complete

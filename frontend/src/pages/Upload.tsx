@@ -8,13 +8,14 @@ interface Props {
   selection?: {role: Role; file: File} | null;
   onSelectRole: (role: Role) => void;
   onDiscard?: () => void;
-  onStart: (role: Role, file: File) => void;
+  onStart: (role: Role, file: File, analysisDate?: string) => void;
 }
 
 export default function Upload({notice,onStart,selection,onSelectRole,onDiscard}: Props) {
   // Do not keep a second copy of a failed upload after the flow expires it.
   const [pickedRole, setRole] = useState<Role | null>(null);
   const [pickedFile, setFile] = useState<File | null>(null);
+  const [analysisDate, setAnalysisDate] = useState("");
   const role = selection?.role ?? pickedRole;
   const file = selection?.file ?? pickedFile;
   const [error, setError] = useState("");
@@ -63,7 +64,7 @@ export default function Upload({notice,onStart,selection,onSelectRole,onDiscard}
       <img className="court" src="/court.svg" alt="" width="700" height="520"/>
     </section>
     <div className="upload-stage">
-    <form className="card upload" onSubmit={e => {e.preventDefault(); if(role && file && !error) onStart(role,file);}}>
+    <form className="card upload" onSubmit={e => {e.preventDefault(); if(role && file && !error) onStart(role, file, analysisDate || undefined);}}>
       <div className="heading"><h2>Kiểm tra hợp đồng</h2>
         <button type="button" className="link" onClick={() => {
           document.querySelector<HTMLElement>(".hero h1")?.focus({preventScroll:true});
@@ -91,13 +92,28 @@ export default function Upload({notice,onStart,selection,onSelectRole,onDiscard}
           <button ref={removeButton} type="button" className="link" onClick={() => {setRole(role);onDiscard?.();restorePicker.current = true; setFile(null);setError("");}}>Bỏ tệp</button></>
           : <><button ref={selectButton} type="button" className="link" onClick={() => picker.current?.click()}><Icon name="upload"/>Chọn tệp</button> hoặc kéo thả vào đây</>}
       </div>
-      <small>Một tệp tối đa 10 MB. PDF có chữ tối đa 30 trang hoặc DOCX tối đa 100.000 ký tự chuẩn hóa. Không hỗ trợ bản quét.</small>
+      <small className="file-hint">PDF có chữ (≤ 30 trang) hoặc DOCX (≤ 100.000 ký tự) · tối đa 10 MB · không hỗ trợ bản quét.</small>
+      <details className="date-override">
+        <summary>
+          <span>Mốc pháp lý đối chiếu</span>
+          <b>{analysisDate ? analysisDate.split("-").reverse().join("/") : "Tự động theo hợp đồng"}</b>
+        </summary>
+        <div className="date-override-body">
+          <label>
+            <span>Chọn mốc ngày khác</span>
+            <input type="date" min="2018-01-01" max="2027-02-28" value={analysisDate}
+              onChange={e => setAnalysisDate(e.target.value)}/>
+          </label>
+          {analysisDate && <button type="button" className="link" onClick={() => setAnalysisDate("")}>Dùng tự động</button>}
+          <small>Mặc định tự áp dụng đúng luật tại thời điểm ký hợp đồng. Chọn ngày hôm nay để đối chiếu luật hiện hành.</small>
+        </div>
+      </details>
       {error && <div role="alert">{error}
         {file && <> Tệp trước vẫn được giữ. <button type="button" className="link" onClick={() => setError("")}>Dùng tệp trước</button></>}
       </div>}
       {notice}
-      <Notices/>
       <button type="submit" disabled={!role || !file || !!error}>Phân tích hợp đồng</button>
+      <Notices compact/>
     </form>
     </div>
   </main>;

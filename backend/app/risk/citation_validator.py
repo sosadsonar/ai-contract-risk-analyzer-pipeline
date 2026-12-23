@@ -200,18 +200,38 @@ def _normalize_single_supported_issue(item, clause: str):
         primary = "PENALTY_DEDUCTION_DAMAGES"
         text = (f"Điều khoản quy định phạt {amount} đồng mỗi lần người lao động {conduct} để xử lý kỷ luật. "
                 "Phạt tiền thay cho xử lý kỷ luật bị cấm theo khoản 2 Điều 127 Bộ luật Lao động 2019.")
+    elif (item.citation_ids == ["BLLD2012:art28"] and "PROBATION" in labels
+            and labels <= {"PROBATION", "WAGE_AMOUNT_COMPONENTS"}):
+        ratio = isolated_probation_pay(clause)
+        if ratio is not None and ratio < 85:
+            primary = "PROBATION"
+            text = (f"Lương thử việc bằng {ratio}% mức lương của chính công việc, thấp hơn mức tối thiểu "
+                    "85% theo Điều 28 Bộ luật Lao động số 10/2012/QH13.")
+        else:
+            return item
+    elif (item.citation_ids == ["BLLD2012:art128:cl2"] and "PENALTY_DEDUCTION_DAMAGES" in labels
+          and labels <= {"PENALTY_DEDUCTION_DAMAGES", "DISCIPLINE_OBLIGATION"}):
+        fine = isolated_disciplinary_fine(clause)
+        if fine is None:
+            return item
+        conduct, amount = fine
+        primary = "PENALTY_DEDUCTION_DAMAGES"
+        text = (f"Điều khoản quy định phạt {amount} đồng mỗi lần người lao động {conduct} để xử lý kỷ luật. "
+                "Phạt tiền thay cho xử lý kỷ luật bị cấm theo khoản 2 Điều 128 Bộ luật Lao động số 10/2012/QH13.")
     else:
         return item
     dropped = list(dict.fromkeys([*item.labels_dropped, *(label for label in item.risk_labels if label != primary)]))
     return replace(item, risk_labels=[primary], explanation=text, labels_dropped=dropped, sanitized=True)
 
 
-# Closed BLLD2019 IDs. The ID-only path is for callers supplying membership
+# Closed BLLD2019 + BLLD2012 IDs. The ID-only path is for callers supplying membership
 # without text. When loaded, the provision must also confirm the pinned duration.
 _TRIAL_RULES = {
     "BLLD2019:art25:cl1": (180, r"quản lý doanh nghiệp"),
     "BLLD2019:art25:cl2": (60, r"cao đẳng|đại học"),
     "BLLD2019:art25:cl3": (30, r"trung cấp|công nhân kỹ thuật|nhân viên nghiệp vụ"),
+    "BLLD2012:art27:cl1": (60, r"cao đẳng|đại học"),
+    "BLLD2012:art27:cl2": (30, r"trung cấp|công nhân kỹ thuật|nhân viên nghiệp vụ"),
 }
 _TRIAL_DAYS = re.compile(r"(?<![\d.,-])(\d{1,4})\s*ngày\b( làm việc)?")
 
@@ -221,7 +241,10 @@ def _trial_claim_matches(text, claim, valid, effective, basis):
     if len(valid) != 1 or valid[0] not in _TRIAL_RULES:
         return False
     limit, category = _TRIAL_RULES[valid[0]]
-    if not re.search(category, text) or sum(bool(re.search(c, text)) for _, c in _TRIAL_RULES.values()) != 1:
+    doc_prefix = valid[0].split(":", 1)[0] + ":"
+    if not re.search(category, text) or sum(
+        bool(re.search(c, text)) for k, (_, c) in _TRIAL_RULES.items() if k.startswith(doc_prefix)
+    ) != 1:
         return False
     provision = effective[valid[0]]
     if provision is not None:
@@ -240,10 +263,11 @@ def _trial_claim_matches(text, claim, valid, effective, basis):
         return False
     if re.search(r"thử việc[^.!?;]{0,70}\b(?:không|chưa|tối đa)\b[^.!?;]*$", text[:facts[0].start()]):
         return False
+    expected_art = valid[0].split(":art", 1)[1].split(":", 1)[0]
     clause = valid[0].rsplit(":cl", 1)[1]
     if any(n != clause for n in re.findall(r"\bkhoản\s+(\d+)", claim)):
         return False
-    if any(n != "25" for n in re.findall(r"\bđiều\s+(\d+)", claim)):
+    if any(n != expected_art for n in re.findall(r"\bđiều\s+(\d+)", claim)):
         return False
     if facts[0][2] or any(m[2] for m in numbers):
         return False
